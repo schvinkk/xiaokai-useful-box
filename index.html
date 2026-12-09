@@ -1304,7 +1304,7 @@ function showDetail(p){
 
   var primaryBtn;
   if (p.is_demo) {
-    primaryBtn = '<button type="button" class="primary outline" data-act="rule">示例数据 · 看平台说明</button>';
+    primaryBtn = '<button type="button" class="primary outline" data-act="rule">示例 · 平台说明</button>';
   } else if (isOwner) {
     if (p.status === '待接单') primaryBtn = '<button type="button" class="primary outline" data-act="del">删除这条</button>';
     else if (p.status === '已接单') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="进行中">标记已开始</button>';
@@ -1320,7 +1320,7 @@ function showDetail(p){
   } else {
     // 关键修复：不再给"看起来能点、点了没用"的灰按钮。
     // 这些状态在线流程不支持，明确告知线下联系，不假装可点。
-    primaryBtn = '<button type="button" class="primary outline" data-act="rule">该类型请线下联系发布人</button>';
+    primaryBtn = '<button type="button" class="primary outline" data-act="rule">请线下联系发布人</button>';
   }
 
   // 双方已接单后，站内对话是主通道（手机号不再是唯一途径）
