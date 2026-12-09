@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1aad66">
+<meta name="theme-color" content="#234b38">
 <title>禾邻 · 快递代取 / 跑腿 / 拼车 / 农产品</title>
 <meta name="description" content="禾邻——乡镇邻里信息发布与撮合平台：快递代取、跑腿、拼车、农产品直卖、零工招聘、失物招领、村务公告。只撮合，不经手钱。">
 <meta property="og:type" content="website">
@@ -18,18 +18,20 @@
 <link rel="manifest" href="./site.webmanifest">
 <style>
   :root{
-    --green:#1aad66; --green-dark:#149056; --green-soft:#e6f7ee; --green-ring:#bfe8d2;
-    --bg:#f4f5f7; --card:#fff; --text:#1c2025; --sub:#5f656e; --line:#e8eaee; --hover:#f7f8fa;
-    --warn-bg:#fff7d6; --warn-bd:#f0d578; --warn-tx:#856404;
-    --err-bg:#fdecec; --err-bd:#f3b6b8; --err-tx:#b42318;
-    --blue-soft:#eef3ff; --blue-tx:#3a6fd8;
-    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05);
+    --green:#234b38; --green-dark:#1a3a2b; --green-soft:#e9f0e7; --green-ring:#c9dccb;
+    --bg:#f7f6ef; --card:#fffefa; --text:#26332b; --sub:#707a70; --line:#e6e6dc; --hover:#f1f1e6;
+    --accent:#d96d35; --ochre:#f3e4c9;
+    --warn-bg:#fdf3d8; --warn-bd:#e8cf8a; --warn-tx:#7a5b12;
+    --err-bg:#fbeae6; --err-bd:#eeb6a7; --err-tx:#a83a1c;
+    --blue-soft:#e8eef6; --blue-tx:#31588c;
+    --radius:18px; --shadow:0 10px 32px rgba(34,59,43,.08);
     --fs-xs:.75rem; --fs-sm:.8125rem; --fs-md:.875rem; --fs-base:1rem; --fs-lg:1.0625rem; --fs-xl:1.25rem;
   }
   @media (prefers-color-scheme:dark){
     :root{
-      --green:#26c17c; --green-dark:#1fa86c; --green-soft:#10331f; --green-ring:#1f5c3c;
-      --bg:#111417; --card:#1b2026; --text:#e7eaee; --sub:#b4bcc5; --line:#2b323b; --hover:#222831;
+      --green:#3f7a5c; --green-dark:#5ba07a; --green-soft:#1a2a21; --green-ring:#2f5442;
+      --bg:#12160f; --card:#1a1f18; --text:#e8ece2; --sub:#aab4a5; --line:#2b322a; --hover:#232a21;
+      --accent:#e8894f; --ochre:#3a2f1d;
       --warn-bg:#33301c; --warn-bd:#5e5527; --warn-tx:#e8d38a;
       --err-bg:#3a1e20; --err-bd:#6b3236; --err-tx:#f2a5a5;
       --blue-soft:#1a2439; --blue-tx:#8fb0f5;
@@ -47,7 +49,7 @@
     -webkit-font-smoothing:antialiased;
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important;scroll-behavior:auto!important} }
-  :focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:4px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
   .skip{position:absolute;left:8px;top:-60px;background:var(--card);color:var(--green-dark);padding:10px 16px;border-radius:8px;z-index:200;font-weight:600;text-decoration:none;transition:top .15s}
   .skip:focus{top:8px}
   .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -141,31 +143,42 @@
   .chip{flex:0 0 auto;padding:9px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:var(--fs-md);color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;min-height:42px}
   .chip.active{background:var(--green-soft);color:var(--green-dark);border-color:var(--green-ring);font-weight:600}
   .list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-  .post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+  .post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
   .post:hover{border-color:var(--green-ring);box-shadow:var(--shadow)}
   .post .hd{display:flex;align-items:flex-start;gap:8px}
   .post .title{font-size:var(--fs-base);font-weight:600;margin:0;flex:1;min-width:0;display:flex;gap:6px;align-items:flex-start;line-height:1.45}
   .post .title a{color:inherit;text-decoration:none}
-  .post .title a::after{content:"";position:absolute;inset:0;border-radius:12px}
+  .post .title a::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
   .post .title .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:7px}
   .post .status{font-size:var(--fs-xs);padding:2px 8px;border-radius:10px;white-space:nowrap;flex:0 0 auto;font-weight:600}
-  .st-open{background:#fff3e0;color:#c76a00}
+  .st-open{background:var(--ochre);color:#8a4514}
   .st-doing{background:var(--blue-soft);color:var(--blue-tx)}
   .st-done{background:var(--line);color:var(--sub)}
-  @media (prefers-color-scheme:dark){ .st-open{background:#3a2c14} }
+
   .post .meta{font-size:var(--fs-sm);color:var(--sub);margin-top:7px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .tagx{font-size:var(--fs-sm);color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:1px 7px;line-height:18px}
   .tagx.mine{color:var(--green-dark);border-color:var(--green-ring)}
   .post .body{font-size:var(--fs-md);color:var(--sub);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
   .post .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:var(--fs-sm)}
-  .post .reward{color:#c76a00;font-weight:700}
+  .post .reward{color:var(--accent);font-weight:700}
   .post .cat{color:var(--sub)}
-  .skeleton{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;height:104px}
+  /* 接龙进度 */
+  .grp{margin-top:9px;background:var(--green-soft);border:1px solid var(--green-ring);border-radius:12px;padding:9px 11px}
+  .grp .gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--green-dark);font-weight:600}
+  .grp .gtop .dl{color:var(--accent);font-weight:700}
+  .grp .bar{height:7px;border-radius:5px;background:rgba(35,75,56,.14);margin-top:7px;overflow:hidden}
+  .grp .bar i{display:block;height:100%;border-radius:5px;background:var(--green);transition:width .3s}
+  .grp .bar i.full{background:var(--accent)}
+  .grp .unit{font-size:var(--fs-xs);color:var(--sub);margin-top:5px}
+  .grp.big{margin-top:0;margin-bottom:14px;padding:12px 14px}
+  .grp.big .gtop{font-size:var(--fs-md)}
+  .grp.big .bar{height:9px}
+  .skeleton{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;height:104px}
   .skeleton i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,var(--line) 25%,var(--hover) 37%,var(--line) 63%);background-size:400% 100%;animation:sk 1.3s ease infinite}
   .skeleton i+i{margin-top:10px;width:70%}
   .skeleton i+i+i{margin-top:10px;width:45%}
   @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
-  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:34px 18px;text-align:center;color:var(--sub);font-size:var(--fs-md)}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;color:var(--sub);font-size:var(--fs-md)}
   .empty b{display:block;color:var(--text);font-size:var(--fs-base);margin-bottom:6px}
   .list-foot{margin-top:12px;text-align:center}
   .more-btn{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 24px;font-size:var(--fs-md);cursor:pointer;color:var(--text)}
@@ -184,7 +197,7 @@
   .page-h{margin:14px 0 2px;font-size:var(--fs-xl);font-weight:700}
 
   /* ---------- 我的 ---------- */
-  .me-card{background:linear-gradient(150deg,var(--green),#37c481);color:#fff;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;margin-top:12px}
+  .me-card{background:linear-gradient(150deg,var(--green),#356548);color:#fff;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;margin-top:12px}
   .avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);font-weight:600;background:rgba(255,255,255,.24);border:2px solid rgba(255,255,255,.55);flex:0 0 auto}
   .me-card .n{font-size:var(--fs-lg);font-weight:700;display:flex;align-items:center;gap:8px}
   .me-card .v{font-size:var(--fs-sm);opacity:.92;margin-top:3px}
@@ -295,7 +308,7 @@
   .tab svg{width:23px;height:23px}
   .tab.on{color:var(--green)}
   .tab .bdg{position:absolute;top:6px;margin-left:16px;background:#e64a2e;color:#fff;border-radius:9px;font-size:10px;min-width:16px;line-height:16px;padding:0 4px}
-  .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;border:0;box-shadow:0 6px 18px rgba(26,173,102,.4);cursor:pointer;z-index:36;font-size:2rem;line-height:1;font-weight:300}
+  .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;border:0;box-shadow:0 8px 22px rgba(35,75,56,.34);cursor:pointer;z-index:36;font-size:2rem;line-height:1;font-weight:300}
   .fab:hover{background:var(--green-dark)}
 
   /* ---------- 平板 ---------- */
@@ -405,7 +418,7 @@
             <button type="button" class="linkbtn" id="btnAll" hidden>清除筛选</button>
           </div>
           <div class="chips" id="chips"></div>
-          <div class="list" id="postList" aria-busy="true"></div>
+          <div class="list" id="postList" role="list" aria-busy="true" aria-live="polite"></div>
           <div class="list-foot" id="listFoot"></div>
           <p class="note" id="footNote">正在连接共享数据…</p>
         </div>
@@ -433,12 +446,14 @@
       <div class="stats">
         <button type="button" data-seg="pub"><b id="cntPub">0</b><span>我的发布</span></button>
         <button type="button" data-seg="take"><b id="cntTake">0</b><span>我接的单</span></button>
+        <button type="button" data-seg="join"><b id="cntJoin">0</b><span>我参与的</span></button>
         <button type="button" data-seg="fav"><b id="cntFav">0</b><span>我的收藏</span></button>
       </div>
 
       <div class="seg" role="tablist" id="meSeg">
         <button type="button" class="on" data-seg="pub" role="tab">我发布的</button>
         <button type="button" data-seg="take" role="tab">我接的单</button>
+        <button type="button" data-seg="join" role="tab">我参与的</button>
         <button type="button" data-seg="fav" role="tab">我的收藏</button>
       </div>
       <div id="meBody"></div>
@@ -527,6 +542,23 @@
         <div><div class="lbl"><label for="fTime">期望时间</label></div><input class="inp" id="fTime" maxlength="100" placeholder="如：今天18:00前"></div>
       </div>
       <datalist id="villageList"></datalist>
+
+      <!-- 分类型扩展字段：由 CAT_EXTRA 决定显示哪些 -->
+      <div id="extraFields">
+        <div class="two" data-x="deadline maxQty">
+          <div data-x="deadline"><div class="lbl"><label for="fDeadline">截止时间</label></div><input class="inp" id="fDeadline" maxlength="40" placeholder="如：本周五 18:00 / 12月20日"></div>
+          <div data-x="maxQty"><div class="lbl"><label for="fMaxQty">限量 / 名额</label></div><input class="inp" id="fMaxQty" inputmode="numeric" maxlength="6" placeholder="如：20"></div>
+        </div>
+        <div class="two" data-x="unit qtyDesc">
+          <div data-x="unit"><div class="lbl"><label for="fUnit">单位</label></div><input class="inp" id="fUnit" maxlength="20" placeholder="如：箱 / 斤 / 份 / 人"></div>
+          <div data-x="qtyDesc"><div class="lbl"><label for="fQtyDesc">规格 / 数量说明</label></div><input class="inp" id="fQtyDesc" maxlength="80" placeholder="如：5斤装 / 每份2人"></div>
+        </div>
+        <div class="two" data-x="conDition pickup">
+          <div data-x="conDition"><div class="lbl"><label for="fConDition">成色</label></div><input class="inp" id="fConDition" maxlength="30" placeholder="如：九成新 / 全新未拆"></div>
+          <div data-x="pickup"><div class="lbl"><label for="fPickup">可取货 / 交付日期</label></div><input class="inp" id="fPickup" maxlength="40" placeholder="如：本周六上午"></div>
+        </div>
+      </div>
+      <p class="hint" id="extraHint" hidden style="margin:0 0 4px"></p>
 
       <div class="two">
         <div><div class="lbl"><label for="fReward">报酬 / 价格</label></div><input class="inp" id="fReward" maxlength="100" placeholder="如：酬谢 5元 / 1.2元/斤 / 面议"></div>
@@ -653,7 +685,7 @@
 var SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
-var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity';
+var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,unit,qty_desc';
 var ANN_COLS = 'id,level,title,body,source,is_demo,created_at';
 var PAGE = 20;
 var POLL_MS = 30000;
@@ -691,7 +723,8 @@ var ICONS = {
   coupon:   S('<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z"/><path d="M12 7v10" stroke-dasharray="2 2"/>'),
   govservice:S('<path d="M4 10h16v9H4z"/><path d="M3 10l9-6 9 6"/><path d="M8 19v-5M12 19v-5M16 19v-5"/>'),
   study:    S('<path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/><path d="M6.5 9h2M6.5 12h2M15.5 9h2M15.5 12h2"/>'),
-  aiwrite:  S('<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M17 15l.9 2.1L20 18l-2.1.9L17 21l-.9-2.1L14 18l2.1-.9z"/>')
+  aiwrite:  S('<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M17 15l.9 2.1L20 18l-2.1.9L17 21l-.9-2.1L14 18l2.1-.9z"/>'),
+  group:   S('<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19.5c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"/><path d="M15 14.6c2.4 0 4.2 1.6 4.9 4.9"/><path d="M12 5.5V11M9.5 8.2h5"/>')
 };
 var SERVICES = [
   {id:'express',  name:'快递代取',   color:'#ff8a3d', bg:'#fff1e6', grp:'life'},
@@ -700,6 +733,7 @@ var SERVICES = [
   {id:'carpool',  name:'便民拼车',   color:'#2f6fd6', bg:'#e8f0ff', grp:'life'},
   {id:'buy',      name:'代买代购',   color:'#f2a900', bg:'#fff6dc', grp:'life'},
   {id:'job',      name:'零工招聘',   color:'#5c6bc0', bg:'#eaecfa', grp:'work'},
+  {id:'group',    name:'预订接龙',   color:'#2f7d5d', bg:'#e7f2ec', grp:'life'},
   {id:'second',   name:'二手闲置',   color:'#16a3a3', bg:'#e3f7f7', grp:'life'},
   {id:'repair',   name:'家政维修',   color:'#0097a7', bg:'#e0f5f7', grp:'life'},
   {id:'lost',     name:'失物招领',   color:'#e2557b', bg:'#fdeaf0', grp:'life'},
@@ -721,7 +755,20 @@ var svcMap = {};
 (function(){ for (var i=0;i<SERVICES.length;i++) svcMap[SERVICES[i].id]=SERVICES[i]; })();
 function svcName(id){ return svcMap[id] ? svcMap[id].name : id; }
 function svcColor(id){ return svcMap[id] ? svcMap[id].color : '#8a8f99'; }
-var CAT_ORDER = ['express','errand','carpool','produce','job','buy','second','repair','lost','agri','neighbor','health','machine','print','farmhelp','subsidy','coupon','govservice','study','aiwrite'];
+var CAT_ORDER = ['express','errand','carpool','produce','job','buy','group','second','repair','lost','agri','neighbor','health','machine','print','farmhelp','subsidy','coupon','govservice','study','aiwrite'];
+/* 按类型决定发布表单显示哪些字段 */
+var CAT_EXTRA = {
+  group:     ['deadline','maxQty','unit','qtyDesc'],      /* 接龙：截止时间 / 限量 / 单位 / 规格 */
+  produce:   ['unit','qtyDesc','pickup'],                 /* 农产品：单位 / 规格 / 可取货日期 */
+  second:    ['conDition','pickup'],                       /* 二手：成色 / 可取货日期 */
+  farmhelp:  ['unit','qtyDesc','pickup'],
+  subsidy:   ['deadline'],
+  coupon:    ['deadline','qtyDesc'],
+  job:       ['deadline','qtyDesc'],
+  machine:   ['pickup','unit'],
+  carpool:   ['deadline'],
+  study:     ['deadline']
+};
 
 /* ================= 地区（省 / 市 / 区县 / 乡镇） ================= */
 /* 内置常用省市；用户也可以手动输入任意地区，不局限在一个乡镇。 */
@@ -812,6 +859,7 @@ var state = {
   expanded: false,
   anns: [],
   meSeg: 'pub',
+  joins: [],
   detailId: null,
   editId: null,
   pubCat: 'express',
@@ -965,6 +1013,22 @@ function regionText(p){
   var r = parts.join(' ');
   return r ? (r + (p.village ? ' · ' + p.village : '')) : (p.village || '未填写地区');
 }
+/* 接龙进度块：只有填了限量的信息才显示 */
+function grpBlock(p, big){
+  if (!p || p.max_qty == null || !(p.max_qty > 0)) return '';
+  var joined = p.joined || 0;
+  var full = joined >= p.max_qty;
+  var pct = Math.min(100, Math.round(joined / p.max_qty * 100));
+  var left = Math.max(0, p.max_qty - joined);
+  var unit = p.unit ? esc(p.unit) : '份';
+  return '<div class="grp' + (big ? ' big' : '') + '">' +
+    '<div class="gtop"><span>已接龙 <b>' + joined + '</b> / ' + p.max_qty + ' ' + unit + '</span>' +
+      (p.deadline ? '<span class="dl">截止 ' + esc(p.deadline) + '</span>' : '') + '</div>' +
+    '<div class="bar"><i class="' + (full ? 'full' : '') + '" style="width:' + pct + '%"></i></div>' +
+    '<div class="unit">' + (full ? '已满员，接龙结束' : ('还剩 ' + left + ' ' + unit)) +
+      (p.qty_desc ? ' · ' + esc(p.qty_desc) : '') + '</div>' +
+  '</div>';
+}
 function postCard(p){
   var mine = mineById[p.id];
   var badges = '';
@@ -982,6 +1046,7 @@ function postCard(p){
       (p.identity && p.identity !== 'both' ? '<span class="tagx">' + esc(p.identity === 'rural' ? '乡村' : '城镇') + '</span>' : '') +
       badges + '</div>' +
     '<div class="body">' + esc(p.detail || '') + '</div>' +
+    grpBlock(p, false) +
     '<div class="ft"><span class="cat">' + esc(svcName(p.category)) + '</span>' +
       (p.reward ? '<span class="reward">' + esc(p.reward) + '</span>' : '') + '</div>' +
   '</article>';
@@ -1099,13 +1164,23 @@ function loadList(opts){
   });
 }
 function loadMine(){
-  return rpc('rpc_my_posts', { p_token: TOKEN }).then(function(rows){
-    state.mine = Array.isArray(rows) ? rows : [];
+  return rpc('rpc_my_posts', { p_token: TOKEN }).then(function(res){
+    // 关键修复：rpc_my_posts 返回的是 {"ok":true,"posts":[...]}，不是裸数组。
+    // 之前直接 Array.isArray(rows) 判断 → 恒为 false → state.mine 永远为空，
+    // 于是"我发布的"永远 0 条、明细里拿不到 contact、编辑会把联系方式清空。
+    // 这就是"发布了但同步不了 / 看不到自己的信息"的真正根因。
+    var rows = Array.isArray(res) ? res : (res && Array.isArray(res.posts) ? res.posts : []);
+    if (res && res.ok === false) throw new Error(res.reason || 'BAD_TOKEN');
+    state.mine = rows;
     state.mineErr = false;
     rebuildMine();
     updateMe();
     if (!state.loading) renderList();
     state.dbOnline = true;
+    // 关键修复：必须等「我的接龙」也拉完再算 loadMine 完成。
+    // 之前 loadMyJoins() 是空转的并发请求，Promise 早就 resolve 了，
+    // 于是接龙成功后详情页还是「我要接龙」、退出后「我参与的」还是旧数字。
+    return loadMyJoins();
   }).catch(function(){
     // 关键修复：不再静默吞掉。"我的"拉不到时用户必须知道，
     // 否则"发布成功"和"我的里 0 条"自相矛盾，正是"同步不了"的实感来源。
@@ -1113,6 +1188,19 @@ function loadMine(){
     updateMe();
   });
 }
+/* 我的接龙：接龙是真落库的（group_joins），换手机/清缓存后仍能查到 */
+function loadMyJoins(){
+  return rpc('rpc_my_joins', { p_token: TOKEN }).then(function(res){
+    var rows = (res && Array.isArray(res.posts)) ? res.posts : [];
+    state.joins = rows;
+    joinById = {};
+    for (var i=0;i<rows.length;i++) joinById[rows[i].id] = rows[i];
+    updateMe();
+    if (state.view === 'me' || state.view === 'home') renderList();
+  }).catch(function(){ /* 接龙列表失败不影响主流程 */ });
+}
+var joinById = {};
+
 function loadAnnouncements(){
   return api('/rest/v1/announcements?select=' + ANN_COLS + '&order=created_at.desc&limit=20', {})
     .then(function(r){
@@ -1208,6 +1296,20 @@ function showDetail(p){
     threadBtn = '<button type="button" class="primary outline" data-act="thread">💬 和' + (isOwner ? '接单人' : '发布人') + '对话</button>';
   }
 
+  // 接龙按钮：已接过就显示「退出接龙」；没接过且还有余量才给「我要接龙」
+  var joinBtn = '';
+  var joinedByMe = !!joinById[p.id];
+  if (!p.is_demo && !isOwner && p.max_qty) {
+    if (joinedByMe) {
+      joinBtn = '<div class="actions" style="margin-top:14px">' +
+        '<button type="button" class="primary outline" data-act="leave" data-id="' + p.id + '">已接龙 · 退出接龙</button></div>';
+    } else if ((p.joined || 0) < p.max_qty && (p.status === '待接单' || p.status === '招募中')) {
+      joinBtn = '<div class="actions" style="margin-top:14px">' +
+        '<button type="button" class="primary" data-act="join">🙋 我要接龙（还剩 ' +
+          Math.max(0, p.max_qty - (p.joined || 0)) + ' ' + (p.unit ? esc(p.unit) : '份') + '）</button></div>';
+    }
+  }
+
   var contactHtml = '';
   // 联系方式默认不随详情一起下发（避免被批量收割），
   // 只在发布方本人、或已接单的接单方点「查看联系方式」时才通过 RPC 取。
@@ -1247,10 +1349,17 @@ function showDetail(p){
     '<div class="detail-meta"><span>⌖ ' + esc(regionText(p)) + '</span>' +
       (p.identity && p.identity !== 'both' ? '<span>' + esc(p.identity === 'rural' ? '乡村服务' : '城镇服务') + '</span>' : '') +
       (p.reward ? '<span>💰 ' + esc(p.reward) + '</span>' : '') +
-      (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') + '</div>' +
+      (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') +
+      (p.unit ? '<span>📦 ' + esc(p.unit) + (p.qty_desc ? ' · ' + esc(p.qty_desc) : '') + '</span>' : '') +
+      (!p.unit && p.qty_desc ? '<span>📦 ' + esc(p.qty_desc) + '</span>' : '') +
+      (p.con_dition ? '<span>🏷 ' + esc(p.con_dition) + '</span>' : '') +
+      (p.pickup_date ? '<span>🗓 可取 ' + esc(p.pickup_date) + '</span>' : '') +
+      (p.deadline && !p.max_qty ? '<span>⏳ 截止 ' + esc(p.deadline) + '</span>' : '') + '</div>' +
+    grpBlock(p, true) +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
     contactHtml + flow +
     (threadBtn ? '<div class="actions" style="margin-top:14px">' + threadBtn + '</div>' : '') +
+    joinBtn +
     '<div class="actions">' +
       '<button type="button" class="primary outline" data-act="fav">' + (fav ? '★ 已收藏' : '☆ 收藏') + '</button>' +
       primaryBtn +
@@ -1269,6 +1378,14 @@ function openDlg(d){
   if (typeof d.showModal === 'function') {
     try { d.showModal(); } catch(e) { d.setAttribute('open',''); }
   } else { d.setAttribute('open',''); }
+  /* 焦点落到弹层里第一个可交互元素，键盘 / 读屏用户不会迷路 */
+  setTimeout(function(){
+    if (!d.hasAttribute('open')) return;
+    if (d.contains(document.activeElement)) return;
+    var f = DlgA11y.focusables(d);
+    var target = f.length ? f[0] : d.querySelector('.dlg-x') || d;
+    if (target && target.focus) { if (target === d) d.setAttribute('tabindex','-1'); target.focus(); }
+  }, 60);
 }
 function closeDlg(d){
   if (!d) return;
@@ -1279,7 +1396,7 @@ function closeAllDlgs(){
   var ds = document.querySelectorAll('dialog.dlg[open]');
   for (var i=0;i<ds.length;i++) closeDlg(ds[i]);
 }
-/* 原生 dialog 自带 Esc + 焦点陷阱；这里补上点击遮罩关闭 */
+/* 原生 dialog 自带 Esc + 焦点陷阱；老 WebView 不支持 showModal 时手动兜底 */
 (function(){
   var ds = document.querySelectorAll('dialog.dlg');
   for (var i=0;i<ds.length;i++){
@@ -1298,14 +1415,77 @@ function onDlgClosed(d){
     if (location.hash.indexOf('#/post/') === 0 || location.hash === '#/publish') go('#/' + state.view, true);
   }
 }
+/* 兜底：没有原生模态能力时，自己拦 Tab / Esc，别让焦点跑到背景里 */
+var DlgA11y = (function(){
+  var NATIVE = (typeof document.createElement('dialog').showModal === 'function');
+  function focusables(d){
+    var sel = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    var all = d.querySelectorAll(sel), out = [];
+    for (var i=0;i<all.length;i++){
+      var el = all[i];
+      if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
+      if (el.offsetWidth || el.offsetHeight || el.getClientRects().length) out.push(el);
+    }
+    return out;
+  }
+  function topOpen(){
+    var ds = document.querySelectorAll('dialog.dlg[open]');
+    return ds.length ? ds[ds.length-1] : null;
+  }
+  document.addEventListener('keydown', function(e){
+    if (NATIVE) return;                 /* 原生模态自己管 */
+    var d = topOpen();
+    if (!d) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDlg(d); onDlgClosed(d); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables(d);
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length-1], act = document.activeElement;
+    if (e.shiftKey) {
+      if (act === first || !d.contains(act)) { e.preventDefault(); last.focus(); }
+    } else {
+      if (act === last || !d.contains(act)) { e.preventDefault(); first.focus(); }
+    }
+  });
+  return { focusables: focusables, native: NATIVE };
+})();
 
 /* ================= 发布 / 编辑 ================= */
+/* 按当前分类显示/隐藏扩展字段；不涉及的字段直接隐藏并清空，避免脏数据 */
+function renderExtraFields(){
+  var extra = CAT_EXTRA[state.pubCat] || [];
+  var box = $('#extraFields');
+  if (!box) return;
+  var rows = box.querySelectorAll('[data-x]');
+  for (var i=0;i<rows.length;i++){
+    var keys = (rows[i].getAttribute('data-x') || '').split(/\s+/);
+    var show = keys.some(function(k){ return extra.indexOf(k) >= 0; });
+    rows[i].hidden = !show;
+    if (!show) {
+      for (var j=0;j<keys.length;j++) {
+        var el = $('#f' + keys[j].charAt(0).toUpperCase() + keys[j].slice(1));
+        if (el) el.value = '';
+      }
+    }
+  }
+  var any = false;
+  for (var k=0;k<rows.length;k++) if (!rows[k].hidden) any = true;
+  box.hidden = !any;
+  var note = $('#extraHint');
+  if (note) {
+    note.hidden = !any;
+    note.textContent = extra.indexOf('maxQty') >= 0
+      ? '接龙类信息：填写限量后会显示进度条，满员自动结束。'
+      : '';
+  }
+}
 function renderPubGrid(){
   $('#pubGrid').innerHTML = SERVICES.map(function(s){
     return '<button type="button" class="svc ' + (state.pubCat===s.id?'sel':'') + '" data-pub="' + attr(s.id) + '">' +
       '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + ICONS[s.id] + '</span>' +
       '<span class="name">' + esc(s.name) + '</span></button>';
   }).join('');
+  renderExtraFields();
 }
 /* ---------- 城乡身份 ---------- */
 function renderIdentityGrid(){
@@ -1366,11 +1546,20 @@ function openPublish(prefillCat, editPost){
     if ($('#fCity')) $('#fCity').value = editPost.city || '';
     if ($('#fDistrict')) $('#fDistrict').value = editPost.district || '';
     if ($('#fTown')) $('#fTown').value = editPost.town || '';
+    if ($('#fDeadline')) $('#fDeadline').value = editPost.deadline || '';
+    if ($('#fMaxQty')) $('#fMaxQty').value = editPost.max_qty == null ? '' : editPost.max_qty;
+    if ($('#fUnit')) $('#fUnit').value = editPost.unit || '';
+    if ($('#fQtyDesc')) $('#fQtyDesc').value = editPost.qty_desc || '';
+    if ($('#fConDition')) $('#fConDition').value = editPost.con_dition || '';
+    if ($('#fPickup')) $('#fPickup').value = editPost.pickup_date || '';
   } else {
     var cat = prefillCat || state.pubCat;
     state.pubCat = svcMap[cat] ? cat : 'express';
     state.identity = kvGet('xz_identity', 'both');
     if (!$('#fName').value) $('#fName').value = kvGet('xz_name','');
+    ['#fDeadline','#fMaxQty','#fUnit','#fQtyDesc','#fConDition','#fPickup'].forEach(function(sel){
+      var el = $(sel); if (el) { el.value = ''; el.classList.remove('bad'); }
+    });
   }
   renderPubGrid();
   renderIdentityGrid();
@@ -1428,6 +1617,27 @@ function submitPublish(){
   var town = $('#fTown') ? $('#fTown').value.trim() : '';
   if (prov) { payload.province = prov; payload.city = city; payload.district = dist; payload.town = town; }
   payload.identity = state.identity || 'both';
+
+  // 分类型扩展字段（接龙/农产品/二手/农机等）：只收集当前分类真正显示的项
+  var extra = CAT_EXTRA[state.pubCat] || [];
+  function xv(id){ var el = $(id); return el ? el.value.trim() : ''; }
+  var maxQtyRaw = xv('#fMaxQty');
+  if (maxQtyRaw && !/^\d{1,4}$/.test(maxQtyRaw)) {
+    $('#fMaxQty').classList.add('bad'); $('#fMaxQty').focus();
+    toast('限量请填 1-9999 之间的整数');
+    return;
+  }
+  if (extra.indexOf('maxQty') >= 0 && maxQtyRaw && !title && !desc) {
+    toast('接龙类信息请至少填写标题或说明');
+    return;
+  }
+  payload.deadline    = extra.indexOf('deadline')  >= 0 ? xv('#fDeadline') : '';
+  payload.max_qty     = (extra.indexOf('maxQty') >= 0 && maxQtyRaw) ? parseInt(maxQtyRaw, 10) : null;
+  payload.unit        = extra.indexOf('unit')      >= 0 ? xv('#fUnit') : '';
+  payload.qty_desc    = extra.indexOf('qtyDesc')   >= 0 ? xv('#fQtyDesc') : '';
+  payload.con_dition  = extra.indexOf('conDition') >= 0 ? xv('#fConDition') : '';
+  payload.pickup_date = extra.indexOf('pickup')    >= 0 ? xv('#fPickup') : '';
+
   btn.disabled = true; btn.textContent = state.editId ? '保存中…' : '发布中…';
 
   var task;
@@ -1447,7 +1657,13 @@ function submitPublish(){
       city: payload.city || null,
       district: payload.district || null,
       town: payload.town || null,
-      identity: payload.identity
+      identity: payload.identity,
+      deadline: payload.deadline || null,
+      max_qty: payload.max_qty,
+      unit: payload.unit || null,
+      qty_desc: payload.qty_desc || null,
+      con_dition: payload.con_dition || null,
+      pickup_date: payload.pickup_date || null
     };
     if (contact) patch.contact = contact;
     task = rpc('rpc_edit_post', { p_post_id: state.editId, p_token: TOKEN, p_patch: patch })
@@ -1472,7 +1688,13 @@ function submitPublish(){
       p_district: payload.district || '',
       p_town: payload.town || '',
       p_identity: payload.identity || 'both',
-      p_owner_token: TOKEN
+      p_owner_token: TOKEN,
+      p_deadline: payload.deadline || '',
+      p_max_qty: payload.max_qty,
+      p_con_dition: payload.con_dition || '',
+      p_pickup_date: payload.pickup_date || '',
+      p_unit: payload.unit || '',
+      p_qty_desc: payload.qty_desc || ''
     }).then(function(r){
       if (!r || !r.ok) throw (errOf(400, { message: (r && r.reason) || 'create' }));
       return { created: [{ id: r.id, manage_code: r.manage_code, category: r.category }] };
@@ -1796,7 +2018,8 @@ function updateMe(){
   $('#cntPub').textContent = pub.length;
   $('#cntTake').textContent = take.length;
   $('#cntFav').textContent = state.favs.length;
-  var badge = pub.length + take.length;
+  var cj = $('#cntJoin'); if (cj) cj.textContent = state.joins.length;
+  var badge = pub.length + take.length + state.joins.length;
   $('#meBadge').hidden = badge === 0;
   $('#meBadge').textContent = badge;
   var nm = kvGet('xz_name', '');
@@ -1814,19 +2037,37 @@ function renderMeSeg(){
   var rows;
   if (state.meSeg === 'pub') rows = state.mine.filter(function(r){ return r.role === 'owner'; });
   else if (state.meSeg === 'take') rows = state.mine.filter(function(r){ return r.role === 'acceptor'; });
+  else if (state.meSeg === 'join') rows = state.joins.slice();
   else rows = state.favs.map(function(id){ return findPost(id) || mineById[id]; }).filter(Boolean);
   var box = $('#meBody');
   if (!rows.length) {
-    var tip = state.meSeg === 'pub' ? '你还没有发布过信息' : (state.meSeg === 'take' ? '你还没有接过单' : '还没有收藏任何信息');
-    box.innerHTML = '<div class="empty" style="margin-top:12px"><b>' + tip + '</b>' +
-      (state.meSeg === 'fav' ? '在需求详情页点「收藏」即可，只存在这台设备上' : '在首页点右下角「＋」发布') + '</div>';
+    var tips = {
+      pub: ['你还没有发布过信息', '在首页点「＋」发布'],
+      take: ['你还没有接过单', '在首页找一条合适的，点「我来接」'],
+      join: ['你还没有参加过接龙', '在「预订接龙」分类里找团购，点「我要接龙」即可'],
+      fav:  ['还没有收藏任何信息', '在需求详情页点「收藏」即可，只存在这台设备上']
+    };
+    var tp = tips[state.meSeg] || tips.pub;
+    box.innerHTML = '<div class="empty" style="margin-top:12px"><b>' + tp[0] + '</b>' + tp[1] + '</div>';
     return;
   }
   box.innerHTML = rows.map(function(p){
     if (!p) return '';
     var extra = '';
+    if (state.meSeg === 'join') extra = '<span class="tagx mine">🙋 我已接龙</span>';
     if (state.meSeg === 'take' && p.contact) extra = '<span class="tagx mine">📞 ' + esc(p.contact) + '</span>';
-    var t = relTime(p.created_at);
+    var t = relTime(state.meSeg === 'join' ? p.post_created_at : p.created_at);
+    if (state.meSeg === 'join' && p.max_qty) {
+      return '<article class="post" style="margin-top:10px"><div class="hd">' +
+        '<h3 class="title"><span class="dot" style="background:' + attr(svcColor(p.category)) + '"></span>' +
+        '<a href="#/post/' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h3>' +
+        '<span class="status ' + statusCls(p.status) + '">' + esc(p.status) + '</span></div>' +
+        '<div class="meta">' + (t?'<span>'+esc(t)+'</span>':'') + '<span>⌖ ' + esc(p.village||'') + '</span>' + extra + '</div>' +
+        grpBlock(p) +
+        '<div class="actions" style="margin-top:12px">' +
+          '<button type="button" class="primary outline" data-act="leave" data-id="' + p.id + '">退出接龙</button>' +
+        '</div></article>';
+    }
     return '<article class="post" style="margin-top:10px"><div class="hd">' +
       '<h3 class="title"><span class="dot" style="background:' + attr(svcColor(p.category)) + '"></span>' +
       '<a href="#/post/' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h3>' +
@@ -1903,6 +2144,62 @@ function doAccept(id, btn){
   }).catch(function(e){
     toast(e.msg || '接单失败，请检查网络');
     if (btn) { btn.disabled = false; btn.textContent = '我要接单'; }
+  });
+}
+function doJoinGroup(id, btn){
+  var label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '接龙中…'; }
+  rpc('rpc_join_group', { p_post_id: id, p_token: TOKEN }).then(function(r){
+    if (r && r.ok) {
+      toast(r.full ? '接龙成功，刚好满员' : '接龙成功，已加入');
+      // 乐观更新：先把按钮翻转成「退出接龙」，别让用户等两个网络往返
+      var snap = findPost(id);
+      if (snap) {
+        joinById[id] = { id: id };
+        snap.joined = r.joined;
+        showDetail(snap);
+      }
+      return Promise.all([loadList({}), loadMine()]).then(function(){
+        var p2 = findPost(id); if (p2) showDetail(p2);
+      });
+    }
+    var M = {
+      ALREADY_JOINED: '你已经接过这次龙了',
+      OWN_POST: '这是你自己发的接龙',
+      FULL: '人数已满，这次接龙结束了',
+      CLOSED: '这条已经结束了，不能再接龙',
+      EXPIRED: '已经过了截止时间',
+      NOT_GROUP: '这条不支持接龙',
+      NOT_FOUND: '这条信息已不存在',
+      BAD_TOKEN: '页面状态异常，请刷新后重试'
+    };
+    toast(M[r && r.reason] || '接龙失败，请稍后再试');
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }).catch(function(e){
+    toast(e.msg || '接龙失败，请检查网络');
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  });
+}
+function doLeaveGroup(id, btn){
+  askConfirm('确定退出这次接龙吗？退出后名额会让给别人。', '退出接龙').then(function(yes){
+    if (!yes) return;
+    if (btn) { btn.disabled = true; btn.textContent = '处理中…'; }
+    rpc('rpc_leave_group', { p_post_id: id, p_token: TOKEN }).then(function(r){
+      if (r && r.ok) {
+        toast('已退出接龙');
+        var snap = findPost(id);
+        if (snap) {
+          delete joinById[id];
+          snap.joined = r.joined;
+          showDetail(snap);
+        }
+        return Promise.all([loadList({}), loadMine()]).then(function(){
+          var p2 = findPost(id); if (p2) showDetail(p2);
+        });
+      }
+      toast(r && r.reason === 'NOT_JOINED' ? '你还没参加过这次接龙' : '退出失败，请稍后再试');
+      if (btn) { btn.disabled = false; btn.textContent = '退出接龙'; }
+    }).catch(function(e){ toast(e.msg || '退出失败，请检查网络'); if (btn) { btn.disabled = false; btn.textContent = '退出接龙'; } });
   });
 }
 function doStatus(id, to, btn){
@@ -2029,6 +2326,8 @@ document.addEventListener('click', function(e){
     var a = el.getAttribute('data-act');
     var id2 = state.detailId;
     if (a === 'accept') doAccept(id2, el);
+    if (a === 'join') doJoinGroup(id2, el);
+    if (a === 'leave') doLeaveGroup(el.getAttribute('data-id') || id2, el);
     if (a === 'status') doStatus(id2, el.getAttribute('data-to'), el);
     if (a === 'del') doDelete(id2);
     if (a === 'fav') { toggleFav(id2); var p = findPost(id2); if (p) showDetail(p); }
@@ -2117,7 +2416,7 @@ $('#miClear').addEventListener('click', function(){
     // 关键修复：不再重置 xz_token。
     // 重置令牌会让服务端已发布帖子（owner_token 是旧值）永久失管 —— 变成谁也管不了的孤儿帖。
     state.favs = []; kvSet('xz_favs', []); kvSet('xz_name','');
-    state.mine = []; rebuildMine();
+    state.mine = []; rebuildMine(); state.joins = []; joinById = {};
     updateMe(); renderList();
     toast('已清空本机记录（已发布的信息仍在网上）');
   });
