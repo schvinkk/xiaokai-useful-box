@@ -1,0 +1,16 @@
+{
+  "name": "乡镇便民服务",
+  "short_name": "乡镇便民",
+  "description": "乡镇邻里信息发布与撮合：快递代取、跑腿、拼车、农产品直卖、零工招聘、村务公告。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f5f7",
+  "theme_color": "#1aad66",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
