@@ -1063,22 +1063,21 @@ function showDetail(p){
   }
 
   var contactHtml = '';
-  var revealedContact = (p.status === '已接单' || p.status === '进行中') && mine && mine.contact;
+  // 联系方式默认不随详情一起下发（避免被批量收割），
+  // 只在发布方本人、或已接单的接单方点「查看联系方式」时才通过 RPC 取。
+  var isParticipant = isOwner || isTaker;
+  var acceptedish = (p.status === '已接单' || p.status === '进行中');
   if (p.status === '已完成') {
     contactHtml = '<div class="locked">✅ 这条需求已完成，联系方式不再展示。如有需要可重新发布。</div>';
-  } else if (revealedContact) {
-    var c = String(mine.contact);
-    var tel = c.replace(/[^0-9+\-]/g, '');
-    contactHtml = '<div class="contact-box"><div style="min-width:0"><div style="font-size:var(--fs-sm);color:var(--sub)">' +
-      (isOwner ? '你留的联系方式：' : '对方留的联系方式：') + '</div>' +
-      '<div class="cnum">' + esc(c) + '</div></div>' +
-      (tel && tel.length >= 7 ? '<a href="tel:' + attr(tel) + '">拨打</a>' : '') +
-      '</div>';
-  } else if ((p.status === '已接单' || p.status === '进行中') && (isOwner || isTaker)) {
-    // 已接单但发布方没留电话 —— 不能再显示"锁"把接单方堵死
-    contactHtml = '<div class="locked">发布方没有留电话。请用上面的「和发布人对话」直接联系。</div>';
+  } else if (isParticipant && acceptedish) {
+    contactHtml = '<div class="contact-box" id="contactBox">' +
+      '<div style="min-width:0;flex:1"><div style="font-size:var(--fs-sm);color:var(--sub)">' +
+        (isOwner ? '你留的联系方式' : '对方留的联系方式') + '</div>' +
+        '<div class="cnum" id="contactVal">•••••••</div></div>' +
+      '<button type="button" class="primary outline" data-act="reveal" style="margin-top:0;width:auto;padding:0 16px;height:38px;font-size:var(--fs-md)">查看</button>' +
+    '</div>';
   } else if (p.status === '待接单') {
-    contactHtml = '<div class="locked">🔒 接单成功后才显示联系方式，公开列表里不会泄露手机号。</div>';
+    contactHtml = '<div class="locked">🔒 接单成功后才能查看联系方式，公开列表里不会泄露手机号。</div>';
   } else {
     contactHtml = '<div class="locked">🔒 这条已被接单，联系方式只发给接单的那位乡亲。</div>';
   }
@@ -1478,19 +1477,57 @@ function toggleFav(id){
 }
 
 /* ================= 动作 ================= */
+/* 按需揭示联系方式：不进列表接口，只有参与方点按钮时才取一次 */
+function revealContact(id, btn){
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  rpc('rpc_get_contact', { p_post_id: id, p_token: TOKEN }).then(function(r){
+    if (r && r.ok) {
+      var box = document.getElementById('contactBox');
+      var val = document.getElementById('contactVal');
+      if (box && val) {
+        var c = String(r.contact || '');
+        if (!c) {
+          val.textContent = '对方没留电话，请用上面的对话联系';
+          if (btn) btn.remove();
+        } else {
+          val.textContent = c;
+          var tel = c.replace(/[^0-9+]/g, '');
+          if (tel && tel.length >= 7 && btn) {
+            var a = document.createElement('a');
+            a.href = 'tel:' + tel;
+            a.textContent = '拨打';
+            a.style.cssText = 'background:var(--green);color:#fff;text-decoration:none;border-radius:20px;padding:8px 14px;font-size:var(--fs-md);font-weight:600';
+            btn.replaceWith(a);
+          } else if (btn) btn.remove();
+        }
+      }
+    } else {
+      toast(r && r.reason === 'NOT_ACCEPTED' ? '还没人接单' : '看不到联系方式');
+      if (btn) { btn.disabled = false; btn.textContent = '查看'; }
+    }
+  }).catch(function(e){
+    toast(e.msg || '取联系方式失败');
+    if (btn) { btn.disabled = false; btn.textContent = '查看'; }
+  });
+}
 function doAccept(id, btn){
   if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
   rpc('rpc_accept_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
     if (!r) throw { kind:'unknown', msg:'接单失败' };
     if (r.ok) {
-      toast('接单成功，已拿到对方联系方式');
+      toast('接单成功，可在对话里联系对方');
       return Promise.all([loadList({}), loadMine()]).then(function(){
         var p = findPost(id);
         if (p) showDetail(p);
+        // 接单后直接进对话，减少一步操作
+        if (r.thread_id) {
+          setTimeout(function(){ go('#/chat/' + id); }, 400);
+        }
       });
     }
     if (r.reason === 'ALREADY_TAKEN') { toast('这条已经被别人接单了'); }
     else if (r.reason === 'OWN_POST') { toast('这是你自己发布的，不用接单'); }
+    else if (r.reason === 'DEMO') { toast('这是示例数据，不能接单'); }
     else if (r.reason === 'NOT_FOUND') { toast('这条需求已不存在'); }
     else { toast('接单失败，请刷新后重试'); }
     if (btn) { btn.disabled = false; btn.textContent = '我要接单'; }
@@ -1617,6 +1654,7 @@ document.addEventListener('click', function(e){
     if (a === 'fav') { toggleFav(id2); var p = findPost(id2); if (p) showDetail(p); }
     if (a === 'copy') copyLink(id2);
     if (a === 'thread') { openChat(id2); }
+    if (a === 'reveal') { revealContact(id2, el); }
     if (a === 'rule') { openDlg($('#dlgRule')); }
     if (a === 'edit') {
       // 关键修复：必须从 mineById（rpc_my_posts，含 contact）取，
