@@ -19,8 +19,8 @@
 <style>
   :root{
     --green:#234b38; --green-dark:#1a3a2b; --green-soft:#e9f0e7; --green-ring:#c9dccb;
-    --bg:#f7f6ef; --card:#fffefa; --text:#26332b; --sub:#707a70; --line:#e6e6dc; --hover:#f1f1e6;
-    --accent:#d96d35; --ochre:#f3e4c9;
+    --bg:#f7f6ef; --card:#fffefa; --text:#26332b; --sub:#5b665d; --line:#e6e6dc; --hover:#f1f1e6;
+    --accent:#a94e1b; --ochre:#f3e4c9;
     --warn-bg:#fdf3d8; --warn-bd:#e8cf8a; --warn-tx:#7a5b12;
     --err-bg:#fbeae6; --err-bd:#eeb6a7; --err-tx:#a83a1c;
     --blue-soft:#e8eef6; --blue-tx:#31588c;
@@ -110,8 +110,8 @@
   .search.hasq .clr{display:block}
   .ticker{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:var(--fs-md);cursor:pointer;text-align:left;width:100%;color:inherit}
   .ticker:hover{border-color:var(--green-ring)}
-  .ticker .tag{background:#fff1ec;color:#e64a2e;font-size:var(--fs-xs);font-weight:700;border-radius:5px;padding:3px 6px;white-space:nowrap;flex:0 0 auto}
-  @media (prefers-color-scheme:dark){ .ticker .tag{background:#3a1f1a} }
+  .ticker .tag{background:#fff1ec;color:#b8371c;font-size:var(--fs-xs);font-weight:700;border-radius:5px;padding:3px 6px;white-space:nowrap;flex:0 0 auto}
+  @media (prefers-color-scheme:dark){ .ticker .tag{background:#3a1f1a;color:#f8a48e} }
   .ticker .msg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
   .ticker .go{color:var(--sub);flex:0 0 auto}
   .tool-entry{margin-top:10px;width:100%;background:linear-gradient(100deg,var(--green-soft),var(--blue-soft));border:1px solid var(--green-ring);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
@@ -160,6 +160,7 @@
   .post .title .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:7px}
   .post .status{font-size:var(--fs-xs);padding:2px 8px;border-radius:10px;white-space:nowrap;flex:0 0 auto;font-weight:600}
   .st-open{background:var(--ochre);color:#8a4514}
+  @media (prefers-color-scheme:dark){ .st-open{color:#f0c98a} }
   .st-doing{background:var(--blue-soft);color:var(--blue-tx)}
   .st-done{background:var(--line);color:var(--sub)}
 
@@ -197,19 +198,19 @@
   .ann{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
   .ann .row{display:flex;gap:8px;align-items:flex-start}
   .ann .lv{font-size:var(--fs-xs);border-radius:5px;padding:2px 7px;white-space:nowrap;margin-top:2px;font-weight:600;flex:0 0 auto}
-  .lv-top{background:#ffe9e3;color:#e64a2e}.lv-norm{background:var(--green-soft);color:var(--green-dark)}.lv-info{background:var(--blue-soft);color:var(--blue-tx)}
-  @media (prefers-color-scheme:dark){ .lv-top{background:#3a1f1a} }
+  .lv-top{background:#ffe9e3;color:#b8371c}.lv-norm{background:var(--green-soft);color:var(--green-dark)}.lv-info{background:var(--blue-soft);color:var(--blue-tx)}
+  @media (prefers-color-scheme:dark){ .lv-top{background:#3a1f1a;color:#f8a48e} }
   .ann h3{margin:0;font-size:var(--fs-base);font-weight:600;line-height:1.45}
   .ann p{margin:7px 0 0;font-size:var(--fs-md);color:var(--sub);line-height:1.6}
   .ann .time{font-size:var(--fs-sm);color:var(--sub);margin-top:9px}
   .page-h{margin:14px 0 2px;font-size:var(--fs-xl);font-weight:700}
 
   /* ---------- 我的 ---------- */
-  .me-card{background:linear-gradient(150deg,var(--green),#356548);color:#fff;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;margin-top:12px}
-  .avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);font-weight:600;background:rgba(255,255,255,.24);border:2px solid rgba(255,255,255,.55);flex:0 0 auto}
+  .me-card{background:linear-gradient(150deg,var(--green),#2f5c42);color:#fff;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;margin-top:12px}
+  .avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);font-weight:600;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);flex:0 0 auto}
   .me-card .n{font-size:var(--fs-lg);font-weight:700;display:flex;align-items:center;gap:8px}
   .me-card .v{font-size:var(--fs-sm);opacity:.92;margin-top:3px}
-  .me-card .edit{margin-left:auto;flex:0 0 auto;white-space:nowrap;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 12px;font-size:var(--fs-sm);cursor:pointer}
+  .me-card .edit{margin-left:auto;flex:0 0 auto;white-space:nowrap;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 12px;font-size:var(--fs-sm);cursor:pointer}
   .stats{display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:10px;padding:14px 0}
   .stats button{flex:1;text-align:center;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit}
   .stats b{display:block;font-size:1.35rem;line-height:1.2}
@@ -318,7 +319,7 @@
   .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-sm);color:var(--sub);cursor:pointer;background:transparent;border:0;width:auto;text-decoration:none}
   .tab svg{width:23px;height:23px}
   .tab.on{color:var(--green)}
-  .tab .bdg{position:absolute;top:6px;margin-left:16px;background:#e64a2e;color:#fff;border-radius:9px;font-size:10px;min-width:16px;line-height:16px;padding:0 4px}
+  .tab .bdg{position:absolute;top:6px;margin-left:16px;background:#b8371c;color:#fff;border-radius:9px;font-size:10px;min-width:16px;line-height:16px;padding:0 4px}
   .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;border:0;box-shadow:0 8px 22px rgba(35,75,56,.34);cursor:pointer;z-index:36;font-size:2rem;line-height:1;font-weight:300}
   .fab:hover{background:var(--green-dark)}
 
