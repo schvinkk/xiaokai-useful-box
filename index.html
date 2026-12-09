@@ -104,6 +104,16 @@
   @media (prefers-color-scheme:dark){ .ticker .tag{background:#3a1f1a} }
   .ticker .msg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
   .ticker .go{color:var(--sub);flex:0 0 auto}
+  .tool-entry{margin-top:10px;width:100%;background:linear-gradient(100deg,var(--green-soft),var(--blue-soft));border:1px solid var(--green-ring);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .tool-entry:hover{border-color:var(--green)}
+  .tool-entry .tool-ic{font-size:1.4rem;flex:0 0 auto}
+  .tool-entry b{font-size:var(--fs-base)}
+  .chk-out{background:var(--hover);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;font-size:var(--fs-md);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .chk-out b{color:var(--err-tx)}
+  .chk-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+  .chk-bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+  .chk-bar.warn i{background:#e67e00}
+  .chk-bar.bad i{background:#d32f2f}
 
   .home-wrap{display:block;margin-top:12px}
   .rail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
@@ -232,6 +242,13 @@
   .pub-grid .svc .ico{width:38px;height:38px;border-radius:11px}
   .pub-grid .svc svg{width:20px;height:20px}
   .pub-grid .svc .name{font-size:var(--fs-sm)}
+  .idgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+  .idopt{border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;background:var(--hover);color:inherit;font:inherit}
+  .idopt.on{border-color:var(--green);background:var(--green-soft);color:var(--green-dark);font-weight:600}
+  .idopt .d{display:block;font-size:var(--fs-xs);font-weight:400;color:var(--sub);margin-top:2px}
+  .region-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .region-row .inp{margin-top:0}
+  .region-tag{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-sm);color:var(--green-dark);background:var(--green-soft);border-radius:6px;padding:2px 8px}
   .publisher{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
   .publisher .avatar{width:40px;height:40px;font-size:var(--fs-base);background:var(--green-soft);color:var(--green-dark);border:0}
   .detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
@@ -363,10 +380,16 @@
         </div>
       </div>
 
-      <button type="button" class="ticker" id="ticker" aria-label="查看村务公告">
+            <button type="button" class="ticker" id="ticker" aria-label="查看村务公告">
         <span class="tag">村务公告</span>
         <span class="msg" id="tickerMsg">正在加载公告…</span>
         <span class="go" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" class="tool-entry" id="btnCheckText">
+        <span class="tool-ic">📝</span>
+        <span style="flex:1;min-width:0"><b>文本自查 · 段落重复检测</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">写论文/材料前，先查查有没有重复段落</span></span>
+        <span style="color:var(--sub)">›</span>
       </button>
 
       <div class="home-wrap">
@@ -422,6 +445,7 @@
 
       <h2 class="page-h" style="font-size:var(--fs-base)">其他</h2>
       <button type="button" class="mi" id="miRule"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg></span>平台说明与免责声明<span class="arr">›</span></button>
+      <button type="button" class="mi" id="miCode"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7h5v5M20 7l-9 9-5 1 1-5 9-9"/><circle cx="7" cy="17" r="2"/></svg></span>凭管理码找回 / 删除我发布的信息<span class="arr">›</span></button>
       <button type="button" class="mi" id="miVillage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>联系村委会 / 便民服务中心<span class="arr">›</span></button>
       <button type="button" class="mi" id="miClear"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>清空本机收藏与身份记录<span class="arr">›</span></button>
     </section>
@@ -485,8 +509,21 @@
       <div class="lbl"><label for="fDesc">详细说明</label><span id="cDesc"></span></div>
       <textarea class="inp" id="fDesc" maxlength="2000" placeholder="说清楚要做什么、时间、地点、几件包裹等"></textarea>
 
+      <div class="lbl">你的身份</div>
+      <div class="idgrid" id="idGrid"></div>
+
+      <div class="lbl">服务地区（可选任意省市区县，不局限本地）</div>
+      <div class="region-row">
+        <select class="inp" id="fProv" aria-label="省份"><option value="">省份</option></select>
+        <select class="inp" id="fCity" aria-label="城市"><option value="">城市</option></select>
+      </div>
+      <div class="region-row" style="margin-top:8px">
+        <input class="inp" id="fDistrict" maxlength="40" placeholder="区 / 县（可手填）">
+        <input class="inp" id="fTown" maxlength="40" placeholder="乡镇 / 街道">
+      </div>
+
       <div class="two">
-        <div><div class="lbl"><label for="fVill">所在村组</label></div><input class="inp" id="fVill" maxlength="100" list="villageList" placeholder="如：李家村3组"></div>
+        <div><div class="lbl"><label for="fVill">详细地点</label></div><input class="inp" id="fVill" maxlength="100" list="villageList" placeholder="如：李家村3组 / 阳光小区"></div>
         <div><div class="lbl"><label for="fTime">期望时间</label></div><input class="inp" id="fTime" maxlength="100" placeholder="如：今天18:00前"></div>
       </div>
       <datalist id="villageList"></datalist>
@@ -556,6 +593,43 @@
   </div>
 </dialog>
 
+<!-- ================= 文本自查 ================= -->
+<dialog class="dlg" id="dlgCheck" aria-labelledby="chkH">
+  <div class="sheet">
+    <div class="sh-hd"><h3 id="chkH">文本自查 · 段落重复检测</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="hint" style="margin:0 0 10px">把你的论文/材料段落粘进来，本地自动检测：① 段落自我重复 ② 句子重复 ③ 与平台已有内容的相似片段。所有检测都在你手机/电脑上完成，文字不会上传。</p>
+      <textarea class="inp" id="chkInput" placeholder="在这里粘贴要检查的文字…" style="min-height:180px"></textarea>
+      <div class="lbl"><span id="chkCount"></span></div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" class="primary" id="chkRun" style="margin-top:0">开始自查</button>
+        <button type="button" class="primary outline" id="chkClear" style="margin-top:0">清空</button>
+      </div>
+      <div id="chkResult"></div>
+      <p class="hint">说明：这是本地文本相似度自查，只做辅助提醒，不等于学校的正式查重结果，也不替代学术规范。</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 管理码（换设备/清数据后找回删除） ================= -->
+<dialog class="dlg" id="dlgManage" aria-labelledby="mgH">
+  <div class="sheet" style="max-width:460px">
+    <div class="sh-hd"><h3 id="mgH">凭证已生成</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="hint" style="margin:0 0 10px">请抄下这个管理码和编号。以后换了手机、清了数据，凭它们仍能找回并删除这条信息。</p>
+      <div style="background:var(--green-soft);border:1px solid var(--green-ring);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-size:var(--fs-sm);color:var(--sub)">编号</div>
+        <div id="mgId" style="font-size:1.15rem;font-weight:700"></div>
+        <div style="font-size:var(--fs-sm);color:var(--sub);margin-top:10px">管理码</div>
+        <div id="mgCode" style="font-size:1.5rem;font-weight:800;letter-spacing:2px"></div>
+        <button type="button" class="primary outline" id="mgCopy" style="height:38px;margin-top:10px">复制</button>
+      </div>
+      <p class="hint">⚠️ 管理码只显示这一次，请务必保存好。丢失后无法找回删除权限。</p>
+    </div>
+    <div class="sh-ft"><button type="button" class="primary" data-close>我已保存</button></div>
+  </div>
+</dialog>
+
 <!-- ================= 输入弹层（替代 window.prompt） ================= -->
 <dialog class="dlg" id="dlgPrompt" aria-labelledby="prH">
   <div class="sheet" style="max-width:420px">
@@ -579,7 +653,7 @@
 var SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
-var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at';
+var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity';
 var ANN_COLS = 'id,level,title,body,source,is_demo,created_at';
 var PAGE = 20;
 var POLL_MS = 30000;
@@ -611,29 +685,88 @@ var ICONS = {
   job:     S('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'),
   repair:  S('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.5 1.5 0 0 0 2.1 2.1l6-6a4 4 0 0 0 5-5.4l-2.6 2.6-2-.5-.5-2z"/>'),
   health:  S('<path d="M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/>'),
-  machine: S('<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17.5" r="2.5"/><path d="M7 16l3-8h5l2 7"/><path d="M10 8V5h4"/>')
+  machine: S('<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17.5" r="2.5"/><path d="M7 16l3-8h5l2 7"/><path d="M10 8V5h4"/>'),
+  farmhelp: S('<path d="M12 21V9"/><path d="M12 12c-3 0-5-2-5-5 3 0 5 2 5 5z"/><path d="M12 15c3 0 5-2 5-5-3 0-5 2-5 5z"/><path d="M4 21h16"/>'),
+  subsidy:  S('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5M9.5 13.5h5"/>'),
+  coupon:   S('<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z"/><path d="M12 7v10" stroke-dasharray="2 2"/>'),
+  govservice:S('<path d="M4 10h16v9H4z"/><path d="M3 10l9-6 9 6"/><path d="M8 19v-5M12 19v-5M16 19v-5"/>'),
+  study:    S('<path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/><path d="M6.5 9h2M6.5 12h2M15.5 9h2M15.5 12h2"/>'),
+  aiwrite:  S('<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M17 15l.9 2.1L20 18l-2.1.9L17 21l-.9-2.1L14 18l2.1-.9z"/>')
 };
 var SERVICES = [
-  {id:'express',  name:'快递代取',   color:'#ff8a3d', bg:'#fff1e6'},
-  {id:'errand',   name:'乡镇跑腿',   color:'#3a8dff', bg:'#e8f1ff'},
-  {id:'produce',  name:'农产品直卖', color:'#d98a1f', bg:'#fdf1dc'},
-  {id:'carpool',  name:'便民拼车',   color:'#2f6fd6', bg:'#e8f0ff'},
-  {id:'buy',      name:'代买代购',   color:'#f2a900', bg:'#fff6dc'},
-  {id:'job',      name:'零工招聘',   color:'#5c6bc0', bg:'#eaecfa'},
-  {id:'second',   name:'二手闲置',   color:'#16a3a3', bg:'#e3f7f7'},
-  {id:'repair',   name:'家政维修',   color:'#0097a7', bg:'#e0f5f7'},
-  {id:'lost',     name:'失物招领',   color:'#e2557b', bg:'#fdeaf0'},
-  {id:'agri',     name:'农技互助',   color:'#4caf50', bg:'#e8f6e8'},
-  {id:'neighbor', name:'邻里互助',   color:'#ff7043', bg:'#ffece5'},
-  {id:'health',   name:'就医陪诊',   color:'#e53935', bg:'#fdeaea'},
-  {id:'machine',  name:'农机租赁',   color:'#6d8b2c', bg:'#eef4dc'},
-  {id:'print',    name:'打印复印',   color:'#8a63e8', bg:'#f0ecff'}
+  {id:'express',  name:'快递代取',   color:'#ff8a3d', bg:'#fff1e6', grp:'life'},
+  {id:'errand',   name:'跑腿代办',   color:'#3a8dff', bg:'#e8f1ff', grp:'life'},
+  {id:'produce',  name:'农产品直卖', color:'#d98a1f', bg:'#fdf1dc', grp:'farm'},
+  {id:'carpool',  name:'便民拼车',   color:'#2f6fd6', bg:'#e8f0ff', grp:'life'},
+  {id:'buy',      name:'代买代购',   color:'#f2a900', bg:'#fff6dc', grp:'life'},
+  {id:'job',      name:'零工招聘',   color:'#5c6bc0', bg:'#eaecfa', grp:'work'},
+  {id:'second',   name:'二手闲置',   color:'#16a3a3', bg:'#e3f7f7', grp:'life'},
+  {id:'repair',   name:'家政维修',   color:'#0097a7', bg:'#e0f5f7', grp:'life'},
+  {id:'lost',     name:'失物招领',   color:'#e2557b', bg:'#fdeaf0', grp:'life'},
+  {id:'agri',     name:'农技互助',   color:'#4caf50', bg:'#e8f6e8', grp:'farm'},
+  {id:'neighbor', name:'邻里互助',   color:'#ff7043', bg:'#ffece5', grp:'life'},
+  {id:'health',   name:'就医陪诊',   color:'#e53935', bg:'#fdeaea', grp:'life'},
+  {id:'machine',  name:'农机租赁',   color:'#6d8b2c', bg:'#eef4dc', grp:'farm'},
+  {id:'print',    name:'打印复印',   color:'#8a63e8', bg:'#f0ecff', grp:'life'},
+  /* ===== 助农 ===== */
+  {id:'farmhelp', name:'助农帮销',   color:'#2e7d32', bg:'#e8f5e9', grp:'farm'},
+  {id:'subsidy',  name:'惠农补贴',   color:'#00695c', bg:'#e0f2f1', grp:'farm'},
+  /* ===== 便民 ===== */
+  {id:'coupon',   name:'优惠券领取', color:'#d81b60', bg:'#fce4ec', grp:'life'},
+  {id:'govservice',name:'政务代办',  color:'#1565c0', bg:'#e3f2fd', grp:'life'},
+  {id:'study',    name:'助学辅导',   color:'#6a1b9a', bg:'#f3e5f5', grp:'study'},
+  {id:'aiwrite',  name:'AI查重润色', color:'#4527a0', bg:'#ede7f6', grp:'study'}
 ];
 var svcMap = {};
 (function(){ for (var i=0;i<SERVICES.length;i++) svcMap[SERVICES[i].id]=SERVICES[i]; })();
 function svcName(id){ return svcMap[id] ? svcMap[id].name : id; }
 function svcColor(id){ return svcMap[id] ? svcMap[id].color : '#8a8f99'; }
-var CAT_ORDER = ['express','errand','carpool','produce','job','buy','second','repair','lost','agri','neighbor','health','machine','print'];
+var CAT_ORDER = ['express','errand','carpool','produce','job','buy','second','repair','lost','agri','neighbor','health','machine','print','farmhelp','subsidy','coupon','govservice','study','aiwrite'];
+
+/* ================= 地区（省 / 市 / 区县 / 乡镇） ================= */
+/* 内置常用省市；用户也可以手动输入任意地区，不局限在一个乡镇。 */
+var PROVINCES = [
+  '北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽',
+  '福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南',
+  '西藏','陕西','甘肃','青海','宁夏','新疆','台湾','香港','澳门'
+];
+/* 省 -> 市（只列常用的，未列出的可手填） */
+var CITIES = {
+  '河北':['石家庄','唐山','保定','邯郸','邢台','沧州','承德','张家口','衡水','廊坊','秦皇岛'],
+  '山西':['太原','大同','阳泉','长治','晋城','朔州','晋中','运城','忻州','临汾','吕梁'],
+  '江苏':['南京','无锡','徐州','常州','苏州','南通','连云港','淮安','盐城','扬州','镇江','泰州','宿迁'],
+  '浙江':['杭州','宁波','温州','嘉兴','湖州','绍兴','金华','衢州','舟山','台州','丽水'],
+  '安徽':['合肥','芜湖','蚌埠','淮南','马鞍山','淮北','铜陵','安庆','黄山','滁州','阜阳','宿州','六安','亳州','池州','宣城'],
+  '福建':['福州','厦门','莆田','三明','泉州','漳州','南平','龙岩','宁德'],
+  '江西':['南昌','景德镇','萍乡','九江','新余','鹰潭','赣州','吉安','宜春','抚州','上饶'],
+  '山东':['济南','青岛','淄博','枣庄','东营','烟台','潍坊','济宁','泰安','威海','日照','临沂','德州','聊城','滨州','菏泽'],
+  '河南':['郑州','开封','洛阳','平顶山','安阳','鹤壁','新乡','焦作','濮阳','许昌','漯河','三门峡','南阳','商丘','信阳','周口','驻马店'],
+  '湖北':['武汉','黄石','十堰','宜昌','襄阳','鄂州','荆门','孝感','荆州','黄冈','咸宁','随州','恩施'],
+  '湖南':['长沙','株洲','湘潭','衡阳','邵阳','岳阳','常德','张家界','益阳','郴州','永州','怀化','娄底','湘西'],
+  '广东':['广州','韶关','深圳','珠海','汕头','佛山','江门','湛江','茂名','肇庆','惠州','梅州','汕尾','河源','阳江','清远','东莞','中山','潮州','揭阳','云浮'],
+  '广西':['南宁','柳州','桂林','梧州','北海','防城港','钦州','贵港','玉林','百色','贺州','河池','来宾','崇左'],
+  '四川':['成都','自贡','攀枝花','泸州','德阳','绵阳','广元','遂宁','内江','乐山','南充','眉山','宜宾','广安','达州','雅安','巴中','资阳','阿坝','甘孜','凉山'],
+  '贵州':['贵阳','六盘水','遵义','安顺','毕节','铜仁','黔西南','黔东南','黔南'],
+  '云南':['昆明','曲靖','玉溪','保山','昭通','丽江','普洱','临沧','楚雄','红河','文山','西双版纳','大理','德宏','怒江','迪庆'],
+  '陕西':['西安','铜川','宝鸡','咸阳','渭南','延安','汉中','榆林','安康','商洛'],
+  '甘肃':['兰州','嘉峪关','金昌','白银','天水','武威','张掖','平凉','酒泉','庆阳','定西','陇南','临夏','甘南'],
+  '辽宁':['沈阳','大连','鞍山','抚顺','本溪','丹东','锦州','营口','阜新','辽阳','盘锦','铁岭','朝阳','葫芦岛'],
+  '吉林':['长春','吉林','四平','辽源','通化','白山','松原','白城','延边'],
+  '黑龙江':['哈尔滨','齐齐哈尔','鸡西','鹤岗','双鸭山','大庆','伊春','佳木斯','七台河','牡丹江','黑河','绥化','大兴安岭'],
+  '内蒙古':['呼和浩特','包头','乌海','赤峰','通辽','鄂尔多斯','呼伦贝尔','巴彦淖尔','乌兰察布','兴安','锡林郭勒','阿拉善'],
+  '新疆':['乌鲁木齐','克拉玛依','吐鲁番','哈密','昌吉','博尔塔拉','巴音郭楞','阿克苏','克孜勒苏','喀什','和田','伊犁','塔城','阿勒泰'],
+  '西藏':['拉萨','日喀则','昌都','林芝','山南','那曲','阿里'],
+  '宁夏':['银川','石嘴山','吴忠','固原','中卫'],
+  '青海':['西宁','海东','海北','黄南','海南州','果洛','玉树','海西'],
+  '海南':['海口','三亚','三沙','儋州'],
+  '广东 ':['广州','深圳']
+};
+/* 城乡身份 */
+var IDENTITIES = [
+  {id:'rural', name:'农村 / 乡镇',  desc:'村里、乡镇上的邻里互助'},
+  {id:'urban', name:'城镇 / 社区',  desc:'县城、市区、社区里的服务'},
+  {id:'both',  name:'城乡都行',     desc:'两边都能接、都能提供'}
+];
 
 var FALLBACK_ANN = [
   {id:-1, level:'top',  title:'【示例】便民服务车下乡安排', body:'每月 12 日、22 日前往李家村、王家庄办理社保、身份证等业务，请携带身份证原件。', source:'示例镇人民政府', is_demo:true, created_at:null},
@@ -682,6 +815,7 @@ var state = {
   detailId: null,
   editId: null,
   pubCat: 'express',
+  identity: 'both',
   threads: [],
   chatThreadId: null,
   chatPostId: null
@@ -814,7 +948,7 @@ function renderGrid(){
   $('#catCnt').textContent = state.filter === 'all' ? '' : svcName(state.filter);
 }
 function renderChips(){
-  var ids = ['all','express','errand','carpool','produce','job'];
+  var ids = ['all','express','errand','produce','coupon','farmhelp','aiwrite','job'];
   if (state.filter !== 'all' && ids.indexOf(state.filter) < 0) ids.push(state.filter);
   $('#chips').innerHTML = ids.map(function(id){
     var name = id === 'all' ? '全部' : svcName(id);
@@ -825,6 +959,12 @@ function renderChips(){
 }
 
 /* ================= 渲染：列表 ================= */
+/* 地区文字：省市区县乡镇 + 详细地点 */
+function regionText(p){
+  var parts = [p.province, p.city, p.district, p.town].filter(Boolean);
+  var r = parts.join(' ');
+  return r ? (r + (p.village ? ' · ' + p.village : '')) : (p.village || '未填写地区');
+}
 function postCard(p){
   var mine = mineById[p.id];
   var badges = '';
@@ -838,7 +978,9 @@ function postCard(p){
       '<span class="status ' + statusCls(p.status) + '">' + esc(p.status) + '</span>' +
     '</div>' +
     '<div class="meta">' + (t ? '<span>' + esc(t) + '</span>' : '') +
-      '<span>⌖ ' + esc(p.village || '未填村组') + '</span>' + badges + '</div>' +
+      '<span>⌖ ' + esc(regionText(p)) + '</span>' +
+      (p.identity && p.identity !== 'both' ? '<span class="tagx">' + esc(p.identity === 'rural' ? '乡村' : '城镇') + '</span>' : '') +
+      badges + '</div>' +
     '<div class="body">' + esc(p.detail || '') + '</div>' +
     '<div class="ft"><span class="cat">' + esc(svcName(p.category)) + '</span>' +
       (p.reward ? '<span class="reward">' + esc(p.reward) + '</span>' : '') + '</div>' +
@@ -885,15 +1027,19 @@ function renderFootNote(){
 /* ================= 数据加载 ================= */
 function buildQuery(from, to){
   var p = '/rest/v1/posts?select=' + COLS + '&order=created_at.desc,id.desc';
-  if (state.filter !== 'all') p += '&category=eq.' + encodeURIComponent(state.filter);
+  var conds = [];
+  if (state.filter !== 'all') conds.push('category.eq.' + encodeURIComponent(state.filter));
+  // 不展示已过期且无人接单的信息（解决"清了本机数据、帖子没人删"的问题）
+  conds.push('or=(expires_at.is.null,expires_at.gte.' + encodeURIComponent(new Date().toISOString()) + ',status.in.(已接单,进行中,已完成))');
   if (state.q) {
     var safe = state.q.replace(/[()%*,'\\]/g, ' ').trim();
     if (safe) {
-      var fields = ['title','detail','village','author_name'];
+      var fields = ['title','detail','village','author_name','province','city','district','town'];
       var pat = encodeURIComponent('*' + safe + '*');
-      p += '&or=(' + fields.map(function(f){ return f + '.ilike.' + pat; }).join(',') + ')';
+      conds.push('or=(' + fields.map(function(f){ return f + '.ilike.' + pat; }).join(',') + ')');
     }
   }
+  if (conds.length) p += '&' + conds.join('&');
   return p;
 }
 function loadList(opts){
@@ -1098,7 +1244,8 @@ function showDetail(p){
       '<span class="status ' + statusCls(p.status) + '" style="margin-left:auto">' + esc(p.status) + '</span>' +
     '</div>' +
     '<h3 style="margin:14px 0 0;font-size:1.15rem;line-height:1.4">' + esc(p.title) + '</h3>' +
-    '<div class="detail-meta"><span>⌖ ' + esc(p.village || '未填村组') + '</span>' +
+    '<div class="detail-meta"><span>⌖ ' + esc(regionText(p)) + '</span>' +
+      (p.identity && p.identity !== 'both' ? '<span>' + esc(p.identity === 'rural' ? '乡村服务' : '城镇服务') + '</span>' : '') +
       (p.reward ? '<span>💰 ' + esc(p.reward) + '</span>' : '') +
       (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') + '</div>' +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
@@ -1160,6 +1307,35 @@ function renderPubGrid(){
       '<span class="name">' + esc(s.name) + '</span></button>';
   }).join('');
 }
+/* ---------- 城乡身份 ---------- */
+function renderIdentityGrid(){
+  var el = $('#idGrid');
+  if (!el) return;
+  el.innerHTML = IDENTITIES.map(function(it){
+    return '<button type="button" class="idopt ' + (state.identity===it.id?'on':'') + '" data-idt="' + attr(it.id) + '">' +
+      esc(it.name) + '<span class="d">' + esc(it.desc) + '</span></button>';
+  }).join('');
+}
+/* ---------- 省市联动 ---------- */
+function initRegionSelects(){
+  var p = $('#fProv'), c = $('#fCity');
+  if (!p || !c) return;
+  p.innerHTML = '<option value="">省份</option>' + PROVINCES.map(function(v){
+    return '<option value="' + attr(v) + '">' + esc(v) + '</option>';
+  }).join('');
+  p.value = kvGet('xz_prov', '');
+  fillCities(p.value);
+  c.value = kvGet('xz_city', '');
+}
+function fillCities(prov){
+  var c = $('#fCity');
+  if (!c) return;
+  var list = CITIES[prov] || [];
+  c.innerHTML = '<option value="">城市</option>' + list.map(function(v){
+    return '<option value="' + attr(v) + '">' + esc(v) + '</option>';
+  }).join('');
+  c.disabled = !list.length;
+}
 function counter(inputId, outId, max){
   var inp = $(inputId), out = $(outId);
   if (!inp || !out) return;
@@ -1177,6 +1353,7 @@ function openPublish(prefillCat, editPost){
   $('#pubSubmit').textContent = editPost ? '保存修改' : '发布';
   if (editPost) {
     state.pubCat = editPost.category;
+    state.identity = editPost.identity || 'both';
     $('#fTitle').value = editPost.title || '';
     $('#fDesc').value = editPost.detail || '';
     $('#fVill').value = editPost.village || '';
@@ -1184,13 +1361,25 @@ function openPublish(prefillCat, editPost){
     $('#fReward').value = editPost.reward || '';
     $('#fName').value = editPost.author_name || kvGet('xz_name','');
     $('#fContact').value = editPost.contact || '';
+    if ($('#fProv')) $('#fProv').value = editPost.province || '';
+    fillCities($('#fProv') ? $('#fProv').value : '');
+    if ($('#fCity')) $('#fCity').value = editPost.city || '';
+    if ($('#fDistrict')) $('#fDistrict').value = editPost.district || '';
+    if ($('#fTown')) $('#fTown').value = editPost.town || '';
   } else {
     var cat = prefillCat || state.pubCat;
     state.pubCat = svcMap[cat] ? cat : 'express';
+    state.identity = kvGet('xz_identity', 'both');
     if (!$('#fName').value) $('#fName').value = kvGet('xz_name','');
   }
   renderPubGrid();
-  ['fTitle','fDesc','fVill','fTime','fReward','fContact'].forEach(function(id){ $(id).classList.remove('bad'); });
+  renderIdentityGrid();
+  // 注意：$ 是 querySelector，必须带 # 前缀；之前写成 'fTitle' 会抛
+  // "Cannot read properties of null" 并让整个 openPublish 崩掉 —— 这就是"点发布没反应"的根因。
+  ['#fTitle','#fDesc','#fVill','#fTime','#fReward','#fContact'].forEach(function(sel){
+    var el = $(sel);
+    if (el) el.classList.remove('bad');
+  });
   openDlg($('#dlgPublish'));
   setTimeout(function(){ $('#fTitle').focus(); }, 60);
 }
@@ -1226,12 +1415,19 @@ function submitPublish(){
     category: state.pubCat,
     title: title || (svcName(state.pubCat) + ' - 新发布'),
     detail: desc || title,
-    village: vill || kvGet('xz_village','') || '未填写村组',
+    village: vill || kvGet('xz_village','') || '未填写',
     expected_time: $('#fTime').value.trim(),
     reward: reward,
     contact: contact,
     author_name: name || '村民'
   };
+  // 地区 + 城乡身份（不局限单一乡镇，全国可用）
+  var prov = $('#fProv') ? $('#fProv').value.trim() : '';
+  var city = $('#fCity') ? $('#fCity').value.trim() : '';
+  var dist = $('#fDistrict') ? $('#fDistrict').value.trim() : '';
+  var town = $('#fTown') ? $('#fTown').value.trim() : '';
+  if (prov) { payload.province = prov; payload.city = city; payload.district = dist; payload.town = town; }
+  payload.identity = state.identity || 'both';
   btn.disabled = true; btn.textContent = state.editId ? '保存中…' : '发布中…';
 
   var task;
@@ -1246,7 +1442,12 @@ function submitPublish(){
       village: payload.village,
       expected_time: payload.expected_time,
       reward: payload.reward,
-      author_name: payload.author_name
+      author_name: payload.author_name,
+      province: payload.province || null,
+      city: payload.city || null,
+      district: payload.district || null,
+      town: payload.town || null,
+      identity: payload.identity
     };
     if (contact) patch.contact = contact;
     task = rpc('rpc_edit_post', { p_post_id: state.editId, p_token: TOKEN, p_patch: patch })
@@ -1256,17 +1457,34 @@ function submitPublish(){
       });
   } else {
     payload.owner_token = TOKEN;
-    task = api('/rest/v1/posts?select=' + COLS, {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', 'Prefer':'return=representation' },
-      body: JSON.stringify(payload)
-    }).then(function(r){ return { created: r.data }; });
+    // 走专用 RPC：管理码由服务端生成，只回显给本次发布者（列表接口读不到 manage_code）
+    task = rpc('rpc_create_post', {
+      p_category: payload.category,
+      p_title: payload.title,
+      p_detail: payload.detail,
+      p_village: payload.village,
+      p_expected_time: payload.expected_time || '',
+      p_reward: payload.reward || '',
+      p_contact: payload.contact || '',
+      p_author_name: payload.author_name || '村民',
+      p_province: payload.province || '',
+      p_city: payload.city || '',
+      p_district: payload.district || '',
+      p_town: payload.town || '',
+      p_identity: payload.identity || 'both',
+      p_owner_token: TOKEN
+    }).then(function(r){
+      if (!r || !r.ok) throw (errOf(400, { message: (r && r.reason) || 'create' }));
+      return { created: [{ id: r.id, manage_code: r.manage_code, category: r.category }] };
+    });
   }
 
   return task.then(function(res){
     var wasEdit = !!state.editId;
     if (name) kvSet('xz_name', name);
     if (vill) kvSet('xz_village', vill);
+    kvSet('xz_identity', payload.identity);
+    if (payload.province) { kvSet('xz_prov', payload.province); kvSet('xz_city', payload.city || ''); }
     refreshVillageList();
     closeDlg($('#dlgPublish'));
     if (!wasEdit && res && res.created && res.created[0]) {
@@ -1275,6 +1493,11 @@ function submitPublish(){
     }
     toast(wasEdit ? '修改已保存' : '发布成功，全村都能看到');
     state.editId = null;
+    // 发布成功后展示管理码：换设备或清了数据后，凭它仍可删除/下架这条信息
+    if (!wasEdit && res && res.created && res.created[0]) {
+      var created = res.created[0];
+      if (created.manage_code) showManageCode(created.id, created.manage_code);
+    }
     return Promise.all([loadList({}), loadMine()]);
   }).catch(function(e){
     toast(e.msg || '发布失败');
@@ -1282,6 +1505,151 @@ function submitPublish(){
   }).finally(function(){
     btn.disabled = false; btn.textContent = state.editId ? '保存修改' : '发布';
   });
+}
+
+/* ================= 管理码 ================= */
+function showManageCode(id, code){
+  $('#mgId').textContent = '#' + id;
+  $('#mgCode').textContent = code;
+  openDlg($('#dlgManage'));
+}
+function findByCode(){
+  askText('凭管理码找回', '输入你发布时保存的管理码，可找回并删除那些信息。', '如：HM1A2B3C4D5', '').then(function(code){
+    if (!code) return;
+    rpc('rpc_posts_by_code', { p_code: code }).then(function(rows){
+      if (!rows || !rows.length) { toast('没找到这个管理码对应的信息'); return; }
+      window.__manageCode = code;
+      state.codePosts = rows;
+      var html = '<p class="hint">这个管理码对应 ' + rows.length + ' 条信息：</p>';
+      rows.forEach(function(r){
+        html += '<div class="mi" style="cursor:default"><span style="flex:1;min-width:0"><b>' + esc(r.title) + '</b><br>' +
+          '<span style="font-size:var(--fs-sm);color:var(--sub)">#' + r.id + ' · ' + esc(r.status) + '</span></span>' +
+          '<button type="button" class="danger" data-delcode="' + r.id + '" style="width:auto;margin:0;padding:0 14px;height:36px">删除</button></div>';
+      });
+      $('#ctList').innerHTML = html;
+      $('#ctH').textContent = '我的信息（凭管理码）';
+      openDlg($('#dlgContact'));
+    }).catch(function(e){ toast(e.msg || '查询失败'); });
+  });
+}
+function deleteByCode(id){
+  var code = window.__manageCode;
+  if (!code) { toast('请重新输入管理码'); return; }
+  askConfirm('确定删除这条信息吗？删除后别人也看不到了。', '删除').then(function(yes){
+    if (!yes) return;
+    rpc('rpc_delete_by_code', { p_post_id: id, p_code: code }).then(function(r){
+      if (r && r.ok) {
+        toast('已删除');
+        findByCode();
+        loadList({});
+      } else toast('删除失败，管理码可能不对');
+    }).catch(function(e){ toast(e.msg || '删除失败'); });
+  });
+}
+
+/* ================= 文本自查（本地重复检测，不上传） ================= */
+/* 方法：把文本切成句子/段落，做规范化后统计重复；
+   再和平台已加载的需求标题/详情做 3-gram 相似度粗查。 */
+function normText(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\s，。！？、；：""''（）【】《》,.!?;:()"'\[\]{}<>]/g,'')
+    .replace(/\d+/g,'#');
+}
+function splitSentences(s){
+  return String(s||'').split(/[。！？!?;\n]+/).map(function(x){return x.trim();}).filter(function(x){return x.length>=8;});
+}
+function splitParas(s){
+  return String(s||'').split(/\n+/).map(function(x){return x.trim();}).filter(function(x){return x.length>=15;});
+}
+function ngrams(s, n){
+  var t = normText(s), out = [], i;
+  for (i=0;i+n<=t.length;i++) out.push(t.substr(i,n));
+  return out;
+}
+function jaccard(a, b){
+  var A = {}, B = {}, k, inter=0;
+  for (var i=0;i<a.length;i++) A[a[i]]=1;
+  for (var m=0;m<b.length;m++) B[b[m]]=1;
+  var U={}; for(k in A)U[k]=1; for(k in B)U[k]=1;
+  var uni=0; for(k in U)uni++;
+  for(k in A){ if(B[k]) inter++; }
+  return uni ? inter/uni : 0;
+}
+/* Dice 系数：2*交集/(|A|+|B|)，比 Jaccard 更适合长短不一的文本 */
+function dice(a, b){
+  var A={},B={},k,inter=0;
+  for(var i=0;i<a.length;i++)A[a[i]]=1;
+  for(var j=0;j<b.length;j++)B[b[j]]=1;
+  for(k in A){ if(B[k])inter++; }
+  return (a.length+b.length) ? (2*inter)/(a.length+b.length) : 0;
+}
+function runCheck(){
+  var text = $('#chkInput').value;
+  var box = $('#chkResult');
+  if (!text || text.trim().length < 20) { box.innerHTML = '<div class="chk-out">请先粘贴至少 20 个字再自查。</div>'; return; }
+  var paras = splitParas(text), sents = splitSentences(text);
+  var issues = [], i, j;
+
+  // 1) 段落互重（用 Dice 系数，对长短不一的段落更敏感）
+  for (i=0;i<paras.length;i++) for (j=i+1;j<paras.length;j++){
+    var A = ngrams(paras[i],5), B = ngrams(paras[j],5);
+    var r = dice(A, B);
+    if (r >= 0.35) issues.push({type:'段落相似', a:paras[i], b:paras[j], r:r});
+  }
+  // 2) 句子重复：完全相同，或一句包含另一句的大部分
+  for (i=0;i<sents.length;i++) for (j=i+1;j<sents.length;j++){
+    var na = normText(sents[i]), nb = normText(sents[j]);
+    if (na === nb) { issues.push({type:'句子完全相同', a:sents[i], b:sents[j], r:1}); continue; }
+    var shorter = na.length < nb.length ? na : nb, longer = na.length < nb.length ? nb : na;
+    if (shorter.length >= 10 && longer.indexOf(shorter) >= 0) {
+      issues.push({type:'句子包含重复', a:sents[i], b:sents[j], r:0.9});
+    }
+  }
+  // 3) 高频重复短语（同一 8 字片段出现 2 次以上）
+  var freq = {}, gram;
+  var allGrams = ngrams(text, 8);
+  for (i=0;i<allGrams.length;i++){ gram=allGrams[i]; freq[gram]=(freq[gram]||0)+1; }
+  var repeated = [];
+  for (gram in freq){ if (freq[gram] >= 2) repeated.push({g:gram, n:freq[gram]}); }
+  repeated.sort(function(a,b){return b.n-a.n;});
+  // 3) 与平台已有内容相似（粗查，仅用已加载数据，不额外上传）
+  var pool = (state.items||[]).map(function(p){ return p.title + ' ' + (p.detail||''); });
+  var mineGram = ngrams(text, 8);
+  var hits = [];
+  for (i=0;i<pool.length && i<200;i++){
+    var r2 = jaccard(mineGram, ngrams(pool[i],8));
+    if (r2 >= 0.25) hits.push({r:r2, t:(state.items[i].title||'')});
+  }
+  hits.sort(function(a,b){return b.r-a.r;});
+
+  var rate = Math.round(Math.min(100, issues.length*12 + repeated.length*10 + hits.length*8));
+  var cls = rate>=50?'bad':(rate>=25?'warn':'');
+  var html = '<div class="chk-out">';
+  html += '检测文字 ' + text.length + ' 字 · ' + paras.length + ' 段 · ' + sents.length + ' 句\n';
+  html += '<b>疑似重复比例（粗略）：' + rate + '%</b>';
+  html += '<div class="chk-bar ' + cls + '"><i style="width:' + rate + '%"></i></div>\n';
+  if (!issues.length && !hits.length && !repeated.length) {
+    html += '\n✅ 本地未发现明显重复段落。注意：这只是辅助自查，不代表正式查重结果。';
+  } else {
+    if (issues.length) {
+      html += '\n【自我重复 ' + issues.length + ' 处】\n';
+      issues.slice(0,5).forEach(function(x,k){
+        html += (k+1)+'. ['+x.type+' '+(x.r*100).toFixed(0)+'%] ' + esc(x.a.slice(0,40)) + ' … ↔ ' + esc(x.b.slice(0,40)) + ' …\n';
+      });
+    }
+    if (repeated.length) {
+      html += '\n【高频重复短语 ' + repeated.length + ' 处】\n';
+      repeated.slice(0,5).forEach(function(x,k){
+        html += (k+1)+'. 「'+esc(x.g)+'」出现 '+x.n+' 次\n';
+      });
+    }
+    if (hits.length) {
+      html += '\n【与平台内容相似 ' + hits.length + ' 条】\n';
+      hits.slice(0,5).forEach(function(x,k){ html += (k+1)+'. '+esc(x.t)+'（相似 '+(x.r*100).toFixed(0)+'%）\n'; });
+    }
+  }
+  html += '</div>';
+  box.innerHTML = html;
 }
 
 /* ================= 消息 / 聊天 ================= */
@@ -1577,7 +1945,13 @@ function fallbackCopy(text, done){
   var ok = false;
   try { ok = document.execCommand('copy'); } catch(e){}
   document.body.removeChild(ta);
-  if (ok) done(); else window.prompt('复制链接：', text);
+  if (ok) done(); else window.prompt('请长按复制：', text);
+}
+function copyAny(text){
+  var done = function(){ toast('已复制'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+  } else fallbackCopy(text, done);
 }
 function refreshVillageList(){
   var seen = {}, arr = [];
@@ -1644,6 +2018,12 @@ document.addEventListener('click', function(e){
   if ((el = t.closest('.svc[data-svc]'))) { var id = el.getAttribute('data-svc'); setFilter(state.filter === id ? 'all' : id); return; }
   if ((el = t.closest('[data-chip]'))) { setFilter(el.getAttribute('data-chip')); return; }
   if ((el = t.closest('[data-pub]'))) { state.pubCat = el.getAttribute('data-pub'); renderPubGrid(); return; }
+  if ((el = t.closest('[data-idt]'))) {
+    state.identity = el.getAttribute('data-idt');
+    kvSet('xz_identity', state.identity);
+    renderIdentityGrid();
+    return;
+  }
   if ((el = t.closest('[data-seg]'))) { state.meSeg = el.getAttribute('data-seg'); paintSeg(); renderMeSeg(); return; }
   if ((el = t.closest('[data-act]'))) {
     var a = el.getAttribute('data-act');
@@ -1668,6 +2048,10 @@ document.addEventListener('click', function(e){
     openChat(el.getAttribute('data-post'));
     return;
   }
+  if ((el = t.closest('[data-delcode]'))) {
+    deleteByCode(+el.getAttribute('data-delcode'));
+    return;
+  }
   if ((el = t.closest('#btnMore'))) { loadList({ append:true }); return; }
   if ((el = t.closest('#postList .post'))) {
     var link = el.querySelector('.title a');
@@ -1679,6 +2063,16 @@ document.addEventListener('keydown', function(e){
 });
 
 $('#toggleMore').addEventListener('click', function(){ state.expanded = true; renderGrid(); });
+$('#btnCheckText').addEventListener('click', function(){ openDlg($('#dlgCheck')); });
+$('#chkRun').addEventListener('click', runCheck);
+$('#chkClear').addEventListener('click', function(){ $('#chkInput').value=''; $('#chkResult').innerHTML=''; $('#chkCount').textContent=''; });
+$('#chkInput').addEventListener('input', function(){ $('#chkCount').textContent = this.value.length + ' 字'; });
+$('#fProv').addEventListener('change', function(){
+  kvSet('xz_prov', this.value);
+  fillCities(this.value);
+  kvSet('xz_city', '');
+});
+$('#fCity').addEventListener('change', function(){ kvSet('xz_city', this.value); });
 $('#chatForm').addEventListener('submit', function(e){ e.preventDefault(); sendChat(); });
 $('#chatBack').addEventListener('click', function(){ go('#/messages'); });
 $('#btnAll').addEventListener('click', function(){ setFilter('all'); });
@@ -1699,7 +2093,13 @@ $('#btnName').addEventListener('click', function(){
     toast(v ? '好的，' + v : '已清空称呼');
   });
 });
+$('#miCode').addEventListener('click', findByCode);
+$('#mgCopy').addEventListener('click', function(){
+  var txt = '编号 #' + $('#mgId').textContent.replace('#','') + '  管理码 ' + $('#mgCode').textContent;
+  copyAny(txt);
+});
 $('#miVillage').addEventListener('click', function(){
+  $('#ctH').textContent = '联系村委会 / 便民服务中心';
   $('#ctList').innerHTML = VILLAGE_CONTACTS.map(function(c){
     return '<div class="mi" style="cursor:default"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>' +
       '<span style="flex:1;min-width:0"><b>' + esc(c.name) + '</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">' + esc(c.note) + '</span></span>' +
@@ -1793,6 +2193,7 @@ window.addEventListener('resize', function(){ renderGrid(); });
 window.addEventListener('hashchange', onRoute);
 
 /* ================= 启动 ================= */
+initRegionSelects();
 renderGrid();
 renderChips();
 renderList();
@@ -1807,6 +2208,8 @@ onRoute();
 loadList({}).then(function(){ loadMine().then(refreshVillageList); renderList(); });
 loadAnnouncements();
 loadThreads();
+// 启动时清理已过期且无人接单的信息（匿名可调，只清过期垃圾，不影响正在履约的单）
+rpc('rpc_cleanup_expired', {}).catch(function(){});
 
 })();
 </script>
