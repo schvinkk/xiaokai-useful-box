@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1aad66">
-<title>乡镇便民服务 · 快递代取 / 跑腿 / 拼车 / 农产品</title>
-<meta name="description" content="乡镇邻里信息发布与撮合：快递代取、乡镇跑腿、便民拼车、农产品直卖、零工招聘、失物招领、村务公告。平台仅提供信息撮合，不参与交易。">
+<title>禾邻 · 快递代取 / 跑腿 / 拼车 / 农产品</title>
+<meta name="description" content="禾邻——乡镇邻里信息发布与撮合平台：快递代取、跑腿、拼车、农产品直卖、零工招聘、失物招领、村务公告。只撮合，不经手钱。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="乡镇便民服务 · 邻里互助信息平台">
-<meta property="og:description" content="快递代取、跑腿、拼车、农产品直卖、零工招聘——本村需求一眼看到，发布即全村可见。">
+<meta property="og:title" content="禾邻 · 邻里互助信息平台">
+<meta property="og:description" content="禾邻——快递代取、跑腿、拼车、农产品直卖、零工招聘，本村需求一眼看到，发布即全村可见，接单后站内直接聊。">
 <meta property="og:url" content="https://schvinkk.github.io/xiangzhen-bianmin/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary">
@@ -19,7 +19,7 @@
 <style>
   :root{
     --green:#1aad66; --green-dark:#149056; --green-soft:#e6f7ee; --green-ring:#bfe8d2;
-    --bg:#f4f5f7; --card:#fff; --text:#1c2025; --sub:#767c85; --line:#e8eaee; --hover:#f7f8fa;
+    --bg:#f4f5f7; --card:#fff; --text:#1c2025; --sub:#5f656e; --line:#e8eaee; --hover:#f7f8fa;
     --warn-bg:#fff7d6; --warn-bd:#f0d578; --warn-tx:#856404;
     --err-bg:#fdecec; --err-bd:#f3b6b8; --err-tx:#b42318;
     --blue-soft:#eef3ff; --blue-tx:#3a6fd8;
@@ -29,7 +29,7 @@
   @media (prefers-color-scheme:dark){
     :root{
       --green:#26c17c; --green-dark:#1fa86c; --green-soft:#10331f; --green-ring:#1f5c3c;
-      --bg:#111417; --card:#1b2026; --text:#e7eaee; --sub:#98a1ad; --line:#2b323b; --hover:#222831;
+      --bg:#111417; --card:#1b2026; --text:#e7eaee; --sub:#b4bcc5; --line:#2b323b; --hover:#222831;
       --warn-bg:#33301c; --warn-bd:#5e5527; --warn-tx:#e8d38a;
       --err-bg:#3a1e20; --err-bd:#6b3236; --err-tx:#f2a5a5;
       --blue-soft:#1a2439; --blue-tx:#8fb0f5;
@@ -67,7 +67,7 @@
   .topnav a:hover{background:rgba(255,255,255,.14);opacity:1}
   .topnav a.on{background:rgba(255,255,255,.22);font-weight:600;opacity:1}
   .bar-act{margin-left:auto;display:flex;align-items:center;gap:4px}
-  .ibtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:9px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .ibtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:9px;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .ibtn:hover{background:rgba(255,255,255,.26)}
   .ibtn[aria-pressed="true"]{background:#fff;color:var(--green-dark)}
   .ibtn svg{width:19px;height:19px}
@@ -80,7 +80,7 @@
   .statusbar[data-kind="warn"]{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-bd)}
   .statusbar[data-kind="err"]{background:var(--err-bg);color:var(--err-tx);border-color:var(--err-bd)}
   .statusbar .sb-txt{flex:1;min-width:0}
-  .statusbar button{background:rgba(0,0,0,.08);border:0;border-radius:6px;padding:3px 9px;font-size:var(--fs-xs);cursor:pointer;color:inherit;font-weight:600}
+  .statusbar button{background:rgba(0,0,0,.08);border:0;border-radius:8px;padding:7px 13px;font-size:var(--fs-sm);cursor:pointer;color:inherit;font-weight:600;min-height:36px}
 
   /* ---------- 布局骨架 ---------- */
   .shell{max-width:1240px;margin:0 auto;padding:0 10px 124px}
@@ -96,7 +96,7 @@
   .search svg{width:17px;height:17px;flex:0 0 auto}
   .search input{border:0;outline:0;flex:1;min-width:0;font-size:var(--fs-base);background:transparent;color:inherit;padding:0}
   .search input::placeholder{color:var(--sub);opacity:.8}
-  .search .clr{background:var(--line);border:0;border-radius:50%;width:20px;height:20px;line-height:1;font-size:13px;cursor:pointer;color:var(--sub);display:none;padding:0}
+  .search .clr{background:var(--line);border:0;border-radius:50%;width:28px;height:28px;line-height:1;font-size:15px;cursor:pointer;color:var(--sub);display:none;padding:0}
   .search.hasq .clr{display:block}
   .ticker{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:var(--fs-md);cursor:pointer;text-align:left;width:100%;color:inherit}
   .ticker:hover{border-color:var(--green-ring)}
@@ -128,7 +128,7 @@
   .linkbtn{background:transparent;border:0;color:var(--green-dark);font-size:var(--fs-sm);cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
   .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:var(--fs-md);color:var(--sub);cursor:pointer}
+  .chip{flex:0 0 auto;padding:9px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:var(--fs-md);color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;min-height:42px}
   .chip.active{background:var(--green-soft);color:var(--green-dark);border-color:var(--green-ring);font-weight:600}
   .list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   .post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
@@ -144,7 +144,7 @@
   .st-done{background:var(--line);color:var(--sub)}
   @media (prefers-color-scheme:dark){ .st-open{background:#3a2c14} }
   .post .meta{font-size:var(--fs-sm);color:var(--sub);margin-top:7px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .tagx{font-size:var(--fs-xs);color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:16px}
+  .tagx{font-size:var(--fs-sm);color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:1px 7px;line-height:18px}
   .tagx.mine{color:var(--green-dark);border-color:var(--green-ring)}
   .post .body{font-size:var(--fs-md);color:var(--sub);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
   .post .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:var(--fs-sm)}
@@ -209,7 +209,7 @@
   @keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
   .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
   .sh-hd h3{margin:0;font-size:var(--fs-lg);font-weight:700}
-  .x{background:var(--hover);border:0;border-radius:50%;width:30px;height:30px;font-size:1.25rem;line-height:1;color:var(--sub);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
+  .x{background:var(--hover);border:0;border-radius:50%;width:36px;height:36px;font-size:1.25rem;line-height:1;color:var(--sub);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
   .x:hover{color:var(--text)}
   .sh-bd{padding:12px 16px 16px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
   .sh-ft{flex:0 0 auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
@@ -228,10 +228,10 @@
   .danger{background:transparent;border:1px solid var(--err-bd);color:var(--err-tx);border-radius:24px;height:44px;font-size:var(--fs-md);cursor:pointer;width:100%;margin-top:10px}
   .actions{display:flex;gap:10px;margin-top:14px}
   .actions .primary{margin-top:0}
-  .pub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;margin-top:4px}
+  .pub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:4px}
   .pub-grid .svc .ico{width:38px;height:38px;border-radius:11px}
   .pub-grid .svc svg{width:20px;height:20px}
-  .pub-grid .svc .name{font-size:var(--fs-xs)}
+  .pub-grid .svc .name{font-size:var(--fs-sm)}
   .publisher{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
   .publisher .avatar{width:40px;height:40px;font-size:var(--fs-base);background:var(--green-soft);color:var(--green-dark);border:0}
   .detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
@@ -248,9 +248,33 @@
   .toast.show{opacity:1;transform:translateX(-50%)}
   @media (min-width:900px){ .toast{bottom:40px} }
 
+  /* ---------- 消息 / 聊天 ---------- */
+  .chat-hd{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  .chat-hd .x{background:var(--hover)}
+  .chat-t{font-size:var(--fs-base);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-s{font-size:var(--fs-sm);color:var(--sub);margin-top:1px}
+  .chat-post{color:var(--green-dark);font-size:var(--fs-sm);text-decoration:none;white-space:nowrap;flex:0 0 auto}
+  .chat-body{display:flex;flex-direction:column;gap:10px;padding:16px 4px;min-height:200px;max-height:calc(100dvh - 330px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .bubble{max-width:80%;padding:11px 14px;border-radius:14px;font-size:var(--fs-base);line-height:1.6;word-break:break-word;white-space:pre-wrap}
+  .bubble.mine{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+  .bubble.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .bubble .tm{display:block;font-size:var(--fs-xs);margin-top:4px;opacity:.8}
+  .chat-in{display:flex;gap:8px;padding:10px 4px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);position:sticky;bottom:0}
+  .chat-in .inp{flex:1;margin-top:0;height:46px}
+  .chat-send{background:var(--green);color:#fff;border:0;border-radius:10px;padding:0 22px;font-size:var(--fs-base);font-weight:600;cursor:pointer;flex:0 0 auto;min-height:46px}
+  .chat-send:hover{background:var(--green-dark)}
+  .msg-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:block}
+  .msg-item:hover{border-color:var(--green-ring)}
+  .msg-item .mh{display:flex;align-items:center;gap:8px}
+  .msg-item .mt{font-size:var(--fs-base);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-item .mt .st{font-size:var(--fs-xs);padding:3px 8px;border-radius:9px;background:var(--green-soft);color:var(--green-dark);font-weight:600;flex:0 0 auto}
+  .msg-item .mb{font-size:var(--fs-md);color:var(--sub);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-item .mf{font-size:var(--fs-sm);color:var(--sub);margin-top:8px;display:flex;gap:10px}
+  .msg-empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:34px 18px;text-align:center;color:var(--sub);font-size:var(--fs-md)}
+
   /* ---------- 底部导航（仅手机） ---------- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:flex;z-index:35;padding-bottom:env(safe-area-inset-bottom)}
-  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);color:var(--sub);cursor:pointer;background:transparent;border:0;width:auto;text-decoration:none}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-sm);color:var(--sub);cursor:pointer;background:transparent;border:0;width:auto;text-decoration:none}
   .tab svg{width:23px;height:23px}
   .tab.on{color:var(--green)}
   .tab .bdg{position:absolute;top:6px;margin-left:16px;background:#e64a2e;color:#fff;border-radius:9px;font-size:10px;min-width:16px;line-height:16px;padding:0 4px}
@@ -277,6 +301,7 @@
     .listcol{margin-top:0}
     .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .two{grid-template-columns:repeat(3,1fr)}
+    .pub-grid{grid-template-columns:repeat(5,1fr)}
     .ghost{display:none}
     .statusbar{padding-left:24px;padding-right:24px}
     .bar-row{padding:10px 24px}
@@ -293,10 +318,11 @@
   <div class="bar-row">
     <div class="brand">
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 15.5 16 5l12 10.5V27a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 27z" fill="#fff"/><path d="M12 28.5v-8h8v8" fill="#1aad66"/><circle cx="16" cy="13" r="2.6" fill="#1aad66"/></svg></span>
-      <span class="brand-txt"><b>乡镇便民</b><small id="brandSub">邻里互助 · 信息撮合</small></span>
+      <span class="brand-txt"><b>禾邻</b><small id="brandSub">只撮合 · 不经手钱</small></span>
     </div>
     <nav class="topnav" aria-label="主导航">
       <a href="#/home" data-nav="home">首页</a>
+      <a href="#/messages" data-nav="messages">消息</a>
       <a href="#/circle" data-nav="circle">村务公告</a>
       <a href="#/me" data-nav="me">我的</a>
     </nav>
@@ -400,12 +426,40 @@
       <button type="button" class="mi" id="miClear"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>清空本机收藏与身份记录<span class="arr">›</span></button>
     </section>
 
+    <!-- ================= 消息 ================= -->
+    <section class="view" id="v-messages" hidden>
+      <h2 class="page-h">消息</h2>
+      <p class="note" style="text-align:left;margin:0 0 8px">接单之后，双方在这里直接沟通，不用互相留电话。</p>
+      <div id="msgList"></div>
+    </section>
+
+    <!-- ================= 聊天 ================= -->
+    <section class="view" id="v-chat" hidden>
+      <div class="chat-hd">
+        <button type="button" class="x" id="chatBack" aria-label="返回消息列表">←</button>
+        <div style="flex:1;min-width:0">
+          <div class="chat-t" id="chatTitle"></div>
+          <div class="chat-s" id="chatSub"></div>
+        </div>
+        <a class="chat-post" id="chatPostLink" href="#/home">查看需求 ›</a>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <form class="chat-in" id="chatForm">
+        <input class="inp" id="chatInput" maxlength="1000" placeholder="说点什么…" autocomplete="off" aria-label="消息内容">
+        <button type="submit" class="chat-send">发送</button>
+      </form>
+    </section>
+
   </main>
 </div>
 
 <nav class="tabbar" aria-label="主导航">
   <a class="tab on" href="#/home" data-tab="home">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页
+  </a>
+  <a class="tab" href="#/messages" data-tab="messages" style="position:relative">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>消息
+    <span class="bdg" id="msgBadge" hidden></span>
   </a>
   <a class="tab" href="#/circle" data-tab="circle">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>公告
@@ -487,6 +541,30 @@
       <p class="hint">下面是占位号码，请替换为你所在乡镇的真实电话后再对外发布。</p>
       <div id="ctList"></div>
     </div>
+  </div>
+</dialog>
+
+<!-- ================= 确认弹层（替代 window.confirm） ================= -->
+<dialog class="dlg" id="dlgConfirm" aria-labelledby="cfH">
+  <div class="sheet" style="max-width:420px">
+    <div class="sh-hd"><h3 id="cfH">确认</h3></div>
+    <div class="sh-bd"><p id="cfBody" style="margin:0;line-height:1.6"></p></div>
+    <div class="sh-ft" style="display:flex;gap:10px">
+      <button type="button" class="primary outline" id="cfCancel" style="margin-top:0">取消</button>
+      <button type="button" class="primary" id="cfOk" style="margin-top:0">确定</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 输入弹层（替代 window.prompt） ================= -->
+<dialog class="dlg" id="dlgPrompt" aria-labelledby="prH">
+  <div class="sheet" style="max-width:420px">
+    <div class="sh-hd"><h3 id="prH">怎么称呼你</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="hint" style="margin:0 0 10px">会显示在你发布的信息上，随时可以改。</p>
+      <input class="inp" id="prInput" maxlength="40" placeholder="如：李阿姨">
+    </div>
+    <div class="sh-ft"><button type="button" class="primary" id="prOk">保存</button></div>
   </div>
 </dialog>
 
@@ -588,18 +666,25 @@ var state = {
   q: '',
   items: [],
   mine: [],           // rpc_my_posts 结果（含 contact）
+  mineErr: false,
   favs: kvGet('xz_favs', []),
   total: 0,
   loaded: 0,
   loading: false,
+  pendingQuery: null, // 加载中收到的下一次请求参数（不静默丢弃）
+  lastSync: 0,
   firstLoad: true,
   dbOnline: false,
+  listOnline: true,
   expanded: false,
   anns: [],
   meSeg: 'pub',
   detailId: null,
   editId: null,
-  pubCat: 'express'
+  pubCat: 'express',
+  threads: [],
+  chatThreadId: null,
+  chatPostId: null
 };
 var mineById = {};
 function rebuildMine(){ mineById = {}; for (var i=0;i<state.mine.length;i++) mineById[state.mine[i].id] = state.mine[i]; }
@@ -654,21 +739,39 @@ function errOf(status, body){
   if (status === 0) return { kind:'network', msg:'连不上服务器，请检查网络后重试' };
   return { kind:'unknown', msg:'操作失败' + (status ? '（' + status + '）' : '') };
 }
-/* fetch 包装：任何失败都归一化成 {kind, msg} */
+/* fetch 包装：任何失败都归一化成 {kind, msg}，并且强制超时。
+   超时是必须的：弱网/被墙时 fetch 可能既不 resolve 也不 reject，
+   一次挂起就会让 state.loading 永久为 true，之后所有轮询被静默跳过 ——
+   表现就是"某天起页面再也不更新了"，用户只会说"同步不了"。 */
+var REQ_TIMEOUT = 12000;
 function api(path, opts){
   opts = opts || {};
-  return fetch(SB_URL + path, {
+  var ctrl = null, timer = null;
+  try { if (window.AbortController) ctrl = new AbortController(); } catch(e){}
+  var cfg = {
     method: opts.method || 'GET',
     headers: hdrs(opts.headers),
     body: opts.body
-  }).then(function(res){
+  };
+  if (ctrl) {
+    cfg.signal = ctrl.signal;
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, REQ_TIMEOUT);
+  }
+  function clear(){ if (timer) { clearTimeout(timer); timer = null; } }
+  return fetch(SB_URL + path, cfg).then(function(res){
+    clear();
     return res.text().then(function(text){
       var j = null; try { j = JSON.parse(text); } catch(e){}
       if (!res.ok) { var e = errOf(res.status, j); e.status = res.status; return Promise.reject(e); }
       return { data: j, headers: res.headers };
     });
-  }, function(){
-    var e = errOf(0, null); e.status = 0; return Promise.reject(e);
+  }, function(err){
+    clear();
+    var e = errOf(0, null);
+    e.status = 0;
+    e.timeout = !!(err && (err.name === 'AbortError' || String(err).indexOf('abort') >= 0));
+    if (e.timeout) e.msg = '请求超时（' + Math.round(REQ_TIMEOUT/1000) + ' 秒没响应），网络可能不太好';
+    return Promise.reject(e);
   });
 }
 function rpc(name, payload){
@@ -769,8 +872,9 @@ function renderList(){
 }
 function renderFootNote(){
   var el = $('#footNote');
-  if (!state.dbOnline) {
-    el.innerHTML = '⚠️ 当前连不上共享数据库，显示的是本机示例数据，你发布的内容别人看不到。';
+  // 以列表请求结果为准，避免 loadMine 成功把 loadList 失败的状态覆盖成"来自共享数据库"
+  if (!state.listOnline) {
+    el.innerHTML = '⚠️ 当前连不上共享数据库，你看到的内容可能不是最新的，你刚发的别人也可能看不到。';
     el.style.color = 'var(--err-tx)';
   } else {
     el.style.color = '';
@@ -794,10 +898,17 @@ function buildQuery(from, to){
 }
 function loadList(opts){
   opts = opts || {};
-  if (state.loading) return Promise.resolve();
+  // 关键修复：加载中不静默丢弃新请求，而是记下最新参数，等当前请求结束立即补发。
+  // 否则用户点分类/搜索/刷新时会被无声吞掉，表现为"点了没反应"。
+  if (state.loading) {
+    state.pendingQuery = opts;
+    return state.loading;
+  }
   state.loading = true;
+  // keepLoaded：轮询时保持用户已加载的条数，避免列表跳回第一页
+  var keep = opts.keepLoaded ? Math.max(state.loaded, PAGE) : 0;
   var from = opts.append ? state.loaded : 0;
-  var to = from + PAGE - 1;
+  var to = keep ? keep - 1 : from + PAGE - 1;
   renderList();
   return api(buildQuery(from, to), {
     headers: { 'Range-Unit':'items', 'Range': from + '-' + to, 'Prefer':'count=exact' }
@@ -806,37 +917,55 @@ function loadList(opts){
     var cr = r.headers.get('content-range') || '';
     var m = cr.match(/\/(\d+)\s*$/);
     state.total = m ? parseInt(m[1], 10) : (from + rows.length);
-    state.items = opts.append ? state.items.concat(rows) : rows;
+    state.items = (opts.append || keep) ? (keep ? rows : state.items.concat(rows)) : rows;
     state.loaded = from + rows.length;
+    state.listOnline = true;
     state.dbOnline = true;
     state.firstLoad = false;
     state.loading = false;
+    state.lastSync = Date.now();
     renderList(); renderFootNote();
-    bannerSeen.db = true;
     if (from === 0) $('#live').textContent = '已加载 ' + rows.length + ' 条需求';
+    var pq = state.pendingQuery;
+    state.pendingQuery = null;
+    if (pq) return loadList(pq);
     return rows;
   }).catch(function(e){
     state.loading = false;
-    if (!state.items.length) {
+    var hadData = state.items.length > 0;
+    if (!hadData) {
       state.items = FALLBACK_POSTS.slice();
       state.total = state.items.length;
       state.loaded = state.items.length;
     }
     state.dbOnline = false;
+    state.listOnline = false;
     state.firstLoad = false;
     renderList(); renderFootNote();
-    banner('err', (navigator.onLine ? '连不上共享数据库（' + e.msg + '），现在显示的是本机示例数据。' : '设备当前离线，看不到别人的需求。'), '重试', function(){ refreshAll(); });
+    // 文案必须与事实一致：有旧数据时说"旧数据"，没有时才说"示例数据"
+    var msg = !navigator.onLine
+      ? '设备当前离线，看不到别人的需求，也无法发布。'
+      : (hadData
+          ? '连不上共享数据库，现在显示的是刚才缓存的旧数据，可能不是最新的。'
+          : '连不上共享数据库，现在显示的是本机示例数据，你发布的内容别人看不到。');
+    banner('err', msg, '重试', function(){ refreshAll(); });
     return [];
   });
 }
 function loadMine(){
   return rpc('rpc_my_posts', { p_token: TOKEN }).then(function(rows){
     state.mine = Array.isArray(rows) ? rows : [];
+    state.mineErr = false;
     rebuildMine();
     updateMe();
     if (!state.loading) renderList();
     state.dbOnline = true;
-  }).catch(function(){ /* 静默：我的列表拿不到不影响浏览 */ });
+  }).catch(function(){
+    // 关键修复：不再静默吞掉。"我的"拉不到时用户必须知道，
+    // 否则"发布成功"和"我的里 0 条"自相矛盾，正是"同步不了"的实感来源。
+    state.mineErr = true;
+    updateMe();
+  });
 }
 function loadAnnouncements(){
   return api('/rest/v1/announcements?select=' + ANN_COLS + '&order=created_at.desc&limit=20', {})
@@ -908,36 +1037,48 @@ function showDetail(p){
 
   var primaryBtn;
   if (p.is_demo) {
-    primaryBtn = '<button type="button" class="primary" disabled>示例数据，不可操作</button>';
+    primaryBtn = '<button type="button" class="primary outline" data-act="rule">示例数据 · 看平台说明</button>';
   } else if (isOwner) {
-    if (p.status === '待接单') primaryBtn = '<button type="button" class="primary outline" data-act="del">撤下这条</button>';
+    if (p.status === '待接单') primaryBtn = '<button type="button" class="primary outline" data-act="del">删除这条</button>';
     else if (p.status === '已接单') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="进行中">标记已开始</button>';
     else if (p.status === '进行中') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="已完成">标记已完成</button>';
     else primaryBtn = '<button type="button" class="primary outline" data-act="del">删除这条记录</button>';
   } else if (isTaker) {
-    primaryBtn = (p.status === '已接单')
-      ? '<button type="button" class="primary" data-act="status" data-to="进行中">开始办理</button>'
-      : '<button type="button" class="primary outline" disabled>我已接单</button>';
+    // 关键修复：接单方在"进行中"时也能自己标记完成，不再卡死等发布方。
+    if (p.status === '已接单') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="进行中">开始办理</button>';
+    else if (p.status === '进行中') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="已完成">我已完成</button>';
+    else primaryBtn = '<button type="button" class="primary outline" data-act="thread">查看对话</button>';
   } else if (canAccept) {
     primaryBtn = '<button type="button" class="primary" data-act="accept">我要接单</button>';
   } else {
-    primaryBtn = '<button type="button" class="primary" data-act="soon" disabled>' +
-      (['出售中'].indexOf(p.status)>=0 ? '我想要' : (p.status === '待认领' ? '我来认领' : (p.status === '待解答' ? '我来解答' : '我要接单'))) +
-      '</button>';
+    // 关键修复：不再给"看起来能点、点了没用"的灰按钮。
+    // 这些状态在线流程不支持，明确告知线下联系，不假装可点。
+    primaryBtn = '<button type="button" class="primary outline" data-act="rule">该类型请线下联系发布人</button>';
   }
 
-  var contactHtml;
+  // 双方已接单后，站内对话是主通道（手机号不再是唯一途径）
+  var threadBtn = '';
+  if (!p.is_demo && (isOwner || isTaker) && (p.status === '已接单' || p.status === '进行中' || p.status === '已完成')) {
+    threadBtn = '<button type="button" class="primary outline" data-act="thread">💬 和' + (isOwner ? '接单人' : '发布人') + '对话</button>';
+  }
+
+  var contactHtml = '';
   var revealedContact = (p.status === '已接单' || p.status === '进行中') && mine && mine.contact;
-  if (revealedContact) {
+  if (p.status === '已完成') {
+    contactHtml = '<div class="locked">✅ 这条需求已完成，联系方式不再展示。如有需要可重新发布。</div>';
+  } else if (revealedContact) {
     var c = String(mine.contact);
     var tel = c.replace(/[^0-9+\-]/g, '');
     contactHtml = '<div class="contact-box"><div style="min-width:0"><div style="font-size:var(--fs-sm);color:var(--sub)">' +
-      (isOwner ? '对方是你发布的，联系方式：' : '你已接单，联系方式：') + '</div>' +
+      (isOwner ? '你留的联系方式：' : '对方留的联系方式：') + '</div>' +
       '<div class="cnum">' + esc(c) + '</div></div>' +
       (tel && tel.length >= 7 ? '<a href="tel:' + attr(tel) + '">拨打</a>' : '') +
       '</div>';
+  } else if ((p.status === '已接单' || p.status === '进行中') && (isOwner || isTaker)) {
+    // 已接单但发布方没留电话 —— 不能再显示"锁"把接单方堵死
+    contactHtml = '<div class="locked">发布方没有留电话。请用上面的「和发布人对话」直接联系。</div>';
   } else if (p.status === '待接单') {
-    contactHtml = '<div class="locked">🔒 联系方式在接单成功后自动显示' + (p.is_demo ? '' : '，公开列表里不会泄露手机号。') + '</div>';
+    contactHtml = '<div class="locked">🔒 接单成功后才显示联系方式，公开列表里不会泄露手机号。</div>';
   } else {
     contactHtml = '<div class="locked">🔒 这条已被接单，联系方式只发给接单的那位乡亲。</div>';
   }
@@ -945,7 +1086,7 @@ function showDetail(p){
   var flow = '';
   if (isOwner || isTaker) {
     flow = '<div class="flowline">当前状态 <b>' + esc(p.status) + '</b>' +
-      (p.status === '已接单' ? ' → 办完后请标记「已完成」' : '') + '</div>';
+      (p.status === '已接单' ? ' → 办完后可标记「已完成」' : '') + '</div>';
   }
 
   $('#detailTitle').textContent = svcName(p.category);
@@ -963,12 +1104,12 @@ function showDetail(p){
       (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') + '</div>' +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
     contactHtml + flow +
+    (threadBtn ? '<div class="actions" style="margin-top:14px">' + threadBtn + '</div>' : '') +
     '<div class="actions">' +
       '<button type="button" class="primary outline" data-act="fav">' + (fav ? '★ 已收藏' : '☆ 收藏') + '</button>' +
       primaryBtn +
     '</div>' +
-    (isOwner ? '<button type="button" class="danger" data-act="edit">编辑内容 / 改联系方式</button>' +
-               (p.status !== '已完成' ? '' : '') : '') +
+    (isOwner ? '<button type="button" class="danger" data-act="edit">编辑内容 / 改联系方式</button>' : '') +
     '<div class="actions" style="margin-top:10px">' +
       '<button type="button" class="primary outline" data-act="copy" style="height:42px;font-size:var(--fs-md)">🔗 复制分享链接</button>' +
     '</div>' +
@@ -1096,7 +1237,20 @@ function submitPublish(){
 
   var task;
   if (state.editId) {
-    task = rpc('rpc_edit_post', { p_post_id: state.editId, p_token: TOKEN, p_patch: payload })
+    // 关键修复：contact 不在公开列表字段里，编辑时若联系框为空（用户没动它），
+    // 绝不能把空串写回数据库，否则接单方永远拿不到联系方式。
+    // 只有用户确实填了内容时才把 contact 放进 patch。
+    var patch = {
+      category: payload.category,
+      title: payload.title,
+      detail: payload.detail,
+      village: payload.village,
+      expected_time: payload.expected_time,
+      reward: payload.reward,
+      author_name: payload.author_name
+    };
+    if (contact) patch.contact = contact;
+    task = rpc('rpc_edit_post', { p_post_id: state.editId, p_token: TOKEN, p_patch: patch })
       .then(function(r){
         if (!r || !r.ok) throw (errOf(400, { message: (r && r.detail) || 'edit' }));
         return r;
@@ -1111,22 +1265,159 @@ function submitPublish(){
   }
 
   return task.then(function(res){
+    var wasEdit = !!state.editId;
     if (name) kvSet('xz_name', name);
     if (vill) kvSet('xz_village', vill);
     refreshVillageList();
     closeDlg($('#dlgPublish'));
-    if (!state.editId && res && res.created && res.created[0]) {
+    if (!wasEdit && res && res.created && res.created[0]) {
       go('#/home');
       setFilter(res.created[0].category);
     }
-    toast(state.editId ? '修改已保存' : '发布成功，全村都能看到');
+    toast(wasEdit ? '修改已保存' : '发布成功，全村都能看到');
     state.editId = null;
     return Promise.all([loadList({}), loadMine()]);
   }).catch(function(e){
     toast(e.msg || '发布失败');
     if (e.kind === 'input') { $('#fTitle').classList.add('bad'); }
   }).finally(function(){
-    btn.disabled = false; btn.textContent = '发布';
+    btn.disabled = false; btn.textContent = state.editId ? '保存修改' : '发布';
+  });
+}
+
+/* ================= 消息 / 聊天 ================= */
+function loadThreads(){
+  return rpc('rpc_my_threads', { p_token: TOKEN }).then(function(rows){
+    state.threads = Array.isArray(rows) ? rows : [];
+    var unseen = state.threads.filter(function(t){
+      return t.last_message_at && !t.last_mine;
+    }).length;
+    var b = $('#msgBadge');
+    if (b) { b.hidden = unseen === 0; b.textContent = unseen; }
+    renderThreads();
+  }).catch(function(){
+    state.threads = [];
+    renderThreads();
+  });
+}
+function renderThreads(){
+  var box = $('#msgList');
+  if (!box) return;
+  if (!state.threads || !state.threads.length) {
+    box.innerHTML = '<div class="msg-empty"><b style="display:block;color:var(--text);margin-bottom:6px">还没有对话</b>' +
+      '你接单或被接单之后，这里会出现对话，双方直接聊，不用互相留电话。</div>';
+    return;
+  }
+  box.innerHTML = state.threads.map(function(t){
+    var who = t.is_owner ? '我发布的' : '我接的单';
+    var last = t.last_body ? (t.last_mine ? '我：' + t.last_body : t.last_body) : '（还没开始聊，打个招呼吧）';
+    return '<button type="button" class="msg-item" data-thread="' + attr(t.thread_id) + '" data-post="' + attr(t.post_id) + '">' +
+      '<div class="mh"><div class="mt">' + esc(t.title) + '</div>' +
+        '<span class="st">' + esc(t.status) + '</span></div>' +
+      '<div class="mb">' + esc(last) + '</div>' +
+      '<div class="mf"><span>' + esc(who) + '</span><span>' + esc(svcName(t.category)) + '</span>' +
+        (t.last_message_at ? '<span>' + esc(relTime(t.last_message_at)) + '</span>' : '') + '</div>' +
+    '</button>';
+  }).join('');
+}
+function openChat(postId){
+  rpc('rpc_open_thread', { p_post_id: postId, p_token: TOKEN }).then(function(r){
+    if (!r || !r.ok) {
+      if (r && r.reason === 'NOT_ACCEPTED') toast('这条还没人接单，接单后才能对话');
+      else if (r && r.reason === 'NOT_PARTICIPANT') toast('只有发布方和接单方能对话');
+      else toast('打不开对话');
+      return;
+    }
+    state.chatPostId = postId;
+    state.chatThreadId = r.thread_id;
+    closeAllDlgs();
+    go('#/chat/' + postId);
+  }).catch(function(e){ toast(e.msg || '打不开对话'); });
+}
+function loadChat(postId){
+  rpc('rpc_open_thread', { p_post_id: postId, p_token: TOKEN }).then(function(r){
+    if (!r || !r.ok) {
+      toast(r && r.reason === 'NOT_ACCEPTED' ? '这条还没人接单' : '打不开对话');
+      go('#/messages'); return;
+    }
+    state.chatThreadId = r.thread_id;
+    var p = findPost(postId) || mineById[postId];
+    var mine = mineById[postId];
+    var isOwner = mine && mine.role === 'owner';
+    if (p) {
+      $('#chatTitle').textContent = p.title || svcName(p.category);
+      $('#chatSub').textContent = (isOwner ? '你是发布方' : '你是接单方') + ' · ' + (p.status || '');
+      $('#chatPostLink').href = '#/post/' + postId;
+    }
+    return rpc('rpc_thread_messages', { p_thread_id: state.chatThreadId, p_token: TOKEN })
+      .then(function(msgs){ renderChat(msgs || []); });
+  }).catch(function(e){ toast(e.msg || '加载对话失败'); });
+}
+function renderChat(msgs){
+  var box = $('#chatBody');
+  if (!box) return;
+  if (!msgs.length) {
+    box.innerHTML = '<div class="msg-empty" style="width:100%">还没有消息，先打个招呼吧。<br>比如"你好，东西在村口菜鸟驿站"。</div>';
+    return;
+  }
+  box.innerHTML = msgs.map(function(m){
+    return '<div class="bubble ' + (m.mine ? 'mine' : 'them') + '">' + esc(m.body) +
+      '<span class="tm">' + esc(relTime(m.created_at)) + '</span></div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat(){
+  var inp = $('#chatInput');
+  var body = (inp.value || '').trim();
+  if (!body) return;
+  if (!state.chatThreadId) { toast('对话还没准备好'); return; }
+  var btn = document.querySelector('.chat-send');
+  if (btn) btn.disabled = true;
+  rpc('rpc_send_message', { p_thread_id: state.chatThreadId, p_token: TOKEN, p_body: body })
+    .then(function(r){
+      if (r && r.ok) {
+        inp.value = '';
+        return rpc('rpc_thread_messages', { p_thread_id: state.chatThreadId, p_token: TOKEN })
+          .then(function(msgs){ renderChat(msgs || []); });
+      }
+      toast(r && r.reason === 'TOO_LONG' ? '消息太长了' : '发送失败');
+    })
+    .catch(function(e){ toast(e.msg || '发送失败，请检查网络'); })
+    .finally(function(){ if (btn) btn.disabled = false; inp.focus(); });
+}
+
+/* ================= 页面内确认 / 输入（替代 window.confirm / prompt） ================= */
+/* iOS 微信 WKWebView 不支持 prompt，部分国产 WebView 会拦 confirm，
+   原生弹窗在这些环境里等于静默失效，所以全部改成页面内自绘。 */
+function askConfirm(msg, okText){
+  return new Promise(function(resolve){
+    var d = $('#dlgConfirm');
+    $('#cfBody').textContent = msg;
+    $('#cfOk').textContent = okText || '确定';
+    function done(val){
+      $('#cfOk').onclick = null; $('#cfCancel').onclick = null;
+      closeDlg(d); resolve(val);
+    }
+    $('#cfOk').onclick = function(){ done(true); };
+    $('#cfCancel').onclick = function(){ done(false); };
+    d.addEventListener('close', function once(){ d.removeEventListener('close', once); resolve(false); });
+    openDlg(d);
+  });
+}
+function askText(title, msg, placeholder, value){
+  return new Promise(function(resolve){
+    var d = $('#dlgPrompt');
+    $('#prH').textContent = title || '输入';
+    $('#prInput').placeholder = placeholder || '';
+    $('#prInput').value = value || '';
+    function done(val){
+      $('#prOk').onclick = null;
+      closeDlg(d); resolve(val);
+    }
+    $('#prOk').onclick = function(){ done($('#prInput').value.trim()); };
+    d.addEventListener('close', function once(){ d.removeEventListener('close', once); resolve(null); });
+    openDlg(d);
+    setTimeout(function(){ $('#prInput').focus(); }, 60);
   });
 }
 
@@ -1144,7 +1435,12 @@ function updateMe(){
   var nm = kvGet('xz_name', '');
   $('#meName').textContent = nm || '未设置称呼';
   $('#meAvatar').textContent = (nm || '村').slice(0,1);
-  $('#meHint').textContent = nm ? ('这台设备身份已记录 · 换手机不会同步') : '填个称呼，发布的单子会署你的名字';
+  // 关键修复：同步失败必须说出来，不能显示 0 条让用户以为数据丢了
+  if (state.mineErr) {
+    $('#meHint').innerHTML = '<span style="color:#b42318">⚠️ 你的发布/接单记录暂时没同步下来（网络问题），下面显示的可能不全</span>';
+  } else {
+    $('#meHint').textContent = nm ? ('这台设备身份已记录 · 换手机不会同步') : '填个称呼，发布的单子会署你的名字';
+  }
   renderMeSeg();
 }
 function renderMeSeg(){
@@ -1218,15 +1514,17 @@ function doStatus(id, to, btn){
   }).catch(function(e){ toast(e.msg || '操作失败'); if (btn) btn.disabled = false; });
 }
 function doDelete(id){
-  if (!window.confirm('确定要删除这条信息吗？删除后无法恢复。')) return;
-  rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
-    if (r && r.ok) {
-      closeDlg($('#dlgDetail'));
-      toast('已删除');
-      return Promise.all([loadList({}), loadMine()]);
-    }
-    toast('只有发布方能删除这条');
-  }).catch(function(e){ toast(e.msg || '删除失败'); });
+  askConfirm('确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。', '删除').then(function(yes){
+    if (!yes) return;
+    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+      if (r && r.ok) {
+        closeDlg($('#dlgDetail'));
+        toast('已删除');
+        return Promise.all([loadList({}), loadMine()]);
+      }
+      toast('只有发布方能删除这条');
+    }).catch(function(e){ toast(e.msg || '删除失败'); });
+  });
 }
 function copyLink(id){
   var url = location.origin + location.pathname + '#/post/' + encodeURIComponent(id);
@@ -1263,21 +1561,24 @@ function parseHash(){
   var h = location.hash || '#/home';
   var m;
   if ((m = h.match(/^#\/post\/(.+)$/))) return { view: state.view || 'home', post: decodeURIComponent(m[1]) };
+  if ((m = h.match(/^#\/chat\/(.+)$/))) return { view: 'chat', chatPost: decodeURIComponent(m[1]) };
   if (h === '#/publish') return { view: state.view || 'home', publish: true };
+  if (h === '#/messages') return { view: 'messages' };
   if (h === '#/circle') return { view: 'circle' };
   if (h === '#/me') return { view: 'me' };
   return { view: 'home' };
 }
 function setView(v){
   state.view = v;
-  ['home','circle','me'].forEach(function(k){ $('#v-' + k).hidden = (k !== v); });
+  ['home','messages','chat','circle','me'].forEach(function(k){ $('#v-' + k).hidden = (k !== v); });
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === v);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === v);
-  $('#fab').style.display = (v === 'me') ? 'none' : '';
-  document.title = (v === 'circle' ? '村务公告 · ' : v === 'me' ? '我的 · ' : '乡镇便民服务 · ') + '邻里互助信息平台';
-  if (v !== 'home') { $('#ticker') && clearInterval(tickerTimer); } else renderTicker();
+  $('#fab').style.display = (v === 'me' || v === 'chat') ? 'none' : '';
+  var titles = { circle:'村务公告 · ', me:'我的 · ', messages:'消息 · ', chat:'对话 · ' };
+  document.title = (titles[v] || '禾邻 · ') + '邻里互助信息平台';
+  if (v !== 'home') { clearInterval(tickerTimer); } else renderTicker();
 }
 function onRoute(){
   var r = parseHash();
@@ -1287,6 +1588,10 @@ function onRoute(){
     if (!state.items.length && state.firstLoad) {
       loadList({}).then(function(){ openDetail(r.post); });
     } else openDetail(r.post);
+  } else if (r.chatPost) {
+    loadChat(r.chatPost);
+  } else if (r.view === 'messages') {
+    loadThreads();
   } else if (r.publish) {
     openPublish(null, null);
   }
@@ -1311,7 +1616,18 @@ document.addEventListener('click', function(e){
     if (a === 'del') doDelete(id2);
     if (a === 'fav') { toggleFav(id2); var p = findPost(id2); if (p) showDetail(p); }
     if (a === 'copy') copyLink(id2);
-    if (a === 'edit') { var pp = findPost(id2); if (pp) openPublish(null, pp); }
+    if (a === 'thread') { openChat(id2); }
+    if (a === 'rule') { openDlg($('#dlgRule')); }
+    if (a === 'edit') {
+      // 关键修复：必须从 mineById（rpc_my_posts，含 contact）取，
+      // 不能用 findPost —— 列表字段刻意不含 contact，否则编辑会把联系方式清空。
+      var pp = mineById[id2] || findPost(id2);
+      if (pp) openPublish(null, pp);
+    }
+    return;
+  }
+  if ((el = t.closest('[data-thread]'))) {
+    openChat(el.getAttribute('data-post'));
     return;
   }
   if ((el = t.closest('#btnMore'))) { loadList({ append:true }); return; }
@@ -1325,6 +1641,8 @@ document.addEventListener('keydown', function(e){
 });
 
 $('#toggleMore').addEventListener('click', function(){ state.expanded = true; renderGrid(); });
+$('#chatForm').addEventListener('submit', function(e){ e.preventDefault(); sendChat(); });
+$('#chatBack').addEventListener('click', function(){ go('#/messages'); });
 $('#btnAll').addEventListener('click', function(){ setFilter('all'); });
 $('#noticeRule').addEventListener('click', function(){ openDlg($('#dlgRule')); });
 $('#noticeClose').addEventListener('click', function(){ $('#notice').hidden = true; });
@@ -1335,12 +1653,13 @@ $('#ticker').addEventListener('click', function(){ go('#/circle'); });
 $('#fab').addEventListener('click', function(){ openPublish(state.filter !== 'all' ? state.filter : null, null); });
 $('#pubSubmit').addEventListener('click', function(e){ e.preventDefault(); submitPublish(); });
 $('#btnName').addEventListener('click', function(){
-  var v = window.prompt('怎么称呼你？（会显示在你发布的信息上）', kvGet('xz_name',''));
-  if (v === null) return;
-  v = v.trim().slice(0, 40);
-  kvSet('xz_name', v);
-  updateMe();
-  toast(v ? '好的，' + v : '已清空称呼');
+  askText('怎么称呼你', '', '如：李阿姨', kvGet('xz_name','')).then(function(v){
+    if (v === null) return;
+    v = String(v).trim().slice(0, 40);
+    kvSet('xz_name', v);
+    updateMe();
+    toast(v ? '好的，' + v : '已清空称呼');
+  });
 });
 $('#miVillage').addEventListener('click', function(){
   $('#ctList').innerHTML = VILLAGE_CONTACTS.map(function(c){
@@ -1351,14 +1670,19 @@ $('#miVillage').addEventListener('click', function(){
   openDlg($('#dlgContact'));
 });
 $('#miClear').addEventListener('click', function(){
-  if (!window.confirm('将清空本机的收藏、我的发布/接单记录和称呼设置，确定吗？')) return;
-  state.favs = []; kvSet('xz_favs', []); kvSet('xz_name','');
-  var d = new Date().getTime();
-  kvSet('xz_token', 'tk_re' + d + Math.random().toString(36).slice(2,12));
-  TOKEN = kvGet('xz_token', TOKEN);
-  state.mine = []; rebuildMine();
-  updateMe(); renderList();
-  toast('已清空本机记录');
+  askConfirm(
+    '将清空这台设备上的：称呼、收藏、以及"我发布的/我接的单"列表。\n\n' +
+    '注意：你之前发布的信息仍会留在网上、别人还能看到，但清空后这台设备就找不回来了。确定吗？',
+    '清空'
+  ).then(function(yes){
+    if (!yes) return;
+    // 关键修复：不再重置 xz_token。
+    // 重置令牌会让服务端已发布帖子（owner_token 是旧值）永久失管 —— 变成谁也管不了的孤儿帖。
+    state.favs = []; kvSet('xz_favs', []); kvSet('xz_name','');
+    state.mine = []; rebuildMine();
+    updateMe(); renderList();
+    toast('已清空本机记录（已发布的信息仍在网上）');
+  });
 });
 
 /* 搜索：防抖 + 服务端检索 */
@@ -1403,18 +1727,22 @@ function setFilter(id){
 /* ================= 轮询 ================= */
 function softRefresh(){
   if (document.hidden) return;
-  if (document.querySelector('dialog.dlg[open]')) return;
-  if (state.loading) return;
-  loadList({}).then(function(){ loadMine(); });
+  var dlgOpen = !!document.querySelector('dialog.dlg[open]');
+  // 轮询只刷新"已加载的那一屏"，不把用户加载更多的结果打回前 20 条
+  if (!dlgOpen) loadList({ keepLoaded: true });
+  loadMine();
+  loadThreads();
 }
 function refreshAll(manual){
-  if (manual) {
-    var b = $('#btnRefresh'); b.classList.add('spin');
-    setTimeout(function(){ b.classList.remove('spin'); }, 700);
+  var b = $('#btnRefresh');
+  if (manual && b) { b.classList.add('spin'); b.disabled = true; }
+  function stop(){
+    if (b) { b.classList.remove('spin'); b.disabled = false; }
   }
-  return Promise.all([loadList({}), loadMine(), loadAnnouncements()]).then(function(){
-    if (manual) toast('已刷新');
-  });
+  // spinner 跟随真实请求结束，不再固定 700ms 空转
+  return Promise.all([loadList({}), loadMine(), loadAnnouncements(), loadThreads()])
+    .then(function(){ if (manual) toast('已刷新'); })
+    .finally(stop);
 }
 setInterval(softRefresh, POLL_MS);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) softRefresh(); });
@@ -1440,6 +1768,7 @@ refreshVillageList();
 onRoute();
 loadList({}).then(function(){ loadMine().then(refreshVillageList); renderList(); });
 loadAnnouncements();
+loadThreads();
 
 })();
 </script>

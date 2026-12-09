@@ -1,4 +1,4 @@
-# 乡镇便民（xiangzhen-bianmin）
+# 禾邻（xiangzhen-bianmin）
 
 乡镇邻里信息发布与撮合的**单文件网页** + Supabase 后端。
 
