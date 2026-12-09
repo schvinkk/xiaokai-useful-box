@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>乡镇便民</title>
+<style>
+  :root{
+    --green:#1aad66; --green-dark:#149056; --green-light:#e6f7ee;
+    --bg:#f3f4f6; --card:#fff; --text:#1f2329; --sub:#8a8f99; --line:#eef0f3;
+    --yellow-bg:#fff7d6; --yellow-bd:#f3d56b; --yellow-tx:#8a6a00;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#dfe3e8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--text)}
+  body{display:flex;justify-content:center}
+  .phone{position:relative;width:100%;max-width:430px;min-height:100vh;background:var(--bg);overflow:hidden}
+  @media (min-width:480px){
+    body{padding:24px 0}
+    .phone{min-height:844px;height:844px;border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+    .pages{height:844px}
+  }
+  .pages{position:relative;height:100vh;overflow:hidden}
+  .page{position:absolute;inset:0;overflow-y:auto;display:none;padding-bottom:110px;-webkit-overflow-scrolling:touch}
+  .page.active{display:block}
+  .page::-webkit-scrollbar{display:none}
+
+  /* 顶部绿色标题栏 */
+  .topbar{background:var(--green);color:#fff;padding:12px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+  .topbar .loc{font-size:13px;opacity:.95;display:flex;align-items:center;gap:3px;min-width:70px}
+  .topbar h1{margin:0;font-size:20px;font-weight:600;letter-spacing:1px;text-align:center;flex:1}
+  .capsule{display:flex;align-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:18px;height:30px;padding:0 10px;gap:10px;min-width:70px;justify-content:center}
+  .capsule .dots{display:flex;gap:3px}.capsule .dots i{width:4px;height:4px;background:#fff;border-radius:50%;display:block}
+  .capsule .dots i:nth-child(2){width:6px;height:6px;margin-top:-1px}
+  .capsule .sep{width:1px;height:16px;background:rgba(255,255,255,.4)}
+  .capsule .ring{width:14px;height:14px;border:2px solid #fff;border-radius:50%;position:relative}
+  .capsule .ring::after{content:"";position:absolute;inset:3px;background:#fff;border-radius:50%}
+
+  /* 黄色提示条 */
+  .notice{background:var(--yellow-bg);border-top:1px solid var(--yellow-bd);border-bottom:1px solid var(--yellow-bd);color:var(--yellow-tx);padding:7px 10px;display:flex;align-items:center;gap:5px}
+  .notice .txt{flex:1;white-space:nowrap;font-size:11px;letter-spacing:-.2px}
+  .notice .detail{font-size:11.5px}
+  .notice .detail{color:#b8860b;font-weight:600;white-space:nowrap;cursor:pointer}
+  .notice .close{cursor:pointer;font-size:16px;line-height:1;padding:0 2px;opacity:.7}
+
+  /* 搜索框 */
+  .search-wrap{padding:8px 12px 2px}
+  .search{background:#fff;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 14px;height:38px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .search input{border:0;outline:0;flex:1;font-size:14px;background:transparent;color:var(--text)}
+  .search input::placeholder{color:#b0b4bc}
+
+  /* 快讯 */
+  .ticker{margin:6px 12px 0;background:#fff;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+  .ticker .tag{background:#fff1ec;color:#e64a2e;font-size:11px;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;line-height:1.2;text-align:center}
+  .ticker .msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#444}
+
+  .card{background:var(--card);border-radius:14px;margin:8px 12px 0;padding:12px 12px}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .sec-title h2{margin:0;font-size:17px;font-weight:700}
+  .sec-title .more{font-size:13px;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:2px}
+
+  /* 九宫格 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);row-gap:10px}
+  .grid.cols4{grid-template-columns:repeat(4,1fr);row-gap:14px}
+  .svc{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .svc .ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .svc:active .ico{transform:scale(.92)}
+  .svc .ico svg{width:25px;height:25px}
+  .svc .name{font-size:13px;color:#333}
+  .svc.sel .name{color:var(--green);font-weight:600}
+  .svc.sel .ico{box-shadow:0 0 0 2px var(--green)}
+  .svc .isnew{position:relative}
+  .svc .badge-new{position:absolute;top:-5px;right:-10px;background:#ff5a3c;color:#fff;font-size:9px;padding:0 4px;border-radius:6px;line-height:14px}
+  .toggle-more{margin-top:12px;text-align:center;font-size:12px;color:var(--sub);cursor:pointer;border-top:1px dashed var(--line);padding-top:10px}
+
+  /* 分类标签 */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:5px 13px;border-radius:16px;background:#f3f4f6;font-size:13px;color:#555;cursor:pointer;border:1px solid transparent}
+  .chip.active{background:var(--green-light);color:var(--green-dark);border-color:#bfe8d2;font-weight:600}
+
+  /* 帖子卡片 */
+  .post{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px;cursor:pointer;background:#fff}
+  .post:first-child{margin-top:0}
+  .post .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .post .title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
+  .post .title .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .post .status{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .st-open{background:#fff3e0;color:#e67e00}
+  .st-doing{background:#e8f1ff;color:#2f6fd6}
+  .st-done{background:#eef0f3;color:#8a8f99}
+  .post .meta{font-size:12px;color:var(--sub);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .demo{font-size:10px;color:#999;border:1px solid #ddd;border-radius:4px;padding:0 4px;line-height:15px}
+  .post .body{font-size:14px;color:#333;line-height:1.55;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .post .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--sub)}
+  .post .ft .btn{background:var(--green);color:#fff;border-radius:14px;padding:4px 12px;font-size:12px}
+  .post .ft .btn.gray{background:#eef0f3;color:#888}
+  .btn-link{color:var(--green);font-size:12px}
+  .btn-link.gray{color:#aaa}
+  .page{padding-bottom:130px}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0}
+  .foot-note{text-align:center;color:#b0b4bc;font-size:11px;margin:16px 0 0}
+
+  /* 底部导航 */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #e9ebef;display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#9aa0a6;cursor:pointer}
+  .tab svg{width:24px;height:24px}
+  .tab.active{color:var(--green)}
+  .fab{position:absolute;right:14px;bottom:78px;width:50px;height:50px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:300;box-shadow:0 6px 16px rgba(26,173,102,.45);cursor:pointer;z-index:31;line-height:1;transition:transform .2s}
+  .fab.open{transform:rotate(45deg)}
+
+  /* 公告页 */
+  .seg{display:flex;background:#fff;margin:10px 12px 0;border-radius:12px;padding:4px}
+  .seg div{flex:1;text-align:center;padding:8px 0;font-size:14px;color:#666;border-radius:9px;cursor:pointer}
+  .seg div.active{background:var(--green);color:#fff;font-weight:600}
+  .ann{background:#fff;border-radius:12px;margin:10px 12px 0;padding:12px}
+  .ann .row{display:flex;gap:8px;align-items:flex-start}
+  .ann .lv{font-size:11px;border-radius:4px;padding:1px 6px;white-space:nowrap;margin-top:2px}
+  .lv-top{background:#ffe9e3;color:#e64a2e}.lv-norm{background:var(--green-light);color:var(--green-dark)}.lv-info{background:#eef3ff;color:#3a6fd8}
+  .ann h3{margin:0;font-size:15px;font-weight:600;line-height:1.4}
+  .ann p{margin:6px 0 0;font-size:13px;color:#555;line-height:1.5}
+  .ann .time{font-size:12px;color:var(--sub);margin-top:8px}
+  .moment .user{display:flex;align-items:center;gap:8px}
+  .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600}
+  .moment .uname{font-size:14px;font-weight:600}
+  .moment .uvill{font-size:11px;color:var(--sub)}
+  .moment .acts{display:flex;gap:18px;margin-top:10px;font-size:12px;color:var(--sub)}
+
+  /* 我的 */
+  .me-head{background:linear-gradient(160deg,var(--green),#36c481);color:#fff;padding:26px 18px 40px;display:flex;align-items:center;gap:14px}
+  .me-head .avatar{width:62px;height:62px;font-size:24px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6)}
+  .me-head .n{font-size:18px;font-weight:600}
+  .me-head .v{font-size:12px;opacity:.9;margin-top:4px}
+  .stats{display:flex;background:#fff;border-radius:14px;margin:-26px 12px 0;position:relative;padding:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .stats div{flex:1;text-align:center;cursor:pointer}
+  .stats b{display:block;font-size:19px}
+  .stats span{font-size:12px;color:var(--sub)}
+  .menu{background:#fff;border-radius:14px;margin:10px 12px 0;overflow:hidden}
+  .menu .mi{display:flex;align-items:center;gap:12px;padding:14px 14px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+  .menu .mi:last-child{border-bottom:0}
+  .menu .mi .ic{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .menu .mi .ic svg{width:16px;height:16px}
+  .menu .mi .arr{margin-left:auto;color:#c0c4cc}
+
+  /* 弹层 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;opacity:0;transition:opacity .2s}
+  .mask.show{display:block;opacity:1}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:41;transform:translateY(100%);transition:transform .25s ease;max-height:90%;display:flex;flex-direction:column}
+  .sheet.show{transform:translateY(0)}
+  .sheet .sh-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+  .sheet .sh-hd h3{margin:0;font-size:17px}
+  .sheet .sh-hd .x{font-size:22px;color:#999;cursor:pointer;line-height:1}
+  .sheet .sh-bd{padding:4px 16px 16px;overflow-y:auto;flex:1 1 auto;min-height:0}
+  .pub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 6px;margin:2px 0 4px}
+  .pub-grid .svc .ico{width:36px;height:36px;border-radius:11px}
+  .pub-grid .svc .ico svg{width:20px;height:20px}
+  .pub-grid .svc .name{font-size:12px}
+  .sh-ft{flex:0 0 auto;padding:10px 16px 14px;border-top:1px solid var(--line);background:#fff}
+  .sh-ft .primary{margin-top:0}
+  .sheet{max-height:92%}
+  .lbl{font-size:13px;color:#666;margin:8px 0 5px}
+  .inp,textarea.inp,select.inp{width:100%;border:1px solid #e3e5e9;border-radius:10px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;background:#fafbfc}
+  textarea.inp{min-height:56px;resize:none}
+  .inp:focus{border-color:var(--green);background:#fff}
+  .two{display:flex;gap:10px}.two>*{flex:1}
+  .primary{width:100%;background:var(--green);color:#fff;border:0;border-radius:24px;height:46px;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer}
+  .primary.outline{background:#fff;color:var(--green);border:1px solid var(--green)}
+  .actions{display:flex;gap:10px}.actions>*{flex:1}
+  .detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:12px;color:var(--sub)}
+  .detail-meta span{background:#f5f6f8;border-radius:6px;padding:3px 8px}
+  .detail-body{font-size:15px;line-height:1.7;color:#333}
+  .publisher{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .hint{font-size:12px;color:#999;margin-top:8px;line-height:1.5}
+
+  /* toast */
+  .toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="pages">
+
+    <!-- ============ 首页 ============ -->
+    <section class="page active" id="page-home">
+      <header class="topbar">
+        <div class="loc"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M12 22s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="10" r="2.6" fill="#1aad66"/></svg>示例镇</div>
+        <h1>乡镇便民</h1>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+      </header>
+
+      <div class="notice" id="notice">
+        <span>⚠️</span>
+        <span class="txt">本平台仅提供信息撮合服务，不参与交易、不代收款项。</span>
+        <span class="detail" data-act="rule">查看详情</span>
+        <span class="close" data-act="closeNotice">×</span>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b0b4bc" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" placeholder="搜索帖子、村组、服务..." />
+        </div>
+      </div>
+
+      <div class="ticker" data-act="goAnnounce">
+        <span class="tag">村务快讯</span>
+        <span class="msg">【示例】本周六镇农贸市场赶集，便民服务车进村办理社保业务</span>
+        <span style="color:#c0c4cc">›</span>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><h2>乡镇服务</h2><span class="more" id="gridMore">更多服务 ›</span></div>
+        <div class="grid" id="svcGrid"></div>
+        <div class="toggle-more" id="toggleMore" style="display:none">收起扩展服务 ▲</div>
+      </div>
+
+      <div class="card" id="listCard">
+        <div class="sec-title"><h2 id="listTitle">最新需求</h2><span class="more" data-act="resetFilter">查看全部 ›</span></div>
+        <div class="chips" id="chips"></div>
+        <div id="postList"></div>
+      </div>
+      <div class="foot-note">页面中的帖子、公告、用户均为演示用示例数据</div>
+    </section>
+
+    <!-- ============ 邻里圈/公告 ============ -->
+    <section class="page" id="page-circle">
+      <header class="topbar">
+        <div class="loc"></div>
+        <h1>邻里圈 · 公告</h1>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+      </header>
+      <div class="seg" id="circleSeg">
+        <div class="active" data-seg="ann">村务公告</div>
+        <div data-seg="moment">邻里动态</div>
+      </div>
+      <div id="circleBody"></div>
+      <div class="foot-note">以上内容均为演示用示例数据</div>
+    </section>
+
+    <!-- ============ 我的 ============ -->
+    <section class="page" id="page-me">
+      <header class="topbar">
+        <div class="loc"></div>
+        <h1>我的</h1>
+        <div class="capsule"><div class="dots"><i></i><i></i><i></i></div><div class="sep"></div><div class="ring"></div></div>
+      </header>
+      <div class="me-head">
+        <div class="avatar">王</div>
+        <div>
+          <div class="n">王大叔 <span class="demo" style="color:#fff;border-color:rgba(255,255,255,.6)">示例</span></div>
+          <div class="v">示例镇 · 李家村3组 · 已实名认证</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div data-mine="pub"><b id="cntPub">2</b><span>我的发布</span></div>
+        <div data-mine="take"><b>1</b><span>我的接单</span></div>
+        <div data-mine="fav"><b>3</b><span>我的收藏</span></div>
+      </div>
+      <div class="menu">
+        <div class="mi" data-toast="示例：我的发布列表"><span class="ic" style="background:#e6f7ee">📝</span>我的发布<span class="arr">›</span></div>
+        <div class="mi" data-toast="示例：我的接单列表"><span class="ic" style="background:#fff3e0">🤝</span>我的接单<span class="arr">›</span></div>
+        <div class="mi" data-act="goAnnounce"><span class="ic" style="background:#eef3ff">📢</span>村务公告<span class="arr">›</span></div>
+        <div class="mi" data-toast="示例：联系村委会 0571-0000 0000"><span class="ic" style="background:#ffe9e3">☎️</span>联系村委会 / 便民服务中心<span class="arr">›</span></div>
+        <div class="mi" data-act="rule"><span class="ic" style="background:#fff7d6">📄</span>平台说明与免责声明<span class="arr">›</span></div>
+        <div class="mi" data-toast="大字模式（示例）：适合老年用户"><span class="ic" style="background:#f0ecff">🔠</span>大字模式（适老版）<span class="arr">›</span></div>
+      </div>
+      <div class="foot-note">以上信息均为演示用示例数据</div>
+    </section>
+
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <div class="tab active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页
+    </div>
+    <div class="tab" data-tab="circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>邻里圈
+    </div>
+    <div class="tab" data-tab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的
+    </div>
+  </nav>
+  <div class="fab" id="fab">+</div>
+
+  <!-- 发布弹层 -->
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="pubSheet">
+    <div class="sh-hd"><h3>发布需求 / 信息</h3><span class="x" data-close>×</span></div>
+    <div class="sh-bd">
+      <div class="lbl">选择类型</div>
+      <div class="pub-grid" id="pubGrid"></div>
+      <div class="lbl">标题</div>
+      <input class="inp" id="pubTitle" placeholder="例如：代取快递 - 镇菜鸟驿站" />
+      <div class="lbl">详细说明</div>
+      <textarea class="inp" id="pubDesc" placeholder="说清楚要做什么、时间、地点等"></textarea>
+      <div class="two">
+        <div><div class="lbl">所在村组</div><input class="inp" id="pubVill" placeholder="如：李家村3组" /></div>
+        <div><div class="lbl">期望时间</div><input class="inp" id="pubTime" placeholder="如：今天18:00前" /></div>
+      </div>
+      <div class="lbl">联系方式（选填，仅接单后可见）</div>
+      <input class="inp" id="pubContact" placeholder="手机号 / 微信" />
+    </div>
+    <div class="sh-ft"><button class="primary" id="pubSubmit">发布</button><div class="hint">平台仅提供信息撮合，线下交易请自行核实对方身份，注意财物与人身安全。</div></div>
+  </div>
+
+  <!-- 详情弹层 -->
+  <div class="sheet" id="detailSheet">
+    <div class="sh-hd"><h3>需求详情</h3><span class="x" data-close>×</span></div>
+    <div class="sh-bd" id="detailBody"></div>
+  </div>
+
+  <!-- 说明弹层 -->
+  <div class="sheet" id="ruleSheet">
+    <div class="sh-hd"><h3>平台说明</h3><span class="x" data-close>×</span></div>
+    <div class="sh-bd">
+      <div class="detail-body">
+        <p>1. 本平台仅提供乡镇邻里之间的信息发布与撮合服务，不参与任何交易，不代收、代付款项。</p>
+        <p>2. 快递代取、跑腿、拼车等线下服务，请双方自行约定报酬并当面交接，注意核对身份。</p>
+        <p>3. 拼车出行请确认车辆及驾驶员资质；就医陪诊不替代专业医疗建议。</p>
+        <p>4. 村务公告以村委会、乡镇政府正式发布为准。</p>
+      </div>
+      <button class="primary outline" data-close>我知道了</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  // ---------- 图标（内联 SVG，stroke 风格） ----------
+  const S = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}${extra||''}</svg>`;
+  const ICONS = {
+    express: S('<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5L12 12l9-4.5M12 12v9"/>'),
+    errand: S('<circle cx="13" cy="4.5" r="2"/><path d="M6 21l3-5 3 2 1-4-3-3 1-4 4 3h3"/><path d="M13 18l2 3"/>'),
+    print: S('<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>'),
+    second: S('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/><path d="M9 12h6"/>'),
+    agri: S('<path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/><path d="M5 21h14"/>'),
+    buy: S('<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>'),
+    carpool: S('<path d="M4 16v-4l2-5h12l2 5v4"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/>'),
+    lost: S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/><path d="M10.5 8v3M10.5 13.2v.1"/>'),
+    neighbor: S('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5"/><path d="M15 14.8c2.6 0 4.6 1.8 5.4 5.2"/>'),
+    announce: S('<path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/>'),
+    produce: S('<path d="M12 8c-4 0-7 3-7 7 0 3.3 3 6 7 6s7-2.7 7-6c0-4-3-7-7-7z"/><path d="M12 8c0-3 1.5-5 4-5-.3 2.7-1.7 4.3-4 5z"/><path d="M12 8c-.5-2-1.8-3-3.5-3"/>'),
+    job: S('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'),
+    repair: S('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.5 1.5 0 0 0 2.1 2.1l6-6a4 4 0 0 0 5-5.4l-2.6 2.6-2-.5-.5-2z"/>'),
+    health: S('<path d="M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/>'),
+    machine: S('<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17.5" r="2.5"/><path d="M7 16l3-8h5l2 7"/><path d="M10 8V5h4"/>'),
+  };
+
+  // ---------- 服务分类 ----------
+  // group: keep=保留, change=改造, new=新增
+  const SERVICES = [
+    {id:'express',  name:'快递代取',   color:'#ff8a3d', bg:'#fff1e6', group:'keep'},
+    {id:'errand',   name:'乡镇跑腿',   color:'#3a8dff', bg:'#e8f1ff', group:'change'},
+    {id:'print',    name:'打印复印',   color:'#8a63e8', bg:'#f0ecff', group:'keep'},
+    {id:'second',   name:'二手闲置',   color:'#16a3a3', bg:'#e3f7f7', group:'keep'},
+    {id:'agri',     name:'农技互助',   color:'#4caf50', bg:'#e8f6e8', group:'change'},
+    {id:'buy',      name:'代买代购',   color:'#f2a900', bg:'#fff6dc', group:'change'},
+    {id:'carpool',  name:'便民拼车',   color:'#2f6fd6', bg:'#e8f0ff', group:'change'},
+    {id:'lost',     name:'失物招领',   color:'#e2557b', bg:'#fdeaf0', group:'keep'},
+    {id:'neighbor', name:'邻里互助',   color:'#ff7043', bg:'#ffece5', group:'change'},
+    {id:'announce', name:'村务公告',   color:'#e64a2e', bg:'#ffe9e3', group:'new'},
+    {id:'produce',  name:'农产品直卖', color:'#d98a1f', bg:'#fdf1dc', group:'new'},
+    {id:'job',      name:'零工招聘',   color:'#5c6bc0', bg:'#eaecfa', group:'new'},
+    {id:'repair',   name:'家政维修',   color:'#0097a7', bg:'#e0f5f7', group:'new'},
+    {id:'health',   name:'就医陪诊',   color:'#e53935', bg:'#fdeaea', group:'new'},
+    {id:'machine',  name:'农机租赁',   color:'#6d8b2c', bg:'#eef4dc', group:'new'},
+  ];
+  const svc = id => SERVICES.find(s=>s.id===id);
+
+  // ---------- 示例帖子 ----------
+  let posts = [
+    {id:1, cat:'express', title:'代取快递 - 镇菜鸟驿站', status:'待接单', time:'35分钟前', vill:'李家村3组', reward:'酬谢 3元', demo:true,
+     desc:'有两个包裹在镇口菜鸟驿站。取件码分别是8-2-1234和8-3-5678，送到李家村3组，今天18:00前送来最好。', user:'李阿姨'},
+    {id:2, cat:'carpool', title:'便民拼车 - 明天去县城赶集', status:'待接单', time:'1小时前', vill:'王家庄 → 县城', reward:'AA 10元/人', demo:true,
+     desc:'明天早上6:30从王家庄村口出发去县城赶集，车上还有2个空位，可捎带一筐蔬菜，下午3点返回。', user:'王师傅'},
+    {id:3, cat:'produce', title:'农产品直卖 - 自家新收玉米', status:'出售中', time:'2小时前', vill:'张家塆', reward:'1.2元/斤（示例）', demo:true,
+     desc:'自家地里新收的黄玉米，约800斤，晒干无霉变，可整批也可零卖，村里自提，价格面议。', user:'张大哥'},
+    {id:4, cat:'agri', title:'农技互助 - 柑橘叶子发黄', status:'待解答', time:'3小时前', vill:'柑橘园村', reward:'', demo:true,
+     desc:'家里橘园有十几棵树叶子发黄、卷边，有没有懂种植的乡亲或农技员帮忙看看是什么毛病？', user:'陈叔'},
+    {id:5, cat:'buy', title:'代买代购 - 镇上超市买米买油', status:'待接单', time:'4小时前', vill:'赵家村2组', reward:'酬谢 5元', demo:true,
+     desc:'腿脚不便，想请顺路的乡亲去镇上超市代买一袋大米和一桶食用油，送到赵家村2组村卫生室旁边。', user:'赵奶奶'},
+    {id:6, cat:'job', title:'零工招聘 - 秋收临时工2名', status:'招聘中', time:'5小时前', vill:'河西村', reward:'日结 150元（示例）', demo:true,
+     desc:'秋收缺人手，招临时工2名，负责掰玉米、装车，管午饭，当天结账，有意者电话联系。', user:'河西村合作社'},
+    {id:7, cat:'machine', title:'农机租赁 - 求租小型旋耕机', status:'待接单', time:'昨天', vill:'刘家庄', reward:'面议', demo:true,
+     desc:'想租一台小型旋耕机用两天，耕3亩菜地，最好带师傅操作，价格面议。', user:'刘师傅'},
+    {id:8, cat:'health', title:'就医陪诊 - 陪老人去县医院复查', status:'待接单', time:'昨天', vill:'孙家坪', reward:'酬谢面议', demo:true,
+     desc:'下周二上午要带老人去县医院复查，家里没人陪同，想找一位细心的乡亲陪着挂号、取药。', user:'孙女士'},
+    {id:9, cat:'repair', title:'家政维修 - 太阳能热水器不出热水', status:'进行中', time:'2天前', vill:'周家湾', reward:'', demo:true,
+     desc:'屋顶太阳能热水器这两天不出热水，想找附近会修的师傅上门看看，周末都可以。', user:'周哥'},
+    {id:10, cat:'lost', title:'失物招领 - 捡到一串钥匙', status:'待认领', time:'2天前', vill:'镇中心小学门口', reward:'', demo:true,
+     desc:'今天上午在镇中心小学门口捡到一串钥匙，上面有个红色小挂件，失主请联系认领。', user:'热心村民'},
+    {id:11, cat:'second', title:'二手闲置 - 转让九成新电动三轮车', status:'出售中', time:'3天前', vill:'李家村', reward:'面议', demo:true,
+     desc:'家里闲置一台电动三轮车，九成新，电池续航好，适合拉货赶集，低价转让。', user:'李哥'},
+    {id:12, cat:'errand', title:'乡镇跑腿 - 帮忙去镇上交电费', status:'待接单', time:'3天前', vill:'马家坳', reward:'酬谢 5元', demo:true,
+     desc:'年纪大了不会用手机缴费，想请人帮忙去镇上供电营业厅交一下这个月的电费，单据我准备好了。', user:'马大爷'},
+    {id:13, cat:'print', title:'打印复印 - 打印土地确权材料', status:'已完成', time:'4天前', vill:'镇便民服务中心', reward:'', demo:true,
+     desc:'需要打印并复印一份土地确权材料，共6页，明天上午去镇便民服务中心取。', user:'吴姐'},
+    {id:14, cat:'neighbor', title:'邻里互助 - 找人一起修村口水渠', status:'招募中', time:'4天前', vill:'东风村', reward:'', demo:true,
+     desc:'村口水渠被泥沙堵了，下雨容易淹路，周末想约几位邻居一起清一清，有空的来搭把手。', user:'东风村小组长'},
+  ];
+
+  const announcements = [
+    {lv:'top', t:'【示例】关于开展冬季农村饮水安全排查的通知', p:'镇水利站将于下周一对各村供水设施进行排查，请各村配合并提前告知村民。', time:'示例镇人民政府 · 今天 09:00'},
+    {lv:'norm', t:'【示例】城乡居民医保缴费开始啦', p:'缴费期至12月31日，可在村委会便民服务点或手机上办理，逾期将影响报销。', time:'示例镇便民服务中心 · 昨天'},
+    {lv:'info', t:'【示例】本周六镇农贸市场赶集，便民服务车进村', p:'便民服务车将前往李家村、王家庄办理社保、身份证等业务。', time:'示例镇人民政府 · 2天前'},
+    {lv:'norm', t:'【示例】秸秆禁烧宣传：守护蓝天，严禁露天焚烧秸秆', p:'秸秆可粉碎还田或联系合作社回收，违规焚烧将依法处理。', time:'示例镇农业服务中心 · 3天前'},
+  ];
+  const moments = [
+    {u:'李家村 · 村委会', c:'李', color:'#1aad66', txt:'【示例】村里新修的健身广场已经开放了，欢迎大家晚饭后来锻炼！', like:12, cmt:4, time:'1小时前'},
+    {u:'王大婶', c:'王', color:'#ff8a3d', txt:'【示例】自家晒的红薯干还有一些，邻居们路过可以来尝尝～', like:8, cmt:2, time:'3小时前'},
+    {u:'张大哥', c:'张', color:'#3a8dff', txt:'【示例】明天早上有拖拉机去镇上，有要捎东西的乡亲可以留言。', like:5, cmt:6, time:'昨天'},
+  ];
+
+  // ---------- 状态 ----------
+  let filter = 'all';
+  let keyword = '';
+  let pubCat = 'express';
+  let gridExpanded = false;
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.style.display='block';
+    clearTimeout(toast._t); toast._t = setTimeout(()=>t.style.display='none', 1600);
+  }
+
+  // ---------- 九宫格 ----------
+  function renderGrid(){
+    const list = gridExpanded ? SERVICES : SERVICES.slice(0,9);
+    $('#svcGrid').innerHTML = list.map(s => `
+      <div class="svc ${filter===s.id?'sel':''}" data-svc="${s.id}">
+        <div class="ico ${s.group==='new'?'isnew':''}" style="background:${s.bg};color:${s.color}">${ICONS[s.id]}${s.group==='new'?'<span class="badge-new">新</span>':''}</div>
+        <div class="name">${s.name}</div>
+      </div>`).join('');
+    $('#gridMore').style.display = gridExpanded ? 'none' : 'inline-flex';
+    $('#toggleMore').style.display = gridExpanded ? 'block' : 'none';
+  }
+
+  // ---------- 分类标签 ----------
+  function renderChips(){
+    const base = ['all','express','errand','carpool','produce'];
+    const ids = base.slice();
+    if (filter !== 'all' && !ids.includes(filter)) ids.push(filter);
+    $('#chips').innerHTML = ids.map(id => {
+      const name = id==='all' ? '全部' : svc(id).name;
+      return `<div class="chip ${filter===id?'active':''}" data-chip="${id}">${name}</div>`;
+    }).join('');
+  }
+
+  // ---------- 帖子列表 ----------
+  const openStatus = ['待接单','待解答','招募中','招聘中','出售中','待认领'];
+  function statusCls(st){ return st==='进行中' ? 'st-doing' : (openStatus.includes(st) ? 'st-open' : 'st-done'); }
+
+  function postHTML(p){
+    const s = svc(p.cat);
+    return `<div class="post" data-post="${p.id}">
+      <div class="hd">
+        <div class="title"><span class="dot" style="background:${s.color}"></span><span>${esc(p.title)}</span></div>
+        <span class="status ${statusCls(p.status)}">${esc(p.status)}</span>
+      </div>
+      <div class="meta"><span>${esc(p.time)}</span><span class="pin">⌖ ${esc(p.vill)}</span>${p.demo?'<span class="demo">示例</span>':''}${p.mine?'<span class="demo" style="color:#1aad66;border-color:#bfe8d2">我发布的</span>':''}</div>
+      <div class="body">${esc(p.desc)}</div>
+      <div class="ft"><span>${esc(p.reward||'')}</span></div>
+    </div>`;
+  }
+
+  function renderPosts(){
+    let list = posts.filter(p => filter==='all' || p.cat===filter);
+    if (keyword) {
+      const k = keyword.toLowerCase();
+      list = list.filter(p => (p.title + p.desc + p.vill + svc(p.cat).name).toLowerCase().includes(k));
+    }
+    $('#listTitle').textContent = filter==='all' ? '最新需求' : svc(filter).name;
+    $('#postList').innerHTML = list.length ? list.map(postHTML).join('')
+      : `<div class="empty">暂无相关信息，点击右下角 “+” 发布第一条吧</div>`;
+  }
+
+  function setFilter(id){
+    filter = id;
+    if (id !== 'all' && SERVICES.findIndex(s=>s.id===id) >= 9) gridExpanded = true;
+    renderGrid(); renderChips(); renderPosts();
+  }
+
+  // ---------- 邻里圈 ----------
+  let seg = 'ann';
+  function renderCircle(){
+    document.querySelectorAll('#circleSeg div').forEach(d => d.classList.toggle('active', d.dataset.seg===seg));
+    if (seg==='ann') {
+      $('#circleBody').innerHTML = announcements.map(a => `
+        <div class="ann"><div class="row"><span class="lv lv-${a.lv}">${a.lv==='top'?'置顶':(a.lv==='info'?'活动':'通知')}</span><h3>${a.t}</h3></div>
+        <p>${a.p}</p><div class="time">${a.time}</div></div>`).join('');
+    } else {
+      $('#circleBody').innerHTML = moments.map(m => `
+        <div class="ann moment"><div class="user"><div class="avatar" style="background:${m.color}">${m.c}</div>
+        <div><div class="uname">${m.u}</div><div class="uvill">${m.time}</div></div></div>
+        <p style="font-size:14px;color:#333">${m.txt}</p>
+        <div class="acts"><span>👍 ${m.like}</span><span>💬 ${m.cmt}</span><span>↗ 分享</span></div></div>`).join('');
+    }
+  }
+
+  // ---------- 页面切换 ----------
+  function switchTab(tab){
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id==='page-'+tab));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===tab));
+    $('#fab').style.display = tab==='me' ? 'none' : 'flex';
+  }
+
+  // ---------- 弹层 ----------
+  function openSheet(id){
+    $('#mask').classList.add('show');
+    document.querySelectorAll('.sheet').forEach(s => s.classList.remove('show'));
+    $('#'+id).classList.add('show');
+  }
+  function closeSheets(){
+    $('#mask').classList.remove('show');
+    document.querySelectorAll('.sheet').forEach(s => s.classList.remove('show'));
+    $('#fab').classList.remove('open');
+  }
+
+  function renderPubGrid(){
+    $('#pubGrid').innerHTML = SERVICES.filter(s=>s.id!=='announce').map(s => `
+      <div class="svc ${pubCat===s.id?'sel':''}" data-pub="${s.id}">
+        <div class="ico" style="background:${s.bg};color:${s.color}">${ICONS[s.id]}</div>
+        <div class="name">${s.name}</div>
+      </div>`).join('');
+  }
+
+  function openDetail(id){
+    const p = posts.find(x => x.id===id); if(!p) return;
+    const s = svc(p.cat);
+    $('#detailBody').innerHTML = `
+      <div class="publisher"><div class="avatar" style="background:${s.color}">${esc((p.user||'村')[0])}</div>
+        <div><div style="font-weight:600">${esc(p.user||'村民')} ${p.demo?'<span class="demo">示例</span>':''}</div><div style="font-size:12px;color:#999">${esc(p.time)} · ${esc(s.name)}</div></div>
+        <span class="status ${statusCls(p.status)}" style="margin-left:auto;font-size:12px;padding:2px 8px;border-radius:10px">${esc(p.status)}</span>
+      </div>
+      <h3 style="margin:12px 0 0;font-size:17px">${esc(p.title)}</h3>
+      <div class="detail-meta"><span>⌖ ${esc(p.vill)}</span>${p.reward?`<span>💰 ${esc(p.reward)}</span>`:''}</div>
+      <div class="detail-body">${esc(p.desc)}</div>
+      <div class="actions">
+        <button class="primary outline" data-toast="示例：已收藏">收藏</button>
+        <button class="primary" data-toast="${p.status==='已完成'?'该信息已结束':'示例：已提交意向，等待发布人确认'}">${['出售中'].includes(p.status)?'我想要':(p.status==='待认领'?'我来认领':'我要接单')}</button>
+      </div>
+      <div class="hint">平台仅提供信息撮合，不参与交易、不代收款项。联系方式在对方确认后显示。</div>`;
+    openSheet('detailSheet');
+  }
+
+  // ---------- 事件 ----------
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const svcEl = t.closest('.svc[data-svc]');
+    if (svcEl) {
+      const id = svcEl.dataset.svc;
+      if (id === 'announce') { seg='ann'; renderCircle(); switchTab('circle'); return; }
+      setFilter(filter===id ? 'all' : id);
+      setTimeout(()=>$('#listCard').scrollIntoView({behavior:'smooth', block:'start'}), 50);
+      return;
+    }
+    const chip = t.closest('[data-chip]');
+    if (chip) { setFilter(chip.dataset.chip); return; }
+    const post = t.closest('[data-post]');
+    if (post && !t.closest('.sheet')) { openDetail(+post.dataset.post); return; }
+    const tab = t.closest('.tab');
+    if (tab) { switchTab(tab.dataset.tab); return; }
+    const segEl = t.closest('[data-seg]');
+    if (segEl) { seg = segEl.dataset.seg; renderCircle(); return; }
+    const pub = t.closest('[data-pub]');
+    if (pub) { pubCat = pub.dataset.pub; renderPubGrid(); if(!$('#pubTitle').value) $('#pubTitle').placeholder = '例如：' + svc(pubCat).name + ' - '; return; }
+    if (t.closest('[data-close]') || t.id==='mask') { closeSheets(); return; }
+    const act = t.closest('[data-act]');
+    if (act) {
+      const a = act.dataset.act;
+      if (a==='closeNotice') $('#notice').style.display='none';
+      if (a==='rule') openSheet('ruleSheet');
+      if (a==='goAnnounce') { seg='ann'; renderCircle(); switchTab('circle'); }
+      if (a==='resetFilter') { keyword=''; $('#searchInput').value=''; setFilter('all'); }
+    }
+    const ts = t.closest('[data-toast]');
+    if (ts) toast(ts.dataset.toast);
+    const mine = t.closest('[data-mine]');
+    if (mine) toast('示例：' + ({pub:'我的发布', take:'我的接单', fav:'我的收藏'}[mine.dataset.mine]));
+  });
+
+  $('#gridMore').onclick = () => { gridExpanded = true; renderGrid(); };
+  $('#toggleMore').onclick = () => { gridExpanded = false; renderGrid(); };
+
+  $('#searchInput').addEventListener('input', e => { keyword = e.target.value.trim(); renderPosts(); });
+
+  $('#fab').onclick = () => {
+    if ($('#pubSheet').classList.contains('show')) { closeSheets(); return; }
+    if (filter !== 'all' && filter !== 'announce') pubCat = filter;
+    renderPubGrid();
+    $('#fab').classList.add('open');
+    openSheet('pubSheet');
+  };
+
+  $('#pubSubmit').onclick = () => {
+    const title = $('#pubTitle').value.trim();
+    const desc = $('#pubDesc').value.trim();
+    if (!desc && !title) { toast('请填写标题或详细说明'); return; }
+    const s = svc(pubCat);
+    posts.unshift({
+      id: Date.now(), cat: pubCat,
+      title: title || (s.name + ' - 新发布'),
+      status: '待接单', time: '刚刚',
+      vill: $('#pubVill').value.trim() || '未填写村组',
+      reward: $('#pubTime').value.trim() ? ('期望：' + $('#pubTime').value.trim()) : '',
+      desc: desc || title, user: '王大叔', demo: true, mine: true
+    });
+    ['pubTitle','pubDesc','pubVill','pubTime','pubContact'].forEach(i => $('#'+i).value='');
+    closeSheets();
+    switchTab('home');
+    setFilter(pubCat);
+    $('#cntPub').textContent = (+$('#cntPub').textContent) + 1;
+    toast('发布成功（示例）');
+  };
+
+  // 支持通过 URL 参数直接打开某个页面，便于截图：?view=circle|me|publish|detail|expanded|filter=carpool
+  const q = new URLSearchParams(location.search);
+  if (q.get('expand')==='1') gridExpanded = true;
+  renderGrid(); renderChips(); renderPosts(); renderCircle(); renderPubGrid();
+  if (q.get('filter')) setFilter(q.get('filter'));
+  const view = q.get('view');
+  if (view==='circle' || view==='moment') { if (view==='moment') seg='moment'; renderCircle(); switchTab('circle'); }
+  if (view==='me') switchTab('me');
+  if (view==='publish') { $('#fab').click(); }
+  if (view==='detail') { openDetail(+(q.get('id')||1)); }
+})();
+</script>
+</body>
+</html>
