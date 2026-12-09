@@ -851,6 +851,7 @@ var state = {
   total: 0,
   loaded: 0,
   loading: false,
+  loadingP: null,
   pendingQuery: null, // 加载中收到的下一次请求参数（不静默丢弃）
   lastSync: 0,
   firstLoad: true,
@@ -1111,9 +1112,11 @@ function loadList(opts){
   opts = opts || {};
   // 关键修复：加载中不静默丢弃新请求，而是记下最新参数，等当前请求结束立即补发。
   // 否则用户点分类/搜索/刷新时会被无声吞掉，表现为"点了没反应"。
+  // 注意：要返回"正在跑的那个 Promise"，不能返回 state.loading（那是布尔）。
+  // 以前返回布尔，onRoute 里 loadList().then 直接抛 TypeError，深链首页就白屏。
   if (state.loading) {
     state.pendingQuery = opts;
-    return state.loading;
+    return state.loadingP || Promise.resolve();
   }
   state.loading = true;
   // keepLoaded：轮询时保持用户已加载的条数，避免列表跳回第一页
@@ -1121,7 +1124,7 @@ function loadList(opts){
   var from = opts.append ? state.loaded : 0;
   var to = keep ? keep - 1 : from + PAGE - 1;
   renderList();
-  return api(buildQuery(from, to), {
+  state.loadingP = api(buildQuery(from, to), {
     headers: { 'Range-Unit':'items', 'Range': from + '-' + to, 'Prefer':'count=exact' }
   }).then(function(r){
     var rows = r.data || [];
@@ -1162,6 +1165,7 @@ function loadList(opts){
     banner('err', msg, '重试', function(){ refreshAll(); });
     return [];
   });
+  return state.loadingP;
 }
 function loadMine(){
   return rpc('rpc_my_posts', { p_token: TOKEN }).then(function(res){
@@ -1249,17 +1253,46 @@ function findPost(id){
 }
 function openDetail(id){
   var p = findPost(id);
-  if (!p) {
-    // 直接深链进来时列表里可能没有，按 id 单独取
-    api('/rest/v1/posts?select=' + COLS + '&id=eq.' + encodeURIComponent(id), {})
-      .then(function(r){
-        if (r.data && r.data.length) showDetail(r.data[0]);
-        else { toast('这条需求可能已被删除'); go('#/home'); }
-      })
-      .catch(function(){ toast('加载详情失败'); go('#/home'); });
+  if (p) {
+    showDetail(p);          /* 先用缓存立刻打开，别让用户等 */
+    refreshDetail(id);      /* 再静默拉一次最新，接龙人数/状态才不会停在旧值 */
     return;
   }
-  showDetail(p);
+  // 直接深链进来时列表里可能没有，按 id 单独取
+  api('/rest/v1/posts?select=' + COLS + '&id=eq.' + encodeURIComponent(id), {})
+    .then(function(r){
+      if (r.data && r.data.length) showDetail(r.data[0]);
+      else { toast('这条需求可能已被删除'); go('#/home'); }
+    })
+    .catch(function(){ toast('加载详情失败'); go('#/home'); });
+}
+
+/* 详情必须用最新数据：以前从搜索/列表进来用的是缓存对象，
+   别人刚接的龙、刚改的状态都看不到，发布方会一直停在上次打开时的数字。 */
+var _detailSeq = 0;
+function refreshDetail(id){
+  var seq = ++_detailSeq;
+  api('/rest/v1/posts?select=' + COLS + '&id=eq.' + encodeURIComponent(id), {})
+    .then(function(r){
+      if (seq !== _detailSeq) return;              /* 用户已经切到别的详情了 */
+      var d = (r.data && r.data[0]) || null;
+      if (!d) { toast('这条需求已被删除'); go('#/home'); return; }
+      /* 用新数据覆盖缓存里的同一条，列表和详情下次都用新的 */
+      for (var i=0;i<state.items.length;i++) if (String(state.items[i].id) === String(d.id)) state.items[i] = d;
+      for (var k=0;k<state.mine.length;k++) if (String(state.mine[k].id) === String(d.id)) {
+        /* mine 行带 role，别把 role 冲掉 */
+        var role = state.mine[k].role;
+        for (var key in d) state.mine[k][key] = d[key];
+        state.mine[k].role = role;
+      }
+      if (String(state.detailId) === String(d.id)) {
+        var bd = $('#detailBody'), keep = bd ? bd.scrollTop : 0;
+        showDetail(d);
+        var bd2 = $('#detailBody');
+        if (bd2 && keep) bd2.scrollTop = keep;
+      }
+    })
+    .catch(function(){ /* 静默：网络抖一下不该弹错打断用户 */ });
 }
 function showDetail(p){
   state.detailId = p.id;
@@ -1402,6 +1435,11 @@ function closeAllDlgs(){
   for (var i=0;i<ds.length;i++){
     (function(d){
       d.addEventListener('click', function(ev){
+        /* 只处理"点在遮罩上"：目标必须是 dialog 本身，不能是里面的内容。
+           以前只比坐标，于是键盘 Enter/Space 触发的合成点击（坐标为 0,0）
+           会被当成点了遮罩，一按回车整个发布框就被关掉。 */
+        if (ev.target !== d) return;
+        if (!ev.detail) return;
         var r = d.getBoundingClientRect();
         var inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
         if (!inside) { closeDlg(d); onDlgClosed(d); }
@@ -2467,6 +2505,8 @@ function softRefresh(){
   var dlgOpen = !!document.querySelector('dialog.dlg[open]');
   // 轮询只刷新"已加载的那一屏"，不把用户加载更多的结果打回前 20 条
   if (!dlgOpen) loadList({ keepLoaded: true });
+  // 详情开着就别干等着：别人接的龙、改的状态要能自己跟上
+  if (state.detailId && $('#dlgDetail') && $('#dlgDetail').open) refreshDetail(state.detailId);
   loadMine();
   loadThreads();
 }
