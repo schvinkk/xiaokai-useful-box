@@ -323,6 +323,12 @@
   .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;border:0;box-shadow:0 8px 22px rgba(35,75,56,.34);cursor:pointer;z-index:36;font-size:2rem;line-height:1;font-weight:300}
   .fab:hover{background:var(--green-dark)}
 
+  /* 深色模式：浅绿做底时白字会掉到 3.1，改回压深；选中态 tab 用浅绿保证 5.4 */
+  @media (prefers-color-scheme:dark){
+    .primary:hover,.fab:hover,.chat-send:hover{background:#356548}
+    .tab.on{color:var(--green-dark)}
+  }
+
   /* ---------- 平板 ---------- */
   @media (min-width:640px){
     .cats{grid-template-columns:repeat(5,1fr)}
