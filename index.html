@@ -218,7 +218,7 @@
         <div class="chips" id="chips"></div>
         <div id="postList"></div>
       </div>
-      <div class="foot-note">页面中的帖子、公告、用户均为演示用示例数据</div>
+      <div class="foot-note" id="syncNote">正在加载共享数据…</div>
     </section>
 
     <!-- ============ 邻里圈/公告 ============ -->
@@ -251,9 +251,9 @@
         </div>
       </div>
       <div class="stats">
-        <div data-mine="pub"><b id="cntPub">2</b><span>我的发布</span></div>
-        <div data-mine="take"><b>1</b><span>我的接单</span></div>
-        <div data-mine="fav"><b>3</b><span>我的收藏</span></div>
+        <div data-mine="pub"><b id="cntPub">0</b><span>我的发布</span></div>
+        <div data-mine="take"><b id="cntTake">0</b><span>我的接单</span></div>
+        <div data-mine="fav"><b id="cntFav">0</b><span>我的收藏</span></div>
       </div>
       <div class="menu">
         <div class="mi" data-toast="示例：我的发布列表"><span class="ic" style="background:#e6f7ee">📝</span>我的发布<span class="arr">›</span></div>
@@ -369,8 +369,8 @@
   ];
   const svc = id => SERVICES.find(s=>s.id===id);
 
-  // ---------- 示例帖子 ----------
-  let posts = [
+  // ---------- 示例帖子（数据库读取失败时的离线兜底；正常情况下从 Supabase 读取） ----------
+  const FALLBACK_POSTS = [
     {id:1, cat:'express', title:'代取快递 - 镇菜鸟驿站', status:'待接单', time:'35分钟前', vill:'李家村3组', reward:'酬谢 3元', demo:true,
      desc:'有两个包裹在镇口菜鸟驿站。取件码分别是8-2-1234和8-3-5678，送到李家村3组，今天18:00前送来最好。', user:'李阿姨'},
     {id:2, cat:'carpool', title:'便民拼车 - 明天去县城赶集', status:'待接单', time:'1小时前', vill:'王家庄 → 县城', reward:'AA 10元/人', demo:true,
@@ -400,6 +400,7 @@
     {id:14, cat:'neighbor', title:'邻里互助 - 找人一起修村口水渠', status:'招募中', time:'4天前', vill:'东风村', reward:'', demo:true,
      desc:'村口水渠被泥沙堵了，下雨容易淹路，周末想约几位邻居一起清一清，有空的来搭把手。', user:'东风村小组长'},
   ];
+  let posts = [];
 
   const announcements = [
     {lv:'top', t:'【示例】关于开展冬季农村饮水安全排查的通知', p:'镇水利站将于下周一对各村供水设施进行排查，请各村配合并提前告知村民。', time:'示例镇人民政府 · 今天 09:00'},
@@ -484,6 +485,94 @@
     renderGrid(); renderChips(); renderPosts();
   }
 
+  // ---------- Supabase（共享数据） ----------
+  const SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
+  // 公开的 publishable key，只配合数据库的 RLS 策略使用，可以放在前端
+  const SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
+  const SB_COLS = 'id,category,title,detail,village,expected_time,reward,contact,status,is_demo,author_name,created_at';
+  const POLL_MS = 8000;
+  function sbHeaders(extra){ return Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, extra || {}); }
+
+  function loadSet(k){ try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch(e){ return new Set(); } }
+  function saveSet(k, set){ try { localStorage.setItem(k, JSON.stringify([...set])); } catch(e){} }
+  // 收藏、"我发布的"、"我接的单" 只记录在本机浏览器里（没有登录体系）
+  const favs = loadSet('xz_favs');
+  const minePosts = loadSet('xz_mine_posts');
+  const takens = loadSet('xz_mine_takes');
+
+  function relTime(iso){
+    const t = new Date(iso).getTime(); if (isNaN(t)) return '';
+    const m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return '刚刚';
+    if (m < 60) return m + '分钟前';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + '小时前';
+    const d = Math.floor(h / 24);
+    return d === 1 ? '昨天' : d + '天前';
+  }
+
+  function fromRow(r){
+    return {
+      id: r.id, cat: r.category, title: r.title, status: r.status,
+      time: relTime(r.created_at), created_at: r.created_at,
+      vill: r.village || '未填写村组',
+      reward: r.reward || (r.expected_time ? ('期望：' + r.expected_time) : ''),
+      desc: r.detail || '', user: r.author_name || '村民',
+      demo: !!r.is_demo, contact: r.contact || '',
+      mine: minePosts.has(r.id)
+    };
+  }
+
+  let dbOnline = false;
+  let loading = null;
+  function loadPosts(){
+    if (loading) return loading;
+    loading = (async () => {
+      try {
+        const res = await fetch(SB_URL + '/rest/v1/posts?select=' + SB_COLS + '&order=created_at.desc,id.desc', {
+          headers: sbHeaders(), cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        const next = rows.map(fromRow);
+        const before = JSON.stringify(posts.map(p => [p.id, p.status, p.time]));
+        const after = JSON.stringify(next.map(p => [p.id, p.status, p.time]));
+        posts = next;
+        dbOnline = true;
+        if (before !== after) {
+          renderPosts();
+          if ($('#detailSheet').classList.contains('show')) renderDetail();
+        }
+        updateMeCounts();
+        setSyncNote(true);
+      } catch (e) {
+        console.warn('load posts failed', e);
+        if (!posts.length) { posts = FALLBACK_POSTS.map(p => Object.assign({}, p)); renderPosts(); }
+        setSyncNote(false);
+      } finally {
+        loading = null;
+      }
+    })();
+    return loading;
+  }
+
+  function setSyncNote(ok){
+    const el = $('#syncNote'); if (!el) return;
+    el.textContent = ok
+      ? '需求列表来自共享数据库，所有打开本网址的人看到同一份内容；标有“示例”的是演示数据'
+      : '暂时连不上共享数据库，当前显示的是本机示例数据';
+  }
+
+  function updateMeCounts(){
+    const ids = new Set(posts.map(p => p.id));
+    const pub = [...minePosts].filter(id => ids.has(id)).length;
+    const take = [...takens].filter(id => ids.has(id)).length;
+    const fav = [...favs].filter(id => ids.has(id)).length;
+    if ($('#cntPub')) $('#cntPub').textContent = pub;
+    if ($('#cntTake')) $('#cntTake').textContent = take;
+    if ($('#cntFav')) $('#cntFav').textContent = fav;
+  }
+
   // ---------- 邻里圈 ----------
   let seg = 'ann';
   function renderCircle(){
@@ -528,9 +617,26 @@
       </div>`).join('');
   }
 
+  let detailId = null;
   function openDetail(id){
-    const p = posts.find(x => x.id===id); if(!p) return;
-    const s = svc(p.cat);
+    detailId = id;
+    renderDetail();
+    openSheet('detailSheet');
+  }
+  function renderDetail(){
+    const p = posts.find(x => x.id===detailId); if(!p) return;
+    const s = svc(p.cat) || {color:'#999', name:''};
+    const fav = favs.has(p.id);
+    const taken = takens.has(p.id);
+    let actionBtn;
+    if (p.status === '待接单') {
+      actionBtn = `<button class="primary" data-accept="${p.id}">我要接单</button>`;
+    } else if (p.status === '已接单') {
+      actionBtn = `<button class="primary" disabled style="opacity:.6">${taken ? '我已接单' : '已被接单'}</button>`;
+    } else {
+      actionBtn = `<button class="primary" data-toast="${p.status==='已完成'?'该信息已结束':'示例：已提交意向，等待发布人确认'}">${['出售中'].includes(p.status)?'我想要':(p.status==='待认领'?'我来认领':'我要接单')}</button>`;
+    }
+    const contactHTML = (p.status === '已接单' && p.contact) ? `<div class="detail-meta"><span>📞 联系方式：${esc(p.contact)}</span></div>` : '';
     $('#detailBody').innerHTML = `
       <div class="publisher"><div class="avatar" style="background:${s.color}">${esc((p.user||'村')[0])}</div>
         <div><div style="font-weight:600">${esc(p.user||'村民')} ${p.demo?'<span class="demo">示例</span>':''}</div><div style="font-size:12px;color:#999">${esc(p.time)} · ${esc(s.name)}</div></div>
@@ -539,12 +645,12 @@
       <h3 style="margin:12px 0 0;font-size:17px">${esc(p.title)}</h3>
       <div class="detail-meta"><span>⌖ ${esc(p.vill)}</span>${p.reward?`<span>💰 ${esc(p.reward)}</span>`:''}</div>
       <div class="detail-body">${esc(p.desc)}</div>
+      ${contactHTML}
       <div class="actions">
-        <button class="primary outline" data-toast="示例：已收藏">收藏</button>
-        <button class="primary" data-toast="${p.status==='已完成'?'该信息已结束':'示例：已提交意向，等待发布人确认'}">${['出售中'].includes(p.status)?'我想要':(p.status==='待认领'?'我来认领':'我要接单')}</button>
+        <button class="primary outline" data-fav="${p.id}">${fav ? '★ 已收藏' : '收藏'}</button>
+        ${actionBtn}
       </div>
-      <div class="hint">平台仅提供信息撮合，不参与交易、不代收款项。联系方式在对方确认后显示。</div>`;
-    openSheet('detailSheet');
+      <div class="hint">平台仅提供信息撮合，不参与交易、不代收款项。联系方式在对方确认后显示。收藏仅保存在本机。</div>`;
   }
 
   // ---------- 事件 ----------
@@ -577,6 +683,14 @@
       if (a==='goAnnounce') { seg='ann'; renderCircle(); switchTab('circle'); }
       if (a==='resetFilter') { keyword=''; $('#searchInput').value=''; setFilter('all'); }
     }
+    const favBtn = t.closest('[data-fav]');
+    if (favBtn) {
+      const id = +favBtn.dataset.fav;
+      if (favs.has(id)) { favs.delete(id); toast('已取消收藏（仅本机）'); } else { favs.add(id); toast('已收藏（仅保存在本机）'); }
+      saveSet('xz_favs', favs); renderDetail(); updateMeCounts(); return;
+    }
+    const accBtn = t.closest('[data-accept]');
+    if (accBtn) { acceptPost(+accBtn.dataset.accept, accBtn); return; }
     const ts = t.closest('[data-toast]');
     if (ts) toast(ts.dataset.toast);
     const mine = t.closest('[data-mine]');
@@ -596,37 +710,89 @@
     openSheet('pubSheet');
   };
 
-  $('#pubSubmit').onclick = () => {
+  $('#pubSubmit').onclick = async () => {
+    const btn = $('#pubSubmit');
+    if (btn.disabled) return;
     const title = $('#pubTitle').value.trim();
     const desc = $('#pubDesc').value.trim();
     if (!desc && !title) { toast('请填写标题或详细说明'); return; }
     const s = svc(pubCat);
-    posts.unshift({
-      id: Date.now(), cat: pubCat,
+    const row = {
+      category: pubCat,
       title: title || (s.name + ' - 新发布'),
-      status: '待接单', time: '刚刚',
-      vill: $('#pubVill').value.trim() || '未填写村组',
-      reward: $('#pubTime').value.trim() ? ('期望：' + $('#pubTime').value.trim()) : '',
-      desc: desc || title, user: '王大叔', demo: true, mine: true
-    });
-    ['pubTitle','pubDesc','pubVill','pubTime','pubContact'].forEach(i => $('#'+i).value='');
-    closeSheets();
-    switchTab('home');
-    setFilter(pubCat);
-    $('#cntPub').textContent = (+$('#cntPub').textContent) + 1;
-    toast('发布成功（示例）');
+      detail: desc || title,
+      village: $('#pubVill').value.trim() || '未填写村组',
+      expected_time: $('#pubTime').value.trim(),
+      contact: $('#pubContact').value.trim()
+    };
+    btn.disabled = true; btn.textContent = '发布中…';
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/posts?select=' + SB_COLS, {
+        method: 'POST',
+        headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(row)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const created = (await res.json()).map(fromRow);
+      created.forEach(p => { minePosts.add(p.id); p.mine = true; });
+      saveSet('xz_mine_posts', minePosts);
+      posts = created.concat(posts.filter(p => !created.some(c => c.id===p.id)));
+      ['pubTitle','pubDesc','pubVill','pubTime','pubContact'].forEach(i => $('#'+i).value='');
+      closeSheets();
+      switchTab('home');
+      setFilter(pubCat);
+      updateMeCounts();
+      toast('发布成功，所有人都能看到');
+      loadPosts();
+    } catch (e) {
+      console.warn('publish failed', e);
+      toast('发布失败，请检查网络后重试');
+    } finally {
+      btn.disabled = false; btn.textContent = '发布';
+    }
   };
+
+  async function acceptPost(id, btn){
+    const p = posts.find(x => x.id===id); if(!p) return;
+    if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/posts?id=eq.' + encodeURIComponent(id) + '&status=eq.' + encodeURIComponent('待接单') + '&select=' + SB_COLS, {
+        method: 'PATCH',
+        headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify({ status: '已接单' })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const updated = await res.json();
+      if (!updated.length) {
+        toast('这条需求已经被别人接单了');
+      } else {
+        takens.add(id); saveSet('xz_mine_takes', takens);
+        toast('接单成功，状态已同步给所有人');
+      }
+      await loadPosts();
+      renderDetail();
+      updateMeCounts();
+    } catch (e) {
+      console.warn('accept failed', e);
+      toast('接单失败，请检查网络后重试');
+      if (btn) { btn.disabled = false; btn.textContent = '我要接单'; }
+    }
+  }
 
   // 支持通过 URL 参数直接打开某个页面，便于截图：?view=circle|me|publish|detail|expanded|filter=carpool
   const q = new URLSearchParams(location.search);
   if (q.get('expand')==='1') gridExpanded = true;
   renderGrid(); renderChips(); renderPosts(); renderCircle(); renderPubGrid();
+  const initialLoad = loadPosts();
+  setInterval(() => { if (!document.hidden) loadPosts(); }, POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPosts(); });
+  window.addEventListener('focus', () => loadPosts());
   if (q.get('filter')) setFilter(q.get('filter'));
   const view = q.get('view');
   if (view==='circle' || view==='moment') { if (view==='moment') seg='moment'; renderCircle(); switchTab('circle'); }
   if (view==='me') switchTab('me');
   if (view==='publish') { $('#fab').click(); }
-  if (view==='detail') { openDetail(+(q.get('id')||1)); }
+  if (view==='detail') initialLoad.then(() => openDetail(+(q.get('id')||1)));
 })();
 </script>
 </body>
