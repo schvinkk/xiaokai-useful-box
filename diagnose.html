@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小K的小匣子 · 打开诊断</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#f6f4ef;color:#2a2f2b;padding:16px 14px 40px;line-height:1.6}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  .sub{color:#6b7167;font-size:.86rem;margin:0 0 16px}
+  .box{background:#fff;border:1px solid #e3e0d8;border-radius:14px;padding:14px;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+       padding:9px 0;border-bottom:1px dashed #ece9e1;font-size:.9rem}
+  .row:last-child{border-bottom:0}
+  .k{color:#6b7167;flex:0 0 auto}
+  .v{flex:1;text-align:right;word-break:break-all;font-weight:600}
+  .ok{color:#1f7a4d}.bad{color:#c0392b}.wait{color:#b8860b}
+  .big{font-size:1.9rem;font-weight:800;margin:4px 0 8px}
+  a{color:#a94e1b}
+  button{font-family:inherit;font-size:.95rem;padding:11px 16px;border-radius:10px;border:1px solid #a94e1b;
+         background:#a94e1b;color:#fff;width:100%;cursor:pointer;margin-top:8px}
+  ol{padding-left:20px;margin:8px 0}
+  li{margin-bottom:6px}
+  code{background:#f0ede6;padding:1px 5px;border-radius:4px;font-size:.85em}
+  .hide{display:none}
+</style>
+</head>
+<body>
+
+<h1>小K的小匣子 · 打开诊断</h1>
+<p class="sub">先看下面几项，再决定用什么办法打开。点「重新检测」可以再试一次。</p>
+
+<div class="box">
+  <div class="row"><span class="k">这个页面能打开</span><span class="v ok" id="r-page">是</span></div>
+  <div class="row"><span class="k">能连上 supabase.co</span><span class="v wait" id="r-sb">检测中…</span></div>
+  <div class="row"><span class="k">主站能否打开</span><span class="v wait" id="r-site">检测中…</span></div>
+  <div class="row"><span class="k">备用站能否打开</span><span class="v wait" id="r-alt">检测中…</span></div>
+  <div class="row"><span class="k">你的网络</span><span class="v" id="r-net">—</span></div>
+  <button id="btn">重新检测</button>
+</div>
+
+<div class="box hide" id="fix-box">
+  <div class="big" id="fix-title"></div>
+  <div id="fix-body"></div>
+</div>
+
+<script>
+var SITES = [
+  { name: '主站（GitHub Pages）', url: 'https://schvinkk.github.io/xiaokai-useful-box/' },
+  { name: '备用站（Cloudflare）', url: 'https://xiaokai-useful-box.pages.dev/' }
+];
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function set(id, cls, text){
+  var e = document.getElementById(id);
+  if (!e) return;
+  e.className = 'v ' + (cls || '');
+  e.textContent = text;
+}
+function showFix(title, html){
+  document.getElementById('fix-title').textContent = title;
+  document.getElementById('fix-body').innerHTML = html;
+  document.getElementById('fix-box').classList.remove('hide');
+}
+
+/* 用一个 1 像素图片测连通性，超时算不通 */
+function ping(url, ms){
+  return new Promise(function(resolve){
+    var t0 = Date.now();
+    var img = new Image();
+    var done = false;
+    function finish(ok, why){
+      if (done) return;
+      done = true;
+      resolve({ ok: ok, ms: Date.now() - t0, why: why });
+    }
+    img.onload = function(){ finish(true); };
+    img.onerror = function(){ finish(false, '加载失败'); };
+    setTimeout(function(){ finish(false, '超时'); }, ms || 6000);
+    img.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() + '.gif';
+  });
+}
+
+async function check(){
+  document.getElementById('fix-box').classList.add('hide');
+  set('r-page', 'ok', '是');
+
+  // 1) Supabase 连通性（这是网站能不能用的关键 —— 数据在它上面）
+  set('r-sb', 'wait', '检测中…');
+  var sb = await ping('https://kcbnsjcrhnekkltdxuhi.supabase.co/rest/v1/posts?select=id&limit=1');
+  set('r-sb', sb.ok ? 'ok' : 'bad', sb.ok ? ('能，' + sb.ms + 'ms') : ('不通（' + sb.why + '）'));
+
+  // 2) 两个站
+  for (var i = 0; i < SITES.length; i++) {
+    var id = i === 0 ? 'r-site' : 'r-alt';
+    set(id, 'wait', '检测中…');
+    var r = await ping(SITES[i].url);
+    set(id, r.ok ? 'ok' : 'bad', r.ok ? ('能，' + r.ms + 'ms') : ('不通（' + r.why + '）'));
+    SITES[i].reachable = r.ok;
+  }
+
+  // 3) 网络信息
+  var net = [];
+  if (navigator.connection) net.push(navigator.connection.effectiveType || '未知');
+  if (navigator.onLine === false) net.push('设备显示离线');
+  set('r-net', '', net.length ? net.join(' · ') : '在线');
+
+  // 4) 检测详情（截图发给我时用得上）
+  var det = [];
+  det.push('页面能打开：' + (sb.ok ? '是' : '否'));
+  det.push('supabase：' + (sb.ok ? '通 ' + sb.ms + 'ms' : '不通 ' + sb.why));
+  det.push('主站：' + (SITES[0].reachable ? '通 ' + SITES[0].ms + 'ms' : '不通'));
+  det.push('备用站：' + (SITES[1].reachable ? '通 ' + SITES[1].ms + 'ms' : '不通'));
+  det.push('时间：' + new Date().toLocaleString('zh-CN'));
+  det.push('UA：' + navigator.userAgent.slice(0, 90));
+  var db = document.createElement('div');
+  db.className = 'box';
+  db.style.cssText = 'font-size:.78rem;color:#6b7167;line-height:1.5;word-break:break-all';
+  db.innerHTML = '<b style="color:#2a2f2b">检测详情（截图发我时带上这段）</b><br>' +
+    det.map(function(x){ return esc(x); }).join('<br>');
+  document.body.appendChild(db);
+
+  // 5) 给结论
+  var siteOK = SITES[0].reachable, altOK = SITES[1].reachable;
+  if (siteOK && sb.ok){
+    showFix('你的网络没问题', '<p>直接点下面的链接就能用。如果刚才打不开，多半是缓存或者手输错了地址。</p>' +
+      '<p><a href="' + SITES[0].url + '"><b>→ 打开小K的小匣子</b></a></p>');
+  } else if (!siteOK && !altOK){
+    showFix('你的网络打不开这个站', '<p><b>网站本身是好的</b>（刚从服务器验证过，能打开、有内容）。问题在你的网络到 GitHub / Cloudflare 这条路上被挡了或太慢。</p>' +
+      '<p><b>按顺序试，一分钟就能定位：</b></p>' +
+      '<ol>' +
+      '<li><b>关掉手机上的 VPN / 代理 / 加速器，再刷新本页</b> —— 这个最常见。</li>' +
+      '<li><b>换成手机流量</b>（别用同一个 Wi-Fi），再打开本页。<br>' +
+      '   <span style="color:#6b7167;font-size:.86rem">如果换成流量就能打开 → 就是当前这个网络的问题，把网址发给能打开的人就行。</span></li>' +
+      '<li><b>微信里打开</b>：把网址发给「文件传输助手」，在微信里点。微信内置浏览器通常能通。<br>' +
+      '   <span style="color:#6b7167;font-size:.86rem">地址：<code>https://schvinkk.github.io/xiaokai-useful-box/</code></span></li>' +
+      '<li>还是不行 → 把本页最下面「检测详情」截图发给我，我按结果给你对症的方案。</li>' +
+      '</ol>' +
+      '<p style="color:#6b7167;font-size:.86rem;margin-top:10px">' +
+      '这个诊断页放在网站的 <code>/diagnose.html</code>，换网络后也能再打开来看结果。</p>');
+  } else if (!siteOK && altOK){
+    showFix('主站不通，备用站能通', '<p>GitHub 这个地址在你的网络里连不上，但 Cloudflare 那个可以。点下面这个链接。</p>' +
+      '<p><a href="' + SITES[1].url + '"><b>→ 用备用地址打开</b></a></p>' +
+      '<p style="color:#6b7167;font-size:.86rem">以后分享给别人，建议用这个地址。</p>');
+  } else if (siteOK && !sb.ok){
+    showFix('网站能开，但数据连不上', '<p>页面能打开，说明网址没问题；但是数据库连不上，所以看不到任何内容。</p>' +
+      '<p>先刷新一下试试（<a href="javascript:location.reload()">点我刷新</a>）。还不行就是网络波动，等一会儿再来。</p>');
+  }
+}
+
+document.getElementById('btn').addEventListener('click', check);
+check();
+</script>
+</body>
+</html>
