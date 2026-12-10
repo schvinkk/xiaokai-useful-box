@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#234b38">
-<title>禾邻 · 快递代取 / 跑腿 / 拼车 / 农产品</title>
-<meta name="description" content="禾邻——乡镇邻里信息发布与撮合平台：快递代取、跑腿、拼车、农产品直卖、零工招聘、失物招领、村务公告。只撮合，不经手钱。">
+<title>小K的小匣子 · 邻里互助 + 实用小工具</title>
+    <meta name="description" content="小K的小匣子——村里的万能小匣子：邻里互助信息（快递代取、跑腿、拼车、农产品、零工、失物招领）＋打开就能用的小工具（查重润色、算账、单位换算、优惠券、条款自查）。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="禾邻 · 邻里互助信息平台">
-<meta property="og:description" content="禾邻——快递代取、跑腿、拼车、农产品直卖、零工招聘，本村需求一眼看到，发布即全村可见，接单后站内直接聊。">
+    <meta property="og:title" content="小K的小匣子 · 邻里互助 + 小工具">
+    <meta property="og:description" content="小K的小匣子——村里的万能小匣子：邻里互助信息，加上打开就能用的实用小工具。">
 <meta property="og:url" content="https://schvinkk.github.io/xiangzhen-bianmin/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary">
@@ -88,6 +88,9 @@
   .shell{max-width:1240px;margin:0 auto;padding:0 10px 124px}
   .view{display:block}
   .view[hidden]{display:none}
+  /* hidden 属性必须压得住组件自己的 display —— 以前 .mi{display:flex} 会把
+     hidden="hidden" 的管理入口、隐藏按钮照样画出来，普通人一眼就能点进去。 */
+  [hidden]{display:none !important}
   .notice{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-tx);padding:8px 10px;border-radius:10px;display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-sm);margin-top:10px;line-height:1.5}
   .notice>span[aria-hidden]{line-height:1.4;flex:0 0 auto}
   .notice .txt{flex:1;min-width:0}
@@ -150,6 +153,92 @@
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;padding:9px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:var(--fs-md);color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;min-height:42px}
   .chip.active{background:var(--green-soft);color:var(--green-dark);border-color:var(--green-ring);font-weight:600}
+  /* ===== 定钱 ===== */
+  .paybox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card)}
+  .paybox-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+  .paybox-h b{font-size:var(--fs-md)}
+  .paybox-tip{font-size:var(--fs-sm);color:var(--sub)}
+  .paybox-row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:var(--fs-sm)}
+  .paybox-k{color:var(--sub);flex:0 0 52px}
+  .paybox-v{flex:1;min-width:0;word-break:break-all}
+  .paybox-none{color:var(--sub)}
+  .paycode{font-family:inherit;background:var(--green-soft);padding:2px 6px;border-radius:5px;color:var(--green-dark);font-size:var(--fs-sm)}
+  .paybox-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .paybox-acts .primary,.paybox-acts .ghost{width:auto;margin:0;padding:0 14px;height:36px;font-size:var(--fs-sm)}
+  .payrec{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:8px;background:var(--card)}
+  .payrec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .payrec-h b{font-size:var(--fs-md)}
+  .payrec-st{font-size:var(--fs-sm);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .payrec-st.st-ok{background:var(--green-soft);color:var(--green-dark)}
+  .payrec-st.st-wait{background:var(--warn-bg);color:var(--warn-tx)}
+  .payrec-st.st-no{background:var(--err-bg);color:var(--err-tx)}
+  .payrec-d{font-size:var(--fs-sm);color:var(--sub);margin-top:3px}
+  .payrec .primary.outline,.payrec .ghost{width:auto;margin:8px 0 0;padding:0 12px;height:32px;font-size:var(--fs-sm)}
+  .catgrp{margin-bottom:10px}
+  .catgrp-h{font-size:var(--fs-sm);color:var(--sub);font-weight:600;margin:0 2px 6px;
+    padding-left:2px;border-left:3px solid var(--green-ring)}
+  /* ===== 小工具箱 ===== */
+  .toolbox{margin:12px 0 4px}
+  .toolbox-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+  .toolbox-h h2{font-size:1.02rem;margin:0;font-weight:700}
+  .toolbox-sub{font-size:var(--fs-sm);color:var(--sub)}
+  .toolbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px 11px;
+    border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;
+    min-width:0;overflow:hidden;position:relative;
+    -webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+  .tool-card:hover{border-color:var(--green-ring);background:var(--hover)}
+  .tool-card:focus-visible{outline:2px solid var(--green-dark);outline-offset:2px}
+  .tool-ic{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;overflow:hidden;
+    background:var(--green-soft);color:var(--green-dark)}
+  .tool-ic svg{width:19px;height:19px}
+  .tool-txt{flex:1 1 auto;min-width:0;font-size:var(--fs-sm);line-height:1.35;overflow:hidden;width:100%}
+  .tool-txt b{font-size:var(--fs-md);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-desc{color:var(--sub);font-size:var(--fs-sm);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-arrow{position:absolute;top:10px;right:9px;color:var(--sub);font-size:1.1rem;line-height:1}
+  @media(min-width:900px){.toolbox-grid{grid-template-columns:repeat(3,1fr)}}
+  /* ===== 工具弹窗内容 ===== */
+  .tool-desc-top{margin:0 0 12px;color:var(--sub);font-size:var(--fs-sm);line-height:1.5}
+  .tool-form{display:flex;flex-direction:column;gap:9px}
+  .tool-lbl{font-size:var(--fs-sm);color:var(--sub);font-weight:600}
+  .tool-input,.tool-text{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--text);font-size:var(--fs-md);font-family:inherit}
+  .tool-text{resize:vertical;min-height:110px;line-height:1.6}
+  .tool-input:focus,.tool-text:focus{outline:2px solid var(--green-dark);outline-offset:1px;border-color:var(--green-ring)}
+  .tool-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .tool-out{background:var(--green-soft);border:1px solid var(--green-ring);border-radius:12px;
+    padding:12px;font-size:var(--fs-md);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .tool-note{margin:0;font-size:var(--fs-sm);color:var(--sub);line-height:1.55}
+  .tool-dim{color:var(--sub);font-size:var(--fs-sm)}
+  .mode-row{display:flex;gap:6px;flex-wrap:wrap}
+  .mchip{padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:transparent;
+    color:var(--sub);font-size:var(--fs-sm);cursor:pointer;font-family:inherit}
+  .mchip.on{background:var(--green-soft);color:var(--green-dark);border-color:var(--green-ring);font-weight:600}
+  .cv-group{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--card)}
+  .cv-gname{font-size:var(--fs-sm);font-weight:700;margin-bottom:6px}
+  .cv-row{display:flex;align-items:center;gap:6px}
+  .cv-num{flex:1 1 0;min-width:0}
+  .cv-from,.cv-to{flex:0 0 74px;padding:9px 6px}
+  .cv-eq{color:var(--sub);flex:0 0 auto}
+  .cp-item{position:relative;border:1px solid var(--line);border-radius:11px;padding:9px 34px 9px 11px;
+    margin-top:8px;background:var(--card)}
+  .cp-t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cp-off{color:var(--green-dark);font-weight:700;white-space:nowrap}
+  .cp-d{font-size:var(--fs-sm);color:var(--sub);margin-top:2px}
+  .cp-del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:none;
+    background:transparent;color:var(--sub);font-size:1.1rem;cursor:pointer;line-height:1}
+  .cp-del:hover{background:var(--hover);color:var(--err-tx)}
+  .ck-row{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line);
+    border-radius:11px;background:var(--card);cursor:pointer}
+  .ck-row input{margin-top:3px;width:19px;height:19px;flex:0 0 auto;accent-color:var(--green-dark)}
+  .ck-txt{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm);line-height:1.5}
+  .ck-bad{color:var(--err-tx)}
+  .ck-tip{color:var(--sub)}
+  .ck-miss{margin:6px 0 0;padding-left:18px}
+  .ck-miss li{margin-bottom:6px;font-size:var(--fs-sm);line-height:1.5}
+  .ck-dim{color:var(--sub)}
+  .chip-more{background:transparent;color:var(--sub);border-style:dashed}
+  .chip-more:hover{color:var(--green-dark);border-color:var(--green-ring)}
   .list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   .post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
   .post:hover{border-color:var(--green-ring);box-shadow:var(--shadow)}
@@ -264,6 +353,26 @@
   .pub-grid .svc .ico{width:38px;height:38px;border-radius:11px}
   .pub-grid .svc svg{width:20px;height:20px}
   .pub-grid .svc .name{font-size:var(--fs-sm)}
+  /* 常用模板：横滑小胶囊，点一下就填好，不用对着空框发呆 */
+  .presets{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 0 2px;scrollbar-width:none}
+  .presets::-webkit-scrollbar{display:none}
+  .presets .pchip{flex:0 0 auto;padding:7px 13px;border-radius:16px;border:1px dashed var(--green-ring);background:var(--green-soft);color:var(--green-dark);font-size:var(--fs-sm);font-family:inherit;cursor:pointer;min-height:36px;white-space:nowrap}
+  .presets .pchip:active{background:var(--green);color:#fff;border-style:solid}
+  .presets-tip{font-size:var(--fs-xs);color:var(--sub);margin:2px 0 0}
+  /* AI 类专用小面板 */
+  .aibox{border:1px solid var(--green-ring);background:var(--green-soft);border-radius:12px;padding:12px;margin-top:10px}
+  .aibox .modes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+  .aibox .mchip{padding:6px 12px;border-radius:14px;border:1px solid var(--green-ring);background:var(--card);color:var(--text);font-size:var(--fs-sm);font-family:inherit;cursor:pointer;min-height:34px}
+  .aibox .mchip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .aibox textarea{min-height:96px}
+  .aibox .aiout{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:var(--fs-md);line-height:1.7;color:var(--text);max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+  .aibox .row{display:flex;gap:8px;margin-top:8px}
+  .aibox .row .primary{margin-top:0;flex:1}
+  /* 分类型字段：自适应两列，隐藏即回流，不留空档 */
+  #extraFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+  #extraFields .xrow{min-width:0}
+  #extraFields .xfull{grid-column:1 / -1}
+  #extraFields .lbl{margin:0 0 5px}
   .idgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
   .idopt{border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;background:var(--hover);color:inherit;font:inherit}
   .idopt.on{border-color:var(--green);background:var(--green-soft);color:var(--green-dark);font-weight:600}
@@ -357,6 +466,32 @@
   @media (min-width:1240px){
     .list.three{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
+
+  /* ---------- 管理后台（网站维护用） ----------
+     单独用 adm- 前缀，避免和普通页面样式重名。 */
+  .adm-hint{font-size:var(--fs-sm);color:var(--sub);margin:0 0 10px;line-height:1.6}
+  .adm-bar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .adm-bar b{flex:1;font-size:var(--fs-base)}
+  .adm-bar .cnt{color:var(--sub);font-weight:500}
+  /* 刷新时间：管理员靠它判断眼前这份列表是不是最新的 */
+  .adm-time{font-size:var(--fs-xs);color:var(--sub);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .adm-row{display:flex;align-items:flex-start;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--card)}
+  .adm-row .t{flex:1;min-width:0}
+  .adm-row .t b{display:block;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adm-row .m{font-size:var(--fs-xs);color:var(--sub);margin-top:3px;line-height:1.5;word-break:break-word}
+  .adm-row .m em{font-style:normal}
+  /* 示例帖：明显标出来，避免管理员把给人看的样例当成违规内容删掉 */
+  .adm-tag{display:inline-block;font-size:var(--fs-xs);border-radius:5px;padding:1px 6px;background:var(--warn-bg);color:var(--warn-tx);border:1px solid var(--warn-bd);margin-right:5px}
+  .adm-acts{display:flex;gap:8px;flex:0 0 auto}
+  .adm-btn{background:var(--card);border:1px solid var(--green-ring);color:var(--green-dark);border-radius:20px;padding:6px 14px;font-size:var(--fs-sm);cursor:pointer;min-height:34px;font-family:inherit}
+  .adm-btn:hover{background:var(--green-soft)}
+  .adm-btn.del{background:transparent;border-color:var(--err-bd);color:var(--err-tx)}
+  .adm-btn.del:hover{background:var(--err-bg)}
+  /* 编辑表单里的下拉：默认 UA 样式在暗色下几乎看不清，这里统一一下 */
+  .adm-sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:var(--fs-base);outline:none;font-family:inherit;background:var(--hover);color:var(--text)}
+  .adm-sel:focus{border-color:var(--green);background:var(--card)}
+  .adm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:380px){ .adm-two{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -366,7 +501,7 @@
   <div class="bar-row">
     <div class="brand">
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 15.5 16 5l12 10.5V27a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 27z" fill="#fff"/><path d="M12 28.5v-8h8v8" fill="#1aad66"/><circle cx="16" cy="13" r="2.6" fill="#1aad66"/></svg></span>
-      <span class="brand-txt"><b>禾邻</b><small id="brandSub">只撮合 · 不经手钱</small></span>
+      <span class="brand-txt"><b>小K的小匣子</b><small id="brandSub">邻里互助 · 小工具</small></span>
     </div>
     <nav class="topnav" aria-label="主导航">
       <a href="#/home" data-nav="home">首页</a>
@@ -417,17 +552,20 @@
         <span class="go" aria-hidden="true">›</span>
       </button>
 
-      <button type="button" class="tool-entry" id="btnCheckText">
-        <span class="tool-ic">📝</span>
-        <span style="flex:1;min-width:0"><b>文本自查 · 段落重复检测</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">写论文/材料前，先查查有没有重复段落</span></span>
-        <span style="color:var(--sub)">›</span>
-      </button>
+      <!-- 小工具箱：打开就能用，不用先发布一条信息 -->
+      <section class="toolbox" aria-labelledby="toolboxH">
+        <div class="toolbox-h">
+          <h2 id="toolboxH">小工具箱</h2>
+          <span class="toolbox-sub">打开就能用，不用发布</span>
+        </div>
+        <div class="toolbox-grid" id="toolGrid"></div>
+      </section>
 
       <div class="home-wrap">
         <aside class="rail">
-          <h2 class="rail-h"><span>乡镇服务</span><span class="cnt" id="catCnt"></span></h2>
+          <h2 class="rail-h"><span>邻里互助</span><span class="cnt" id="catCnt"></span></h2>
           <div class="cats" id="svcGrid"></div>
-          <button type="button" class="ghost" id="toggleMore">▾ 展开更多服务</button>
+          <button type="button" class="ghost" id="toggleMore">▾ 展开更多分类</button>
         </aside>
 
         <div class="listcol">
@@ -481,6 +619,11 @@
       <button type="button" class="mi" id="miCode"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7h5v5M20 7l-9 9-5 1 1-5 9-9"/><circle cx="7" cy="17" r="2"/></svg></span>凭管理码找回 / 删除我发布的信息<span class="arr">›</span></button>
       <button type="button" class="mi" id="miVillage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>联系村委会 / 便民服务中心<span class="arr">›</span></button>
       <button type="button" class="mi" id="miClear"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>清空本机收藏与身份记录<span class="arr">›</span></button>
+      <!-- 网站维护入口：明面上的正规入口，管理员不用再靠连点 logo 找暗门。
+           刻意放在「其他」区最后、用一个低调的齿轮图标，普通村民不会当成日常功能去点。 -->
+      <button type="button" class="mi" id="miMaint"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>网站维护<span class="arr">›</span></button>
+      <!-- 开发者入口：连点「清空」按钮 5 次后出现，普通村民不会误触 -->
+      <button type="button" class="mi" id="miAdmin" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>管理入口<span class="arr">›</span></button>
     </section>
 
     <!-- ================= 消息 ================= -->
@@ -536,10 +679,26 @@
       <div class="lbl">选择类型</div>
       <div class="pub-grid" id="pubGrid"></div>
 
-      <div class="lbl"><label for="fTitle">标题</label><span id="cTitle"></span></div>
+      <!-- 每种类型自己的说明 + 常用模板，换类型就换内容 -->
+      <p class="presets-tip" id="catHint" role="note"></p>
+      <div class="presets" id="catPresets" aria-label="常用模板"></div>
+
+      <!-- AI 查重润色：本地处理，粘进去直接出结果，不摆通用空框 -->
+      <div class="aibox" id="aiBox" hidden>
+        <div class="lbl" style="margin-top:0"><label for="aiInput">把你的文字粘进来</label></div>
+        <div class="modes" id="aiModes" role="group" aria-label="处理方式"></div>
+        <textarea class="inp" id="aiInput" maxlength="2000" placeholder="论文、作业、申请材料都行。粘进来点下面的按钮，直接变成能用的版本。"></textarea>
+        <div class="row">
+          <button type="button" class="primary" id="aiGo">帮我改</button>
+          <button type="button" class="primary outline" id="aiUse" hidden>用它填进下面的说明</button>
+        </div>
+        <p class="hint" id="aiHint" style="margin:8px 0 0">在你自己手机上处理，不联网、不上传，没人能看到你的原文。</p>
+      </div>
+
+      <div class="lbl"><label for="fTitle" id="lblTitle">标题</label><span id="cTitle"></span></div>
       <input class="inp" id="fTitle" maxlength="100" placeholder="例如：代取快递 - 镇菜鸟驿站">
 
-      <div class="lbl"><label for="fDesc">详细说明</label><span id="cDesc"></span></div>
+      <div class="lbl"><label for="fDesc" id="lblDesc">详细说明</label><span id="cDesc"></span></div>
       <textarea class="inp" id="fDesc" maxlength="2000" placeholder="说清楚要做什么、时间、地点、几件包裹等"></textarea>
 
       <div class="lbl">你的身份</div>
@@ -561,21 +720,8 @@
       </div>
       <datalist id="villageList"></datalist>
 
-      <!-- 分类型扩展字段：由 CAT_EXTRA 决定显示哪些 -->
-      <div id="extraFields">
-        <div class="two" data-x="deadline maxQty">
-          <div data-x="deadline"><div class="lbl"><label for="fDeadline">截止时间</label></div><input class="inp" id="fDeadline" maxlength="40" placeholder="如：本周五 18:00 / 12月20日"></div>
-          <div data-x="maxQty"><div class="lbl"><label for="fMaxQty">限量 / 名额</label></div><input class="inp" id="fMaxQty" inputmode="numeric" maxlength="6" placeholder="如：20"></div>
-        </div>
-        <div class="two" data-x="unit qtyDesc">
-          <div data-x="unit"><div class="lbl"><label for="fUnit">单位</label></div><input class="inp" id="fUnit" maxlength="20" placeholder="如：箱 / 斤 / 份 / 人"></div>
-          <div data-x="qtyDesc"><div class="lbl"><label for="fQtyDesc">规格 / 数量说明</label></div><input class="inp" id="fQtyDesc" maxlength="80" placeholder="如：5斤装 / 每份2人"></div>
-        </div>
-        <div class="two" data-x="conDition pickup">
-          <div data-x="conDition"><div class="lbl"><label for="fConDition">成色</label></div><input class="inp" id="fConDition" maxlength="30" placeholder="如：九成新 / 全新未拆"></div>
-          <div data-x="pickup"><div class="lbl"><label for="fPickup">可取货 / 交付日期</label></div><input class="inp" id="fPickup" maxlength="40" placeholder="如：本周六上午"></div>
-        </div>
-      </div>
+      <!-- 分类型扩展字段：由 CAT_EXTRA + XFIELDS 动态生成，不再写死 -->
+      <div id="extraFields"></div>
       <p class="hint" id="extraHint" hidden style="margin:0 0 4px"></p>
 
       <div class="two">
@@ -590,6 +736,53 @@
     <div class="sh-ft">
       <button type="button" class="primary" id="pubSubmit">发布</button>
       <p class="hint">平台仅提供信息撮合，线下交易请自行核实对方身份，注意财物与人身安全。</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 小工具 ================= -->
+<dialog class="dlg" id="dlgTool" aria-labelledby="toolTitle">
+  <div class="sheet">
+    <div class="sh-hd"><h3 id="toolTitle">小工具</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="tool-desc-top" id="toolDesc"></p>
+      <div id="toolBody"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= 定钱 ================= -->
+<dialog class="dlg" id="dlgPay" aria-labelledby="payH">
+  <div class="sheet">
+    <div class="sh-hd"><h3 id="payH">约定一笔定钱</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="hint" style="margin:0 0 10px" id="payPostTitle"></p>
+      <label class="tool-lbl" for="payAmount">定钱多少（元）</label>
+      <input class="inp" id="payAmount" type="number" inputmode="decimal" placeholder="例如：20">
+      <label class="tool-lbl" for="payStage" style="margin-top:10px">属于哪一笔</label>
+      <select class="inp" id="payStage">
+        <option value="定金">定金（先付一部分）</option>
+        <option value="尾款">尾款（货到了再付）</option>
+        <option value="全款">全款</option>
+      </select>
+      <label class="tool-lbl" for="payNote" style="margin-top:10px">备注（可选）</label>
+      <input class="inp" id="payNote" maxlength="100" placeholder="例如：先把货款转给你，货到了付尾款">
+      <p class="hint" id="payHint" style="margin:10px 0 0"></p>
+      <p class="hint" id="payErr" style="margin:6px 0 0;color:var(--err-tx)" role="alert"></p>
+    </div>
+    <div class="sh-ft">
+      <button type="button" class="primary outline" data-close style="flex:0 0 auto">取消</button>
+      <button type="button" class="primary" id="payOk">记下这笔</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgPayList" aria-labelledby="payListH">
+  <div class="sheet">
+    <div class="sh-hd"><h3 id="payListH">定钱记录</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <p class="hint" style="margin:0 0 10px" id="payListTitle"></p>
+      <div id="payListBody"></div>
     </div>
   </div>
 </dialog>
@@ -692,6 +885,77 @@
   </div>
 </dialog>
 
+<!-- ================= 开发者 / 管理入口（密码在服务端校验，前端不存明文） ================= -->
+<dialog class="dlg" id="dlgAdmin" aria-labelledby="adH">
+  <div class="sheet" style="max-width:520px">
+    <div class="sh-hd"><h3 id="adH">网站维护</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd" id="adLogin">
+      <p class="adm-hint">这里是网站维护后台，只给管理员用。输入密码后可以编辑或删除任何一条信息 —— 不管是谁发的、在哪台手机上发的。</p>
+      <input class="inp" id="adPass" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="管理密码" aria-label="管理密码">
+      <p class="hint" id="adErr" style="color:var(--err-tx);display:none" role="alert"></p>
+    </div>
+    <div class="sh-bd" id="adPanel" hidden>
+      <div class="adm-bar">
+        <b>全部信息 <span class="cnt" id="adCnt"></span></b>
+        <button type="button" class="adm-btn" id="adReload">刷新</button>
+      </div>
+      <p class="adm-time" id="adTime">数据时间：—</p>
+      <input class="inp" id="adFilter" placeholder="按标题 / 编号 / 村名 / 分类找" aria-label="筛选信息" style="margin:0 0 10px">
+      <div id="adList" style="max-height:52vh;overflow:auto"></div>
+    </div>
+    <!-- 编辑表单：跟列表放在同一个弹层里切换，不套第二层弹窗 ——
+         老的国产 WebView 对嵌套模态支持不稳，一个弹层里换内容最保险。 -->
+    <div class="sh-bd" id="adEdit" hidden>
+      <p class="adm-hint" id="adEditHint"></p>
+      <div class="lbl"><label for="adETitle">标题</label><span id="adETitleCnt"></span></div>
+      <input class="inp" id="adETitle" maxlength="100" placeholder="这条信息的标题">
+      <div class="lbl"><label for="adEDetail">正文</label></div>
+      <textarea class="inp" id="adEDetail" maxlength="2000" placeholder="把要做什么说清楚"></textarea>
+      <div class="adm-two">
+        <div>
+          <div class="lbl"><label for="adECat">分类</label></div>
+          <select class="adm-sel" id="adECat" aria-label="分类"></select>
+        </div>
+        <div>
+          <div class="lbl"><label for="adEStatus">状态</label></div>
+          <select class="adm-sel" id="adEStatus" aria-label="状态"></select>
+        </div>
+      </div>
+      <div class="lbl"><label for="adEVillage">村组 / 地区</label></div>
+      <input class="inp" id="adEVillage" maxlength="100" placeholder="如：李家村3组">
+      <div class="adm-two">
+        <div>
+          <div class="lbl"><label for="adEContact">联系方式</label></div>
+          <input class="inp" id="adEContact" maxlength="100" placeholder="手机号或微信号">
+        </div>
+        <div>
+          <div class="lbl"><label for="adEReward">报酬 / 价格</label></div>
+          <input class="inp" id="adEReward" maxlength="100" placeholder="如：酬谢 5元 / 面议">
+        </div>
+      </div>
+      <div class="adm-two">
+        <div>
+          <div class="lbl"><label for="adETime">期望时间</label></div>
+          <input class="inp" id="adETime" maxlength="100" placeholder="如：今天18:00前">
+        </div>
+        <div>
+          <div class="lbl"><label for="adEName">称呼</label></div>
+          <input class="inp" id="adEName" maxlength="40" placeholder="如：李阿姨">
+        </div>
+      </div>
+      <p class="hint" id="adEErr" style="color:var(--err-tx);display:none" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="primary outline" id="adECancel" style="margin-top:0;flex:1">取消</button>
+        <button type="button" class="primary" id="adESave" style="margin-top:0;flex:1">保存修改</button>
+      </div>
+    </div>
+    <div class="sh-ft">
+      <button type="button" class="primary outline" data-close style="flex:0 0 auto">关闭</button>
+      <button type="button" class="primary" id="adOk">进入</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="polite"></div>
 
@@ -703,7 +967,7 @@
 var SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
-var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,unit,qty_desc';
+var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,unit,qty_desc,meta,pay_code,pay_amount';
 var ANN_COLS = 'id,level,title,body,source,is_demo,created_at';
 var PAGE = 20;
 var POLL_MS = 30000;
@@ -769,24 +1033,452 @@ var SERVICES = [
   {id:'study',    name:'助学辅导',   color:'#6a1b9a', bg:'#f3e5f5', grp:'study'},
   {id:'aiwrite',  name:'AI查重润色', color:'#4527a0', bg:'#ede7f6', grp:'study'}
 ];
+/* ============ 小工具箱 ============
+   这些不是"发布型"分类 —— 它们是打开就能用的功能，
+   用户点进去直接得到结果，不用先发布一条信息等人联系。
+   跟邻里互助（发布型）分开，避免用户在发布框里找不到这些。 */
+var TOOLS = [
+  {
+    id: 'tool_ai', name: '查重润色', desc: '理顺去重缩短',
+    icon: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z',
+    go: '#/tool/ai'
+  },
+  {
+    id: 'tool_calc', name: '算账帮手', desc: '分摊算总价',
+    icon: 'M5 3h14v18H5zM8 7h8M8 12h8M8 17h8',
+    go: '#/tool/calc'
+  },
+  {
+    id: 'tool_coupon', name: '优惠券', desc: '存券买前看',
+    icon: 'M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z',
+    go: '#/tool/coupon'
+  },
+  {
+    id: 'tool_convert', name: '单位换算', desc: '斤两米亩换算',
+    icon: 'M4 8h16M4 12h16M4 16h10M18 14l3 3-3 3',
+    go: '#/tool/convert'
+  },
+  {
+    id: 'tool_check', name: '条款自查', desc: '签前先看坑',
+    icon: 'M9 12l2 2 4-4M5 3h14v18H5z',
+    go: '#/tool/check'
+  }
+];
+var toolMap = {};
+(function(){ for (var i=0;i<TOOLS.length;i++) toolMap[TOOLS[i].id] = TOOLS[i]; })();
 var svcMap = {};
 (function(){ for (var i=0;i<SERVICES.length;i++) svcMap[SERVICES[i].id]=SERVICES[i]; })();
 function svcName(id){ return svcMap[id] ? svcMap[id].name : id; }
 function svcColor(id){ return svcMap[id] ? svcMap[id].color : '#8a8f99'; }
-var CAT_ORDER = ['express','errand','carpool','produce','job','buy','group','second','repair','lost','agri','neighbor','health','machine','print','farmhelp','subsidy','coupon','govservice','study','aiwrite'];
-/* 按类型决定发布表单显示哪些字段 */
+/* 邻里互助的分类（能发布、能撮合）
+   优惠券和查重润色已经做成小工具了，就不再放进发布分类里 ——
+   用户点分类找不到能用的功能，比没有还糟。 */
+var CAT_ORDER = ['express','errand','carpool','produce','job','buy','group','second','repair','lost','agri','neighbor','health','machine','print','farmhelp','subsidy','govservice','study'];
+/* 已经做成独立工具、不再作为发布分类的（保留在 SERVICES 里做旧帖归档显示） */
+var CAT_TOOL_ONLY = ['coupon','aiwrite'];
+/* 按用途分组，让分类宫格读起来有层次 */
+var CAT_GROUPS = [
+  { id:'g_life', name:'日常生活', cats:['express','errand','carpool','buy','second','repair','print','neighbor'] },
+  { id:'g_work', name:'找活做事', cats:['job','group','health'] },
+  { id:'g_farm', name:'农业产销', cats:['produce','agri','machine','farmhelp'] },
+  { id:'g_ask',  name:'咨询办事', cats:['subsidy','govservice','study'] }
+];
+/* ============ 按类型决定发布表单长什么样 ============
+   之前所有类型共用一套「标题 / 详细说明 / 报酬 / 联系方式」，
+   发快递代取和发二手闲置看到的东西一模一样 —— 用户说「太死板」就是这个。
+   现在每个类型有自己的：字段组合、标题/说明的提示词、常用模板。 */
 var CAT_EXTRA = {
-  group:     ['deadline','maxQty','unit','qtyDesc'],      /* 接龙：截止时间 / 限量 / 单位 / 规格 */
-  produce:   ['unit','qtyDesc','pickup'],                 /* 农产品：单位 / 规格 / 可取货日期 */
-  second:    ['conDition','pickup'],                       /* 二手：成色 / 可取货日期 */
+  express:   ['pkgCount','pkgSize','pickupPoint'],   /* 快递代取：几件 / 大小 / 哪个驿站 */
+  errand:    ['deadline','thingBuy'],                /* 跑腿代办：什么时候要 / 代办内容 */
+  produce:   ['unit','qtyDesc','pickup'],            /* 农产品：单位 / 规格 / 可取货 */
+  carpool:   ['deadline','seats'],                   /* 拼车：出发时间 / 空位 */
+  buy:       ['deadline','thingBuy'],                /* 代买代购：什么时候要 / 买什么 */
+  job:       ['deadline','salary','peopleNeed'],     /* 零工：上工时间 / 工钱 / 要几个人 */
+  group:     ['deadline','maxQty','unit','qtyDesc'], /* 接龙：截止 / 限量 / 单位 / 规格 */
+  second:    ['conDition','pickup'],                 /* 二手：成色 / 取货 */
+  repair:    ['deadline','thingBuy'],                /* 维修：啥时候要 / 修什么 */
+  lost:      ['lostWhat','lostWhen'],                /* 失物招领：丢的啥 / 什么时候 */
+  agri:      ['deadline','thingBuy'],                /* 农技：啥时候要 / 什么问题 */
+  neighbor:  ['deadline','thingBuy'],
+  health:    ['deadline','peopleNeed'],
+  machine:   ['pickup','unit','deadline'],           /* 农机：租期 / 按啥算 / 从哪天 */
+  print:     ['deadline','qtyDesc'],
   farmhelp:  ['unit','qtyDesc','pickup'],
-  subsidy:   ['deadline'],
+  subsidy:   ['deadline','thingBuy'],
   coupon:    ['deadline','qtyDesc'],
-  job:       ['deadline','qtyDesc'],
-  machine:   ['pickup','unit'],
-  carpool:   ['deadline'],
-  study:     ['deadline']
+  govservice:['deadline','thingBuy'],
+  study:     ['deadline','qtyDesc'],
+  aiwrite:   []
 };
+/* 每种类型的：一句话说明 + 标题提示 + 说明提示 + 常用模板（点一下自动填） */
+var CAT_UI = {
+  express: {
+    hint:'要人帮你去驿站拿包裹，写清几件、哪个驿站、什么时候方便。',
+    tph:'例如：代取快递 - 镇菜鸟驿站 2 件',
+    dph:'几个包裹、在哪个驿站（菜鸟 / 邮政 / 中通）、取件码给不给、送到哪、几号前要。',
+    presets:[
+      {t:'代取快递 - 镇菜鸟驿站',d:'我在镇上的菜鸟驿站有 2 个包裹，取件码我私发。麻烦帮我取一下送到李家村3组，今天 18:00 前都行，酬谢 5 元。'},
+      {t:'代取邮政包裹（有点重）',d:'邮政有个纸箱大概 10 斤，我一个人搬不动。麻烦顺路的帮我带到家门口，放在院里就行。'},
+      {t:'帮忙寄个件',d:'有个小包裹要寄到县城，我已经打包好了，麻烦帮忙带到镇上快递点寄出，运费我先转给你。'}
+    ]
+  },
+  errand: {
+    hint:'跑腿买东西、送东西、排队办事，说清楚做什么、送到哪。',
+    tph:'例如：帮忙到镇上买两袋米',
+    dph:'买什么 / 送什么、去哪办、送到哪个位置、什么时候要、大概多少钱。',
+    presets:[
+      {t:'帮忙到镇上买两袋米',d:'家里米吃完了，帮我到镇上粮油店买两袋 10 斤的，送到王家院，钱我先转给你。'},
+      {t:'帮我去邮局寄个材料',d:'一份纸质材料要寄到县里，已经封好了。麻烦帮忙跑一趟邮局，挂号信就行。'},
+      {t:'帮老人去卫生院取药',d:'我妈的药該取了，方子在桌上。麻烦帮忙去镇卫生院取一下送回家，她一个人在家不方便。'}
+    ]
+  },
+  produce: {
+    hint:'自家种的、养的拿出来卖，写清多少、什么价、怎么取。',
+    tph:'例如：自家红心红薯 200 斤',
+    dph:'什么农产品、多少斤、什么价、什么时候能取、能不能送。',
+    presets:[
+      {t:'自家红心红薯 200 斤',d:'今年红薯收得多，沙地种的，甜。1.5 元一斤，200 斤左右，可以来地里现挖，也能送到镇上。'},
+      {t:'散养土鸡蛋 每天 30 个',d:'自家散养鸡下的蛋，每天能捡 30 个左右，1.2 元一个，攒够一筐就送。'},
+      {t:'新米上市 5 亩',d:'今年的新米，5 亩田的量，2.8 元一斤，可以碾好装袋，县城 50 斤以上送货。'}
+    ]
+  },
+  carpool: {
+    hint:'顺路带人或者想搭车，写清从哪到哪、什么时候走、几个空位。',
+    tph:'例如：明早 7 点 村里 → 县城',
+    dph:'从哪出发、到哪、几点走、几个空位、油钱怎么算、能不能带东西。',
+    presets:[
+      {t:'明早 7 点 村里 → 县城',d:'明早 7 点从村委会门口出发去县城汽车站，车上还有 3 个空位，油钱一人 10 元，可以顺带小件。'},
+      {t:'周五下午 县城 → 村里',d:'周五下午 5 点从县城办完事回村，空 2 个位子，顺路的捎上。'},
+      {t:'想搭个车去镇上赶集',d:'周六早上想去镇上赶集，一个人，有没有顺路的车带一下，油钱我出。'}
+    ]
+  },
+  buy: {
+    hint:'要人帮你带买东西，说清买什么牌子、多少、预算。',
+    tph:'例如：帮忙带一桶 5L 菜籽油',
+    dph:'买什么（牌子 / 规格）、买多少、预算多少、送到哪。',
+    presets:[
+      {t:'帮忙带一桶 5L 菜籽油',d:'要一桶 5L 的菜籽油，什么牌子都行，镇上超市大概 60 元左右，送到家门口。'},
+      {t:'帮带两盒降压药',d:'常吃的那种降压药，镇上药店有，带两盒，钱先给你。处方单我拍照发你。'},
+      {t:'帮忙带包化肥',d:'复合肥一包 50 斤，镇上农资店有卖，帮忙带回来，我自己搬。'}
+    ]
+  },
+  job: {
+    hint:'招人干活或者想找活干，写清干什么、多少钱、要几个人。',
+    tph:'例如：招 3 个人帮忙收玉米',
+    dph:'干什么活、什么时候、在哪里、一天多少钱、管不管饭、要几个人。',
+    presets:[
+      {t:'招 3 个人帮忙收玉米',d:'家里 8 亩玉米要收，招 3 个人，一天 150 元，管中饭，明早 6 点地头集合。'},
+      {t:'果园套袋 长期零工',d:'苹果套袋，能干一星期的优先，一天 160 元，早上 7 点到下午 5 点，中午管饭。'},
+      {t:'我想找个零活干',d:'本人 45 岁，身体好，会开三轮、会砌墙，谁家要人干活喊我，工钱好说。'}
+    ]
+  },
+  group: {
+    hint:'凑人数一起买更便宜，写清买什么、什么价、什么时候截止。',
+    tph:'例如：团购化肥 满 20 袋送货',
+    dph:'团什么、什么价、几份起送、什么时候截止、在哪取货。',
+    presets:[
+      {t:'团购化肥 满 20 袋送货',d:'复合肥 100 元一袋，凑够 20 袋商家送货到村口，想买的接龙，周五截止。'},
+      {t:'一起订年货 猪肉',d:'镇上肉铺现杀土猪，22 元一斤，凑够 100 斤就杀，过年前一周取，需要的接龙。'},
+      {t:'合买一车煤',d:'一车煤 10 吨，几家分，一家 2 吨起，送到家门口卸，价钱按车算。'}
+    ]
+  },
+  second: {
+    hint:'家里用不上的东西转给别人，写清成色、价钱、能不能看货。',
+    tph:'例如：八成新电动三轮车 转让',
+    dph:'什么东西、用了多久、几成新、有什么毛病、多少钱、能不能上门看。',
+    presets:[
+      {t:'八成新电动三轮车 转让',d:'买了两年，电瓶去年换的新的，能跑 40 公里，车厢有点划痕不影响用。1800 元，可以来试骑。'},
+      {t:'闲置儿童自行车',d:'孩子长大了骑不了，7 成新，刹车好用，80 元，来家里看。'},
+      {t:'转让一台旧洗衣机',d:'半自动的，用了三年，洗得干净就是脱水有点响。150 元，自己来拉。'}
+    ]
+  },
+  repair: {
+    hint:'家电、水电、房屋修补，写清哪里坏了、什么时候能上门。',
+    tph:'例如：家里水管漏水 求师傅',
+    dph:'哪里坏了、什么牌子的、什么现象、什么时候方便上门、大概预算。',
+    presets:[
+      {t:'家里水管漏水 求师傅',d:'厨房水槽下面接头渗水，地上老是湿的，我自己弄不好。师傅什么时候方便上门看看。'},
+      {t:'洗衣机不脱水了',d:'洗衣机按了脱水不转，衣服拿出来还是湿的。镇上有没有会上门修的师傅。'},
+      {t:'屋顶瓦片被风掀了',d:'刮大风掀了几片瓦，下雨漏水。想找个会爬屋顶的师傅补一下，安全第一。'}
+    ]
+  },
+  lost: {
+    hint:'丢了东西或者捡到东西，写清什么、在哪、什么时候。',
+    tph:'例如：在镇上丢了张社保卡',
+    dph:'丢的 / 捡的是什么、什么样子、大概在哪丢的、什么时候、怎么联系你。',
+    presets:[
+      {t:'在镇上丢了张社保卡',d:'今天上午在镇卫生院到菜市场那段路丢的，卡上是我的名字。捡到的麻烦联系我，重谢。'},
+      {t:'捡到一串钥匙',d:'在村口小卖部门口捡到一串钥匙，有四五把，挂了个红绳。失主来认一下。'},
+      {t:'丢了只黄狗 找了好几天',d:'土黄狗，脖子上有蓝项圈，叫它「大黄」有反应。走丢好几天了，见到的喊我一声。'}
+    ]
+  },
+  agri: {
+    hint:'种地养殖遇到问题，写清什么作物、什么症状、什么时候发现的。',
+    tph:'例如：玉米叶子发黄 是缺肥吗',
+    dph:'什么作物 / 牲畜、多大了、什么症状、用了什么药、什么时候开始的。',
+    presets:[
+      {t:'玉米叶子发黄 是缺肥吗',d:'玉米长到一人高了，下面叶子开始发黄，从叶尖开始。浇过水也施过肥，不知道是不是缺啥。'},
+      {t:'猪不吃食 有点发烧',d:'两头猪这两天不吃食，摸耳朵有点烫，别的没什么。有没有懂行的帮忙看看。'},
+      {t:'果树落果严重',d:'苹果树这段时间老掉果，掉的都是小的。不知道是旱的还是病害。'}
+    ]
+  },
+  neighbor: {
+    hint:'搭把手的事，说清楚要帮什么、什么时候。',
+    tph:'例如：帮忙搭把手抬个柜子',
+    dph:'要帮什么、什么时候、几个人、需不需要工具。',
+    presets:[
+      {t:'帮忙搭把手抬个柜子',d:'新买了个衣柜，一个人抬不上楼，想找两个人搭把手，十分钟的事，管烟管水。'},
+      {t:'老人一个人在家 帮忙看看',d:'我妈一个人在家，这两天电话打不通。麻烦附近的邻居帮忙去敲个门看看情况。'},
+      {t:'借个梯子用一下',d:'想借个人字梯修下屋檐灯，用完马上还，谢谢。'}
+    ]
+  },
+  health: {
+    hint:'看病需要人陪、需要搭车，写清去哪家医院、什么时候。',
+    tph:'例如：陪老人去县医院复查',
+    dph:'去哪家医院、看什么科、什么时候去、需要陪多久、能不能搭车。',
+    presets:[
+      {t:'陪老人去县医院复查',d:'我爸 70 多岁，行动不太方便，周三上午要去县医院复查，想找个人陪着跑一趟，酬谢 100 元。'},
+      {t:'求搭车去市里化疗',d:'每周四要去市里做化疗，来回不方便，有没有顺路的车，油钱和误工费我都出。'},
+      {t:'帮忙排队挂个专家号',d:'县医院专家号一早就要排，我在外打工回不去，想找人帮忙排队挂个号。'}
+    ]
+  },
+  machine: {
+    hint:'拖拉机、收割机、旋耕机出租或者想租，写清机型和租期。',
+    tph:'例如：旋耕机出租 按亩算',
+    dph:'什么机器、多少马力、按亩还是按天、什么时候能用、机手带不带。',
+    presets:[
+      {t:'旋耕机出租 按亩算',d:'自家旋耕机闲着，50 马力，带机手，60 元一亩，周边村都能去。'},
+      {t:'想租台收割机收稻子',d:'5 亩水稻要收，想租台小型收割机，按亩算钱，这周末有空的最好。'},
+      {t:'拖拉机带斗 帮拉一趟',d:'要拉一车砖到村东头，想租个带斗的拖拉机跑一趟，价钱好说。'}
+    ]
+  },
+  print: {
+    hint:'打印复印、做材料，写清打印什么、多少份、什么时候要。',
+    tph:'例如：打印 20 份证明材料',
+    dph:'打印什么、多少页多少份、黑白还是彩色、什么时候要、能不能送到村里。',
+    presets:[
+      {t:'打印 20 份证明材料',d:'一份两页的材料，要打印 20 份，黑白就行，明天上午要，能不能帮忙送到村委会。'},
+      {t:'复印身份证和户口本',d:'身份证正反面和户口本首页，各复印两份，办补贴要用。'},
+      {t:'帮忙做个简单的表格',d:'想做个登记表用于村里活动签到，简单排一下版打印 5 份。'}
+    ]
+  },
+  farmhelp: {
+    hint:'农产品卖不动，想找销路、找人搭把手。写清什么东西、多少、现在什么价。',
+    tph:'例如：家里 3000 斤白菜卖不动',
+    dph:'什么农产品、多少斤、现在什么价、有没有人收、希望怎么帮（找车、找收家、上网卖）。',
+    presets:[
+      {t:'家里 3000 斤白菜卖不动',d:'白菜大丰收但没车来收，地里还有 3000 斤，0.3 元一斤都行，有渠道的帮忙牵个线。'},
+      {t:'土鸡卖不出去 30 只',d:'散养土鸡 30 只，养了 8 个月，25 元一斤，附近要的可以来抓，也能送。'},
+      {t:'想找电商帮忙卖水果',d:'黄桃熟了 2 万斤，本地卖不完，想找会做网店 / 直播的帮忙卖，可以给提成。'}
+    ]
+  },
+  subsidy: {
+    hint:'惠农补贴怎么申请、什么时候截止，写清什么补贴。',
+    tph:'例如：种粮补贴怎么申请',
+    dph:'什么补贴、你是什么情况、卡在哪一步、想问清楚什么。',
+    presets:[
+      {t:'种粮补贴怎么申请',d:'今年种了 15 亩水稻，听说有补贴，不知道去哪申请、要带什么材料、什么时候截止。'},
+      {t:'农机购置补贴能补多少',d:'想买台小型旋耕机，听说有农机补贴，不知道补多少、怎么办手续。'},
+      {t:'低保材料交上去了没消息',d:'上个月交了低保申请材料，到现在没消息，想问下找谁查进度。'}
+    ]
+  },
+  coupon: {
+    hint:'哪家有优惠、有券可以领，写清店名、什么券、什么时候能用。',
+    tph:'例如：镇上超市满 100 减 20',
+    dph:'哪家店、什么优惠、怎么领、什么时候到期、有没有门槛。',
+    presets:[
+      {t:'镇上超市满 100 减 20',d:'镇中心那家超市这个月有活动，满 100 减 20，扫码就能领，月底到期，有需要的自己去。'},
+      {t:'农资店化肥打折',d:'镇上农资店化肥这周打折，一袋便宜 8 块，需要的抓紧。'},
+      {t:'药店会员日 8 折',d:'镇卫生院对面药店每周三会员日 8 折，常买药的可以凑这天去。'}
+    ]
+  },
+  govservice: {
+    hint:'办证、盖章、报销跑手续，写清办什么、卡在哪。',
+    tph:'例如：想办老年优待证 要什么材料',
+    dph:'要办什么、你的情况、已经准备了什么、卡在哪一步。',
+    presets:[
+      {t:'想办老年优待证 要什么材料',d:'我爸 68 岁，想办老年优待证，不知道去哪办、要带什么、多久能下来。'},
+      {t:'医保报销跑了好几趟',d:'住院的发票交了两回都说少材料，想问问到底要哪些，别再白跑。'},
+      {t:'宅基地手续怎么办',d:'老房子想翻建，听说要先办手续，不知道找哪个部门、流程是什么。'}
+    ]
+  },
+  study: {
+    hint:'找辅导、找老师、找学习搭子，写清几年级、哪一科、什么时候。',
+    tph:'例如：找初一数学辅导 一周两次',
+    dph:'几年级、哪一科、现在什么水平、什么时候上课、多少钱一次。',
+    presets:[
+      {t:'找初一数学辅导 一周两次',d:'孩子初一，数学跟不上，想找镇上会辅导的，一周两次，一次 60 元，周末也行。'},
+      {t:'找个人教老人用智能手机',d:'我妈想学用微信和视频通话，谁能抽空教一下，包顿饭。'},
+      {t:'想找个伴一起学电脑',d:'自己在学做表格，一个人学不下去，想找个伴一起，互相盯着点。'}
+    ]
+  },
+  aiwrite: {
+    hint:'改文字、压重复、润色，都是在你自己手机上算，原文不会传出去。',
+    tph:'（改完会自动填进来，你也可以自己改）',
+    dph:'改好的文字会出现在这里，发布前可以再动。'
+  }
+};
+
+/* 每种类型的两个字段名 —— 不再一律叫「标题 / 详细说明」 */
+var CAT_LBL = {
+  express:   ['要取什么','取件信息 / 送到哪'],
+  errand:    ['要办什么事','买什么 / 送到哪 / 什么时候'],
+  carpool:   ['从哪到哪','什么时候走 / 几个空位 / 能不能捎东西'],
+  produce:   ['卖什么农产品','什么规格 / 多少斤 / 怎么卖'],
+  job:       ['招什么工','干什么活 / 什么时候上工 / 工钱怎么算'],
+  buy:       ['要买什么','买多少 / 送到哪 / 什么时候要'],
+  group:     ['团什么','团什么 / 多少份 / 什么时候截止'],
+  second:    ['卖什么闲置','成色 / 价格 / 怎么取货'],
+  repair:    ['修什么','什么坏了 / 什么时候能上门'],
+  lost:      ['丢了 / 捡到什么','什么东西 / 在哪 / 什么时候'],
+  agri:      ['庄稼出了什么问题','什么作物 / 什么症状 / 什么时候发现的'],
+  neighbor:  ['想请邻居帮什么','帮什么忙 / 什么时候要'],
+  health:    ['问什么健康问题','谁不舒服 / 什么症状 / 多久了'],
+  machine:   ['租 / 借什么农机','什么机器 / 用几天 / 从哪天开始'],
+  print:     ['要打印什么','打多少份 / 什么时候要'],
+  farmhelp:  ['卖什么 / 多少','多少斤 / 什么价 / 希望怎么帮'],
+  subsidy:   ['问什么补贴','什么补贴 / 在哪办 / 卡在哪一步'],
+  coupon:    ['转让什么券','什么券 / 有效期到几号 / 怎么给你'],
+  govservice:['要办什么手续','办什么证 / 在哪办 / 卡在哪一步'],
+  study:     ['找什么辅导','几年级 / 哪一科 / 什么时候上课'],
+  aiwrite:   ['标题（可以留空）','改好的文字会填在这里']
+};
+
+/* 分类型扩展字段的元数据：label / 提示 / 键盘类型 / 长度上限
+   带类型列的（deadline / max_qty / unit / qty_desc / con_dition / pickup_date）走原来的列，
+   其余没有专属列的（几件包裹、空位、工钱……）统一进 posts.meta，换了设备也还在。 */
+var XFIELDS = {
+  deadline:   {label:'什么时候要',        ph:'如：今天 18:00 前 / 本周六上午',        max:40},
+  maxQty:     {label:'限量多少份',        ph:'如：30（满员自动结束）',               max:6,  mode:'numeric'},
+  unit:       {label:'怎么算',            ph:'如：按斤 / 按份 / 每袋 10 斤',          max:20},
+  qtyDesc:    {label:'规格 / 数量',       ph:'如：25 斤一袋 / 10 个装',              max:40},
+  conDition:  {label:'成色',              ph:'如：九成新 / 用了半年',                max:20},
+  pickup:     {label:'什么时候能取货',    ph:'如：今晚 19:00 后 / 明天全天',         max:40},
+  pkgCount:   {label:'几件包裹',          ph:'如：2 件',                            max:20},
+  pkgSize:    {label:'大概多大 / 多重',   ph:'如：一个纸箱，10 斤左右',              max:40},
+  pickupPoint:{label:'哪个驿站',          ph:'如：镇菜鸟驿站 / 邮政所',              max:40},
+  thingBuy:   {label:'具体办什么',        ph:'如：买两袋米 + 一桶油',                max:60},
+  seats:      {label:'还有几个空位',      ph:'如：3 个',                            max:6,  mode:'numeric'},
+  salary:     {label:'工钱怎么算',        ph:'如：150 元/天，管午饭',                max:40},
+  peopleNeed: {label:'要几个人',          ph:'如：2 人',                            max:6,  mode:'numeric'},
+  lostWhat:   {label:'丢的 / 捡的是什么', ph:'如：一串钥匙，带红色挂绳',             max:60},
+  lostWhen:   {label:'什么时候',          ph:'如：今天上午 9 点左右',                max:40}
+};
+/* 有专属数据库列的扩展字段 -> 列名；没列的进 meta */
+var XCOL = {
+  deadline:'deadline', maxQty:'max_qty', unit:'unit',
+  qtyDesc:'qty_desc', conDition:'con_dition', pickup:'pickup_date'
+};
+/* 按类型改写共用字段的名字和提示。
+   XFIELDS 里的占位符是农产品/买东西的口径（「25 斤一袋」），
+   直接套到优惠券、打印、辅导上就串味了 —— 每个类型说自己的话。 */
+var CAT_FIELD_UI = {
+  express: {
+    pkgCount:  {label:'几个包裹',        ph:'如：2 个'},
+    pkgSize:   {label:'大概多大 / 多重', ph:'如：一个纸箱，10 斤左右'},
+    pickupPoint:{label:'在哪个驿站',     ph:'如：镇菜鸟驿站 / 邮政所'}
+  },
+  errand: {
+    deadline:  {label:'什么时候要办',    ph:'如：今天下午 / 明天上午'},
+    thingBuy:  {label:'代办什么',        ph:'如：到粮油店买两袋米'}
+  },
+  carpool: {
+    deadline:  {label:'几点走',          ph:'如：明早 7:00'},
+    seats:     {label:'还有几个空位',    ph:'如：3 个'}
+  },
+  produce: {
+    unit:      {label:'按什么卖',        ph:'如：按斤 1.5 元 / 按筐'},
+    qtyDesc:   {label:'多少 / 什么规格', ph:'如：200 斤 / 25 斤一袋'},
+    pickup:    {label:'怎么取货',        ph:'如：来地里挖 / 送到镇上'}
+  },
+  buy: {
+    deadline:  {label:'什么时候要',      ph:'如：今天傍晚 / 明天中午前'},
+    thingBuy:  {label:'买什么 / 买多少',  ph:'如：5L 菜籽油一桶'}
+  },
+  job: {
+    deadline:  {label:'什么时候上工',    ph:'如：明早 6 点 / 这周末'},
+    salary:    {label:'工钱怎么算',      ph:'如：150 元/天，管午饭'},
+    peopleNeed:{label:'要几个人',        ph:'如：3 人'}
+  },
+  group: {
+    deadline:  {label:'什么时候截止',    ph:'如：这周五 / 明天中午'},
+    maxQty:    {label:'凑够多少份截止',  ph:'如：20'},
+    unit:      {label:'怎么算份数',      ph:'如：按袋 / 按份'},
+    qtyDesc:   {label:'一份是多少',      ph:'如：一袋 50 斤 / 一份 2 斤'}
+  },
+  second: {
+    conDition: {label:'几成新',          ph:'如：八成新 / 用了半年'},
+    pickup:    {label:'怎么取货',        ph:'如：来家里试 / 自己来拉'}
+  },
+  repair: {
+    deadline:  {label:'什么时候能上门',  ph:'如：今天下午 / 这两天都行'},
+    thingBuy:  {label:'哪里坏了 / 现象', ph:'如：厨房水槽下面接头渗水'}
+  },
+  lost: {
+    lostWhat:  {label:'丢的 / 捡的是什么', ph:'如：一串钥匙，带红色挂绳'},
+    lostWhen:  {label:'什么时候',        ph:'如：今天上午 9 点左右'}
+  },
+  agri: {
+    deadline:  {label:'什么时候发现的',  ph:'如：三四天前开始的'},
+    thingBuy:  {label:'什么作物 / 症状', ph:'如：玉米下面叶子发黄'}
+  },
+  neighbor: {
+    deadline:  {label:'什么时候要',      ph:'如：今天傍晚 / 这周末'},
+    thingBuy:  {label:'要帮什么忙',      ph:'如：帮忙抬个衣柜上楼'}
+  },
+  health: {
+    deadline:  {label:'什么时候去',      ph:'如：周三上午 / 下周一'},
+    peopleNeed:{label:'要几个人陪',      ph:'如：1 人'}
+  },
+  machine: {
+    deadline:  {label:'从哪天开始用',    ph:'如：这周末开始 / 下周一'},
+    unit:      {label:'怎么算钱',        ph:'如：按亩 60 元 / 按天 300 元'},
+    pickup:    {label:'用几天',          ph:'如：用 2 天 / 用一个上午'}
+  },
+  print: {
+    deadline:  {label:'什么时候要',      ph:'如：明天上午要 / 今天下午'},
+    qtyDesc:   {label:'多少页 / 多少份', ph:'如：2 页的材料，打印 20 份'}
+  },
+  farmhelp: {
+    unit:      {label:'按什么卖',        ph:'如：按斤 0.3 元 / 按只'},
+    qtyDesc:   {label:'有多少',          ph:'如：3000 斤 / 30 只'},
+    pickup:    {label:'怎么给买家',      ph:'如：来地里拉 / 能送到镇上'}
+  },
+  subsidy: {
+    deadline:  {label:'什么时候截止',    ph:'如：听说这个月底截止'},
+    thingBuy:  {label:'想问清什么',      ph:'如：种粮补贴去哪申请、要带什么'}
+  },
+  coupon: {
+    deadline:  {label:'有效期到几号',    ph:'如：这个月底 / 12 月 31 号'},
+    qtyDesc:   {label:'什么券 / 几张',   ph:'如：满 100 减 20，还有 3 张'}
+  },
+  govservice:{
+    deadline:  {label:'着急吗',          ph:'如：越快越好 / 不着急'},
+    thingBuy:  {label:'办什么 / 卡在哪', ph:'如：办老年优待证，卡在材料不齐'}
+  },
+  study: {
+    deadline:  {label:'什么时候能开始',  ph:'如：这周末开始 / 随时'},
+    qtyDesc:   {label:'一周几次 / 多久', ph:'如：一周两次，一次 1 小时'}
+  }
+};
+/* 取某个类型下某个字段最终的名字和提示：优先用类型自己的，没有就退回通用 */
+function fieldUI(cat, key){
+  var f = XFIELDS[key] || {};
+  var o = (CAT_FIELD_UI[cat] || {})[key] || {};
+  return {
+    label: o.label || f.label || key,
+    ph: o.ph != null ? o.ph : (f.ph || ''),
+    max: f.max || 40,
+    mode: f.mode || ''
+  };
+}
+/* AI 查重润色：纯本地字符串处理，不发网络请求 */
+var AI_MODES = [
+  {id:'tidy',   name:'标点排版'},
+  {id:'dedupe', name:'查重去重复'},
+  {id:'trim',   name:'去掉口水话'},
+  {id:'polish', name:'润色 + 排版'}
+];
 
 /* ================= 地区（省 / 市 / 区县 / 乡镇） ================= */
 /* 内置常用省市；用户也可以手动输入任意地区，不局限在一个乡镇。 */
@@ -870,12 +1562,15 @@ var state = {
   loaded: 0,
   loading: false,
   loadingP: null,
+  reqSeq: 0,
   pendingQuery: null, // 加载中收到的下一次请求参数（不静默丢弃）
   lastSync: 0,
   firstLoad: true,
   dbOnline: false,
   listOnline: true,
   expanded: false,
+  chipAll: false,
+  pending: null,
   anns: [],
   meSeg: 'pub',
   joins: [],
@@ -983,6 +1678,492 @@ function rpc(name, payload){
   }).then(function(r){ return r.data; });
 }
 
+/* ================= 小工具箱 =================
+   这些工具是"打开就能用"的：用户点进去直接得到结果，
+   不需要先发布一条信息、再等别人来联系。 */
+function renderToolGrid(){
+  var g = $('#toolGrid');
+  if (!g) return;
+  g.innerHTML = TOOLS.map(function(t){
+    return '<button type="button" class="tool-card" data-tool="' + attr(t.id) + '">' +
+      '<span class="tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        pathOf(t.icon) + '</svg></span>' +
+      '<span class="tool-txt"><b>' + esc(t.name) + '</b><br>' +
+        '<span class="tool-desc">' + esc(t.desc) + '</span></span>' +
+      '<span class="tool-arrow" aria-hidden="true">›</span>' +
+    '</button>';
+  }).join('');
+}
+/* 把 SVG 路径字符串转成 svg 内容 */
+function pathOf(d){
+  return d.split('|').map(function(p){ return '<path d="' + attr(p) + '"/>'; }).join('');
+}
+
+/* ---------- 工具：查重润色 ---------- */
+function openToolAi(){
+  showTool('ai', '查重润色', '把写好的话理顺、去重复、缩短。全部在手机上算，原文不会传出去。',
+    '<div class="tool-form">' +
+      '<div class="mode-row" id="toolAiModes">' +
+        '<button type="button" class="mchip on" data-tm="tidy">理顺</button>' +
+        '<button type="button" class="mchip" data-tm="dedupe">去重</button>' +
+        '<button type="button" class="mchip" data-tm="trim">缩短</button>' +
+        '<button type="button" class="mchip" data-tm="polish">润色</button>' +
+      '</div>' +
+      '<label class="tool-lbl" for="toolAiInput">把你写好的话粘进来</label>' +
+      '<textarea id="toolAiInput" class="tool-text" rows="8" placeholder="例如：那个 我家 白菜，今年种得多，三千斤，卖不出去，想找车拉走…"></textarea>' +
+      '<div class="tool-acts">' +
+        '<button type="button" class="primary" id="toolAiGo">整理一下</button>' +
+        '<button type="button" class="ghost" id="toolAiCopy" hidden>复制结果</button>' +
+      '</div>' +
+      '<div class="tool-out" id="toolAiOut" hidden></div>' +
+      '<p class="tool-note" id="toolAiHint">四个方式的用处不同：理顺＝改标点空格；去重＝同一件事只留一遍；缩短＝只留要紧的；润色＝重新断句分行。</p>' +
+    '</div>');
+  var mode = 'tidy', result = '';
+  $('#toolAiModes').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tm]');
+    if (!b) return;
+    mode = b.getAttribute('data-tm');
+    this.querySelectorAll('.mchip').forEach(function(x){ x.classList.toggle('on', x === b); });
+  });
+  $('#toolAiGo').addEventListener('click', function(){
+    var src = $('#toolAiInput').value;
+    if (!src.trim()) { $('#toolAiHint').textContent = '先把文字粘进来。'; $('#toolAiInput').focus(); return; }
+    try {
+      result = mode === 'dedupe' ? aiDedupe(src) : mode === 'trim' ? aiTrim(src) : mode === 'polish' ? aiPolish(src) : aiTidy(src);
+    } catch (err) { result = aiTidy(src); }
+    if (!result.trim()) result = aiTidy(src);
+    var out = $('#toolAiOut');
+    out.textContent = result;
+    out.hidden = false;
+    $('#toolAiCopy').hidden = false;
+    $('#toolAiHint').textContent = '好了。点「复制结果」拿走，也可以再换个方式试一次。';
+  });
+  $('#toolAiCopy').addEventListener('click', function(){
+    var out = $('#toolAiOut');
+    copyText(out.textContent);
+  });
+}
+
+/* ---------- 工具：算账帮手 ---------- */
+function openToolCalc(){
+  showTool('calc', '算账帮手', '分摊、抹零、算总价 —— 填几个数，结果直接出来。',
+    '<div class="tool-form">' +
+      '<label class="tool-lbl" for="calcTotal">一共多少钱</label>' +
+      '<input id="calcTotal" class="tool-input" type="number" inputmode="decimal" placeholder="例如：168" step="0.01">' +
+      '<label class="tool-lbl" for="calcPeople">分给几个人</label>' +
+      '<input id="calcPeople" class="tool-input" type="number" inputmode="numeric" placeholder="例如：7" min="1">' +
+      '<label class="tool-lbl" for="calcMode">怎么算</label>' +
+      '<select id="calcMode" class="tool-input">' +
+        '<option value="round">抹零头，谁都不多担（余数归发起的人）</option>' +
+        '<option value="equal">平分（差额补到第一个人头上）</option>' +
+        '<option value="keep">按原价各付各的，不合账</option>' +
+      '</select>' +
+      '<div class="tool-acts"><button type="button" class="primary" id="calcGo">算一下</button></div>' +
+      '<div class="tool-out" id="calcOut" hidden></div>' +
+      '<p class="tool-note">村里一起凑钱买东西、AA 饭钱都能用。算出来的结果可以直接复制发到群里。</p>' +
+    '</div>');
+  $('#calcGo').addEventListener('click', function(){
+    var total = parseFloat($('#calcTotal').value);
+    var people = parseInt($('#calcPeople').value, 10);
+    var mode = $('#calcMode').value;
+    var out = $('#calcOut');
+    if (!(total >= 0) || !people || people < 1) {
+      out.hidden = false;
+      out.innerHTML = '<b>把「一共多少钱」和「几个人」填上</b>';
+      return;
+    }
+    var html = '';
+    if (mode === 'keep') {
+      html = '<b>原价各付各的</b><br>一共 ' + money(total) + ' 元，谁买谁付，不用合账。';
+    } else {
+      var base = Math.floor(total * 100) / 100;
+      var each = Math.floor(base / people * 100) / 100;
+      var diff = Math.round((base - each * people) * 100) / 100;
+      html = '<b>每人 ' + money(each) + ' 元</b>';
+      if (mode === 'equal' && diff > 0) {
+        html += '<br>差 ' + money(diff) + ' 元，由第 1 个人多付。';
+      } else if (mode === 'round' && diff > 0) {
+        html += '<br>合计 ' + money(each * people) + ' 元，零头 ' + money(diff) + ' 元由发起的人承担。';
+      }
+      html += '<br><span class="tool-dim">共 ' + people + ' 人分 ' + money(total) + ' 元</span>';
+    }
+    out.hidden = false;
+    out.innerHTML = html;
+  });
+}
+
+/* ---------- 工具：单位换算 ---------- */
+var CONVERT = [
+  { g:'重量', u:['斤','公斤','克','吨'], f:[0.5,1,0.001,1000] },
+  { g:'长度', u:['米','公里','尺','寸','里'], f:[1,1000,0.3333,0.0333,500] },
+  { g:'面积', u:['亩','平方米','公顷','顷'], f:[1,666.7,10000,100] },
+  { g:'体积', u:['升','毫升','方','担'], f:[1,0.001,1,50] }
+];
+function openToolConvert(){
+  var groups = CONVERT.map(function(g, gi){
+    return '<div class="cv-group"><div class="cv-gname">' + esc(g.g) + '</div>' +
+      '<div class="cv-row">' +
+        '<input class="tool-input cv-num" type="number" inputmode="decimal" placeholder="数量" step="any" data-g="' + gi + '">' +
+        '<select class="tool-input cv-from" data-g="' + gi + '">' + g.u.map(function(u,i){ return '<option value="' + i + '">' + esc(u) + '</option>'; }).join('') + '</select>' +
+        '<span class="cv-eq">=</span>' +
+        '<input class="tool-input cv-num" type="number" inputmode="decimal" placeholder="结果" step="any" data-g="' + gi + '" readonly>' +
+        '<select class="tool-input cv-to" data-g="' + gi + '">' + g.u.map(function(u,i){ return '<option value="' + i + '">' + esc(u) + '</option>'; }).join('') + '</select>' +
+      '</div></div>';
+  }).join('');
+  showTool('convert', '单位换算', '斤两、米亩、亩产、度电 —— 换一下心里就有数了。',
+    '<div class="tool-form">' + groups +
+    '<div class="tool-acts"><button type="button" class="ghost" id="convGo">换一遍</button></div>' +
+    '<p class="tool-note">种地、卖粮、算工钱常要用。1 亩 ≈ 666.7 平方米，1 担 = 50 公斤。</p>' +
+    '</div>');
+
+  function recalc(){
+    CONVERT.forEach(function(g, gi){
+      var numEl = document.querySelector('.cv-num[data-g="' + gi + '"]:not([readonly])');
+      var outEl = document.querySelector('.cv-num[data-g="' + gi + '"][readonly]');
+      var fromEl = document.querySelector('.cv-from[data-g="' + gi + '"]');
+      var toEl = document.querySelector('.cv-to[data-g="' + gi + '"]');
+      if (!numEl || !outEl) return;
+      var v = parseFloat(numEl.value);
+      if (!isFinite(v)) { outEl.value = ''; return; }
+      var base = v * g.f[Number(fromEl.value)];
+      outEl.value = Math.round(base / g.f[Number(toEl.value)] * 10000) / 10000;
+    });
+  }
+  document.querySelectorAll('#toolBody .cv-num, #toolBody .cv-from, #toolBody .cv-to').forEach(function(el){
+    el.addEventListener('input', recalc);
+    el.addEventListener('change', recalc);
+  });
+  $('#convGo').addEventListener('click', recalc);
+}
+
+/* ---------- 工具：优惠券 ---------- */
+function openToolCoupon(){
+  showTool('coupon', '优惠券', '把手里有的券记下来、算算能省多少。',
+    '<div class="tool-form">' +
+      '<label class="tool-lbl" for="cpName">券的名字</label>' +
+      '<input id="cpName" class="tool-input" placeholder="例如：镇上超市满 100 减 20">' +
+      '<label class="tool-lbl" for="cpCond">满多少可以用</label>' +
+      '<input id="cpCond" class="tool-input" type="number" inputmode="decimal" placeholder="例如：100">' +
+      '<label class="tool-lbl" for="cpOff">减多少</label>' +
+      '<input id="cpOff" class="tool-input" type="number" inputmode="decimal" placeholder="例如：20">' +
+      '<label class="tool-lbl" for="cpUntil">有效期到几号</label>' +
+      '<input id="cpUntil" class="tool-input" placeholder="例如：12 月 31 号">' +
+      '<div class="tool-acts">' +
+        '<button type="button" class="primary" id="cpAdd">存进我的券夹</button>' +
+        '<button type="button" class="ghost" id="cpClear">清空券夹</button>' +
+      '</div>' +
+      '<div class="tool-out" id="cpList" style="text-align:left"></div>' +
+      '<p class="tool-note">券夹存在这台设备上（浏览器本地），不上传。买之前先看看哪张能用。</p>' +
+    '</div>');
+  var KEY = 'xz_coupons';
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+  }
+  function save(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function paint(){
+    var list = load();
+    var box = $('#cpList');
+    if (!list.length) { box.innerHTML = '<b>券夹还是空的</b><br>把上面的券填了存进来，下次买之前翻一下。'; return; }
+    box.innerHTML = '<b>我的券夹（' + list.length + ' 张）</b>' + list.map(function(c, i){
+      return '<div class="cp-item">' +
+        '<div class="cp-t"><b>' + esc(c.name || '未命名券') + '</b>' +
+          '<span class="cp-off">减 ' + money(c.off) + ' 元</span></div>' +
+        '<div class="cp-d">满 ' + money(c.cond) + ' 元可用' + (c.until ? ' · 到期 ' + esc(c.until) : '') + '</div>' +
+        '<button type="button" class="cp-del" data-cpdel="' + i + '" aria-label="删除这张券">×</button>' +
+      '</div>';
+    }).join('');
+  }
+  $('#cpAdd').addEventListener('click', function(){
+    var name = $('#cpName').value.trim();
+    var cond = parseFloat($('#cpCond').value) || 0;
+    var off = parseFloat($('#cpOff').value) || 0;
+    if (!name) { $('#cpName').focus(); return; }
+    var list = load();
+    list.unshift({ name: name, cond: cond, off: off, until: $('#cpUntil').value.trim() });
+    save(list);
+    $('#cpName').value = ''; $('#cpCond').value = ''; $('#cpOff').value = ''; $('#cpUntil').value = '';
+    paint();
+    toast('已存进券夹');
+  });
+  $('#cpClear').addEventListener('click', function(){
+    save([]); paint(); toast('券夹已清空');
+  });
+  $('#toolBody').addEventListener('click', function(e){
+    var b = e.target.closest('[data-cpdel]');
+    if (!b) return;
+    var list = load();
+    list.splice(Number(b.getAttribute('data-cpdel')), 1);
+    save(list); paint();
+  });
+  paint();
+}
+
+/* ---------- 工具：条款自查 ---------- */
+var CHECK_ITEMS = [
+  { id:'who',  q:'有没有写清楚是谁、叫什么、住哪', bad:'只写"张某某"或没留联系方式 —— 出问题找不着人', tip:'写全名 + 村组 + 电话，能加微信更好' },
+  { id:'what', q:'东西是什么、数量多少、什么样', bad:'只写"旧家具" —— 到时候谁都说不清是哪几件', tip:'写数量、规格、新旧程度、颜色品牌' },
+  { id:'money',q:'价钱多少、怎么付、什么时候付', bad:'"价格面议" —— 最容易出纠纷', tip:'写死一个数，或写清怎么算、什么时候结' },
+  { id:'time', q:'什么时候给货、什么时候交钱', bad:'没写时间 —— 拖到最后谁也催不动', tip:'写日期，最好连"最晚什么时候"也写上' },
+  { id:'risk', q:'坏了、少了、少了钱，算谁的', bad:'没写 —— 出问题只能吵架', tip:'写清验收标准和赔付方式' },
+  { id:'proof',q:'有没有留字据、凭证、聊天记录', bad:'全靠口头 —— 出了事没法说理', tip:'哪怕是张手写条子、微信截图也行' },
+  { id:'clause',q:'有没有写"最终解释权归甲方"这种话', bad:'这类条款在纠纷时基本没用，还容易让人反感', tip:'双方对等，写清责任比写霸王条款管用' }
+];
+function openToolCheck(){
+  showTool('check', '条款自查', '借条、租约、买卖、搭伙 —— 签之前先过一遍这几条。',
+    '<div class="tool-form" id="ckList">' +
+      CHECK_ITEMS.map(function(it){
+        return '<label class="ck-row" for="ck_' + it.id + '">' +
+          '<input type="checkbox" id="ck_' + it.id + '" data-ck="' + it.id + '">' +
+          '<span class="ck-txt"><b>' + esc(it.q) + '</b>' +
+            '<span class="ck-bad">常见问题：' + esc(it.bad) + '</span>' +
+            '<span class="ck-tip">建议：' + esc(it.tip) + '</span></span>' +
+        '</label>';
+      }).join('') +
+      '<div class="tool-acts"><button type="button" class="primary" id="ckGo">看看结果</button></div>' +
+      '<div class="tool-out" id="ckOut" hidden></div>' +
+      '<p class="tool-note">这是自查提醒，不是法律意见。真有纠纷，建议请村委或司法所看一眼。</p>' +
+    '</div>');
+  $('#ckGo').addEventListener('click', function(){
+    var miss = [];
+    CHECK_ITEMS.forEach(function(it){
+      var el = document.querySelector('#ck_' + it.id);
+      if (!el || !el.checked) miss.push(it);
+    });
+    var out = $('#ckOut');
+    out.hidden = false;
+    if (!miss.length) {
+      out.innerHTML = '<b>六条都写了，这张单子基本靠谱</b><br>记得双方各留一份，签字或按手印。';
+    } else {
+      out.innerHTML = '<b>还有 ' + miss.length + ' 条没写清楚</b><ul class="ck-miss">' +
+        miss.map(function(it){ return '<li>' + esc(it.q) + '<br><span class="ck-dim">' + esc(it.bad) + '</span></li>'; }).join('') +
+        '</ul>';
+    }
+  });
+}
+
+/* ---------- 工具分发 ---------- */
+function openToolById(id){
+  if (id === 'tool_ai') return openToolAi();
+  if (id === 'tool_calc') return openToolCalc();
+  if (id === 'tool_coupon') return openToolCoupon();
+  if (id === 'tool_convert') return openToolConvert();
+  if (id === 'tool_check') return openToolCheck();
+}
+/* ---------- 定钱：记下这笔 ---------- */
+(function(){
+  var btn = $('#payOk');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var err = $('#payErr');
+    var amt = Math.round((parseFloat($('#payAmount').value) || 0) * 100);
+    var stage = $('#payStage').value;
+    var note = ($('#payNote').value || '').trim();
+    var pid = state.detailId;
+    if (!(amt > 0)) { err.textContent = '定钱要大于 0'; return; }
+    if (amt > 50000) { err.textContent = '单笔定钱最多 500 元'; return; }
+    err.textContent = '';
+    btn.disabled = true; btn.textContent = '记下中…';
+    rpc('rpc_create_payment', {
+      p_post_id: Number(pid), p_token: TOKEN,
+      p_amount_cents: amt, p_stage: stage, p_note: note
+    }).then(function(r){
+      if (!r || !r.ok) {
+        var m = { BAD_TOKEN:'出错了，请重新登录', NOT_PARTY:'只有这条信息的双方能约定定钱',
+                  NOT_FOUND:'这条信息已经不在了', BAD_AMOUNT:'金额不对' };
+        err.textContent = m[r && r.reason] || '操作失败，请稍后再试';
+        return;
+      }
+      closeDlg($('#dlgPay'));
+      toast('已记下：' + stage + ' ' + money(amt / 100) + ' 元');
+      if (state.detailId) refreshDetail(state.detailId);
+    }).catch(function(e){
+      err.textContent = e.msg || '操作失败，请检查网络';
+    }).finally(function(){
+      btn.disabled = false; btn.textContent = '记下这笔';
+    });
+  });
+})();
+
+/* ---------- 定钱记录里的操作：我已转 / 已收到 / 不约了 ---------- */
+(function(){
+  var body = $('#payListBody');
+  if (!body) return;
+  body.addEventListener('click', function(e){
+    var b = e.target.closest('[data-pay]');
+    if (!b) return;
+    var act = b.getAttribute('data-pay');
+    var id = b.getAttribute('data-id');
+    var fn = act === 'paid' ? 'rpc_mark_paid' : act === 'confirm' ? 'rpc_confirm_payment' : 'rpc_cancel_payment';
+    b.disabled = true;
+    rpc(fn, { p_payment_id: Number(id), p_token: TOKEN }).then(function(r){
+      if (!r || !r.ok) { toast('操作没成功，请重试'); b.disabled = false; return; }
+      toast(act === 'paid' ? '已记下你转了款' : act === 'confirm' ? '已记下收到款' : '已取消');
+      openPayList(state.detailId);
+    }).catch(function(e){
+      toast(e.msg || '操作失败');
+      b.disabled = false;
+    });
+  });
+})();
+
+/* ---------- 工具框外壳 ---------- */
+function showTool(id, title, desc, bodyHtml){
+  var d = $('#dlgTool');
+  if (!d) return;
+  $('#toolTitle').textContent = title;
+  $('#toolDesc').textContent = desc;
+  $('#toolBody').innerHTML = bodyHtml;
+  if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+  else { d.setAttribute('open',''); }
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ toast('已复制'); }, function(){ fallbackCopy(t); });
+  } else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制'); } catch (e) { toast('复制没成功，请手动选中'); }
+  document.body.removeChild(ta);
+}
+function money(v){
+  v = Math.round((Number(v) || 0) * 100) / 100;
+  return v.toFixed(2).replace(/\.00$/, '');
+}
+
+/* ================= 定金 / 尾款（平台只记账，不碰钱） =================
+   设计原则（法律上的安全边界）：
+   - 钱从付款人直接到收款人（收款码是发布者自己填的微信/支付宝）
+   - 平台只记录「约定多少钱、付没付、收没收到」，不经手资金、不代收、不担保
+   - 定金上限 50000 分（500 元），避免变成大额资金池
+   - 只有这条信息的当事人（发布者 / 已接单的接单者）能建付款单
+   这样平台是「信息中介 + 记账人」，不构成无证经营支付结算业务（二清）。 */
+
+/* 发布表单里的收款码字段：不是每个分类都要，只在「可能要收钱」的时候露出来 */
+var PAY_CATS = ['second','produce','buy','carpool','machine','job','errand','repair','health','print','express','agri','farmhelp','group'];
+
+function payCodeFieldHtml(){
+  return '<div class="xrow xfull" id="payCodeRow" hidden>' +
+    '<div class="lbl"><label for="fPayCode">你的收款码（愿意收定金的才填）</label></div>' +
+    '<input class="inp" id="fPayCode" maxlength="200" placeholder="把微信/支付宝收款码图片发到微信，或直接写收款账号">' +
+    '<div class="lbl" style="margin-top:6px"><label for="fPayAmount">一般收多少定金（元）</label></div>' +
+    '<input class="inp" id="fPayAmount" type="number" inputmode="decimal" maxlength="6" placeholder="例如：20">' +
+    '<p class="hint" style="margin:6px 0 0">钱直接打给你自己的账户，平台不经手、不代收、不担保。' +
+      '不填也可以发布，有人想买会单独联系你。</p>' +
+  '</div>';
+}
+
+/* 发布框初始化时把这段插进去 */
+function ensurePayField(){
+  var box = $('#extraFields');
+  if (!box) return;
+  if ($('#payCodeRow')) return;
+  box.insertAdjacentHTML('beforeend', payCodeFieldHtml());
+}
+
+/* 切换分类时决定显不显示收款码 */
+function renderPayField(){
+  var row = $('#payCodeRow');
+  if (!row) return;
+  var show = PAY_CATS.indexOf(state.pubCat) >= 0;
+  row.hidden = !show;
+  if (!show) {
+    var c = $('#fPayCode'), a = $('#fPayAmount');
+    if (c) c.value = '';
+    if (a) a.value = '';
+  }
+}
+
+/* 提交发布时把收款码带上 */
+function payPayload(){
+  var code = ($('#fPayCode') || {}).value || '';
+  var amt = parseFloat((($('#fPayAmount') || {}).value) || '');
+  var out = {};
+  if (code && code.trim()) {
+    out.pay_code = code.trim().slice(0, 200);
+    if (amt > 0) out.pay_amount = Math.min(50000, Math.round(amt * 100));
+  }
+  return out;
+}
+
+/* ---------- 详情页：发起付款 / 确认收款 ---------- */
+function payBoxHtml(p){
+  var mine = mineById[p.id];
+  var isOwner = mine && mine.role === 'owner';
+  var isTaker = mine && mine.role === 'taker';
+  if (!isOwner && !isTaker) return '';
+  var code = p.pay_code || '';
+  var amt = p.pay_amount ? (p.pay_amount / 100) : 0;
+  var h = '<div class="paybox" id="payBox">';
+  h += '<div class="paybox-h"><b>定钱约定</b><span class="paybox-tip">钱直接给对方，平台只记个账</span></div>';
+  if (code) {
+    h += '<div class="paybox-row"><span class="paybox-k">收款码</span>' +
+         '<span class="paybox-v"><code class="paycode">' + esc(code) + '</code></span></div>';
+  }
+  if (amt > 0) {
+    h += '<div class="paybox-row"><span class="paybox-k">定金</span>' +
+         '<span class="paybox-v">' + money(amt) + ' 元</span></div>';
+  }
+  if (code || amt > 0) {
+    h += '<div class="paybox-acts">' +
+         '<button type="button" class="primary" data-act="pay-new" data-id="' + attr(p.id) + '" data-code="' + attr(code) + '" data-amt="' + attr(p.pay_amount || 0) + '">约定一笔定钱</button>' +
+         '<button type="button" class="ghost" data-act="pay-list" data-id="' + attr(p.id) + '">看定钱记录</button>' +
+         '</div>';
+  } else {
+    h += '<div class="paybox-row"><span class="paybox-k">收款码</span>' +
+         '<span class="paybox-v paybox-none">还没填</span></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* 弹窗：约定一笔定钱 */
+function openPayDialog(postId, code, amountCents){
+  var p = findPost(postId);
+  var code2 = code !== undefined && code !== null && code !== '' ? code : (p ? (p.pay_code || '') : '');
+  /* amountCents 是「分」，页面上显示要「元」，这里只除一次 */
+  var amt = amountCents !== undefined && amountCents !== null && amountCents !== ''
+    ? (Number(amountCents) / 100)
+    : (p && p.pay_amount ? (p.pay_amount / 100) : '');
+  /* 先把内容填好再打开弹窗 —— openDlg 没有回调参数，
+     放在回调里的话内容永远不会被设置。 */
+  $('#payPostTitle').textContent = p ? (p.title || '') : '';
+  $('#payAmount').value = amt;
+  $('#payStage').value = '定金';
+  $('#payNote').value = '';
+  $('#payErr').textContent = '';
+  $('#payHint').textContent = code2
+    ? ('收款码：' + code2)
+    : '对方还没填收款码，约定后要线下联系。';
+  openDlg($('#dlgPay'));
+}
+
+/* 弹窗：定钱记录 */
+function openPayList(postId){
+  var p = findPost(postId);
+  rpc('rpc_my_payments', { p_token: TOKEN }).then(function(r){
+    var rows = (r && r.payments || []).filter(function(x){ return String(x.post_id) === String(postId); });
+    var html = rows.length
+      ? rows.map(function(x){
+          var mine = x.i_paid;
+          var btn = '';
+          if (mine && x.status === '待付') btn = '<button type="button" class="primary outline" data-pay="paid" data-id="' + x.id + '">我已转给对方</button>';
+          if (!mine && x.status === '已付') btn = '<button type="button" class="primary outline" data-pay="confirm" data-id="' + x.id + '">已收到</button>';
+          if (mine && x.status === '待付') btn += ' <button type="button" class="ghost" data-pay="cancel" data-id="' + x.id + '">不约了</button>';
+          return '<div class="payrec"><div class="payrec-h"><b>' + esc(x.stage) + ' ' + money(x.amount_cents / 100) + ' 元</b>' +
+            '<span class="payrec-st st-' + (x.status === '已付' || x.status === '已确认' ? 'ok' : x.status === '已取消' ? 'no' : 'wait') + '">' + esc(x.status) + '</span></div>' +
+            (x.note ? '<div class="payrec-d">' + esc(x.note) + '</div>' : '') +
+            '<div class="payrec-d">' + (mine ? '我付的' : '对方付的') + '</div>' + btn + '</div>';
+        }).join('')
+      : '<p class="hint" style="text-align:center;padding:16px 0">还没有定钱记录</p>';
+    $('#payListTitle').textContent = p ? (p.title || '') : '';
+    $('#payListBody').innerHTML = html;
+    openDlg($('#dlgPayList'));
+  }).catch(function(e){ toast(e.msg || '读取失败'); });
+}
+
 /* ================= 状态条 ================= */
 var bannerSeen = {};
 function banner(kind, msg, actionLabel, action){
@@ -1002,25 +2183,51 @@ function banner(kind, msg, actionLabel, action){
 
 /* ================= 渲染：分类 ================= */
 function renderGrid(){
-  var list = (state.expanded || isDesktop()) ? SERVICES : SERVICES.slice(0, 8);
-  $('#svcGrid').innerHTML = list.map(function(s){
-    return '<button type="button" class="svc ' + (state.filter===s.id?'sel':'') + '" data-svc="' + attr(s.id) + '"' +
-           ' aria-pressed="' + (state.filter===s.id) + '">' +
-             '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + ICONS[s.id] + '</span>' +
-             '<span class="name">' + esc(s.name) + '</span>' +
-           '</button>';
-  }).join('');
-  var showMore = !isDesktop() && SERVICES.length > 8;
+  /* 分类宫格按用途分组显示，手机上先展开前两组。
+     不再显示「优惠券」「AI查重润色」—— 它们已经是工具箱里的独立功能了，
+     放在发布分类里只会让人以为要点进去发布一条。 */
+  var order = CAT_ORDER;
+  var groups = CAT_GROUPS.map(function(g){
+    return { id: g.id, name: g.name, cats: g.cats.filter(function(c){ return order.indexOf(c) >= 0; }) };
+  }).filter(function(g){ return g.cats.length; });
+  var open = state.expanded || isDesktop();
+  var html = '';
+  groups.forEach(function(g, gi){
+    var cats = open ? g.cats : g.cats.slice(0, gi === 0 ? 8 : 0);
+    if (!cats.length) return;
+    html += '<div class="catgrp"><div class="catgrp-h">' + esc(g.name) + '</div><div class="catgrp-grid">' +
+      cats.map(function(id){
+        var s = svcMap[id];
+        if (!s) return '';
+        return '<button type="button" class="svc ' + (state.filter===id?'sel':'') + '" data-svc="' + attr(id) + '"' +
+               ' aria-pressed="' + (state.filter===id) + '">' +
+                 '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + (ICONS[id] || '') + '</span>' +
+                 '<span class="name">' + esc(s.name) + '</span>' +
+               '</button>';
+      }).join('') + '</div></div>';
+  });
+  $('#svcGrid').innerHTML = html;
+  var showMore = !isDesktop() && CAT_ORDER.length > 8;
   $('#toggleMore').hidden = !showMore || state.expanded;
   $('#catCnt').textContent = state.filter === 'all' ? '' : svcName(state.filter);
 }
 function renderChips(){
-  var ids = ['all','express','errand','produce','coupon','farmhelp','aiwrite','job'];
+  /* 所有分类都要能点到，不能只给一部分 —— 少了哪个，那个分类就等于不存在 */
+  var ids = ['all'].concat(CAT_ORDER);
   if (state.filter !== 'all' && ids.indexOf(state.filter) < 0) ids.push(state.filter);
-  $('#chips').innerHTML = ids.map(function(id){
+  function chipHtml(id){
     var name = id === 'all' ? '全部' : svcName(id);
     return '<button type="button" class="chip ' + (state.filter===id?'active':'') + '" data-chip="' + attr(id) + '">' + esc(name) + '</button>';
-  }).join('');
+  }
+  var html;
+  if (state.chipAll || ids.length <= 8){
+    html = ids.map(chipHtml).join('');
+  } else {
+    /* 手机上分类多，默认只露 8 个，剩下的用「更多」展开，别把首页撑成一堵墙 */
+    html = ids.slice(0, 8).map(chipHtml).join('') +
+      '<button type="button" class="chip chip-more" id="btnChipMore">更多 (' + (ids.length - 8) + ') ▾</button>';
+  }
+  $('#chips').innerHTML = html;
   $('#chips').hidden = ids.length <= 2;
   $('#btnAll').hidden = state.filter === 'all';
 }
@@ -1031,6 +2238,38 @@ function regionText(p){
   var parts = [p.province, p.city, p.district, p.town].filter(Boolean);
   var r = parts.join(' ');
   return r ? (r + (p.village ? ' · ' + p.village : '')) : (p.village || '未填写地区');
+}
+/* 存在 meta 里的扩展字段（驿站、几件包裹、成色……）在详情里补一排 */
+function metaHtml(p){
+  var m = p && p.meta;
+  if (!m || typeof m !== 'object') return '';
+  var out = '';
+  xOrder().forEach(function(k){
+    if (XCOL[k]) return;
+    var v = m[k];
+    if (v == null || v === '') return;
+    // 详情里也用这条信息自己的叫法，不套通用字段名
+    out += '<span>' + esc(fieldUI(p.category, k).label) + '：' + esc(String(v)) + '</span>';
+  });
+  return out;
+}
+/* 详情页那排「标签：值」——有独立数据库列的扩展字段也按这条信息自己的说法显示。
+   以前固定写「⏳ 截止」「📦 按斤」，用户在自己的分类里看到的却是通用叫法，
+   跟发布表单里刚填的名字对不上，看着像填错了。这里统一走 fieldUI。 */
+function xMetaHtml(p){
+  if (!p) return '';
+  var out = '';
+  function row(key, val, icon){
+    if (val == null || val === '') return;
+    var label = fieldUI(p.category, key).label;
+    out += '<span>' + icon + ' ' + esc(label) + '：' + esc(String(val)) + '</span>';
+  }
+  row('deadline', p.deadline, '⏳');
+  row('unit', p.unit, '📦');
+  row('qtyDesc', p.qty_desc, '📦');
+  row('conDition', p.con_dition, '🏷');
+  row('pickup', p.pickup_date, '🗓');
+  return out;
 }
 /* 接龙进度块：只有填了限量的信息才显示 */
 function grpBlock(p, big){
@@ -1054,7 +2293,7 @@ function postCard(p){
   if (p.is_demo) badges += '<span class="tagx">示例</span>';
   if (mine) badges += '<span class="tagx mine">' + (mine.role === 'owner' ? '我发布的' : '我接的单') + '</span>';
   var t = relTime(p.created_at);
-  return '<article class="post">' +
+  return '<article class="post" data-cat="' + attr(p.category) + '" data-id="' + attr(p.id) + '">' +
     '<div class="hd">' +
       '<h3 class="title"><span class="dot" style="background:' + attr(svcColor(p.category)) + '"></span>' +
         '<a href="#/post/' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h3>' +
@@ -1109,14 +2348,20 @@ function renderFootNote(){
 }
 
 /* ================= 数据加载 ================= */
-function buildQuery(from, to){
+function buildQuery(from, to, filter, q){
+  var f = (filter === undefined || filter === null) ? state.filter : filter;
+  var kw = (q === undefined || q === null) ? state.q : q;
   var p = '/rest/v1/posts?select=' + COLS + '&order=created_at.desc,id.desc';
   var conds = [];
-  if (state.filter !== 'all') conds.push('category.eq.' + encodeURIComponent(state.filter));
+  // 注意：PostgREST 顶层过滤只认「列名=运算符.值」的写法（category=eq.express）。
+  // 写成「列名.运算符.值」（category.eq.express）会被服务端静默忽略 → 返回全量数据，
+  // 造成分类筛选点了像没点一样、列表永远显示所有分类。
+  if (f && f !== 'all') conds.push('category=eq.' + encodeURIComponent(f));
   // 不展示已过期且无人接单的信息（解决"清了本机数据、帖子没人删"的问题）
-  conds.push('or=(expires_at.is.null,expires_at.gte.' + encodeURIComponent(new Date().toISOString()) + ',status.in.(已接单,进行中,已完成))');
-  if (state.q) {
-    var safe = state.q.replace(/[()%*,'\\]/g, ' ').trim();
+  var stList = ['已接单','进行中','已完成'].map(encodeURIComponent).join(',');
+  conds.push('or=(expires_at.is.null,expires_at.gte.' + encodeURIComponent(new Date().toISOString()) + ',status.in.(' + stList + '))');
+  if (kw) {
+    var safe = String(kw).replace(/[()%*,'\\]/g, ' ').trim();
     if (safe) {
       var fields = ['title','detail','village','author_name','province','city','district','town'];
       var pat = encodeURIComponent('*' + safe + '*');
@@ -1126,15 +2371,23 @@ function buildQuery(from, to){
   if (conds.length) p += '&' + conds.join('&');
   return p;
 }
+/* 列表加载：请求严格串行。
+   规则只有三条：
+   1) 任何时候最多一个请求在途（state.loadingP）。
+   2) 用户在途期间又点了别的分类/搜索，就放进排队槽（state.pending），
+      排队槽只留最新一次 —— 用户要看的永远是"最后点的那���"。
+   3) 每个请求把当时的筛选条件钉在自己的闭包里，回来时只按自己的条件渲染，
+      绝不用全局 state.filter —— 否则两次点击会被混成一次，列表就停在上一条。
+   以前这块用 reqSeq + pendingQuery 两个变量交叉判断，
+   会出现「请求发出去了、响应也回来了、列表却不动」的死角，点分类像没点。 */
 function loadList(opts){
   opts = opts || {};
-  // 关键修复：加载中不静默丢弃新请求，而是记下最新参数，等当前请求结束立即补发。
-  // 否则用户点分类/搜索/刷新时会被无声吞掉，表现为"点了没反应"。
-  // 注意：要返回"正在跑的那个 Promise"，不能返回 state.loading（那是布尔）。
-  // 以前返回布尔，onRoute 里 loadList().then 直接抛 TypeError，深链首页就白屏。
-  if (state.loading) {
-    state.pendingQuery = opts;
-    return state.loadingP || Promise.resolve();
+  var f = opts.filter !== undefined ? opts.filter : state.filter;
+  var kw = opts.q !== undefined ? opts.q : state.q;
+  if (state.loadingP){
+    // 已经有请求在跑：把这次的条件存进排队槽，覆盖上一次排队
+    state.pending = { opts: opts, filter: f, q: kw };
+    return state.loadingP;
   }
   state.loading = true;
   // keepLoaded：轮询时保持用户已加载的条数，避免列表跳回第一页
@@ -1142,9 +2395,25 @@ function loadList(opts){
   var from = opts.append ? state.loaded : 0;
   var to = keep ? keep - 1 : from + PAGE - 1;
   renderList();
-  state.loadingP = api(buildQuery(from, to), {
+
+  function finish(){
+    state.loading = false;
+    state.loadingP = null;
+    // 补发排队的那一次
+    var nx = state.pending;
+    state.pending = null;
+    if (nx) return loadList(nx.opts, nx.filter, nx.q);
+    return [];
+  }
+
+  state.loadingP = api(buildQuery(from, to, f, kw), {
     headers: { 'Range-Unit':'items', 'Range': from + '-' + to, 'Prefer':'count=exact' }
   }).then(function(r){
+    // 只有当此刻的筛选条件仍等于本次请求的条件时才渲染。
+    // 用户中途又点了别的分类 —— 说明他要看的是另一个分类，这次的结果直接丢掉。
+    if (f !== state.filter || kw !== state.q){
+      return finish();
+    }
     var rows = r.data || [];
     var cr = r.headers.get('content-range') || '';
     var m = cr.match(/\/(\d+)\s*$/);
@@ -1154,16 +2423,14 @@ function loadList(opts){
     state.listOnline = true;
     state.dbOnline = true;
     state.firstLoad = false;
-    state.loading = false;
     state.lastSync = Date.now();
     renderList(); renderFootNote();
     if (from === 0) $('#live').textContent = '已加载 ' + rows.length + ' 条需求';
-    var pq = state.pendingQuery;
-    state.pendingQuery = null;
-    if (pq) return loadList(pq);
-    return rows;
+    return finish();
   }).catch(function(e){
-    state.loading = false;
+    if (f !== state.filter || kw !== state.q){
+      return finish();
+    }
     var hadData = state.items.length > 0;
     if (!hadData) {
       state.items = FALLBACK_POSTS.slice();
@@ -1181,7 +2448,7 @@ function loadList(opts){
           ? '连不上共享数据库，现在显示的是刚才缓存的旧数据，可能不是最新的。'
           : '连不上共享数据库，现在显示的是本机示例数据，你发布的内容别人看不到。');
     banner('err', msg, '重试', function(){ refreshAll(); });
-    return [];
+    return finish();
   });
   return state.loadingP;
 }
@@ -1401,14 +2668,10 @@ function showDetail(p){
       (p.identity && p.identity !== 'both' ? '<span>' + esc(p.identity === 'rural' ? '乡村服务' : '城镇服务') + '</span>' : '') +
       (p.reward ? '<span>💰 ' + esc(p.reward) + '</span>' : '') +
       (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') +
-      (p.unit ? '<span>📦 ' + esc(p.unit) + (p.qty_desc ? ' · ' + esc(p.qty_desc) : '') + '</span>' : '') +
-      (!p.unit && p.qty_desc ? '<span>📦 ' + esc(p.qty_desc) + '</span>' : '') +
-      (p.con_dition ? '<span>🏷 ' + esc(p.con_dition) + '</span>' : '') +
-      (p.pickup_date ? '<span>🗓 可取 ' + esc(p.pickup_date) + '</span>' : '') +
-      (p.deadline && !p.max_qty ? '<span>⏳ 截止 ' + esc(p.deadline) + '</span>' : '') + '</div>' +
+      xMetaHtml(p) + metaHtml(p) + '</div>' +
     grpBlock(p, true) +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
-    contactHtml + flow +
+    contactHtml + payBoxHtml(p) + flow +
     (threadBtn ? '<div class="actions" style="margin-top:14px">' + threadBtn + '</div>' : '') +
     joinBtn +
     '<div class="actions">' +
@@ -1507,6 +2770,402 @@ var DlgA11y = (function(){
 })();
 
 /* ================= 发布 / 编辑 ================= */
+/* 扩展字段的输入框只建一次；具体显示哪几个由 renderExtraFields() 按分类控制 */
+var XORDER = null;
+function xOrder(){
+  if (XORDER) return XORDER;
+  var seen = {}, out = [], i, j, list;
+  for (i=0;i<CAT_ORDER.length;i++){
+    list = CAT_EXTRA[CAT_ORDER[i]] || [];
+    for (j=0;j<list.length;j++){
+      if (!seen[list[j]] && XFIELDS[list[j]]) { seen[list[j]] = 1; out.push(list[j]); }
+    }
+  }
+  XORDER = out;
+  return out;
+}
+function xCap(key){ return key.charAt(0).toUpperCase() + key.slice(1); }
+function buildExtraFields(){
+  var box = $('#extraFields');
+  if (!box || box.getAttribute('data-built') === '1') return;
+  box.innerHTML = xOrder().map(function(k){
+    var f = XFIELDS[k] || {}, id = 'f' + xCap(k);
+    var cls = 'xrow' + ((f.max || 0) >= 60 ? ' xfull' : '');
+    return '<div class="' + cls + '" data-x="' + attr(k) + '">' +
+      '<div class="lbl"><label for="' + attr(id) + '">' + esc(f.label || k) + '</label></div>' +
+      '<input class="inp" id="' + attr(id) + '" maxlength="' + (f.max || 40) + '"' +
+        (f.mode === 'numeric' ? ' inputmode="numeric"' : '') +
+        ' placeholder="' + attr(f.ph || '') + '">' +
+    '</div>';
+  }).join('');
+  box.setAttribute('data-built', '1');
+  ensurePayField();
+}/* 每种类型自己的说明、模板、字段名、占位符 */
+function renderCatForm(){
+  var cat = state.pubCat, ui = CAT_UI[cat] || {};
+  var hint = $('#catHint');
+  if (hint) { hint.textContent = ui.hint || ''; hint.hidden = !ui.hint; }
+  var box = $('#catPresets');
+  if (box) {
+    var ps = ui.presets || [];
+    box.innerHTML = ps.map(function(p, i){
+      return '<button type="button" class="pchip" data-preset="' + i + '">' + esc(p.t) + '</button>';
+    }).join('');
+    box.hidden = !ps.length;
+  }
+  var lbl = CAT_LBL[cat] || ['标题', '详细说明'];
+  var lt = $('#lblTitle'), ld = $('#lblDesc'), ti = $('#fTitle'), de = $('#fDesc');
+  if (lt) lt.textContent = lbl[0];
+  if (ld) ld.textContent = lbl[1];
+  if (ti) ti.placeholder = ui.tph || '';
+  if (de) de.placeholder = ui.dph || '';
+  renderPayField();
+  var ai = $('#aiBox');
+  if (ai) {
+    var on = cat === 'aiwrite';
+    ai.hidden = !on;
+    if (on) { buildAiBox(); paintAiBox(); }
+  }
+  renderExtraFields();
+}
+/* ---------- 本地 AI：不联网、不上传，纯字符串处理 ---------- */
+var aiMode = 'tidy', aiResult = '';
+function buildAiBox(){
+  var m = $('#aiModes');
+  if (!m || m.getAttribute('data-built') === '1') return;
+  m.innerHTML = AI_MODES.map(function(x){
+    return '<button type="button" class="mchip' + (aiMode === x.id ? ' on' : '') + '" data-aimode="' + attr(x.id) + '">' + esc(x.name) + '</button>';
+  }).join('');
+  var out = document.createElement('div');
+  out.className = 'aiout';
+  out.id = 'aiOut';
+  out.hidden = true;
+  var anchor = $('#aiHint');
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(out, anchor);
+  else $('#aiBox').appendChild(out);
+  m.setAttribute('data-built', '1');
+}
+function paintAiBox(){
+  var out = $('#aiOut'), use = $('#aiUse');
+  if (out) { out.textContent = aiResult; out.hidden = !aiResult; }
+  if (use) use.hidden = !aiResult;
+}
+/* ===== 本地文字整理：不联网，原文不外传，手机上算完 =====
+   四个模式各有各的用处，结果必须真的不一样：
+   理顺 —— 标点空格重复字修好，内容一条不丢
+   去重 —— 同一件事说了两遍的，只留第一遍
+   缩短 —— 留下要紧的（数量、价钱、时间、地点、动作），啰嗦话压掉
+   润色 —— 理顺之后重新断句分行，读起来顺
+   注意：整段不要用后行断言 (?<=)，老安卓 WebView 遇到会直接报错白屏 */
+
+/* 要删的口水词 */
+var AI_FILLER = /(呃+|额+|嗯+|唔+|呐+|哎+|唉+|就是说|也就是说|怎么说呢|说白了|反正吧|然后吧|那个啥|什么的吧|你知道吧|我跟你说|说实在的|实话实说|就这个意思|就这样吧|我想问一下|问一下|我想问|请问一下)/g;
+/* 句首的引子词：只按句剥，句中的「那个如果是」要留着 */
+var AI_LEAD   = /^(那个|这个|就是|然后|还有|另外|嗯|呃|额)[，、\s]*/;
+/* 要紧信息 */
+var AI_TIME   = /(今天|明天|后天|大后天|昨天|前天|今早|明早|今晚|上午|中午|下午|傍晚|晚上|这周|下周|本周|周末|月底|月初|年底|\d{1,2}\s*月\s*\d{1,2}\s*[号日]|\d{1,2}\s*[号日]|星期[一二三四五六日天]|礼拜[一二三四五六日天]|随时|尽快|越快越好|不着急)/;
+var AI_PRICE  = /(\d+(?:\.\d+)?|[一二两三四五六七八九十百千万半]+)\s*(元|块|毛|角)/;
+var AI_QTY    = /(\d+(?:\.\d+)?|[一二两三四五六七八九十百千万半]+)\s*(斤|公斤|千克|吨|袋|箱|筐|个|只|份|件|亩|公里|里|天|小时|人|张|页|瓶|桶|包|台|辆|头|棵|盘|盒|米|趟)/;
+var AI_PLACE  = /(村|镇|乡|县|路口|街上|门口|驿站|超市|市场|学校|医院|卫生院|村委会|车站|桥头|广场|地里|山上|果园|大棚|组)/;
+/* 动作词：有动作的句子多半是要紧信息 */
+var AI_ACTION = /(收|买|卖|找|帮|送|运|摘|要|需要|能|可以|不行|没有|不收|太|多|贵|便宜|价|钱|搭手|捎|带|给|匀|换|存|出|留|拿|放)/;
+/* 正常词，不能当成口误拆掉 */
+var AI_KEEP_AB = ['讨价还价','白吃白喝','将信将疑','以牙还牙','明明白白','实实在在','认认真真','高高兴兴','平平安安','日日夜夜','年年月月','不了了之'];
+/* 常见叠字，本身是对的，拆不得 */
+var AI_KEEP_DUP = ['看看','说说','想想','尝尝','聊聊','试试','问问','找找','等等','常常','刚刚','慢慢','好好','天天','年年','家家','人人','偏偏','仅仅','明明','处处','步步','件件','点点','多多','少少','长长','短短','深深','轻轻','静静','悄悄','样样','家家户户','三三两两','大大小小'];
+/* 量词：截断标题时不能把「数字+量词」切开 */
+var AI_QUANT = '个只份件台辆头棵瓶桶包张页斤袋箱筐盘盒米趟人';
+
+function aiNormalize(s){
+  s = String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u3000\u00a0]/g, ' ');
+  s = s.replace(/,/g, '，').replace(/;/g, '；').replace(/:/g, '：').replace(/\?/g, '？').replace(/!/g, '！');
+  s = s.replace(/[。．.]{2,}/g, '。').replace(/[，、；：]{2,}/g, '，');
+  s = s.replace(/[ \t]{2,}/g, ' ');
+  return s;
+}
+/* 手写拆句，兼容老浏览器 */
+function aiSentences(s){
+  var out = [], buf = '';
+  for (var i=0;i<s.length;i++){
+    var c = s.charAt(i);
+    buf += c;
+    if (c === '\n' || '。！？；;!?'.indexOf(c) >= 0){
+      if (buf.trim()) out.push(buf.trim());
+      buf = '';
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.length ? out : [String(s || '')];
+}
+/* 拆小句。顿号常常是固定并列说法（「周三、周五」），
+   拆开再拼回去会变成逗号，还把后面的「都在」跟走了，所以要保护。 */
+function aiClauses(s){
+  var marks = [];
+  var txt = String(s).replace(/、/g, function(){
+    marks.push('、');
+    return ' \u0003 ';
+  });
+  var parts = txt.split(/[，,；;]/).map(function(x){ return x.trim(); }).filter(Boolean);
+  return parts.map(function(p){
+    /* 顿号原样还原：并列说法（「周三、周五」）拆开再拼回去会变成逗号 */
+    return p.replace(/ \u0003 /g, function(){
+      marks.shift();
+      return '、';
+    });
+  });
+}
+/* 去掉中文之间的空格（口述时打字留下的） */
+function aiDespace(s){
+  return s.replace(/([\u4e00-\u9fa5，。、；：？！“”‘’（）《》…—])[ \t]+(?=[\u4e00-\u9fa5，。、；：？！“”‘’（）《》…—])/g, '$1');
+}
+/* 拆掉重复的词组：好说好说 → 好说；先保护正常词 */
+function aiUnrepeat(s){
+  var keep = [], i;
+  function hide(w){ s = s.split(w).join('\u0002' + keep.length + '\u0002'); keep.push(w); }
+  function show(){ for (var k=keep.length-1;k>=0;k--) s = s.split('\u0002' + k + '\u0002').join(keep[k]); }
+  for (i=0;i<AI_KEEP_AB.length;i++) while (s.indexOf(AI_KEEP_AB[i]) >= 0) hide(AI_KEEP_AB[i]);
+  for (i=0;i<AI_KEEP_DUP.length;i++) while (s.indexOf(AI_KEEP_DUP[i]) >= 0) hide(AI_KEEP_DUP[i]);
+  s = s.replace(/([\u4e00-\u9fa5]{2})[ \t]+\1/g, '$1');
+  s = s.replace(/([\u4e00-\u9fa5]{2})\1/g, '$1');
+  s = s.replace(/([\u4e00-\u9fa5])\1\1/g, '$1');
+  s = s.replace(/([\u4e00-\u9fa5])\1\1+/g, '$1');
+  show();
+  return s;
+}
+/* 把日期、编号这类「不能动」的片段先存起来，改完再放回去 */
+function aiProtect(s, box){
+  return s.replace(/(\d{1,2}\s*月\s*\d{1,2}\s*[号日]|\d{1,2}\s*[号日]|星期[一二三四五六日天]|礼拜[一二三四五六日天]|\d{1,2}:\d{2})/g, function(m){
+    box.push(m);
+    return '\u0001' + (box.length - 1) + '\u0001';
+  });
+}
+function aiRestore(s, box){
+  return s.replace(/\u0001(\d+)\u0001/g, function(m, i){ return box[Number(i)] || ''; });
+}
+/* 去口水词、重复字、字间空格。数字和日期一个都不能错。 */
+function aiStrip(s){
+  var box = [];
+  s = aiNormalize(s);
+  s = aiProtect(s, box);
+  s = s.replace(AI_FILLER, '');
+  s = aiUnrepeat(s);
+  /* 代词重复：「我我想」「你你们」—— 第一个字重复，后面还有别的字，
+     连续同字的规则匹配不到，得单独处理 */
+  s = s.replace(/我我(?![我])/g, '我');
+  s = s.replace(/你你(?![你])/g, '你');
+  s = s.replace(/他他(?![他])/g, '他');
+  s = s.replace(/她她(?![她])/g, '她');
+  s = s.replace(/它它(?![它])/g, '它');
+  s = s.replace(/咱咱(?![咱])/g, '咱');
+  /* 口述的重复数字：「三  三千斤」—— 前面的孤立数字是口误，丢掉。
+     必须在去空格之前做，否则「三  三千斤」先被并成「三三千斤」就认不出了。
+     后面必须紧跟「数字+量词」才算，避免拆散日期和编号。 */
+  s = s.replace(/[ \t]*([0-9一二两三四五六七八九十百千万])[ \t]+(?=[0-9一二两三四五六七八九十百千万]{1,4}(斤|公斤|千克|吨|袋|箱|筐|个|只|份|件|亩|公里|里|天|小时|人|张|页|瓶|桶|包|台|辆|头|棵|盘|盒|米|趟))/g, '');
+  s = s.replace(/(\d{1,4})[ \t]+(\d{1,4})(?=[ \t]*(斤|公斤|千克|吨|袋|箱|筐|个|只|份|件|亩|公里|里|天|小时|人|张|页|瓶|桶|包|台|辆|头|棵|盘|盒|米|趟))/g, '$2');
+  s = aiDespace(s);
+  s = s.replace(/\s+([，。、；：？！])/g, '$1').replace(/([，。、；：？！])\s+/g, '$1');
+  s = s.replace(/([，、；：])[，、；：]+/g, '$1');
+  s = s.replace(/[，、；：]+([。！？])/g, '$1');
+  s = s.replace(/[，、；：]{2,}/g, '，').replace(/^[，、；：。\s]+/, '');
+  s = s.replace(/[ \t]{2,}/g, ' ');
+  s = aiRestore(s, box);
+  return s.trim();
+}
+function aiEnd(l){
+  l = String(l == null ? '' : l)
+    .replace(/[，、；：\s]+$/, '')
+    .replace(/[，。、；：]{2,}$/, '')
+    .replace(/^[，。、；：\s]+/, '');
+  if (l && !/[。！？…”）]$/.test(l)) l += '。';
+  return l;
+}
+function aiCore(t){
+  return String(t).replace(/[。！？，、；：\s的了呢吧啊呀嘛哦着过]/g, '');
+}
+/* 二元组相似度，用来认「说了两遍」 */
+function aiDice(a, b){
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  var sa = {}, sb = {}, i, inter = 0;
+  for (i=0;i<a.length-1;i++) sa[a.substr(i,2)] = 1;
+  for (i=0;i<b.length-1;i++) sb[b.substr(i,2)] = 1;
+  for (i in sa) if (sb[i]) inter++;
+  return (2*inter) / ((a.length-1) + (b.length-1));
+}
+/* 要紧信息 */
+function aiHasFact(t){
+  return AI_QTY.test(t) || AI_PRICE.test(t) || AI_TIME.test(t) || AI_PLACE.test(t) || AI_ACTION.test(t);
+}
+/* 句首的引子词：那个、这个、就是……
+   句中的「那个如果是」要留着，所以只能按句剥，不能全局替换。 */
+function aiStripLead(t){
+  var prev = null;
+  while (prev !== t) {
+    prev = t;
+    t = t.replace(AI_LEAD, '');
+  }
+  return t.replace(/^[，、。；：\s]+/, '');
+}
+/* 理顺：标点、空格、重复字、口水词修好，内容一条不丢 */
+function aiTidy(s){
+  return aiSentences(aiStrip(s)).map(function(t){
+    return aiEnd(aiStripLead(t));
+  }).join('\n');
+}
+/* 两条说的是不是一件事 */
+function aiSameThing(a, b){
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) return true;
+  var fa = a.replace(/^(就是|其实|然后|另外|反正|那个|这个)/, '');
+  var fb = b.replace(/^(就是|其实|然后|另外|反正|那个|这个)/, '');
+  if (fa === fb) return true;
+  if (fa.length >= 3 && fb.length >= 3 && (fa.indexOf(fb) >= 0 || fb.indexOf(fa) >= 0)) return true;
+  return aiDice(fa, fb) >= 0.55;
+}
+/* 去重：同一件事说了两遍的，只留第一遍 */
+function aiDedupe(s){
+  var base = aiTidy(s);
+  var kept = [], out = [];
+  aiSentences(base).forEach(function(sent){
+    var keep = [];
+    aiClauses(aiStripLead(sent)).forEach(function(c){
+      var core = aiCore(c);
+      if (!core) return;
+      var dup = false;
+      for (var i=0;i<kept.length;i++) if (aiSameThing(kept[i], core)){ dup = true; break; }
+      if (dup) return;
+      kept.push(core);
+      keep.push(c);
+    });
+    if (keep.length) out.push(keep.join('，'));
+  });
+  return out.map(aiEnd).join('\n');
+}
+/* 缩短：留下要紧的话和短短的一句；压太狠就多留几句，不能把事说没了 */
+function aiTrim(s){
+  var base = aiDedupe(s);
+  var cl = aiClauses(base).map(aiStripLead).filter(Boolean);
+  if (!cl.length) return base;
+  var keep = [cl[0]];
+  for (var i=1;i<cl.length;i++){
+    var core = aiCore(cl[i]);
+    if (!core) continue;
+    if (aiHasFact(cl[i]) || core.length <= 5) keep.push(cl[i]);
+  }
+  if (keep.length === 1) keep = cl.slice(0, 2);
+  var t = keep.map(aiEnd).join('\n');
+  if (t.length < base.replace(/\s/g, '').length * 0.3) {
+    t = cl.slice(0, 3).map(aiEnd).join('\n');
+  }
+  return t || base;
+}
+/* 润色成段：理顺之后重新断句分行，读起来顺 */
+function aiPolish(s){
+  var t = aiTidy(s);
+  var pieces = [];
+  aiSentences(t).forEach(function(x){
+    var cl = aiClauses(aiStripLead(x)).filter(Boolean);
+    if (cl.length > 1){
+      var buf = '';
+      cl.forEach(function(p){
+        if ((buf + p).length > 30 && buf){ pieces.push(aiEnd(buf)); buf = p; }
+        else buf = buf ? buf + '，' + p : p;
+      });
+      if (buf) pieces.push(aiEnd(buf));
+    } else {
+      pieces.push(aiEnd(x));
+    }
+  });
+  if (!pieces.length) return t;
+  var paras = [], buf2 = [];
+  pieces.forEach(function(x, i){
+    buf2.push(x);
+    if (buf2.length >= 3 || i === pieces.length - 1){ paras.push(buf2.join('')); buf2 = []; }
+  });
+  return paras.join('\n');
+}
+/* 标题：拿「什么事」开头，接一条最要紧的信息，短、不在句子中间断、不切数字 */
+function aiTitle(s){
+  var cl = aiClauses(aiStrip(s)).map(aiStripLead).filter(Boolean);
+  if (!cl.length) return '';
+  var first = aiClauses(aiStripLead(aiSentences(cl.join('，'))[0] || cl[0]));
+  var head = (first[0] || cl[0]).replace(/^(我家|咱家|家里|我们|我|咱|这个|那个|请问)/, '').replace(/[吧呀啊呢了]+$/, '');
+  head = head.slice(0, 10);
+  if (!head) head = cl[0].slice(0, 10);
+  var pick = '';
+  for (var j=0;j<cl.length;j++){
+    var c = cl[j].replace(/[吧呀啊呢了]+$/, '');
+    if (!aiHasFact(c)) continue;
+    /* 跟抬头说的是同一件事，就不要拼两遍 */
+    if (aiSameThing(aiCore(c), aiCore(head))) continue;
+    if (!pick || c.length < pick.length) pick = c;
+  }
+  pick = aiCut(pick, 10);
+  var t = pick ? head + ' ' + pick : head;
+  if (t.length > 20) t = head;
+  return t.replace(/[，、；：\s的了个和与把在]+$/, '');
+}
+/* 截断到 n 个字，但不能切在数字中间、不能把量词甩掉。
+   「镇上快递驿站有 3 个包裹」截到 10 字会变成「镇上快递驿站有 3」——
+   数字被孤立在那里，读起来像坏掉了。 */
+function aiCut(t, n){
+  t = String(t || '');
+  if (t.length <= n) return t;
+  var cut = t.slice(0, n);
+  var tail = t.slice(n);
+  var bare = cut.replace(/[ \t]+$/, '');
+  var quantRe = new RegExp('^[ \t]*[' + AI_QUANT + ']');
+  var m = bare.match(/([0-9]+)$/);
+  if (m && quantRe.test(tail)){
+    /* 数字后面跟着量词被切开了：把「数字+量词」整个带上，
+       最多往前多拿一个字（「有 3 个」就拿成「有 3 个」）。
+       实在带不上就退回到数字前面，宁可少字也不留半个数。 */
+    var back = bare.slice(0, bare.length - m[1].length);
+    var withQuant = back + tail.match(new RegExp('^[ \t]*[' + AI_QUANT + ']'))[0];
+    if (withQuant.replace(/[，、；：\s]+$/, '').length <= n + 2){
+      return withQuant.replace(/[，、；：\s]+$/, '');
+    }
+    return back.replace(/[，、；：\s]+$/, '');
+  }
+  var m3 = bare.match(new RegExp('([0-9]+[ \t]*[' + AI_QUANT + '])$'));
+  if (m3) return bare.replace(/[，、；：\s的了个和与把在]+$/, '');
+  var m4 = bare.match(/([0-9]+)$/);
+  if (m4) bare = bare.slice(0, bare.length - m4[1].length);
+  return bare.replace(/[，、；：\s的了个和与把在]+$/, '');
+}
+function runAi(){
+  var inp = $('#aiInput');
+  var src = inp ? inp.value : '';
+  if (!src.trim()){
+    if (inp){ inp.classList.add('bad'); inp.focus(); }
+    var hint0 = $('#aiHint');
+    if (hint0) hint0.textContent = '先把要改的文字粘进来。';
+    return;
+  }
+  if (inp) inp.classList.remove('bad');
+  var fn = aiMode === 'dedupe' ? aiDedupe : aiMode === 'trim' ? aiTrim : aiMode === 'polish' ? aiPolish : aiTidy;
+  var next = '';
+  try { next = fn(src) || ''; } catch (e){ next = ''; }
+  if (!next.trim()) next = aiTidy(src);
+  aiResult = next;
+  paintAiBox();
+  var hint1 = $('#aiHint');
+  if (hint1) hint1.textContent = '改好了，看看下面。不满意就换个方式再点一次。';
+}
+function useAi(){
+  if (!aiResult) return;
+  var de = $('#fDesc'), ti = $('#fTitle');
+  if (de) de.value = aiResult;
+  if (ti && !ti.value.trim()){
+    var t = aiTitle(aiResult) || '';
+    if (t) ti.value = t.slice(0, 30);
+  }
+  ['#fDesc', '#fTitle'].forEach(function(s){ var e = $(s); if (e) e.classList.remove('bad'); });
+  toast('已填进说明，发布前可以再改');
+}
+
+
 /* 按当前分类显示/隐藏扩展字段；不涉及的字段直接隐藏并清空，避免脏数据 */
 function renderExtraFields(){
   var extra = CAT_EXTRA[state.pubCat] || [];
@@ -1517,6 +3176,14 @@ function renderExtraFields(){
     var keys = (rows[i].getAttribute('data-x') || '').split(/\s+/);
     var show = keys.some(function(k){ return extra.indexOf(k) >= 0; });
     rows[i].hidden = !show;
+    var key = keys[0];
+    if (show && key) {
+      // 同一个输入框，在不同类型下叫不同的名字、给不同的例子
+      var ui = fieldUI(state.pubCat, key);
+      var lb = rows[i].querySelector('label'), inp = rows[i].querySelector('input');
+      if (lb && lb.textContent !== ui.label) lb.textContent = ui.label;
+      if (inp && inp.getAttribute('placeholder') !== ui.ph) inp.setAttribute('placeholder', ui.ph);
+    }
     if (!show) {
       for (var j=0;j<keys.length;j++) {
         var el = $('#f' + keys[j].charAt(0).toUpperCase() + keys[j].slice(1));
@@ -1536,12 +3203,27 @@ function renderExtraFields(){
   }
 }
 function renderPubGrid(){
+  /* 发布分类里不含工具型分类（优惠券、AI查重）——
+     它们在工具箱里直接能用，不需要发布一条信息。 */
+  $('#pubGrid').innerHTML = CAT_ORDER.map(function(cid){
+    var s = svcMap[cid];
+    if (!s) return '';
+    return '<button type="button" class="svc ' + (state.pubCat===cid?'sel':'') + '" data-pub="' + attr(cid) + '">' +
+      '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + (ICONS[cid] || '') + '</span>' +
+      '<span class="name">' + esc(s.name) + '</span></button>';
+  }).join('');
+  buildExtraFields();
+  renderCatForm();
+}
+/* 旧版：把 SERVICES 全列出来（含工具型） */
+function renderPubGridOld(){
   $('#pubGrid').innerHTML = SERVICES.map(function(s){
     return '<button type="button" class="svc ' + (state.pubCat===s.id?'sel':'') + '" data-pub="' + attr(s.id) + '">' +
       '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + ICONS[s.id] + '</span>' +
       '<span class="name">' + esc(s.name) + '</span></button>';
   }).join('');
-  renderExtraFields();
+  buildExtraFields();
+  renderCatForm();
 }
 /* ---------- 城乡身份 ---------- */
 function renderIdentityGrid(){
@@ -1608,14 +3290,27 @@ function openPublish(prefillCat, editPost){
     if ($('#fQtyDesc')) $('#fQtyDesc').value = editPost.qty_desc || '';
     if ($('#fConDition')) $('#fConDition').value = editPost.con_dition || '';
     if ($('#fPickup')) $('#fPickup').value = editPost.pickup_date || '';
+    // 存在 meta 里的那些扩展字段（驿站、几件包裹、成色……）按 key 回填
+    var mt = editPost.meta || {};
+    xOrder().forEach(function(k){
+      if (XCOL[k]) return;
+      var el = $('#f' + xCap(k));
+      if (el) el.value = mt[k] == null ? '' : String(mt[k]);
+    });
   } else {
     var cat = prefillCat || state.pubCat;
     state.pubCat = svcMap[cat] ? cat : 'express';
     state.identity = kvGet('xz_identity', 'both');
     if (!$('#fName').value) $('#fName').value = kvGet('xz_name','');
-    ['#fDeadline','#fMaxQty','#fUnit','#fQtyDesc','#fConDition','#fPickup'].forEach(function(sel){
-      var el = $(sel); if (el) { el.value = ''; el.classList.remove('bad'); }
+    // 新建时必须把所有扩展字段清干净，否则会带走上一条编辑的残留
+    xOrder().forEach(function(k){
+      var el = $('#f' + xCap(k));
+      if (el) { el.value = ''; el.classList.remove('bad'); }
     });
+    aiResult = ''; aiMode = 'tidy';
+    var aiIn = $('#aiInput');
+    if (aiIn) { aiIn.value = ''; aiIn.classList.remove('bad'); }
+    paintAiBox();
   }
   renderPubGrid();
   renderIdentityGrid();
@@ -1693,6 +3388,18 @@ function submitPublish(){
   payload.qty_desc    = extra.indexOf('qtyDesc')   >= 0 ? xv('#fQtyDesc') : '';
   payload.con_dition  = extra.indexOf('conDition') >= 0 ? xv('#fConDition') : '';
   payload.pickup_date = extra.indexOf('pickup')    >= 0 ? xv('#fPickup') : '';
+  // 没有独立列的扩展字段（驿站、几件包裹、成色、要几个人……）统一存 meta
+  var meta = {};
+  xOrder().forEach(function(k){
+    if (XCOL[k]) return;
+    var el = $('#f' + xCap(k));
+    if (!el || el.closest('[data-x]') && el.closest('[data-x]').hidden) return;
+    var v = el.value.trim();
+    if (v) meta[k] = v;
+  });
+  payload.meta = meta;
+  // 收款码和定金金额：平台只存用户自己填的内容，不代收、不担保
+  var payF = payPayload();
 
   btn.disabled = true; btn.textContent = state.editId ? '保存中…' : '发布中…';
 
@@ -1719,8 +3426,11 @@ function submitPublish(){
       unit: payload.unit || null,
       qty_desc: payload.qty_desc || null,
       con_dition: payload.con_dition || null,
-      pickup_date: payload.pickup_date || null
+      pickup_date: payload.pickup_date || null,
+      // meta 只装没有独立列的扩展字段；编辑时整体覆盖，避免换分类后残留旧键
+      meta: payload.meta
     };
+    if (payF.pay_code) { patch.pay_code = payF.pay_code; patch.pay_amount = payF.pay_amount || null; }
     if (contact) patch.contact = contact;
     task = rpc('rpc_edit_post', { p_post_id: state.editId, p_token: TOKEN, p_patch: patch })
       .then(function(r){
@@ -1750,9 +3460,19 @@ function submitPublish(){
       p_con_dition: payload.con_dition || '',
       p_pickup_date: payload.pickup_date || '',
       p_unit: payload.unit || '',
-      p_qty_desc: payload.qty_desc || ''
+      p_qty_desc: payload.qty_desc || '',
+      p_meta: payload.meta
     }).then(function(r){
       if (!r || !r.ok) throw (errOf(400, { message: (r && r.reason) || 'create' }));
+      // 收款码单独写一次：改 rpc_create_post 的签名会产生函数重载，
+      // 老调用方反而对不上，独立 RPC 更稳。
+      if (payF.pay_code) {
+        return rpc('rpc_set_pay_code', {
+          p_post_id: r.id, p_token: TOKEN,
+          p_code: payF.pay_code, p_amount: payF.pay_amount || null
+        }).catch(function(){ /* 收款码写不进去不该让整条发布失败 */ })
+          .then(function(){ return { created: [{ id: r.id, manage_code: r.manage_code, category: r.category }] }; });
+      }
       return { created: [{ id: r.id, manage_code: r.manage_code, category: r.category }] };
     });
   }
@@ -2341,7 +4061,7 @@ function setView(v){
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === v);
   $('#fab').style.display = (v === 'me' || v === 'chat') ? 'none' : '';
   var titles = { circle:'村务公告 · ', me:'我的 · ', messages:'消息 · ', chat:'对话 · ' };
-  document.title = (titles[v] || '禾邻 · ') + '邻里互助信息平台';
+  document.title = (titles[v] || '小K的小匣子 · ') + (titles[v] ? '' : '邻里互助 + 小工具');
   if (v !== 'home') { clearInterval(tickerTimer); } else renderTicker();
 }
 function onRoute(){
@@ -2368,9 +4088,35 @@ document.addEventListener('click', function(e){
   if (!t.closest) return;
 
   var el;
+  if ((el = t.closest('[data-tool]'))) { openToolById(el.getAttribute('data-tool')); return; }
+  if ((el = t.closest('[data-act="pay-new"]'))) { openPayDialog(el.getAttribute('data-id'), el.getAttribute('data-code'), el.getAttribute('data-amt')); return; }
+  if ((el = t.closest('[data-act="pay-list"]'))) { openPayList(el.getAttribute('data-id')); return; }
   if ((el = t.closest('.svc[data-svc]'))) { var id = el.getAttribute('data-svc'); setFilter(state.filter === id ? 'all' : id); return; }
+  if ((el = t.closest('#btnChipMore'))) { state.chipAll = true; renderChips(); return; }
   if ((el = t.closest('[data-chip]'))) { setFilter(el.getAttribute('data-chip')); return; }
   if ((el = t.closest('[data-pub]'))) { state.pubCat = el.getAttribute('data-pub'); renderPubGrid(); return; }
+  if ((el = t.closest('[data-preset]'))) {
+    var ui = CAT_UI[state.pubCat] || {}, ps = ui.presets || [];
+    var pr = ps[parseInt(el.getAttribute('data-preset'), 10)];
+    if (pr) {
+      var ti2 = $('#fTitle'), de2 = $('#fDesc');
+      if (ti2) { ti2.value = pr.t; ti2.classList.remove('bad'); }
+      if (de2) { de2.value = pr.d; de2.classList.remove('bad'); }
+      // 让字数计数器跟着刷新（不要再调 counter()，那会重复绑定监听）
+      if (ti2) ti2.dispatchEvent(new Event('input'));
+      if (de2) de2.dispatchEvent(new Event('input'));
+      toast('模板已填好，按你的情况改两下就能发');
+    }
+    return;
+  }
+  if ((el = t.closest('[data-aimode]'))) {
+    aiMode = el.getAttribute('data-aimode');
+    buildAiBox();
+    var ms = $('#aiModes') ? $('#aiModes').querySelectorAll('[data-aimode]') : [];
+    for (var mi=0;mi<ms.length;mi++) ms[mi].classList.toggle('on', ms[mi].getAttribute('data-aimode') === aiMode);
+    if (aiResult && $('#aiInput') && $('#aiInput').value.trim()) runAi();
+    return;
+  }
   if ((el = t.closest('[data-idt]'))) {
     state.identity = el.getAttribute('data-idt');
     kvSet('xz_identity', state.identity);
@@ -2418,10 +4164,15 @@ document.addEventListener('keydown', function(e){
 });
 
 $('#toggleMore').addEventListener('click', function(){ state.expanded = true; renderGrid(); });
-$('#btnCheckText').addEventListener('click', function(){ openDlg($('#dlgCheck')); });
-$('#chkRun').addEventListener('click', runCheck);
-$('#chkClear').addEventListener('click', function(){ $('#chkInput').value=''; $('#chkResult').innerHTML=''; $('#chkCount').textContent=''; });
-$('#chkInput').addEventListener('input', function(){ $('#chkCount').textContent = this.value.length + ' 字'; });
+/* 旧的「段落重复检测」入口已经换成工具箱里的「查重润色」，
+   但 #dlgCheck 还在（有人可能从别处进来），这里绑到新的工具上。 */
+(function(){
+  var old = $('#btnCheckText');
+  if (old) old.addEventListener('click', function(){ openToolAi(); });
+})();
+(function(){ var e=$('#chkRun'); if(e) e.addEventListener('click', runCheck); })();
+(function(){ var e=$('#chkClear'); if(e) e.addEventListener('click', function(){ $('#chkInput').value=''; $('#chkResult').innerHTML=''; $('#chkCount').textContent=''; }); })();
+(function(){ var e=$('#chkInput'); if(e) e.addEventListener('input', function(){ $('#chkCount').textContent = this.value.length + ' 字'; }); })();
 $('#fProv').addEventListener('change', function(){
   kvSet('xz_prov', this.value);
   fillCities(this.value);
@@ -2439,6 +4190,9 @@ $('#btnRefresh').addEventListener('click', function(){ refreshAll(true); });
 $('#ticker').addEventListener('click', function(){ go('#/circle'); });
 $('#fab').addEventListener('click', function(){ openPublish(state.filter !== 'all' ? state.filter : null, null); });
 $('#pubSubmit').addEventListener('click', function(e){ e.preventDefault(); submitPublish(); });
+$('#aiGo').addEventListener('click', function(e){ e.preventDefault(); runAi(); });
+$('#aiUse').addEventListener('click', function(e){ e.preventDefault(); useAi(); });
+$('#aiInput').addEventListener('input', function(){ this.classList.remove('bad'); });
 $('#btnName').addEventListener('click', function(){
   askText('怎么称呼你', '', '如：李阿姨', kvGet('xz_name','')).then(function(v){
     if (v === null) return;
@@ -2478,6 +4232,85 @@ $('#miClear').addEventListener('click', function(){
   });
 });
 
+/* ================= 开发者 / 管理入口 ================= */
+/* 密码不在前端校验，只发给服务端 RPC 比对（库里存的是 bcrypt 哈希）。
+   连续点 5 次左上角 logo 出现入口 —— 没有任何副作用，普通村民不会误触。 */
+(function(){
+  var hits = 0, timer = null, logo = document.querySelector('.brand .logo');
+  if (!logo) return;
+  logo.style.cursor = 'pointer';
+  logo.addEventListener('click', function(){
+    hits++;
+    clearTimeout(timer);
+    timer = setTimeout(function(){ hits = 0; }, 1200);
+    if (hits >= 5) { hits = 0; $('#miAdmin').hidden = false; toast('管理入口已显示，在「我的」页最下方'); }
+  });
+
+  var pass = '', list = [];
+  function err(msg){ var e = $('#adErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+  function reasonText(r){
+    if (r === 'BAD_PASSWORD') return '密码不对';
+    if (r === 'TOO_MANY_TRIES') return '试错次数太多，等 10 分钟再来';
+    if (r === 'NOT_FOUND') return '这条信息已经不在了';
+    if (r === 'ADMIN_NOT_CONFIGURED') return '服务端还没配好管理密码';
+    return '操作失败，请稍后再试';
+  }
+  function paint(){
+    var q = ($('#adFilter').value || '').trim();
+    var rows = q ? list.filter(function(p){
+      return (p.title || '').indexOf(q) >= 0 || String(p.id).indexOf(q) >= 0 || (p.village || '').indexOf(q) >= 0;
+    }) : list;
+    $('#adCnt').textContent = '（' + rows.length + ' / ' + list.length + '）';
+    if (!rows.length) { $('#adList').innerHTML = '<p class="hint" style="text-align:center;padding:16px 0">没有匹配的信息</p>'; return; }
+    $('#adList').innerHTML = rows.map(function(p){
+      return '<div class="mi" style="cursor:default;align-items:flex-start">' +
+        '<span style="flex:1;min-width:0">' +
+          '<b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title || '(无标题)') + '</b>' +
+          '<span style="font-size:var(--fs-sm);color:var(--sub)">#' + p.id + ' · ' + esc(svcName(p.category) || p.category || '') +
+            (p.village ? ' · ' + esc(p.village) : '') + (p.is_demo ? ' · 示例' : '') + '</span>' +
+        '</span>' +
+        '<button type="button" class="danger" data-addel="' + p.id + '" style="width:auto;margin:0;padding:0 14px;height:34px;flex:0 0 auto">删除</button>' +
+      '</div>';
+    }).join('');
+  }
+  function load(){
+    rpc('rpc_admin_list', { p_password: pass }).then(function(r){
+      if (!r || !r.ok) { err(reasonText(r && r.reason)); return; }
+      err(''); list = r.posts || []; paint();
+    }).catch(function(e){ err(e.msg || '读取失败'); });
+  }
+  $('#adOk').addEventListener('click', function(){
+    var v = ($('#adPass').value || '').trim();
+    if (!v) { err('请输入密码'); return; }
+    pass = v;
+    rpc('rpc_admin_check', { p_password: pass }).then(function(r){
+      if (!r || !r.ok) { err(reasonText(r && r.reason)); pass = ''; return; }
+      err(''); $('#adLogin').hidden = true; $('#adPanel').hidden = false; $('#adOk').hidden = true;
+      load();
+    }).catch(function(e){ err(e.msg || '校验失败'); });
+  });
+  $('#adPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#adOk').click(); });
+  $('#adFilter').addEventListener('input', paint);
+  $('#adReload').addEventListener('click', load);
+  $('#adList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-addel]');
+    if (!b) return;
+    var id = b.getAttribute('data-addel');
+    askConfirm('确定删除 #' + id + ' 吗？删了谁都看不到了。', '删除').then(function(yes){
+      if (!yes) return;
+      rpc('rpc_admin_delete_post', { p_post_id: Number(id), p_password: pass }).then(function(r){
+        if (r && r.ok) { toast('已删除 #' + id); load(); loadList({}); loadMine(); }
+        else err(reasonText(r && r.reason));
+      }).catch(function(ex){ err(ex.msg || '删除失败'); });
+    });
+  });
+  $('#miAdmin').addEventListener('click', function(){
+    $('#adPass').value = ''; pass = '';
+    $('#adLogin').hidden = false; $('#adPanel').hidden = true; $('#adOk').hidden = false;
+    err(''); openDlg($('#dlgAdmin'));
+  });
+})();
+
 /* 搜索：防抖 + 服务端检索 */
 (function(){
   var box = $('#searchBox'), inp = $('#searchInput'), tm = null;
@@ -2496,9 +4329,10 @@ function paintSeg(){
 }
 function setFilter(id){
   state.filter = id;
-  state.expanded = isDesktop() ? state.expanded : (CAT_ORDER.indexOf(id) >= 8 || SERVICES.findIndex(function(s){return s.id===id;}) >= 8);
+  /* 选了靠后的分类就把筛选条摊开，免得选完看不见自己选的是哪个 */
+  if (CAT_ORDER.indexOf(id) >= 8) state.chipAll = true;
   renderGrid(); renderChips();
-  loadList({});
+  loadList({ filter: id }, id);
   var lc = $('.listcol');
   if (lc && id !== 'all') {
     var r = lc.getBoundingClientRect();
@@ -2549,8 +4383,14 @@ window.addEventListener('offline', function(){
 window.addEventListener('resize', function(){ renderGrid(); });
 window.addEventListener('hashchange', onRoute);
 
+/* 测试钩子：把 AI 函数挂到 window，方便自动化测试直接调用。
+   只暴露纯函数，不暴露任何状态和凭据。 */
+window.__xzAi = {
+  tidy: aiTidy, dedupe: aiDedupe, trim: aiTrim, polish: aiPolish, title: aiTitle
+};
 /* ================= 启动 ================= */
 initRegionSelects();
+renderToolGrid();
 renderGrid();
 renderChips();
 renderList();
