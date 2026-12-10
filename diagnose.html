@@ -69,21 +69,34 @@ function showFix(title, html){
   document.getElementById('fix-box').classList.remove('hide');
 }
 
-/* 用一个 1 像素图片测连通性，超时算不通 */
+/* 测连通性。
+   不能用 <img> 探测网页 —— 服务器返回的是 HTML，img 加载必然失败，
+   会把"网站好好的"误报成"不通"，反而把人带偏。用 fetch 才对。 */
 function ping(url, ms){
   return new Promise(function(resolve){
     var t0 = Date.now();
-    var img = new Image();
     var done = false;
     function finish(ok, why){
       if (done) return;
       done = true;
       resolve({ ok: ok, ms: Date.now() - t0, why: why });
     }
-    img.onload = function(){ finish(true); };
-    img.onerror = function(){ finish(false, '加载失败'); };
-    setTimeout(function(){ finish(false, '超时'); }, ms || 6000);
-    img.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() + '.gif';
+    var timer = setTimeout(function(){ finish(false, '超时'); }, ms || 8000);
+    try {
+      fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), {
+        method: 'GET', mode: 'no-cors', cache: 'no-store'
+      }).then(function(r){
+        clearTimeout(timer);
+        /* no-cors 模式下读不到状态码，但能 resolve 就说明网络通了 */
+        finish(true, '');
+      }).catch(function(e){
+        clearTimeout(timer);
+        finish(false, '连接失败');
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      finish(false, '连接失败');
+    }
   });
 }
 
