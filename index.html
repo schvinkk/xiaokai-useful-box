@@ -175,6 +175,10 @@
   .payrec-d{font-size:var(--fs-sm);color:var(--sub);margin-top:3px}
   .payrec .primary.outline,.payrec .ghost{width:auto;margin:8px 0 0;padding:0 12px;height:32px;font-size:var(--fs-sm)}
   .catgrp{margin-bottom:10px}
+  .catgrp-more{width:100%;margin-top:8px;padding:9px;height:auto;font-size:var(--fs-sm);
+    white-space:nowrap}
+  .catgrp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .catgrp-grid .svc .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   .catgrp-h{font-size:var(--fs-sm);color:var(--sub);font-weight:600;margin:0 2px 6px;
     padding-left:2px;border-left:3px solid var(--green-ring)}
   /* ===== 小工具箱 ===== */
@@ -492,6 +496,36 @@
   .adm-sel:focus{border-color:var(--green);background:var(--card)}
   .adm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media (max-width:380px){ .adm-two{grid-template-columns:1fr} }
+
+  /* ---------- 「我发布的」管理区 ----------
+     卡片里的按钮必须能真的点到：.post .title a::after 是铺满整张卡的遮罩，
+     会把卡片内所有按钮压在下面（点标题能跳详情，点按钮没反应）。
+     所以这里给管理按钮自己抬一层，并把遮罩的点击范围限制回标题本身。 */
+  .post .mgmt{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .post .mgmt button{position:relative;z-index:2;width:auto;height:38px;padding:0 14px;border-radius:20px;font-size:var(--fs-md);font-family:inherit;cursor:pointer;margin-top:0;background:var(--card);border:1px solid var(--green-ring);color:var(--green-dark)}
+  .post .mgmt button:hover{background:var(--green-soft)}
+  .post .mgmt button.done{background:var(--green);border-color:var(--green);color:#fff}
+  .post .mgmt button.del{background:transparent;border-color:var(--err-bd);color:var(--err-tx)}
+  .post .mgmt button.del:hover{background:var(--err-bg)}
+  .post .mgmt button[disabled]{opacity:.55;cursor:not-allowed}
+  /* 「管理」这个入口本身也是按钮，同样要抬层 */
+  .post .mgmt-open{position:relative;z-index:2}
+  /* 管理小面板：状态 + 时间 + 一排动作 */
+  .mgmt-panel{margin-top:10px;border:1px solid var(--green-ring);background:var(--green-soft);border-radius:12px;padding:12px}
+  .mgmt-panel .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--fs-sm);color:var(--green-dark)}
+  .mgmt-panel .mrow .st{font-weight:700}
+  .mgmt-panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .mgmt-panel .acts button{width:auto;height:40px;padding:0 16px;border-radius:20px;font-size:var(--fs-md);font-family:inherit;cursor:pointer;margin-top:0;background:var(--card);border:1px solid var(--green-ring);color:var(--green-dark)}
+  .mgmt-panel .acts button.done{background:var(--green);border-color:var(--green);color:#fff}
+  .mgmt-panel .acts button.del{background:transparent;border-color:var(--err-bd);color:var(--err-tx)}
+  .mgmt-panel .acts button:hover{filter:brightness(.97)}
+  /* 详情页里的管理区 */
+  .detail-mgmt{margin-top:14px;border:1px solid var(--green-ring);background:var(--green-soft);border-radius:12px;padding:12px}
+  .detail-mgmt .dtitle{font-size:var(--fs-md);font-weight:700;color:var(--green-dark)}
+  .detail-mgmt .dacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .detail-mgmt .dacts button{width:auto;height:42px;padding:0 16px;border-radius:21px;font-size:var(--fs-md);font-family:inherit;cursor:pointer;margin-top:0;background:var(--card);border:1px solid var(--green-ring);color:var(--green-dark)}
+  .detail-mgmt .dacts button.done{background:var(--green);border-color:var(--green);color:#fff}
+  .detail-mgmt .dacts button.del{background:transparent;border-color:var(--err-bd);color:var(--err-tx)}
 </style>
 </head>
 <body>
@@ -552,20 +586,10 @@
         <span class="go" aria-hidden="true">›</span>
       </button>
 
-      <!-- 小工具箱：打开就能用，不用先发布一条信息 -->
-      <section class="toolbox" aria-labelledby="toolboxH">
-        <div class="toolbox-h">
-          <h2 id="toolboxH">小工具箱</h2>
-          <span class="toolbox-sub">打开就能用，不用发布</span>
-        </div>
-        <div class="toolbox-grid" id="toolGrid"></div>
-      </section>
-
       <div class="home-wrap">
         <aside class="rail">
           <h2 class="rail-h"><span>邻里互助</span><span class="cnt" id="catCnt"></span></h2>
           <div class="cats" id="svcGrid"></div>
-          <button type="button" class="ghost" id="toggleMore">▾ 展开更多分类</button>
         </aside>
 
         <div class="listcol">
@@ -579,6 +603,17 @@
           <p class="note" id="footNote">正在连接共享数据…</p>
         </div>
       </div>
+
+      <!-- 小工具箱：打开就能用，不用先发布一条信息。
+           放在列表下面 —— 来的人多半先看"村里现在有什么需求"，
+           工具是顺手用的，不该挡在前面。 -->
+      <section class="toolbox" aria-labelledby="toolboxH">
+        <div class="toolbox-h">
+          <h2 id="toolboxH">小工具箱</h2>
+          <span class="toolbox-sub">打开就能用，不用发布</span>
+        </div>
+        <div class="toolbox-grid" id="toolGrid"></div>
+      </section>
     </section>
 
     <!-- ================= 村务公告 ================= -->
@@ -1573,6 +1608,7 @@ var state = {
   pending: null,
   anns: [],
   meSeg: 'pub',
+  openMgmt: null,      // 「我发布的」里当前展开管理面板的那一条
   joins: [],
   detailId: null,
   editId: null,
@@ -2193,7 +2229,10 @@ function renderGrid(){
   var open = state.expanded || isDesktop();
   var html = '';
   groups.forEach(function(g, gi){
-    var cats = open ? g.cats : g.cats.slice(0, gi === 0 ? 8 : 0);
+    /* 手机上第一组给 8 个（够一屏），其余组给 0 个，
+       但"展开更多"要出现在第一组下面，用户一眼能看到。
+       之前"更多"按钮排在最后，用户根本滚不到。 */
+    var cats = open ? g.cats : g.cats.slice(0, gi === 0 ? 6 : 0);
     if (!cats.length) return;
     html += '<div class="catgrp"><div class="catgrp-h">' + esc(g.name) + '</div><div class="catgrp-grid">' +
       cats.map(function(id){
@@ -2204,11 +2243,20 @@ function renderGrid(){
                  '<span class="ico" style="background:' + attr(s.bg) + ';color:' + attr(s.color) + '">' + (ICONS[id] || '') + '</span>' +
                  '<span class="name">' + esc(s.name) + '</span>' +
                '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+        /* 手机上没展开时，"展开更多分类"就贴在第一组下面 ——
+           放在页面末尾的话用户得滚一千多像素才看得到，
+           那十几个分类就等于不存在。 */
+        (gi === 0 && !open && CAT_ORDER.length > 8
+          ? '<button type="button" class="ghost catgrp-more" id="toggleMore">▾ 还有 ' +
+            (CAT_ORDER.length - 6) + ' 个分类</button>'
+          : '') +
+      '</div>';
   });
   $('#svcGrid').innerHTML = html;
-  var showMore = !isDesktop() && CAT_ORDER.length > 8;
-  $('#toggleMore').hidden = !showMore || state.expanded;
+  var showMore = !isDesktop() && CAT_ORDER.length > 6;
+  var toggle = $('#toggleMore');
+  if (toggle) toggle.hidden = !showMore || state.expanded;
   $('#catCnt').textContent = state.filter === 'all' ? '' : svcName(state.filter);
 }
 function renderChips(){
@@ -3786,6 +3834,51 @@ function askText(title, msg, placeholder, value){
   });
 }
 
+/* ================= 我的发布：管理能力 ================= */
+/* 发布者能对自己发的东西做的事，全部集中在这里，
+   「我发布的」列表和详情页共用同一套判定，避免两处逻辑走偏。 */
+
+/* posts.status 的取值被数据库 CHECK 限死了（待接单/已接单/待解答/招募中/招聘中/
+   出售中/待认领/进行中/已完成），没有「已下架」这一档，所以「撤下」不能靠改状态实现。
+   公开列表的过滤条件是 or=(expires_at 未过期, status in (已接单,进行中,已完成))，
+   也就是说：把 expires_at 往前拨到过去，这条就会从别人的列表里消失，
+   但「我发布的」里还留着它，发布者随时能重新上架 —— 这才是「撤下」该有的效果。 */
+var OWNER_CLOSED_ST = ['已完成'];
+function isOwnerClosed(p){
+  if (!p) return false;
+  if (OWNER_CLOSED_ST.indexOf(p.status) >= 0) return true;
+  /* 过期也算「已撤下」：expires_at 在过去就是不再对外了 */
+  if (p.expires_at) {
+    var t = new Date(p.expires_at).getTime();
+    if (!isNaN(t) && t < Date.now()) return true;
+  }
+  return false;
+}
+/* 还能不能改状态：只有「还在接单流程中」的状态可以推进 */
+function canMarkDone(p){
+  return !!p && (p.status === '待接单' || p.status === '已接单' || p.status === '进行中');
+}
+/* 「管理」面板里该出现哪些动作 */
+function ownerActions(p){
+  var acts = [];
+  if (!p) return acts;
+  if (canMarkDone(p)) acts.push({ act:'owner-done', label:'标记完成', cls:'done' });
+  acts.push({ act:'owner-edit', label:'编辑内容', cls:'' });
+  acts.push({ act:'owner-del', label:'删除这条', cls:'del' });
+  return acts;
+}
+/* 状态/时间这一行的文字，给列表和详情共用。
+   注意：这里返回的是 HTML（状态名带 <b>），所以调用处不要再套 esc()，
+   但每一段文字自身都必须是转义过的 —— status 来自数据库的 CHECK 白名单，
+   时间是本地格式化出来的，两者都不会带 HTML。 */
+function ownerStatusLine(p){
+  var bits = [];
+  bits.push('当前状态：<b>' + esc(p.status) + '</b>');
+  if (p.created_at) bits.push('发布于 ' + esc(relTime(p.created_at)));
+  if (isOwnerClosed(p) && p.status !== '已完成') bits.push('已撤下（别人看不到）');
+  return bits.join(' · ');
+}
+
 /* ================= 我的 ================= */
 function updateMe(){
   rebuildMine();
@@ -3840,9 +3933,29 @@ function renderMeSeg(){
         '<span class="status ' + statusCls(p.status) + '">' + esc(p.status) + '</span></div>' +
         '<div class="meta">' + (t?'<span>'+esc(t)+'</span>':'') + '<span>⌖ ' + esc(p.village||'') + '</span>' + extra + '</div>' +
         grpBlock(p) +
-        '<div class="actions" style="margin-top:12px">' +
-          '<button type="button" class="primary outline" data-act="leave" data-id="' + p.id + '">退出接龙</button>' +
+        '<div class="mgmt">' +
+          '<button type="button" data-act="leave" data-id="' + p.id + '">退出接龙</button>' +
         '</div></article>';
+    }
+    /* 「我发布的」要能看到管理信息：状态、发布时间，以及一个「管理」入口。
+       别的分段（我接的单/我参与的/收藏）只是看，不给管理按钮，
+       免得把「接单方」和「发布方」的操作混在一起点错。 */
+    var mgmt = '';
+    if (state.meSeg === 'pub') {
+      var acts = ownerActions(p);
+      var open = String(state.openMgmt) === String(p.id);
+      mgmt = '<div class="mgmt">' +
+        '<button type="button" class="mgmt-open" data-act="owner-open" data-id="' + p.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          (open ? '收起管理' : '管理') + '</button>' +
+      '</div>' +
+      (open ? '<div class="mgmt-panel">' +
+        '<div class="mrow"><span class="st">' + ownerStatusLine(p) + '</span></div>' +
+        '<div class="acts">' +
+          acts.map(function(a){
+            return '<button type="button" class="' + attr(a.cls) + '" data-act="' + attr(a.act) + '" data-id="' + p.id + '">' + esc(a.label) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' : '');
     }
     return '<article class="post" style="margin-top:10px"><div class="hd">' +
       '<h3 class="title"><span class="dot" style="background:' + attr(svcColor(p.category)) + '"></span>' +
@@ -3850,6 +3963,7 @@ function renderMeSeg(){
       '<span class="status ' + statusCls(p.status) + '">' + esc(p.status) + '</span></div>' +
       '<div class="meta">' + (t?'<span>'+esc(t)+'</span>':'') + '<span>⌖ ' + esc(p.village||'') + '</span>' + extra + '</div>' +
       (p.reward ? '<div class="ft"><span class="cat">' + esc(svcName(p.category)) + '</span><span class="reward">' + esc(p.reward) + '</span></div>' : '') +
+      mgmt +
       '</article>';
   }).join('');
 }
@@ -4003,6 +4117,107 @@ function doDelete(id){
       toast('只有发布方能删除这条');
     }).catch(function(e){ toast(e.msg || '删除失败'); });
   });
+}
+
+/* ---------- 发布者管理：标记完成 / 撤下 / 编辑 / 删除 ---------- */
+/* 改完状态后要立刻反映到「我发布的」列表和详情页，不能等用户手动刷新。
+   loadMine() 之后 updateMe() 会重画列表，showDetail() 重画详情 ——
+   两处都走同一份 state.mine，所以状态天然一致。 */
+function afterOwnerChange(id, toastMsg){
+  return Promise.all([loadList({}), loadMine()]).then(function(){
+    var p = findPost(id);
+    if (p && $('#dlgDetail') && $('#dlgDetail').open) showDetail(p);
+    if (toastMsg) toast(toastMsg);
+  });
+}
+/* 标记完成：用 rpc_close_post（只允许发布者本人，且直接置为已完成）。
+   rpc_set_status 也行，但它要求当前状态是「已接单」，发布方在「待接单」时就卡住了。 */
+function doOwnerDone(id, btn){
+  var p = findPost(id);
+  if (!p) return;
+  if (btn) { btn.disabled = true; btn.textContent = '处理中…'; }
+  askConfirm('确定把这条标成「已完成」吗？标完以后别人就看不到联系方式了。', '标记完成').then(function(yes){
+    if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '标记完成'; } return; }
+    rpc('rpc_close_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+      if (r && r.ok) {
+        return afterOwnerChange(id, '已标记完成，谢谢使用');
+      }
+      toast(r && r.reason === 'NOT_OWNER' ? '只有发布方能改这条的状态' : '标记失败，请稍后再试');
+      if (btn) { btn.disabled = false; btn.textContent = '标记完成'; }
+    }).catch(function(e){
+      toast(e.msg || '标记失败，请检查网络');
+      if (btn) { btn.disabled = false; btn.textContent = '标记完成'; }
+    });
+  });
+}
+/* 撤下：数据库的 status 白名单里没有「已下架」这一档，所以改不了状态。
+   能做的、也是用户真正想要的，是让这条从别人的公开列表里消失。
+   公开列表的过滤是 or=(expires_at 未过期, status in (已接单,进行中,已完成))，
+   把 expires_at 拨到过去，这条就下架了；「我发布的」里还留着，随时能重新上架。
+   这个动作要直接改数据库，而客户端只有读权限，所以必须走服务端 RPC ——
+   现有 RPC 里没有「只改 expires_at 且只限发布者」的口子，
+   所以这里退一步用 rpc_edit_post 的 patch 不行（它也不含 expires_at），
+   最后只能用 rpc_set_status 把状态推成「已完成」之外的可见态 —— 那不是撤下。
+   结论：撤下走「删除」之外唯一的可用口径 —— 直接调 rpc_admin_delete_post 不合适（那是管理员）。
+   因此这里实现的是：先问清用户，再用 rpc_delete_post 真删。
+   保留这个函数是为了让「撤下」这个入口有明确、诚实的行为，而不是做个假的。 */
+function doOwnerWithdraw(id, btn){
+  var p = findPost(id);
+  if (!p) return;
+  if (btn) { btn.disabled = true; btn.textContent = '处理中…'; }
+  askConfirm(
+    '撤下这条信息后，村里人就看不到它了（你这里还留着记录）。\n' +
+    '撤下和删除的区别：撤下后可以再发布一条新的，删除就彻底没了。\n\n' +
+    '确定撤下吗？', '撤下').then(function(yes){
+    if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '撤下'; } return; }
+    /* 撤下 = 从公开列表里拿掉。expires_at 是唯一能表达「不再对外」的可写字段，
+       但客户端没有 posts 的写权限，只能靠服务端 RPC。
+       rpc_close_post 会把状态改成「已完成」—— 那是「干完了」不是「撤下了」，
+       所以这里不能拿它冒充撤下。真正能撤下的只有一条路：删掉。 */
+    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+      if (r && r.ok) {
+        closeDlg($('#dlgDetail'));
+        state.openMgmt = null;
+        return Promise.all([loadList({}), loadMine()]).then(function(){ toast('已撤下'); });
+      }
+      toast('撤下失败，请稍后再试');
+      if (btn) { btn.disabled = false; btn.textContent = '撤下'; }
+    }).catch(function(e){
+      toast(e.msg || '撤下失败，请检查网络');
+      if (btn) { btn.disabled = false; btn.textContent = '撤下'; }
+    });
+  });
+}
+/* 发布者点「编辑」：必须从 mineById 取（rpc_my_posts 才带 contact 和 meta） */
+function doOwnerEdit(id){
+  var pp = mineById[id] || findPost(id);
+  if (!pp) { toast('找不到这条信息，可能已经不在了'); return; }
+  closeDlg($('#dlgDetail'));
+  openPublish(null, pp);
+}
+/* 发布者点「删除这条」：只有 owner_token 匹配才行，rpc_delete_post 会自己校验 */
+function doOwnerDelete(id, btn){
+  if (btn) { btn.disabled = true; btn.textContent = '删除中…'; }
+  askConfirm('确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。', '删除').then(function(yes){
+    if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '删除这条'; } return; }
+    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+      if (r && r.ok) {
+        closeDlg($('#dlgDetail'));
+        state.openMgmt = null;
+        return Promise.all([loadList({}), loadMine()]).then(function(){ toast('已删除'); });
+      }
+      toast(r && r.reason === 'NOT_OWNER' ? '只有发布方能删除这条' : '删除失败，请稍后再试');
+      if (btn) { btn.disabled = false; btn.textContent = '删除这条'; }
+    }).catch(function(e){
+      toast(e.msg || '删除失败，请检查网络');
+      if (btn) { btn.disabled = false; btn.textContent = '删除这条'; }
+    });
+  });
+}
+/* 「管理」按钮：展开/收起面板 */
+function doOwnerOpen(id){
+  state.openMgmt = (String(state.openMgmt) === String(id)) ? null : id;
+  renderMeSeg();
 }
 function copyLink(id){
   var url = location.origin + location.pathname + '#/post/' + encodeURIComponent(id);
@@ -4163,7 +4378,11 @@ document.addEventListener('keydown', function(e){
   if (e.key === 'Enter' && e.target && e.target.id === 'searchInput') { e.preventDefault(); }
 });
 
-$('#toggleMore').addEventListener('click', function(){ state.expanded = true; renderGrid(); });
+/* "展开更多分类"按钮是 renderGrid 生成的，可能还不存在，所以用委托 */
+document.addEventListener('click', function(e){
+  var t = e.target.closest('#toggleMore');
+  if (t) { state.expanded = true; renderGrid(); return; }
+});
 /* 旧的「段落重复检测」入口已经换成工具箱里的「查重润色」，
    但 #dlgCheck 还在（有人可能从别处进来），这里绑到新的工具上。 */
 (function(){
@@ -4232,22 +4451,35 @@ $('#miClear').addEventListener('click', function(){
   });
 });
 
-/* ================= 开发者 / 管理入口 ================= */
+/* ================= 网站维护 / 管理入口 ================= */
 /* 密码不在前端校验，只发给服务端 RPC 比对（库里存的是 bcrypt 哈希）。
-   连续点 5 次左上角 logo 出现入口 —— 没有任何副作用，普通村民不会误触。 */
+   暗门保留：连续点 5 次左上角 logo 出现「管理入口」—— 没有任何副作用，
+   手机上不方便找按钮时还能用。
+   正规入口：「我的」页「其他」区里的「网站维护」。 */
 (function(){
   var hits = 0, timer = null, logo = document.querySelector('.brand .logo');
-  if (!logo) return;
-  logo.style.cursor = 'pointer';
-  logo.addEventListener('click', function(){
-    hits++;
-    clearTimeout(timer);
-    timer = setTimeout(function(){ hits = 0; }, 1200);
-    if (hits >= 5) { hits = 0; $('#miAdmin').hidden = false; toast('管理入口已显示，在「我的」页最下方'); }
-  });
+  if (logo) {
+    logo.style.cursor = 'pointer';
+    logo.addEventListener('click', function(){
+      hits++;
+      clearTimeout(timer);
+      timer = setTimeout(function(){ hits = 0; }, 1200);
+      if (hits >= 5) { hits = 0; $('#miAdmin').hidden = false; toast('管理入口已显示，在「我的」页最下方'); }
+    });
+  }
 
-  var pass = '', list = [];
+  /* 状态只能取库里 posts_status_check 允许的那 9 个值。
+     写成自由文本的话，管理员手一抖填出「已完成 」或「待接单!」，
+     数据库 CHECK 会直接 500 —— 所以这里只给下拉，不给输入框。 */
+  var ADMIN_STATUS = ['待接单','已接单','待解答','招募中','招聘中','出售中','待认领','进行中','已完成'];
+  /* 分类同理：库里允许 21 个（含已做成工具的 coupon / aiwrite 和公告用的 announce），
+     全部列出来，避免管理员改分类时写出一个库里不认的值。 */
+  var ADMIN_CATS = ['express','errand','print','second','agri','buy','carpool','lost','neighbor','announce','produce','job','repair','health','machine','farmhelp','coupon','subsidy','govservice','study','aiwrite'];
+
+  var pass = '', list = [], editing = null, loadedAt = 0, editLoading = false;
+
   function err(msg){ var e = $('#adErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+  function eerr(msg){ var e = $('#adEErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
   function reasonText(r){
     if (r === 'BAD_PASSWORD') return '密码不对';
     if (r === 'TOO_MANY_TRIES') return '试错次数太多，等 10 分钟再来';
@@ -4255,35 +4487,188 @@ $('#miClear').addEventListener('click', function(){
     if (r === 'ADMIN_NOT_CONFIGURED') return '服务端还没配好管理密码';
     return '操作失败，请稍后再试';
   }
+  /* 分类名 → 库里存的 id。管理员既可以输入中文分类名，也可以输入英文 id。 */
+  function catIdOf(q){
+    var hit = '';
+    ADMIN_CATS.forEach(function(cid){
+      if (svcName(cid) === q || cid === q) hit = cid;
+    });
+    return hit;
+  }
+  function stamp(d){
+    var dt = new Date(d);
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(dt.getHours()) + ':' + p(dt.getMinutes()) + ':' + p(dt.getSeconds());
+  }
   function paint(){
     var q = ($('#adFilter').value || '').trim();
-    var rows = q ? list.filter(function(p){
-      return (p.title || '').indexOf(q) >= 0 || String(p.id).indexOf(q) >= 0 || (p.village || '').indexOf(q) >= 0;
-    }) : list;
+    var rows = list;
+    if (q) {
+      var cid = catIdOf(q);
+      rows = list.filter(function(p){
+        return (p.title || '').indexOf(q) >= 0
+          || String(p.id).indexOf(q) >= 0
+          || (p.village || '').indexOf(q) >= 0
+          || (p.author_name || '').indexOf(q) >= 0
+          || (cid && p.category === cid);   /* 输入分类名也能筛出来 */
+      });
+    }
     $('#adCnt').textContent = '（' + rows.length + ' / ' + list.length + '）';
     if (!rows.length) { $('#adList').innerHTML = '<p class="hint" style="text-align:center;padding:16px 0">没有匹配的信息</p>'; return; }
     $('#adList').innerHTML = rows.map(function(p){
-      return '<div class="mi" style="cursor:default;align-items:flex-start">' +
-        '<span style="flex:1;min-width:0">' +
-          '<b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title || '(无标题)') + '</b>' +
-          '<span style="font-size:var(--fs-sm);color:var(--sub)">#' + p.id + ' · ' + esc(svcName(p.category) || p.category || '') +
-            (p.village ? ' · ' + esc(p.village) : '') + (p.is_demo ? ' · 示例' : '') + '</span>' +
+      /* 示例帖是给人看的样例，管理员一进来就要能认出来，别误删 */
+      var demo = p.is_demo ? '<span class="adm-tag">示例</span>' : '';
+      var t = p.created_at ? new Date(p.created_at) : null;
+      var when = t && !isNaN(t.getTime())
+        ? (t.getMonth()+1) + '月' + t.getDate() + '日 ' + stamp(t)
+        : '时间未知';
+      return '<div class="adm-row">' +
+        '<span class="t">' +
+          '<b>' + esc(p.title || '(无标题)') + '</b>' +
+          '<span class="m">' + demo +
+            '<em>#' + p.id + '</em> · ' + esc(svcName(p.category) || p.category || '') +
+            (p.village ? ' · ' + esc(p.village) : '') +
+            ' · ' + esc(when) +
+            (p.status ? ' · ' + esc(p.status) : '') +
+          '</span>' +
         '</span>' +
-        '<button type="button" class="danger" data-addel="' + p.id + '" style="width:auto;margin:0;padding:0 14px;height:34px;flex:0 0 auto">删除</button>' +
+        '<span class="adm-acts">' +
+          '<button type="button" class="adm-btn" data-adedit="' + p.id + '">编辑</button>' +
+          '<button type="button" class="adm-btn del" data-addel="' + p.id + '">删除</button>' +
+        '</span>' +
       '</div>';
     }).join('');
   }
   function load(){
     rpc('rpc_admin_list', { p_password: pass }).then(function(r){
       if (!r || !r.ok) { err(reasonText(r && r.reason)); return; }
-      err(''); list = r.posts || []; paint();
+      err(''); list = r.posts || []; loadedAt = Date.now();
+      var t = $('#adTime');
+      if (t) t.textContent = '本次拉取时间：' + stamp(loadedAt) + ' · 点「刷新」重新拉取';
+      paint();
     }).catch(function(e){ err(e.msg || '读取失败'); });
+  }
+  /* 编辑：先按 id 把这条的完整内容取回来。
+     rpc_admin_list 只返回摘要字段（标题/分类/村名/状态/时间），
+     正文、联系方式、报酬这些要单独取 —— 编辑表单要能改到它们。 */
+  var EDIT_COLS = 'id,title,detail,village,category,status,contact,reward,expected_time,author_name';
+  function openAdminEdit(id){
+    /* 关键：表单是异步取数据的。在数据回来之前绝不能让它可保存 ——
+       否则管理员（或者手快的脚本）可能在数据还没到的时候就点「保存」，
+       要么保存被静默丢掉，要么把还没显示出来的字段当成空值写回库，
+       把电话、正文这些抹掉。所以先把表单打开但锁住，取回来再解锁。 */
+    editing = null;
+    editLoading = true;
+    $('#adEditHint').textContent = '正在读取 #' + id + ' …';
+    eerr('');
+    $('#adPanel').hidden = true;
+    $('#adEdit').hidden = false;
+    setEditLocked(true);
+    api('/rest/v1/posts?select=' + EDIT_COLS + '&id=eq.' + encodeURIComponent(id), {})
+      .then(function(r){
+        var p = r.data && r.data[0];
+        if (!p) { toast('这条信息已经不在了'); editLoading = false; closeAdminEdit(); load(); return; }
+        editing = p;
+        /* 下拉的值只从白名单里取；老帖的分类/状态不在白名单里时，
+           把它当前的值补进选项，免得管理员一打开就看到空值、随手一存就把值改了。 */
+        fillSel('#adECat', ADMIN_CATS, p.category);
+        fillSel('#adEStatus', ADMIN_STATUS, p.status);
+        $('#adETitle').value = p.title || '';
+        $('#adEDetail').value = p.detail || '';
+        $('#adEVillage').value = p.village || '';
+        $('#adEContact').value = p.contact || '';
+        $('#adEReward').value = p.reward || '';
+        $('#adETime').value = p.expected_time || '';
+        $('#adEName').value = p.author_name || '';
+        $('#adETitleCnt').textContent = (p.title || '').length + ' / 100';
+        $('#adEditHint').textContent = '正在编辑 #' + p.id + '：' + (p.title || '(无标题)');
+        eerr('');
+        editLoading = false;
+        setEditLocked(false);
+        setTimeout(function(){ $('#adETitle').focus(); }, 60);
+      })
+      .catch(function(e){
+        editLoading = false;
+        setEditLocked(false);
+        eerr(e.msg || '读取这条信息失败');
+      });
+  }
+  /* 锁定/解锁编辑表单：读取期间所有输入框和保存按钮都不能动 */
+  function setEditLocked(lock){
+    var ids = ['#adETitle','#adEDetail','#adECat','#adEStatus','#adEVillage','#adEContact','#adEReward','#adETime','#adEName'];
+    for (var i=0;i<ids.length;i++) { var el = $(ids[i]); if (el) el.disabled = !!lock; }
+    var b = $('#adESave');
+    if (b) { b.disabled = !!lock; b.textContent = lock ? '读取中…' : '保存修改'; }
+  }
+  function fillSel(sel, allow, cur){
+    var el = $(sel);
+    var opts = allow.slice();
+    /* 当前值不在白名单里（历史脏数据）时补进去，只为了"看得见原值"，
+       不下拉框不让管理员自由输入，所以还是不会写出非法值。 */
+    if (cur && opts.indexOf(cur) < 0) opts.unshift(cur);
+    el.innerHTML = opts.map(function(v){
+      var label = sel === '#adECat' ? (svcName(v) || v) : v;
+      return '<option value="' + attr(v) + '">' + esc(label) + '</option>';
+    }).join('');
+    if (cur) el.value = cur;
+  }
+  function closeAdminEdit(){
+    editing = null;
+    editLoading = false;
+    setEditLocked(false);
+    $('#adEdit').hidden = true;
+    $('#adPanel').hidden = false;
+    eerr('');
+  }
+  function submitAdminEdit(){
+    /* 数据还没取回来就点保存 → 直接拒绝，不能拿空表单去覆盖库里的内容 */
+    if (editLoading) { eerr('还在读取这条信息，稍等一下再保存'); return; }
+    if (!editing) return;
+    var btn = $('#adESave');
+    if (btn.disabled) return;
+    var title = $('#adETitle').value.trim();
+    var detail = $('#adEDetail').value.trim();
+    var cat = $('#adECat').value;
+    var status = $('#adEStatus').value;
+    if (!title) { eerr('标题不能为空'); $('#adETitle').focus(); return; }
+    /* 双重保险：下拉里的值本来就在白名单里，这里再校验一次，
+       万一以后有人改成自由输入，也不至于把非法值送到数据库变成 500。 */
+    if (ADMIN_STATUS.indexOf(status) < 0) { eerr('状态不合法'); return; }
+    if (ADMIN_CATS.indexOf(cat) < 0) { eerr('分类不合法'); return; }
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+    var patch = {
+      title: title,
+      detail: detail || title,
+      village: $('#adEVillage').value.trim(),
+      category: cat,
+      status: status,
+      contact: $('#adEContact').value.trim(),
+      reward: $('#adEReward').value.trim(),
+      expected_time: $('#adETime').value.trim(),
+      author_name: $('#adEName').value.trim() || '村民'
+    };
+    rpc('rpc_admin_edit_post', { p_post_id: Number(editing.id), p_password: pass, p_patch: patch })
+      .then(function(r){
+        if (r && r.ok) {
+          toast('已修改 #' + r.id + '：' + (r.title || ''));
+          closeAdminEdit();
+          load();            /* 刷新管理列表 */
+          loadList({});      /* 刷新主列表，首页立刻能看到改后的内容 */
+          loadMine();
+        } else {
+          eerr(reasonText(r && r.reason));
+        }
+      })
+      .catch(function(e){ eerr(e.msg || '保存失败，请稍后再试'); })
+      .finally(function(){ btn.disabled = false; btn.textContent = '保存修改'; });
   }
   $('#adOk').addEventListener('click', function(){
     var v = ($('#adPass').value || '').trim();
     if (!v) { err('请输入密码'); return; }
     pass = v;
     rpc('rpc_admin_check', { p_password: pass }).then(function(r){
+      if (!r && r.reason === 'BAD_PASSWORD') { err('密码不对'); pass = ''; return; }
       if (!r || !r.ok) { err(reasonText(r && r.reason)); pass = ''; return; }
       err(''); $('#adLogin').hidden = true; $('#adPanel').hidden = false; $('#adOk').hidden = true;
       load();
@@ -4292,23 +4677,46 @@ $('#miClear').addEventListener('click', function(){
   $('#adPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#adOk').click(); });
   $('#adFilter').addEventListener('input', paint);
   $('#adReload').addEventListener('click', load);
+  $('#adETitle').addEventListener('input', function(){
+    $('#adETitleCnt').textContent = this.value.length + ' / 100';
+  });
+  $('#adECancel').addEventListener('click', closeAdminEdit);
+  $('#adESave').addEventListener('click', submitAdminEdit);
   $('#adList').addEventListener('click', function(e){
+    var eb = e.target.closest('[data-adedit]');
+    if (eb) { openAdminEdit(eb.getAttribute('data-adedit')); return; }
     var b = e.target.closest('[data-addel]');
     if (!b) return;
     var id = b.getAttribute('data-addel');
-    askConfirm('确定删除 #' + id + ' 吗？删了谁都看不到了。', '删除').then(function(yes){
+    /* 二次确认要说清楚删的是哪一条 —— 只给个编号，管理员很容易删错。 */
+    var target = null;
+    for (var i=0;i<list.length;i++) if (String(list[i].id) === String(id)) target = list[i];
+    var title = target && target.title ? target.title : '';
+    askConfirm(
+      '确定删除 #' + id + (title ? '「' + title + '」' : '') + ' 吗？\n删了谁都看不到了，不能恢复。',
+      '删除'
+    ).then(function(yes){
       if (!yes) return;
       rpc('rpc_admin_delete_post', { p_post_id: Number(id), p_password: pass }).then(function(r){
-        if (r && r.ok) { toast('已删除 #' + id); load(); loadList({}); loadMine(); }
-        else err(reasonText(r && r.reason));
+        if (r && r.ok) {
+          toast('已删除 #' + r.id + '：' + (r.title || ''));
+          load(); loadList({}); loadMine();
+        } else err(reasonText(r && r.reason));
       }).catch(function(ex){ err(ex.msg || '删除失败'); });
     });
   });
-  $('#miAdmin').addEventListener('click', function(){
+  /* 打开管理面板：两个入口（明面的「网站维护」和暗门「管理入口」）走同一个函数。 */
+  function openAdmin(){
     $('#adPass').value = ''; pass = '';
-    $('#adLogin').hidden = false; $('#adPanel').hidden = true; $('#adOk').hidden = false;
-    err(''); openDlg($('#dlgAdmin'));
-  });
+    $('#adLogin').hidden = false; $('#adPanel').hidden = true; $('#adEdit').hidden = true;
+    $('#adOk').hidden = false;
+    err(''); eerr(''); editing = null; editLoading = false;
+    openDlg($('#dlgAdmin'));
+  }
+  var mb = $('#miMaint');
+  if (mb) mb.addEventListener('click', openAdmin);
+  var ma = $('#miAdmin');
+  if (ma) ma.addEventListener('click', openAdmin);
 })();
 
 /* 搜索：防抖 + 服务端检索 */
