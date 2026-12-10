@@ -81,7 +81,7 @@ function ping(url, ms){
       done = true;
       resolve({ ok: ok, ms: Date.now() - t0, why: why });
     }
-    var timer = setTimeout(function(){ finish(false, '超时'); }, ms || 8000);
+    var timer = setTimeout(function(){ finish(false, '连不上（超时）'); }, ms || 8000);
     try {
       fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), {
         method: 'GET', mode: 'no-cors', cache: 'no-store'
@@ -91,11 +91,17 @@ function ping(url, ms){
         finish(true, '');
       }).catch(function(e){
         clearTimeout(timer);
-        finish(false, '连接失败');
+        /* 区分是「找不到域名」还是「连上了但被挡」—— 两者的解法不一样 */
+        var msg = '连不上';
+        var em = String((e && e.message) || '');
+        if (/Failed to fetch|NetworkError|load failed/i.test(em)) {
+          msg = '被挡住或断了';
+        }
+        finish(false, msg);
       });
     } catch (e) {
       clearTimeout(timer);
-      finish(false, '连接失败');
+      finish(false, '浏览器拦了');
     }
   });
 }
@@ -156,7 +162,9 @@ async function check(){
       '<li>还是不行 → 把本页最下面「检测详情」截图发给我，我按结果给你对症的方案。</li>' +
       '</ol>' +
       '<p style="color:#6b7167;font-size:.86rem;margin-top:10px">' +
-      '这个诊断页放在网站的 <code>/diagnose.html</code>，换网络后也能再打开来看结果。</p>');
+      '这个诊断页放在网站的 <code>/diagnose.html</code>，换网络后也能再打开来看结果。</p>' +
+      '<p style="margin-top:10px"><b>长期办法</b>：我正在把网站同步到 Gitee（国内平台），' +
+      '那个地址微信里一定能开，不会被这类网络问题挡住。到时候会给你新地址。</p>');
   } else if (!siteOK && altOK){
     showFix('主站不通，备用站能通', '<p>GitHub 这个地址在你的网络里连不上，但 Cloudflare 那个可以。点下面这个链接。</p>' +
       '<p><a href="' + SITES[1].url + '"><b>→ 用备用地址打开</b></a></p>' +
