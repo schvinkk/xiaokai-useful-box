@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
     <meta property="og:title" content="小K的小匣子 · 邻里互助 + 小工具">
     <meta property="og:description" content="小K的小匣子——村里的万能小匣子：邻里互助信息，加上打开就能用的实用小工具。">
-<meta property="og:url" content="https://schvinkk.github.io/xiangzhen-bianmin/">
+    <meta property="og:url" content="https://schvinkk.github.io/xiaokai-useful-box/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -174,6 +174,72 @@
   .payrec-st.st-no{background:var(--err-bg);color:var(--err-tx)}
   .payrec-d{font-size:var(--fs-sm);color:var(--sub);margin-top:3px}
   .payrec .primary.outline,.payrec .ghost{width:auto;margin:8px 0 0;padding:0 12px;height:32px;font-size:var(--fs-sm)}
+  /* ===== 片区（地区隔离）===== */
+  #regionBar{margin:0 0 8px}
+  .region-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
+    border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;
+    cursor:pointer;font-family:inherit;min-height:52px}
+  .region-btn:hover{border-color:var(--green-ring);background:var(--hover)}
+  .region-btn.on{border-color:var(--green-ring);background:var(--green-soft)}
+  .region-ico{font-size:1.15rem;flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;
+    background:var(--card);border-radius:9px;border:1px solid var(--line)}
+  .region-btn.on .region-ico{border-color:var(--green-ring)}
+  .region-txt{flex:1;min-width:0;line-height:1.35}
+  .region-txt b{display:block;font-size:var(--fs-md)}
+  .region-sub{color:var(--sub);font-size:var(--fs-sm)}
+  .region-arrow{color:var(--sub);flex:0 0 auto;font-size:1.1rem}
+  .region-chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .region-chips::-webkit-scrollbar{display:none}
+  .rc-label{flex:0 0 auto;color:var(--sub);font-size:var(--fs-sm);align-self:center;padding-right:2px}
+  .rc-chip{flex:0 0 auto;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--text);font-size:var(--fs-sm);cursor:pointer;
+    font-family:inherit;white-space:nowrap}
+  .rc-chip.on{background:var(--green-soft);color:var(--green-dark);border-color:var(--green-ring);font-weight:600}
+  .rg-group{margin-bottom:14px}
+  .rg-h{font-size:var(--fs-sm);color:var(--sub);font-weight:600;margin-bottom:7px}
+  .rg-card{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;text-align:left;
+    padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+    cursor:pointer;font-family:inherit;margin-bottom:7px;position:relative}
+  .rg-card:hover{border-color:var(--green-ring)}
+  .rg-card.on{border-color:var(--green-ring);background:var(--green-soft)}
+  .rg-name{font-size:var(--fs-md);font-weight:600}
+  .rg-note{flex:1 1 100%;color:var(--sub);font-size:var(--fs-sm);margin-top:2px}
+  .rg-check{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--green-dark);font-weight:700}
+  .rg-all{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;
+    color:var(--sub);font-size:var(--fs-sm);cursor:pointer;font-family:inherit}
+  /* ===== 打赏 ===== */
+  .tipbox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card)}
+  .tipbox-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .tipbox-h b{font-size:var(--fs-md)}
+  .tipbox-tip{font-size:var(--fs-sm);color:var(--sub)}
+  .tipbox-items{display:flex;flex-wrap:wrap;gap:7px}
+  .tip-item{display:flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid var(--green-ring);
+    border-radius:999px;background:var(--green-soft);cursor:pointer;font-family:inherit;
+    font-size:var(--fs-sm);color:var(--green-dark)}
+  .tip-item:hover{background:var(--hover)}
+  .tip-ico{font-size:1rem}
+  .tip-amt{font-weight:700;white-space:nowrap}
+  .tip-preview{display:flex;align-items:center;gap:9px;padding:12px;border-radius:12px;
+    background:var(--green-soft);border:1px solid var(--green-ring);font-size:var(--fs-md)}
+  .tip-amt-big{margin-left:auto;font-weight:800;color:var(--green-dark)}
+  .tip-how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+    font-size:var(--fs-sm);line-height:1.6}
+  .tip-how b{display:block;margin-bottom:5px}
+  .tip-how p{margin:0 0 4px}
+  .tips-sum{display:flex;gap:8px;margin-bottom:10px}
+  .tips-sum>div{flex:1;text-align:center;padding:9px 4px;border:1px solid var(--line);
+    border-radius:11px;background:var(--card)}
+  .tips-sum b{display:block;font-size:var(--fs-lg);color:var(--green-dark)}
+  .tips-sum span{font-size:var(--fs-sm);color:var(--sub)}
+  .tiprec{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:11px;background:var(--card);margin-bottom:7px}
+  .tiprec.in{border-color:var(--green-ring)}
+  .tiprec-ico{font-size:1.05rem;flex:0 0 auto}
+  .tiprec-txt{flex:1;min-width:0;line-height:1.35}
+  .tiprec-txt b{display:block;font-size:var(--fs-md)}
+  .tiprec-d{color:var(--sub);font-size:var(--fs-sm)}
+  .tiprec-amt{font-weight:700;color:var(--green-dark);white-space:nowrap}
   .catgrp{margin-bottom:10px}
   .catgrp-more{width:100%;margin-top:8px;padding:9px;height:auto;font-size:var(--fs-sm);
     white-space:nowrap}
@@ -581,6 +647,10 @@
         <button type="button" class="x" id="noticeClose" aria-label="关闭提示">×</button>
       </div>
 
+      <!-- 片区条：让用户随时知道自己在看哪儿，也能一键换 -->
+      <div id="regionBar"></div>
+      <div class="region-chips" id="regionChips" hidden></div>
+
       <div class="search-wrap">
         <div class="search" id="searchBox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--sub)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -657,6 +727,9 @@
         <button type="button" data-seg="fav" role="tab">我的收藏</button>
       </div>
       <div id="meBody"></div>
+
+      <h2 class="page-h" style="font-size:var(--fs-base)">打赏记录</h2>
+      <div id="myTips"></div>
 
       <h2 class="page-h" style="font-size:var(--fs-base)">其他</h2>
       <button type="button" class="mi" id="miRule"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg></span>平台说明与免责声明<span class="arr">›</span></button>
@@ -946,6 +1019,37 @@
       <p class="adm-time" id="adTime">数据时间：—</p>
       <input class="inp" id="adFilter" placeholder="按标题 / 编号 / 村名 / 分类找" aria-label="筛选信息" style="margin:0 0 10px">
       <div id="adList" style="max-height:52vh;overflow:auto"></div>
+      <!-- 打赏管理：只有管理员能增删改打赏项，普通用户只能打赏 -->
+      <div class="adm-bar" style="margin-top:14px">
+        <b>打赏项</b>
+        <button type="button" class="adm-btn" id="adTipToggle">管理打赏项</button>
+      </div>
+      <div id="adTipPanel" hidden>
+        <p class="adm-hint">打赏项是给对方"表示支持"的固定选项。只有你能增删改，普通村民只能打赏。<br>
+          钱直接打给对方，平台只记个账，不代收、不担保。</p>
+        <div id="adTipList"></div>
+        <div class="lbl"><label for="adTipTitle">名称</label></div>
+        <input class="inp" id="adTipTitle" maxlength="30" placeholder="例如：一杯奶茶钱 / 谢谢帮忙">
+        <div class="adm-two">
+          <div>
+            <div class="lbl"><label for="adTipAmount">金额（元）</label></div>
+            <input class="inp" id="adTipAmount" type="number" inputmode="decimal" step="0.01" min="0.01" max="5000" placeholder="例如：5">
+          </div>
+          <div>
+            <div class="lbl"><label for="adTipIcon">图标</label></div>
+            <input class="inp" id="adTipIcon" maxlength="4" placeholder="🎁">
+          </div>
+        </div>
+        <div class="lbl"><label for="adTipRegion">限定片区（不选=全站通用）</label></div>
+        <select class="adm-sel" id="adTipRegion"></select>
+        <div class="lbl"><label for="adTipDesc">说明（可选）</label></div>
+        <input class="inp" id="adTipDesc" maxlength="60" placeholder="例如：谢谢你帮忙跑这一趟">
+        <p class="hint" id="adTipErr" style="color:var(--err-tx);display:none" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="primary outline" id="adTipNew" style="margin-top:0;flex:1">加为新的</button>
+          <button type="button" class="primary" id="adTipSave" style="margin-top:0;flex:1">保存所选</button>
+        </div>
+      </div>
     </div>
     <!-- 编辑表单：跟列表放在同一个弹层里切换，不套第二层弹窗 ——
          老的国产 WebView 对嵌套模态支持不稳，一个弹层里换内容最保险。 -->
@@ -2230,6 +2334,335 @@ function openPayList(postId){
   }).catch(function(e){ toast(e.msg || '读取失败'); });
 }
 
+/* ================= 片区（地区隔离）+ 打赏 =================
+   片区是"我是谁"的第一维度：示例中学、李家村、示例镇，各有各的服务和公告。
+   片区类型（校园/城镇/村庄）是属性，不是"校园版/普通版"那种模式开关 ——
+   开关会让人切一下就忘了自己在看哪儿，片区则是固定的"我在这儿"。
+
+   打赏：钱直接打给对方，平台只记账。这不是平台在收钱，
+   所以不碰任何支付牌照，不经手资金。 */
+
+/* ---------- 片区状态 ---------- */
+var REGION_KEY = 'xz_region';   // 记住用户上次选的片区
+/* 注意：不要写 var state = state || {} ——
+   var 会提升声明，右侧读到 undefined，于是 state 变成新对象，
+   把上面初始化的字段（items / filter / view ...）全清空。 */
+state.regions = [];
+state.regionId = null;          // 当前片区（null = 看全站）
+state.region = null;            // 当前片区对象
+state.tipItems = [];
+state.myTips = [];
+
+function regionById(id){
+  for (var i=0;i<state.regions.length;i++) if (String(state.regions[i].id) === String(id)) return state.regions[i];
+  return null;
+}
+function regionKindLabel(k){
+  if (k === 'campus') return '校园';
+  if (k === 'village') return '村庄';
+  return '城镇';
+}
+function regionKindIcon(k){
+  if (k === 'campus') return '🏫';
+  if (k === 'village') return '🌾';
+  return '🏘️';
+}
+
+/* ---------- 加载片区列表 ---------- */
+function loadRegions(){
+  return rpc('rpc_regions', {}).then(function(r){
+    if (!r || !r.ok) { renderRegionBar(); renderRegionChips(); return []; }
+    state.regions = r.regions || [];
+    var saved = kvGet(REGION_KEY, null);
+    if (saved && regionById(saved)) {
+      setRegion(saved, true);
+    } else {
+      /* 没选过（或选的片区已经没了）：显示"看全站"的默认状态。
+         这一步必须有，不然片区条第一次进来是空的。 */
+      state.regionId = null;
+      state.region = null;
+      renderRegionBar();
+      renderRegionChips();
+    }
+    return state.regions;
+  }).catch(function(){
+    renderRegionBar();
+    renderRegionChips();
+    return [];
+  });
+}
+
+function setRegion(id, silent){
+  state.regionId = id ? Number(id) : null;
+  state.region = id ? regionById(id) : null;
+  if (id) kvSet(REGION_KEY, Number(id));
+  else kvSet(REGION_KEY, null);
+  renderRegionBar();
+  renderRegionChips();
+  loadList({});
+  loadAnnouncements();
+  if (!silent) {
+    toast(state.region ? ('已切换到「' + state.region.name + '」') : '现在看全站');
+  }
+}
+
+/* ---------- 顶部片区条：让用户随时知道自己在哪、可以换 ---------- */
+function renderRegionBar(){
+  var el = $('#regionBar');
+  if (!el) return;
+  var r = state.region;
+  if (!r) {
+    el.innerHTML = '<button type="button" class="region-btn" id="regionPick">' +
+      '<span class="region-ico">📍</span>' +
+      '<span class="region-txt"><b>看全站</b><br><span class="region-sub">点这里选你所在的片区</span></span>' +
+      '<span class="region-arrow">›</span></button>';
+  } else {
+    var total = state.regionTipTotal || 0;
+    el.innerHTML = '<button type="button" class="region-btn on" id="regionPick">' +
+      '<span class="region-ico">' + regionKindIcon(r.kind) + '</span>' +
+      '<span class="region-txt"><b>' + esc(r.name) + '</b>' +
+      '<span class="region-sub">' + regionKindLabel(r.kind) +
+      (total > 0 ? (' · 本片区收到 ' + money(total / 100) + ' 元打赏') : '') + '</span></span>' +
+      '<span class="region-arrow">›</span></button>';
+  }
+}
+
+/* ---------- 选片区的弹窗 ---------- */
+function openRegionPicker(){
+  var groups = { campus: [], town: [], village: [] };
+  state.regions.forEach(function(r){
+    (groups[r.kind] || groups.town).push(r);
+  });
+  var html = '';
+  if (groups.campus.length) {
+    html += '<div class="rg-group"><div class="rg-h">🏫 校园</div>' +
+      groups.campus.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
+  }
+  if (groups.town.length) {
+    html += '<div class="rg-group"><div class="rg-h">🏘️ 城镇</div>' +
+      groups.town.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
+  }
+  if (groups.village.length) {
+    html += '<div class="rg-group"><div class="rg-h">🌾 村庄</div>' +
+      groups.village.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
+  }
+  html += '<button type="button" class="rg-all" id="rgAll">看全站的信息</button>';
+
+  showTool('region', '选择你所在的片区', '选好了就只看这个片区的服务，公告也是这个片区的。',
+    '<div class="tool-form">' + html +
+    '<p class="tool-note">不确定？先选「看全站」，等有人告诉你具体在哪个村，再回来改。</p>' +
+    '</div>');
+
+  $('#toolBody').addEventListener('click', function(e){
+    var card = e.target.closest('[data-rg]');
+    if (card) {
+      closeDlg($('#dlgTool'));
+      setRegion(card.getAttribute('data-rg'));
+      return;
+    }
+    if (e.target.closest('#rgAll')) {
+      closeDlg($('#dlgTool'));
+      setRegion(null);
+    }
+  });
+}
+function regionCardHtml(r){
+  var sel = String(state.regionId) === String(r.id);
+  return '<button type="button" class="rg-card' + (sel ? ' on' : '') + '" data-rg="' + r.id + '">' +
+    '<span class="rg-name">' + esc(r.name) + '</span>' +
+    (r.notice ? '<span class="rg-note">' + esc(r.notice) + '</span>' : '') +
+    (sel ? '<span class="rg-check">✓</span>' : '') +
+    '</button>';
+}
+
+/* ---------- 定位：能定位就定位，定位不到就手动选 ---------- */
+function tryLocate(){
+  if (!navigator.geolocation) { openRegionPicker(); return; }
+  toast('正在找你的位置…', 1500);
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat = pos.coords.latitude, lng = pos.coords.longitude;
+    // 找最近的片区
+    var best = null, bestD = 1e9;
+    state.regions.forEach(function(r){
+      if (r.lat == null || r.lng == null) return;
+      var d = distKm(lat, lng, r.lat, r.lng);
+      if (d < bestD) { bestD = d; best = r; }
+    });
+    if (best && bestD <= (best.radius_km || 3)) {
+      setRegion(best.id);
+      toast('找到你了：' + best.name);
+    } else {
+      openRegionPicker();
+      toast('没能确定你在哪个片区，手动选一个吧');
+    }
+  }, function(err){
+    // 定位被拒或超时：不是错误，手动选更实在
+    openRegionPicker();
+    if (err && err.code === 1) toast('没关系，手动选一下就行');
+  }, { timeout: 8000, maximumAge: 300000, enableHighAccuracy: false });
+}
+function distKm(lat1, lng1, lat2, lng2){
+  var R = 6371, toRad = function(d){ return d * Math.PI / 180; };
+  var dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+          Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ---------- 片区筛选条（首页分类条上方）---------- */
+function renderRegionChips(){
+  var el = $('#regionChips');
+  if (!el) return;
+  if (!state.regions.length) { el.hidden = true; return; }
+  el.hidden = false;
+  var html = '<span class="rc-label">片区</span>';
+  html += '<button type="button" class="rc-chip' + (state.regionId ? '' : ' on') + '" data-rgc="">全站</button>';
+  state.regions.forEach(function(r){
+    html += '<button type="button" class="rc-chip' + (String(state.regionId) === String(r.id) ? ' on' : '') +
+            '" data-rgc="' + r.id + '">' + regionKindIcon(r.kind) + ' ' + esc(r.name) + '</button>';
+  });
+  el.innerHTML = html;
+}
+
+/* ---------- 列表按片区过滤 ---------- */
+/* 说明：不能简单加 region_id=eq.X —— 那样"没填片区的信息"就全消失了。
+   正确做法：选了片区就只看该片区的 + 没归片的（保证老数据不丢），
+   并且用 or= 包起来（PostgREST 里 or 必须是嵌套写法）。 */
+function regionCond(){
+  if (!state.regionId) return '';
+  return 'or=(region_id.eq.' + state.regionId + ',region_id.is.null)';
+}
+
+/* ---------- 打赏项 ---------- */
+function loadTipItems(){
+  return rpc('rpc_admin_tip_items', { p_password: ADMIN_PASS }).then(function(r){
+    state.tipItems = (r && r.ok && r.items) ? r.items : [];
+    return state.tipItems;
+  }).catch(function(){ state.tipItems = []; });
+}
+
+/* 公开读打赏项：列表页和详情页都要显示"可以打赏什么"，
+   但打赏项是管理员配的，所以用一个不带密码的读接口 */
+function loadPublicTipItems(regionId){
+  return rpc('rpc_tip_items_public', { p_region_id: regionId || null }).then(function(r){
+    state.tipItems = (r && r.ok && r.items) ? r.items : [];
+    return state.tipItems;
+  }).catch(function(){ state.tipItems = []; });
+}
+
+/* ---------- 详情页的打赏区块 ---------- */
+function tipBoxHtml(p){
+  var mine = mineById[p.id];
+  var isParty = mine && (mine.role === 'owner' || mine.role === 'acceptor');
+  var items = state.tipItems || [];
+  if (!items.length) return '';
+  var h = '<div class="tipbox" id="tipBox">';
+  h += '<div class="tipbox-h"><b>表示支持</b><span class="tipbox-tip">钱直接给对方，平台只记个账</span></div>';
+  h += '<div class="tipbox-items">';
+  items.forEach(function(it){
+    h += '<button type="button" class="tip-item" data-tip="' + it.id + '">' +
+      '<span class="tip-ico">' + esc(it.icon || '🎁') + '</span>' +
+      '<span class="tip-txt">' + esc(it.title) + '</span>' +
+      '<span class="tip-amt">' + money(it.amount_cents / 100) + ' 元</span>' +
+      '</button>';
+  });
+  h += '</div>';
+  if (!isParty) {
+    h += '<p class="tool-note" style="margin:8px 0 0">这条不是你自己发的，打赏不了。</p>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- 打赏弹窗 ---------- */
+function openTipDialog(postId, tipItemId){
+  var it = null;
+  (state.tipItems || []).forEach(function(x){ if (String(x.id) === String(tipItemId)) it = x; });
+  if (!it) { toast('这个打赏项已经没有了'); return; }
+  var p = findPost(postId);
+  showTool('tip', '打赏', '金额固定：' + it.title + '　' + money(it.amount_cents / 100) + ' 元',
+    '<div class="tool-form">' +
+      '<div class="tip-preview">' + esc(it.icon || '🎁') + ' <b>' + esc(it.title) + '</b>' +
+      '<span class="tip-amt-big">' + money(it.amount_cents / 100) + ' 元</span></div>' +
+      (it.description ? '<p class="tool-note">' + esc(it.description) + '</p>' : '') +
+      '<label class="tool-lbl" for="tipNote">想说点什么（可选）</label>' +
+      '<input id="tipNote" class="tool-input" maxlength="60" placeholder="例如：谢谢你帮忙跑这一趟">' +
+      '<div class="tip-how">' +
+        '<b>怎么给钱</b>' +
+        '<p>1. 点「记下这笔」，平台先替你记着这笔账</p>' +
+        '<p>2. 然后你把 <b>' + money(it.amount_cents / 100) + ' 元</b> 直接转给对方（微信/支付宝都行）</p>' +
+        '<p>3. 转完回来点「我已转给对方」，对方会收到提醒</p>' +
+      '</div>' +
+      '<div class="tool-acts">' +
+        '<button type="button" class="primary" id="tipOk">记下这笔</button>' +
+      '</div>' +
+      '<p class="tool-note">平台不碰钱、不代收、不担保。钱直接转给对方，转多少由双方自己说清楚。</p>' +
+    '</div>');
+
+  $('#tipOk').addEventListener('click', function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = '记下中…';
+    rpc('rpc_create_tip', {
+      p_tip_item_id: Number(tipItemId),
+      p_token: TOKEN,
+      p_to_post_id: Number(postId),
+      p_note: ($('#tipNote').value || '').trim()
+    }).then(function(r){
+      if (!r || !r.ok) {
+        var m = { BAD_TOKEN:'出错了，请重新进入页面', NOT_PARTY:'只有这条信息的双方能打赏',
+                  NO_TAKER:'对方还没接单，暂时不能打赏', BAD_TARGET:'打赏对象不对' };
+        toast(m[r && r.reason] || '操作失败');
+        btn.disabled = false; btn.textContent = '记下这笔';
+        return;
+      }
+      closeDlg($('#dlgTool'));
+      toast('已记下：' + r.title + ' ' + money(r.amount_cents / 100) + ' 元。转完记得回来点「我已转给对方」。');
+      loadMyTips();
+    }).catch(function(e){
+      toast(e.msg || '网络不好，稍后再试');
+      btn.disabled = false; btn.textContent = '记下这笔';
+    });
+  });
+}
+
+/* ---------- 我的打赏记录 ---------- */
+function loadMyTips(){
+  return rpc('rpc_my_tips', { p_token: TOKEN }).then(function(r){
+    state.myTips = (r && r.ok && r.tips) ? r.tips : [];
+    renderMyTips();
+    return state.myTips;
+  }).catch(function(){ state.myTips = []; });
+}
+function renderMyTips(){
+  var el = $('#myTips');
+  if (!el) return;
+  var inSum = 0, outSum = 0;
+  state.myTips.forEach(function(t){
+    if (t.direction === 'in') inSum += t.amount_cents; else outSum += t.amount_cents;
+  });
+  var html = '<div class="tips-sum">' +
+    '<div><b>' + money(inSum / 100) + '</b><span>收到的</span></div>' +
+    '<div><b>' + money(outSum / 100) + '</b><span>送出的</span></div>' +
+    '<div><b>' + state.myTips.length + '</b><span>笔</span></div>' +
+    '</div>';
+  if (!state.myTips.length) {
+    html += '<p class="hint" style="text-align:center;padding:14px 0">还没有打赏记录</p>';
+  } else {
+    html += state.myTips.map(function(t){
+      var isIn = t.direction === 'in';
+      return '<div class="tiprec' + (isIn ? ' in' : '') + '">' +
+        '<span class="tiprec-ico">' + esc(t.icon || '🎁') + '</span>' +
+        '<span class="tiprec-txt"><b>' + esc(t.title) + '</b>' +
+          '<span class="tiprec-d">' + (isIn ? '收到' : '送出') +
+          (t.post_title ? (' · ' + esc(t.post_title)) : '') +
+          (t.note ? (' · ' + esc(t.note)) : '') + '</span></span>' +
+        '<span class="tiprec-amt">' + (isIn ? '+' : '-') + money(t.amount_cents / 100) + '</span>' +
+        '</div>';
+    }).join('');
+  }
+  el.innerHTML = html;
+}
+
 /* ================= 状态条 ================= */
 var bannerSeen = {};
 function banner(kind, msg, actionLabel, action){
@@ -2452,6 +2885,13 @@ function buildQuery(from, to, filter, q){
       conds.push('or=(' + fields.map(function(f){ return f + '.ilike.' + pat; }).join(',') + ')');
     }
   }
+  /* 片区过滤：选了片区就只看这个片区的 + 还没归片的。
+     不能简单写 region_id=eq.X —— 那样没填片区的老数据会全部消失。
+     PostgREST 里 or 必须用嵌套写法（or=(a.eq.1,b.is.null)）。 */
+  var rc = regionCond();
+  if (rc) conds.push(rc);
+  /* 被举报下架的、待复核的，不出现在公开列表里 */
+  conds.push('status_flag=eq.0');
   if (conds.length) p += '&' + conds.join('&');
   return p;
 }
@@ -2575,7 +3015,11 @@ function loadMyJoins(){
 var joinById = {};
 
 function loadAnnouncements(){
-  return api('/rest/v1/announcements?select=' + ANN_COLS + '&order=created_at.desc&limit=20', {})
+  /* 公告也按片区隔离：学校的公告只给学校的人看。
+     没选片区就显示全部（带片区标记）。 */
+  var annUrl = '/rest/v1/announcements?select=' + ANN_COLS + '&order=created_at.desc&limit=20';
+  if (state.regionId) annUrl += '&or=(region_id.eq.' + state.regionId + ',region_id.is.null)';
+  return api(annUrl, {})
     .then(function(r){
       state.anns = (r.data && r.data.length) ? r.data : FALLBACK_ANN;
       renderAnnouncements();
@@ -2664,6 +3108,9 @@ function refreshDetail(id){
     .catch(function(){ /* 静默：网络抖一下不该弹错打断用户 */ });
 }
 function showDetail(p){
+  /* 分享卡片（微信/浏览器的预览）用的是页面标题。
+     全部用站名的话，转发出去只显示「小K的小匣子」，看不出是什么事。 */
+  try { document.title = (p.title ? (p.title.slice(0, 24) + ' · ') : '') + '小K的小匣子'; } catch (e) {}
   state.detailId = p.id;
   var mine = mineById[p.id];
   var isOwner = mine && mine.role === 'owner';
@@ -2754,7 +3201,7 @@ function showDetail(p){
       xMetaHtml(p) + metaHtml(p) + '</div>' +
     grpBlock(p, true) +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
-    contactHtml + payBoxHtml(p) + flow +
+    contactHtml + payBoxHtml(p) + tipBoxHtml(p) + flow +
     (isOwner ? ownerPanelHtml(p) : '') +
     (threadBtn ? '<div class="actions" style="margin-top:14px">' + threadBtn + '</div>' : '') +
     joinBtn +
@@ -4379,8 +4826,11 @@ function setView(v){
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === v);
   $('#fab').style.display = (v === 'me' || v === 'chat') ? 'none' : '';
-  var titles = { circle:'村务公告 · ', me:'我的 · ', messages:'消息 · ', chat:'对话 · ' };
-  document.title = (titles[v] || '小K的小匣子 · ') + (titles[v] ? '' : '邻里互助 + 小工具');
+  /* 标题要一直是「XX · 小K的小匣子」——
+     之前写成 (titles[v] || '小K的小匣子 · ') + (titles[v] ? '' : '...')，
+     切到子页面时后半段拼的是空串，标题变成「消息 ·」，尾巴上挂个孤零零的点。 */
+  var titles = { circle:'村务公告', me:'我的', messages:'消息', chat:'对话', home:'邻里互助' };
+  document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v !== 'home') { clearInterval(tickerTimer); } else renderTicker();
 }
 function onRoute(){
@@ -4408,6 +4858,13 @@ document.addEventListener('click', function(e){
 
   var el;
   if ((el = t.closest('[data-tool]'))) { openToolById(el.getAttribute('data-tool')); return; }
+  if ((el = t.closest('#regionPick'))) { openRegionPicker(); return; }
+  if ((el = t.closest('[data-rgc]'))) {
+    var rv = el.getAttribute('data-rgc');
+    setRegion(rv === '' ? null : rv);
+    return;
+  }
+  if ((el = t.closest('[data-tip]'))) { openTipDialog(state.detailId, el.getAttribute('data-tip')); return; }
   if ((el = t.closest('[data-act="pay-new"]'))) { openPayDialog(el.getAttribute('data-id'), el.getAttribute('data-code'), el.getAttribute('data-amt')); return; }
   if ((el = t.closest('[data-act="pay-list"]'))) { openPayList(el.getAttribute('data-id')); return; }
   if ((el = t.closest('.svc[data-svc]'))) { var id = el.getAttribute('data-svc'); setFilter(state.filter === id ? 'all' : id); return; }
@@ -4588,6 +5045,8 @@ $('#miClear').addEventListener('click', function(){
   var ADMIN_CATS = ['express','errand','print','second','agri','buy','carpool','lost','neighbor','announce','produce','job','repair','health','machine','farmhelp','coupon','subsidy','govservice','study','aiwrite'];
 
   var pass = '', list = [], editing = null, loadedAt = 0, editLoading = false, loadSeq = 0, editSeq = 0;
+  /* 片区列表（管理端要用它来限定打赏项的适用范围）*/
+  var state_regions = [];
 
   function err(msg){ var e = $('#adErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
   function eerr(msg){ var e = $('#adEErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
@@ -4801,6 +5260,11 @@ $('#miClear').addEventListener('click', function(){
       if (!r || !r.ok) { err(reasonText(r && r.reason)); pass = ''; return; }
       err(''); $('#adLogin').hidden = true; $('#adPanel').hidden = false; $('#adOk').hidden = true;
       load();
+      /* 打赏项要按片区限定，得先拿到片区列表 */
+      rpc('rpc_regions', {}).then(function(rr){
+        state_regions = (rr && rr.ok && rr.regions) ? rr.regions : [];
+        fillTipRegion();
+      }).catch(function(){});
     }).catch(function(e){ err(e.msg || '校验失败'); });
   });
   $('#adPass').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#adOk').click(); });
@@ -4842,6 +5306,133 @@ $('#miClear').addEventListener('click', function(){
     err(''); eerr(''); editing = null; editLoading = false;
     openDlg($('#dlgAdmin'));
   }
+  /* ---------- 打赏项管理（只有管理员能改）---------- */
+  var tipItems = [], tipEditing = null;
+
+  function tipErr(msg){
+    var e = $('#adTipErr');
+    e.textContent = msg || '';
+    e.style.display = msg ? 'block' : 'none';
+  }
+  function paintTips(){
+    var box = $('#adTipList');
+    if (!box) return;
+    if (!tipItems.length) {
+      box.innerHTML = '<p class="hint" style="padding:10px 0">还没有打赏项。下面填一个，加上去。</p>';
+      return;
+    }
+    box.innerHTML = tipItems.map(function(t){
+      var r = null;
+      state_regions.forEach(function(x){ if (String(x.id) === String(t.region_id)) r = x; });
+      return '<div class="mi" style="cursor:default;align-items:center">' +
+        '<span style="flex:1;min-width:0"><b>' + esc(t.title) + '</b>' +
+        '<span style="font-size:var(--fs-sm);color:var(--sub)">' + (t.icon || '🎁') + ' · ' +
+          (t.amount_cents / 100).toFixed(2) + ' 元' + (r ? (' · 仅' + esc(r.name)) : ' · 全站通用') + '</span></span>' +
+        '<button type="button" class="adm-btn" data-tiptog="' + t.id + '">改</button>' +
+        '<button type="button" class="danger" data-tipdel="' + t.id + '" style="width:auto;margin:0;padding:0 12px;height:34px;flex:0 0 auto">删</button>' +
+      '</div>';
+    }).join('');
+  }
+  function loadTips(){
+    return rpc('rpc_admin_tip_items', { p_password: pass }).then(function(r){
+      if (!r || !r.ok) { tipErr(reasonText(r && r.reason)); return; }
+      tipItems = r.items || [];
+      tipErr('');
+      paintTips();
+    }).catch(function(e){ tipErr(e.msg || '读取失败'); });
+  }
+  function fillTipRegion(){
+    var sel = $('#adTipRegion');
+    if (!sel) return;
+    var html = '<option value="">全站通用</option>';
+    state_regions.forEach(function(r){
+      html += '<option value="' + r.id + '">' + esc(r.name) + '</option>';
+    });
+    sel.innerHTML = html;
+  }
+  function saveTip(p_delete){
+    var btnId = p_delete ? '#adTipSave' : '#adTipNew';
+    var title = ($('#adTipTitle').value || '').trim();
+    var amt = parseFloat($('#adTipAmount').value);
+    var rid = $('#adTipRegion').value;
+    if (p_delete) {
+      if (!tipEditing) { tipErr('先点「改」选中要删的那一项'); return; }
+      rpc('rpc_admin_set_tip_item', {
+        p_password: pass, p_id: tipEditing, p_delete: true
+      }).then(function(r){
+        if (!r || !r.ok) { tipErr(reasonText(r && r.reason)); return; }
+        tipErr(''); tipEditing = null;
+        $('#adTipTitle').value = ''; $('#adTipAmount').value = ''; $('#adTipDesc').value = '';
+        loadTips();
+        toast('已删除');
+      });
+      return;
+    }
+    if (!title) { tipErr('给这个打赏项起个名字'); return; }
+    if (!(amt > 0)) { tipErr('金额要大于 0'); return; }
+    if (amt > 5000) { tipErr('单个打赏最多 5000 元'); return; }
+    var btn = $(btnId);
+    btn.disabled = true;
+    rpc('rpc_admin_set_tip_item', {
+      p_password: pass,
+      p_id: tipEditing,
+      p_region_id: rid === '' ? null : Number(rid),
+      p_title: title,
+      p_amount_cents: Math.round(amt * 100),
+      p_icon: ($('#adTipIcon').value || '🎁').trim(),
+      p_description: ($('#adTipDesc').value || '').trim(),
+      p_is_active: true
+    }).then(function(r){
+      btn.disabled = false;
+      if (!r || !r.ok) { tipErr(reasonText(r && r.reason)); return; }
+      tipErr('');
+      tipEditing = null;
+      $('#adTipTitle').value = ''; $('#adTipAmount').value = ''; $('#adTipDesc').value = '';
+      loadTips();
+      toast('已保存');
+    }).catch(function(e){
+      btn.disabled = false;
+      tipErr(e.msg || '保存失败');
+    });
+  }
+
+  var tipToggle = $('#adTipToggle');
+  if (tipToggle) tipToggle.addEventListener('click', function(){
+    var p = $('#adTipPanel');
+    var open = p.hidden;
+    p.hidden = !open;
+    this.textContent = open ? '收起打赏项' : '管理打赏项';
+    if (open) { fillTipRegion(); loadTips(); }
+  });
+  var tipNew = $('#adTipNew');
+  if (tipNew) tipNew.addEventListener('click', function(){ tipEditing = null; saveTip(false); });
+  var tipSave = $('#adTipSave');
+  if (tipSave) tipSave.addEventListener('click', function(){ saveTip(false); });
+  var tipList = $('#adTipList');
+  if (tipList) tipList.addEventListener('click', function(e){
+    var del = e.target.closest('[data-tipdel]');
+    if (del) {
+      tipEditing = Number(del.getAttribute('data-tipdel'));
+      saveTip(true);
+      return;
+    }
+    var tog = e.target.closest('[data-tiptog]');
+    if (tog) {
+      var id = Number(tog.getAttribute('data-tiptog'));
+      tipEditing = id;
+      tipItems.forEach(function(t){
+        if (String(t.id) === String(id)) {
+          $('#adTipTitle').value = t.title;
+          $('#adTipAmount').value = (t.amount_cents / 100).toFixed(2);
+          $('#adTipIcon').value = t.icon || '🎁';
+          $('#adTipDesc').value = t.description || '';
+          $('#adTipRegion').value = t.region_id ? String(t.region_id) : '';
+          toast('正在改「' + t.title + '」，改完点「保存所选」');
+        }
+      });
+    }
+  });
+
   var mb = $('#miMaint');
   if (mb) mb.addEventListener('click', openAdmin);
   var ma = $('#miAdmin');
@@ -4928,6 +5519,9 @@ window.__xzAi = {
 /* ================= 启动 ================= */
 initRegionSelects();
 renderToolGrid();
+loadRegions();
+loadPublicTipItems();
+loadMyTips();
 renderGrid();
 renderChips();
 renderList();

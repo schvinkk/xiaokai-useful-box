@@ -85,7 +85,7 @@
 | `rpc_send_message` | `p_thread_id, p_token, p_body` | 发消息 |
 | `rpc_stats` | — | 首页统计 `{total, open, taken, expired, provinces}` |
 | `rpc_cleanup_expired` | — | 把过期的单子标记掉 |
-| `rpc_admin_check/list/delete_post/edit_post` | `p_password` 等 | 管理后台（密码 8843，bcrypt 存服务端）。**20 次失败锁 10 分钟** |
+| `rpc_admin_check/list/delete_post/edit_post` | `p_password` 等 | 管理后台（密码 [管理密码见本地私密信息文件]，bcrypt 存服务端）。**20 次失败锁 10 分钟** |
 | `rpc_set_pay_code` | `p_post_id, p_token, p_code, p_amount` | 发布者填自己的收款码和定金金额 |
 | `rpc_create_payment` | `p_post_id, p_token, p_amount_cents, p_stage, p_note` | 约定一笔定金/尾款/全款。**只有这条信息的双方能建**，单笔上限 500 元 |
 | `rpc_mark_paid` / `rpc_confirm_payment` / `rpc_cancel_payment` | `p_payment_id, p_token` | 付款方标记「已转」/ 收款方标记「已收到」/ 取消 |
@@ -115,6 +115,15 @@
 2. **公告数据**——去 Supabase 后台 `announcements` 表，把 4 条 `is_demo = true` 的示例删掉或改成真公告；新增公告直接 Insert row。
 
 ---
+
+## 管理密码
+
+管理后台密码**不写在这个仓库里**（这是公开仓库，写了就等于公开）。
+
+- 服务端存的是 bcrypt 哈希，前端不存明文
+- 密码由站点维护者自己保管，见本机 `xz-analysis/私密信息.md`
+- 连续 20 次输错锁 10 分钟
+- 改密码：在 Supabase 后台改 `admin_secret` 表里 `delete_pass` 的值
 
 ## 已知取舍
 
