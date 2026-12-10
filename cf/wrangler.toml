@@ -1,0 +1,14 @@
+name = "xiaokai-useful-box"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "RATE"
+id = "bc8386dc1f644fa5ab3bd3abcd008f69"
+
+[observability]
+enabled = true

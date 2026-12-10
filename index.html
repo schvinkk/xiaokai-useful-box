@@ -429,6 +429,9 @@
 
   /* ---------- 底部导航（仅手机） ---------- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:flex;z-index:35;padding-bottom:env(safe-area-inset-bottom)}
+  /* 弹窗开着时底栏被盖住，明确变灰 + 禁止点击，
+     别让它看着正常却按不动（老人会以为手机坏了） */
+  .tabbar.blocked{opacity:.35;pointer-events:none;filter:grayscale(1)}
   .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-sm);color:var(--sub);cursor:pointer;background:transparent;border:0;width:auto;text-decoration:none}
   .tab svg{width:23px;height:23px}
   .tab.on{color:var(--green)}
@@ -440,6 +443,10 @@
   @media (prefers-color-scheme:dark){
     .primary:hover,.fab:hover,.chat-send:hover{background:#356548}
     .tab.on{color:var(--green-dark)}
+    /* 关键修复：上面那条 .primary:hover 规则写在 .primary.outline 之后，
+       悬停时会把描边按钮的浅底也刷成深绿 —— 文字和底色都变成绿色，
+       对比度只剩 2.17:1，读不清。这里把描边按钮的底色抢回来。 */
+    .primary.outline:hover{background:var(--card);color:var(--green-dark)}
   }
 
   /* ---------- 平板 ---------- */
@@ -510,8 +517,10 @@
   .post .mgmt button[disabled]{opacity:.55;cursor:not-allowed}
   /* 「管理」这个入口本身也是按钮，同样要抬层 */
   .post .mgmt-open{position:relative;z-index:2}
-  /* 管理小面板：状态 + 时间 + 一排动作 */
-  .mgmt-panel{margin-top:10px;border:1px solid var(--green-ring);background:var(--green-soft);border-radius:12px;padding:12px}
+  /* 管理小面板：状态 + 时间 + 一排动作。
+     面板本身也要抬层：.post .title a::after 是绝对定位铺满整卡的遮罩，
+     面板是它的兄弟节点，不抬层就会压回遮罩底下，按钮点不动。 */
+  .mgmt-panel{position:relative;z-index:2;margin-top:10px;border:1px solid var(--green-ring);background:var(--green-soft);border-radius:12px;padding:12px}
   .mgmt-panel .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--fs-sm);color:var(--green-dark)}
   .mgmt-panel .mrow .st{font-weight:700}
   .mgmt-panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1113,11 +1122,26 @@ var CAT_ORDER = ['express','errand','carpool','produce','job','buy','group','sec
 var CAT_TOOL_ONLY = ['coupon','aiwrite'];
 /* 按用途分组，让分类宫格读起来有层次 */
 var CAT_GROUPS = [
-  { id:'g_life', name:'日常生活', cats:['express','errand','carpool','buy','second','repair','print','neighbor'] },
+  { id:'g_life', name:'日常生活', cats:['express','errand','carpool','buy','second','repair','print','neighbor','lost'] },
   { id:'g_work', name:'找活做事', cats:['job','group','health'] },
   { id:'g_farm', name:'农业产销', cats:['produce','agri','machine','farmhelp'] },
   { id:'g_ask',  name:'咨询办事', cats:['subsidy','govservice','study'] }
 ];
+/* 没被任何组收下的分类，自动进「其他」，一个都不许丢。
+   之前是手动把全部分类抄进四个组，抄漏一个「失物招领」就凭空消失了 ——
+   首页宫格找不到、筛选条和发布面板却有，用户以为这个功能不存在。
+   分类顺序以 CAT_ORDER 为准，分组只管怎么摆。 */
+function catGroups(){
+  var placed = {}, out = [];
+  CAT_GROUPS.forEach(function(g){
+    var cats = g.cats.filter(function(c){ return CAT_ORDER.indexOf(c) >= 0; });
+    cats.forEach(function(c){ placed[c] = 1; });
+    if (cats.length) out.push({ id:g.id, name:g.name, cats:cats });
+  });
+  var rest = CAT_ORDER.filter(function(c){ return !placed[c]; });
+  if (rest.length) out.push({ id:'g_other', name:'其他', cats:rest });
+  return out;
+}
 /* ============ 按类型决定发布表单长什么样 ============
    之前所有类型共用一套「标题 / 详细说明 / 报酬 / 联系方式」，
    发快递代取和发二手闲置看到的东西一模一样 —— 用户说「太死板」就是这个。
@@ -1609,6 +1633,7 @@ var state = {
   anns: [],
   meSeg: 'pub',
   openMgmt: null,      // 「我发布的」里当前展开管理面板的那一条
+  editFromDetail: null, // 正在从详情页进编辑：期间不要导航走
   joins: [],
   detailId: null,
   editId: null,
@@ -2128,7 +2153,7 @@ function payPayload(){
 function payBoxHtml(p){
   var mine = mineById[p.id];
   var isOwner = mine && mine.role === 'owner';
-  var isTaker = mine && mine.role === 'taker';
+  var isTaker = mine && (mine.role === 'acceptor' || mine.role === 'taker');
   if (!isOwner && !isTaker) return '';
   var code = p.pay_code || '';
   var amt = p.pay_amount ? (p.pay_amount / 100) : 0;
@@ -2147,6 +2172,11 @@ function payBoxHtml(p){
          '<button type="button" class="primary" data-act="pay-new" data-id="' + attr(p.id) + '" data-code="' + attr(code) + '" data-amt="' + attr(p.pay_amount || 0) + '">约定一笔定钱</button>' +
          '<button type="button" class="ghost" data-act="pay-list" data-id="' + attr(p.id) + '">看定钱记录</button>' +
          '</div>';
+    /* 接单方是付钱的一方，提示语要说清楚是他该做什么 */
+    if (!isOwner) {
+      h += '<p class="tool-note" style="margin:8px 0 0">看到定钱记录后，线下转账给发布者，然后点「我已转给对方」。' +
+        '钱直接打给对方，平台不经手。</p>';
+    }
   } else {
     h += '<div class="paybox-row"><span class="paybox-k">收款码</span>' +
          '<span class="paybox-v paybox-none">还没填</span></div>';
@@ -2222,10 +2252,7 @@ function renderGrid(){
   /* 分类宫格按用途分组显示，手机上先展开前两组。
      不再显示「优惠券」「AI查重润色」—— 它们已经是工具箱里的独立功能了，
      放在发布分类里只会让人以为要点进去发布一条。 */
-  var order = CAT_ORDER;
-  var groups = CAT_GROUPS.map(function(g){
-    return { id: g.id, name: g.name, cats: g.cats.filter(function(c){ return order.indexOf(c) >= 0; }) };
-  }).filter(function(g){ return g.cats.length; });
+  var groups = catGroups();
   var open = state.expanded || isDesktop();
   var html = '';
   groups.forEach(function(g, gi){
@@ -2247,17 +2274,26 @@ function renderGrid(){
         /* 手机上没展开时，"展开更多分类"就贴在第一组下面 ——
            放在页面末尾的话用户得滚一千多像素才看得到，
            那十几个分类就等于不存在。 */
-        (gi === 0 && !open && CAT_ORDER.length > 8
+        (gi === 0 && !open && CAT_ORDER.length > 6
           ? '<button type="button" class="ghost catgrp-more" id="toggleMore">▾ 还有 ' +
             (CAT_ORDER.length - 6) + ' 个分类</button>'
           : '') +
       '</div>';
   });
+  /* 展开之后得有「收起」，不然点了就回不去 */
+  if (open && !isDesktop() && CAT_ORDER.length > 6) {
+    html += '<button type="button" class="ghost catgrp-more" id="toggleMore">▴ 收起分类</button>';
+  }
   $('#svcGrid').innerHTML = html;
   var showMore = !isDesktop() && CAT_ORDER.length > 6;
   var toggle = $('#toggleMore');
-  if (toggle) toggle.hidden = !showMore || state.expanded;
+  if (toggle) toggle.hidden = !showMore;   /* 展开时显示「收起」，不能一起藏了 */
   $('#catCnt').textContent = state.filter === 'all' ? '' : svcName(state.filter);
+  /* 自检：分组必须盖住所有分类。漏一个，那个分类在首页就找不到了。 */
+  var covered = {};
+  catGroups().forEach(function(g){ g.cats.forEach(function(c){ covered[c] = 1; }); });
+  var missing = CAT_ORDER.filter(function(c){ return !covered[c]; });
+  if (missing.length) console.warn('[分类] 分组漏了：', missing.join(','));
 }
 function renderChips(){
   /* 所有分类都要能点到，不能只给一部分 —— 少了哪个，那个分类就等于不存在 */
@@ -2639,10 +2675,9 @@ function showDetail(p){
   if (p.is_demo) {
     primaryBtn = '<button type="button" class="primary outline" data-act="rule">示例 · 平台说明</button>';
   } else if (isOwner) {
-    if (p.status === '待接单') primaryBtn = '<button type="button" class="primary outline" data-act="del">删除这条</button>';
-    else if (p.status === '已接单') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="进行中">标记已开始</button>';
-    else if (p.status === '进行中') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="已完成">标记已完成</button>';
-    else primaryBtn = '<button type="button" class="primary outline" data-act="del">删除这条记录</button>';
+    /* 发布者的动作全在下面那块「管理这条信息」面板里，
+       这里不再重复摆「标记完成」—— 同一个按钮出现两次，用户会以为是两件事。 */
+    primaryBtn = '';
   } else if (isTaker) {
     // 关键修复：接单方在"进行中"时也能自己标记完成，不再卡死等发布方。
     if (p.status === '已接单') primaryBtn = '<button type="button" class="primary" data-act="status" data-to="进行中">开始办理</button>';
@@ -2720,11 +2755,16 @@ function showDetail(p){
     grpBlock(p, true) +
     '<div class="detail-body">' + esc(p.detail || '（发布人未填写详细说明）') + '</div>' +
     contactHtml + payBoxHtml(p) + flow +
+    (isOwner ? ownerPanelHtml(p) : '') +
     (threadBtn ? '<div class="actions" style="margin-top:14px">' + threadBtn + '</div>' : '') +
     joinBtn +
     '<div class="actions">' +
-      '<button type="button" class="primary outline" data-act="fav">' + (fav ? '★ 已收藏' : '☆ 收藏') + '</button>' +
-      primaryBtn +
+      (primaryBtn
+        ? '<button type="button" class="primary outline" data-act="fav">' + (fav ? '★ 已收藏' : '☆ 收藏') + '</button>' + primaryBtn
+        : (isOwner
+            /* 发布者只有管理面板，收藏按钮单独一行，别让它孤零零占半屏 */
+            ? '<button type="button" class="primary outline" data-act="fav">' + (fav ? '★ 已收藏' : '☆ 收藏') + '</button>'
+            : '')) +
     '</div>' +
     (isOwner ? '<button type="button" class="danger" data-act="edit">编辑内容 / 改联系方式</button>' : '') +
     '<div class="actions" style="margin-top:10px">' +
@@ -2740,6 +2780,7 @@ function openDlg(d){
   if (typeof d.showModal === 'function') {
     try { d.showModal(); } catch(e) { d.setAttribute('open',''); }
   } else { d.setAttribute('open',''); }
+  markTabbarBlocked();
   /* 焦点落到弹层里第一个可交互元素，键盘 / 读屏用户不会迷路 */
   setTimeout(function(){
     if (!d.hasAttribute('open')) return;
@@ -2751,10 +2792,37 @@ function openDlg(d){
 }
 function closeDlg(d){
   if (!d) return;
-  if (typeof d.close === 'function' && d.open) { try { d.close(); return; } catch(e){} }
+  if (typeof d.close === 'function' && d.open) {
+    try { d.close(); } catch(e){ d.removeAttribute('open'); }
+    /* 原生 close 事件是异步触发的，这里同步重算一次底栏状态 */
+    markTabbarBlocked();
+    return;
+  }
   d.removeAttribute('open');
+  markTabbarBlocked(false);
 }
+/* 弹窗开着的时候，把底部导航明确标成"暂时点不了"。
+   不这么做的后果：底栏看着好好的，点了没反应，老人会以为手机坏了。
+
+   状态是按"现在有几个弹窗开着"算的，不是开一个设 true、关一个设 false：
+   - 多个弹窗叠着时，关掉一个不该把底栏解锁（另一个还开着）
+   - Esc 走的是原生 close 事件，根本不经过 closeDlg，也得算进去 */
+function markTabbarBlocked(){
+  var bar = document.querySelector('.tabbar');
+  if (!bar) return;
+  var open = document.querySelectorAll('dialog.dlg[open]').length;
+  bar.classList.toggle('blocked', open > 0);
+  bar.setAttribute('aria-hidden', open > 0 ? 'true' : 'false');
+}
+/* 路由切换时关掉所有弹窗。
+   但刚发布完弹出来的「管理码」不能被顺手关掉 ——
+   go('#/home') 会触发 hashchange → onRoute() → 这里，
+   结果用户发完第一条根本看不到管理码，要发第二条才看到。
+   所以留一个短暂的豁免窗口：这段时间内新开的弹窗不关。 */
+var _dlgGraceUntil = 0;
+function dlgGrace(ms){ _dlgGraceUntil = Date.now() + (ms || 1200); }
 function closeAllDlgs(){
+  if (Date.now() < _dlgGraceUntil) return;   /* 豁免期内不关 */
   var ds = document.querySelectorAll('dialog.dlg[open]');
   for (var i=0;i<ds.length;i++) closeDlg(ds[i]);
 }
@@ -2773,12 +2841,17 @@ function closeAllDlgs(){
         var inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
         if (!inside) { closeDlg(d); onDlgClosed(d); }
       });
-      d.addEventListener('close', function(){ onDlgClosed(d); });
+      d.addEventListener('close', function(){ markTabbarBlocked(); onDlgClosed(d); });
     })(ds[i]);
   }
 })();
 function onDlgClosed(d){
   if (d === $('#dlgDetail') || d === $('#dlgPublish')) {
+    /* 从详情页点「编辑」时，详情框还开着、编辑框又叠在上面。
+       这时候不能按老规矩导航回列表 —— onRoute() 会 closeAllDlgs()，
+       把刚打开的编辑框一起关掉，用户看着像「点了编辑没反应」。
+       所以编辑期间先按住导航，保存后由 submitPublish 负责回到详情页。 */
+    if (state.editFromDetail) return;
     if (location.hash.indexOf('#/post/') === 0 || location.hash === '#/publish') go('#/' + state.view, true);
   }
 }
@@ -3527,6 +3600,9 @@ function submitPublish(){
 
   return task.then(function(res){
     var wasEdit = !!state.editId;
+    /* 编辑是从详情页进来的：记住是哪一条，保存后要回到详情页，
+       让用户看见改完的样子，而不是被扔回列表里不知道成没成。 */
+    var editedId = wasEdit ? state.editId : null;
     if (name) kvSet('xz_name', name);
     if (vill) kvSet('xz_village', vill);
     kvSet('xz_identity', payload.identity);
@@ -3544,7 +3620,15 @@ function submitPublish(){
       var created = res.created[0];
       if (created.manage_code) showManageCode(created.id, created.manage_code);
     }
-    return Promise.all([loadList({}), loadMine()]);
+    return Promise.all([loadList({}), loadMine()]).then(function(){
+      /* 详情页还开着就重画一次：状态、标题、正文都要立刻反映刚保存的内容。
+         先放开导航锁，再重画 —— 顺序反了的话 showDetail 打不开。 */
+      if (editedId) {
+        state.editFromDetail = null;
+        var ep = findPost(editedId);
+        if (ep) showDetail(ep);
+      }
+    });
   }).catch(function(e){
     toast(e.msg || '发布失败');
     if (e.kind === 'input') { $('#fTitle').classList.add('bad'); }
@@ -3557,6 +3641,10 @@ function submitPublish(){
 function showManageCode(id, code){
   $('#mgId').textContent = '#' + id;
   $('#mgCode').textContent = code;
+  /* 管理码一辈子只显示这一次，绝对不能被路由切换顺手关掉。
+     后面 loadList 成功会 go('#/home')，触发 hashchange → onRoute() → closeAllDlgs()，
+     所以这里先给 closeAllDlgs 一个 1.5 秒的豁免期。 */
+  dlgGrace(1500);
   openDlg($('#dlgManage'));
 }
 function findByCode(){
@@ -3835,14 +3923,34 @@ function askText(title, msg, placeholder, value){
 }
 
 /* ================= 我的发布：管理能力 ================= */
+/* 详情页里给发布者的管理面板。列表和详情用同一套 ownerActions()，
+   保证两处能做的事永远一致，不会出现「列表里有、详情里没有」的按钮。 */
+function ownerPanelHtml(p){
+  if (!p) return '';
+  var acts = ownerActions(p);
+  return '<div class="detail-mgmt">' +
+    '<div class="dtitle">管理这条信息</div>' +
+    '<div class="mrow" style="font-size:var(--fs-sm);color:var(--green-dark);margin-top:4px">' + ownerStatusLine(p) + '</div>' +
+    '<div class="dacts">' +
+      acts.map(function(a){
+        /* 详情页里的撤下沿用既有的 data-act="del"，
+           这样原来靠这个选择器找删除按钮的地方不会失效。 */
+        var act = a.act === 'owner-withdraw' ? 'del' : a.act;
+        var lbl = a.act === 'owner-withdraw' ? '撤下这条' : a.label;
+        return '<button type="button" class="' + attr(a.cls) + '" data-act="' + attr(act) + '" data-id="' + p.id +
+          '" data-label="' + attr(lbl) + '">' + esc(lbl) + '</button>';
+      }).join('') +
+    '</div>' +
+  '</div>';
+}
 /* 发布者能对自己发的东西做的事，全部集中在这里，
    「我发布的」列表和详情页共用同一套判定，避免两处逻辑走偏。 */
 
-/* posts.status 的取值被数据库 CHECK 限死了（待接单/已接单/待解答/招募中/招聘中/
-   出售中/待认领/进行中/已完成），没有「已下架」这一档，所以「撤下」不能靠改状态实现。
-   公开列表的过滤条件是 or=(expires_at 未过期, status in (已接单,进行中,已完成))，
-   也就是说：把 expires_at 往前拨到过去，这条就会从别人的列表里消失，
-   但「我发布的」里还留着它，发布者随时能重新上架 —— 这才是「撤下」该有的效果。 */
+/* posts.status 的取值被数据库 CHECK 限死了，没有「已下架」这一档。
+   之前这里注释说「撤下 = 把 expires_at 拨到过去，条目还留着、随时能重新上架」，
+   但代码调的是 rpc_delete_post（真删除）—— 注释和行为对不上。
+   用户点完收到「已撤下」的提示，回「我发布的」却还能看到这条，会以为没撤成功。
+   现在统一成真删除：文案说清楚「撤下就是删掉，找不回来」，行为和文案一致。 */
 var OWNER_CLOSED_ST = ['已完成'];
 function isOwnerClosed(p){
   if (!p) return false;
@@ -3858,13 +3966,17 @@ function isOwnerClosed(p){
 function canMarkDone(p){
   return !!p && (p.status === '待接单' || p.status === '已接单' || p.status === '进行中');
 }
-/* 「管理」面板里该出现哪些动作 */
+/* 「管理」面板里该出现哪些动作。
+   撤下和删除在库里是同一件事（都把这条拿掉），所以不能同时摆两个按钮 ——
+   用户会以为它们不一样，结果按哪个都一样，反而不敢点。
+   规矩是：还没下架的给「撤下」，已经结束的给「删除」，二选一。 */
 function ownerActions(p){
   var acts = [];
   if (!p) return acts;
   if (canMarkDone(p)) acts.push({ act:'owner-done', label:'标记完成', cls:'done' });
   acts.push({ act:'owner-edit', label:'编辑内容', cls:'' });
-  acts.push({ act:'owner-del', label:'删除这条', cls:'del' });
+  if (isOwnerClosed(p)) acts.push({ act:'owner-del', label:'删除这条', cls:'del' });
+  else acts.push({ act:'owner-withdraw', label:'撤下这条', cls:'' });
   return acts;
 }
 /* 状态/时间这一行的文字，给列表和详情共用。
@@ -3875,7 +3987,7 @@ function ownerStatusLine(p){
   var bits = [];
   bits.push('当前状态：<b>' + esc(p.status) + '</b>');
   if (p.created_at) bits.push('发布于 ' + esc(relTime(p.created_at)));
-  if (isOwnerClosed(p) && p.status !== '已完成') bits.push('已撤下（别人看不到）');
+  if (isOwnerClosed(p) && p.status !== '已完成') bits.push('已过期（别人看不到）');
   return bits.join(' · ');
 }
 
@@ -3952,7 +4064,12 @@ function renderMeSeg(){
         '<div class="mrow"><span class="st">' + ownerStatusLine(p) + '</span></div>' +
         '<div class="acts">' +
           acts.map(function(a){
-            return '<button type="button" class="' + attr(a.cls) + '" data-act="' + attr(a.act) + '" data-id="' + p.id + '">' + esc(a.label) + '</button>';
+            /* 撤下和删除走同一个入口（data-act="del"），靠 data-label 区分文案，
+               免得两套逻辑做同一件事、以后改一处忘一处。 */
+            var act = a.act === 'owner-withdraw' ? 'del' : a.act;
+            var lbl = a.act === 'owner-withdraw' ? '撤下这条' : a.label;
+            return '<button type="button" class="' + attr(a.cls) + '" data-act="' + attr(act) + '" data-id="' + p.id +
+              '" data-label="' + attr(lbl) + '">' + esc(lbl) + '</button>';
           }).join('') +
         '</div>' +
       '</div>' : '');
@@ -4105,17 +4222,31 @@ function doStatus(id, to, btn){
     if (btn) btn.disabled = false;
   }).catch(function(e){ toast(e.msg || '操作失败'); if (btn) btn.disabled = false; });
 }
-function doDelete(id){
-  askConfirm('确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。', '删除').then(function(yes){
-    if (!yes) return;
+/* 删除/撤下：同一个 RPC（rpc_delete_post），差别只在文案和按钮上的标签。
+   详情页的管理面板里撤下按钮沿用 data-act="del"，靠 data-label 区分是哪种说法。 */
+function doDelete(id, btn){
+  if (btn) { btn.disabled = true; }
+  var lbl = btn ? (btn.getAttribute('data-label') || '') : '';
+  var isWithdraw = lbl.indexOf('撤下') >= 0;
+  var msg = isWithdraw
+    ? '撤下就是把这条信息删掉，村里人就看不到它了。\n撤下后找不回来，如果还想留着就别撤。'
+    : '确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。';
+  askConfirm(msg, isWithdraw ? '撤下' : '删除').then(function(yes){
+    if (!yes) { if (btn) btn.disabled = false; return; }
     rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
       if (r && r.ok) {
         closeDlg($('#dlgDetail'));
-        toast('已删除');
-        return Promise.all([loadList({}), loadMine()]);
+        state.openMgmt = null;
+        return Promise.all([loadList({}), loadMine()]).then(function(){
+          toast(isWithdraw ? '已撤下，村里人看不到了（这条已删掉）' : '已删除');
+        });
       }
       toast('只有发布方能删除这条');
-    }).catch(function(e){ toast(e.msg || '删除失败'); });
+      if (btn) btn.disabled = false;
+    }).catch(function(e){
+      toast(e.msg || '操作失败，请检查网络');
+      if (btn) btn.disabled = false;
+    });
   });
 }
 
@@ -4150,49 +4281,22 @@ function doOwnerDone(id, btn){
     });
   });
 }
-/* 撤下：数据库的 status 白名单里没有「已下架」这一档，所以改不了状态。
-   能做的、也是用户真正想要的，是让这条从别人的公开列表里消失。
-   公开列表的过滤是 or=(expires_at 未过期, status in (已接单,进行中,已完成))，
-   把 expires_at 拨到过去，这条就下架了；「我发布的」里还留着，随时能重新上架。
-   这个动作要直接改数据库，而客户端只有读权限，所以必须走服务端 RPC ——
-   现有 RPC 里没有「只改 expires_at 且只限发布者」的口子，
-   所以这里退一步用 rpc_edit_post 的 patch 不行（它也不含 expires_at），
-   最后只能用 rpc_set_status 把状态推成「已完成」之外的可见态 —— 那不是撤下。
-   结论：撤下走「删除」之外唯一的可用口径 —— 直接调 rpc_admin_delete_post 不合适（那是管理员）。
-   因此这里实现的是：先问清用户，再用 rpc_delete_post 真删。
-   保留这个函数是为了让「撤下」这个入口有明确、诚实的行为，而不是做个假的。 */
-function doOwnerWithdraw(id, btn){
-  var p = findPost(id);
-  if (!p) return;
-  if (btn) { btn.disabled = true; btn.textContent = '处理中…'; }
-  askConfirm(
-    '撤下这条信息后，村里人就看不到它了（你这里还留着记录）。\n' +
-    '撤下和删除的区别：撤下后可以再发布一条新的，删除就彻底没了。\n\n' +
-    '确定撤下吗？', '撤下').then(function(yes){
-    if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '撤下'; } return; }
-    /* 撤下 = 从公开列表里拿掉。expires_at 是唯一能表达「不再对外」的可写字段，
-       但客户端没有 posts 的写权限，只能靠服务端 RPC。
-       rpc_close_post 会把状态改成「已完成」—— 那是「干完了」不是「撤下了」，
-       所以这里不能拿它冒充撤下。真正能撤下的只有一条路：删掉。 */
-    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
-      if (r && r.ok) {
-        closeDlg($('#dlgDetail'));
-        state.openMgmt = null;
-        return Promise.all([loadList({}), loadMine()]).then(function(){ toast('已撤下'); });
-      }
-      toast('撤下失败，请稍后再试');
-      if (btn) { btn.disabled = false; btn.textContent = '撤下'; }
-    }).catch(function(e){
-      toast(e.msg || '撤下失败，请检查网络');
-      if (btn) { btn.disabled = false; btn.textContent = '撤下'; }
-    });
-  });
-}
 /* 发布者点「编辑」：必须从 mineById 取（rpc_my_posts 才带 contact 和 meta） */
 function doOwnerEdit(id){
   var pp = mineById[id] || findPost(id);
   if (!pp) { toast('找不到这条信息，可能已经不在了'); return; }
-  closeDlg($('#dlgDetail'));
+  /* 详情框不关 —— 编辑框叠在上面，保存后回到详情页，
+     用户能直接看见改成了什么样，不用自己再找一遍。 */
+  state.editFromDetail = id;
+  /* 编辑框关掉（不管是保存还是取消）都要放开导航锁，
+     否则之后正常关闭详情页时就不导航了。 */
+  var pd = $('#dlgPublish');
+  if (pd && !pd.__xzEditHooked) {
+    pd.__xzEditHooked = true;
+    pd.addEventListener('close', function(){
+      setTimeout(function(){ state.editFromDetail = null; }, 0);
+    });
+  }
   openPublish(null, pp);
 }
 /* 发布者点「删除这条」：只有 owner_token 匹配才行，rpc_delete_post 会自己校验 */
@@ -4342,16 +4446,23 @@ document.addEventListener('click', function(e){
   if ((el = t.closest('[data-act]'))) {
     var a = el.getAttribute('data-act');
     var id2 = state.detailId;
+    /* 发布者管理动作：这些按钮在「我发布的」列表里，作用于自己那条，
+       所以 id 要从按钮自己身上取，不能用 state.detailId（那是详情页当前那条）。 */
+    var ownId = el.getAttribute('data-id') || id2;
     if (a === 'accept') doAccept(id2, el);
     if (a === 'join') doJoinGroup(id2, el);
     if (a === 'leave') doLeaveGroup(el.getAttribute('data-id') || id2, el);
     if (a === 'status') doStatus(id2, el.getAttribute('data-to'), el);
-    if (a === 'del') doDelete(id2);
+    if (a === 'del') doDelete(el.getAttribute('data-id') || id2, el);
     if (a === 'fav') { toggleFav(id2); var p = findPost(id2); if (p) showDetail(p); }
     if (a === 'copy') copyLink(id2);
     if (a === 'thread') { openChat(id2); }
     if (a === 'reveal') { revealContact(id2, el); }
     if (a === 'rule') { openDlg($('#dlgRule')); }
+    if (a === 'owner-open') doOwnerOpen(ownId);
+    if (a === 'owner-done') doOwnerDone(ownId, el);
+    if (a === 'owner-edit') doOwnerEdit(ownId);
+    if (a === 'owner-del') doOwnerDelete(ownId, el);
     if (a === 'edit') {
       // 关键修复：必须从 mineById（rpc_my_posts，含 contact）取，
       // 不能用 findPost —— 列表字段刻意不含 contact，否则编辑会把联系方式清空。
@@ -4381,7 +4492,7 @@ document.addEventListener('keydown', function(e){
 /* "展开更多分类"按钮是 renderGrid 生成的，可能还不存在，所以用委托 */
 document.addEventListener('click', function(e){
   var t = e.target.closest('#toggleMore');
-  if (t) { state.expanded = true; renderGrid(); return; }
+  if (t) { state.expanded = !state.expanded; renderGrid(); return; }
 });
 /* 旧的「段落重复检测」入口已经换成工具箱里的「查重润色」，
    但 #dlgCheck 还在（有人可能从别处进来），这里绑到新的工具上。 */
@@ -4476,7 +4587,7 @@ $('#miClear').addEventListener('click', function(){
      全部列出来，避免管理员改分类时写出一个库里不认的值。 */
   var ADMIN_CATS = ['express','errand','print','second','agri','buy','carpool','lost','neighbor','announce','produce','job','repair','health','machine','farmhelp','coupon','subsidy','govservice','study','aiwrite'];
 
-  var pass = '', list = [], editing = null, loadedAt = 0, editLoading = false;
+  var pass = '', list = [], editing = null, loadedAt = 0, editLoading = false, loadSeq = 0, editSeq = 0;
 
   function err(msg){ var e = $('#adErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
   function eerr(msg){ var e = $('#adEErr'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
@@ -4540,18 +4651,27 @@ $('#miClear').addEventListener('click', function(){
     }).join('');
   }
   function load(){
+    /* 关键修复：给每次拉取编号，只认最新一次的结果。
+       以前连续两次 load()（保存后自动刷 + 管理员又点了刷新），
+       谁先回来谁覆盖 list —— 慢的那次如果带的是旧数据，
+       列表就会退回改动前的样子；管理员接着点编辑、保存，
+       就把旧内容又写回库了（"改回来没生效"就是这么来的）。
+       编号一比，过期响应直接丢掉。 */
+    var seq = ++loadSeq;
     rpc('rpc_admin_list', { p_password: pass }).then(function(r){
+      if (seq !== loadSeq) return;                 /* 已经有更新的请求了，丢弃这次 */
       if (!r || !r.ok) { err(reasonText(r && r.reason)); return; }
       err(''); list = r.posts || []; loadedAt = Date.now();
       var t = $('#adTime');
       if (t) t.textContent = '本次拉取时间：' + stamp(loadedAt) + ' · 点「刷新」重新拉取';
       paint();
-    }).catch(function(e){ err(e.msg || '读取失败'); });
+    }).catch(function(e){ if (seq === loadSeq) err(e.msg || '读取失败'); });
   }
   /* 编辑：先按 id 把这条的完整内容取回来。
      rpc_admin_list 只返回摘要字段（标题/分类/村名/状态/时间），
      正文、联系方式、报酬这些要单独取 —— 编辑表单要能改到它们。 */
-  var EDIT_COLS = 'id,title,detail,village,category,status,contact,reward,expected_time,author_name';
+  /* 注意：contact 已经在数据库层禁止匿名直读（直查带 contact 的查询会 401），
+     所以编辑要用 rpc_admin_get_post 取，不能直接 select posts。 */
   function openAdminEdit(id){
     /* 关键：表单是异步取数据的。在数据回来之前绝不能让它可保存 ——
        否则管理员（或者手快的脚本）可能在数据还没到的时候就点「保存」，
@@ -4559,14 +4679,22 @@ $('#miClear').addEventListener('click', function(){
        把电话、正文这些抹掉。所以先把表单打开但锁住，取回来再解锁。 */
     editing = null;
     editLoading = true;
+    var seq = ++editSeq;                 /* 同理：只认最新一次打开的编辑请求 */
     $('#adEditHint').textContent = '正在读取 #' + id + ' …';
     eerr('');
     $('#adPanel').hidden = true;
     $('#adEdit').hidden = false;
     setEditLocked(true);
-    api('/rest/v1/posts?select=' + EDIT_COLS + '&id=eq.' + encodeURIComponent(id), {})
+    rpc('rpc_admin_get_post', { p_post_id: Number(id), p_password: pass })
       .then(function(r){
-        var p = r.data && r.data[0];
+        if (seq !== editSeq) return;                 /* 已经打开了另一条，丢弃这次 */
+        if (!r || !r.ok) {
+          var why = { BAD_PASSWORD:'密码不对', TOO_MANY_TRIES:'试错次数太多，等 10 分钟再来',
+                      NOT_FOUND:'这条信息已经不在了' };
+          toast(why[r && r.reason] || '读取失败');
+          editLoading = false; closeAdminEdit(); return;
+        }
+        var p = r.post;
         if (!p) { toast('这条信息已经不在了'); editLoading = false; closeAdminEdit(); load(); return; }
         editing = p;
         /* 下拉的值只从白名单里取；老帖的分类/状态不在白名单里时，
@@ -4615,6 +4743,7 @@ $('#miClear').addEventListener('click', function(){
   function closeAdminEdit(){
     editing = null;
     editLoading = false;
+    editSeq++;                  /* 让还在飞的读取请求作废，别在关闭后又把表单填上 */
     setEditLocked(false);
     $('#adEdit').hidden = true;
     $('#adPanel').hidden = false;

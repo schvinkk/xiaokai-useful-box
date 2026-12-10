@@ -1,12 +1,24 @@
-# 禾邻（xiangzhen-bianmin）
+# 小K的小匣子（xiaokai-useful-box）
 
-乡镇邻里信息发布与撮合的**单文件网页** + Supabase 后端。
+村里人的万能小匣子：**邻里互助**（发布、接单、站内聊）**＋打开就能用的小工具**。
 
-- 线上地址：<https://schvinkk.github.io/xiangzhen-bianmin/>
+单文件网页 + Supabase 后端 + Cloudflare Worker（可选）。
+
+- 线上地址：<https://schvinkk.github.io/xiaokai-useful-box/>
 - 前端：GitHub Pages，源文件就是根目录的 `index.html`（无构建、无依赖、无框架）
-- 后端：Supabase 项目 `kcbnsjcrhnekkltdxuhi`（Postgres + PostgREST + Auth）
+- 后端：Supabase 项目 `kcbnsjcrhnekkltdxuhi`（Postgres + PostgREST + Edge Functions）
+- 边缘：Cloudflare Worker（静态托管 + API 代理 + 支付回调，见 `cf/`）
 
 改完直接 push 到 `main` 就自动上线，不需要任何构建步骤。
+
+## 两层结构
+
+| 层 | 内容 | 交互方式 |
+|---|---|---|
+| **邻里互助** | 20 个分类：快递代取、跑腿代办、便民拼车、农产品直卖、零工招聘、二手闲置、农机租赁、助农帮销…… | 发布一条 → 别人接单 → 站内聊 |
+| **小工具箱** | 查重润色、算账帮手、优惠券、单位换算、条款自查 | **点开直接出结果**，不用发布任何东西 |
+
+工具型分类（优惠券、AI 查重润色）已经从发布分类里移出 —— 用户点分类找不到能用的功能，比没有还糟。
 
 ---
 
@@ -31,6 +43,7 @@
 | 表 | 用途 | 匿名权限 |
 |---|---|---|
 | `posts` | 需求 / 信息 / 接龙 | 读（**不含 contact 列**）、插入；不能直接 UPDATE / DELETE |
+| `payments` | 定金/尾款的**记账**（钱直接到对方，平台不经手） | **完全不可读不可写**；只能由付款类 RPC 碰 |
 | `post_acceptances` | 接单记录 | 只读（由 RPC 写入） |
 | `group_joins` | 接龙的参与登记（一条 = 一个令牌报了一份） | **完全不可读、不可写**；只能由 `rpc_join_group` / `rpc_leave_group` / `rpc_my_joins` 碰 |
 | `threads` / `messages` | 站内消息（一个帖子一个会话） | **完全不可读、不可写**；只能由消息类 RPC 碰（RLS 尚未开启，见「已知取舍」） |
@@ -72,6 +85,11 @@
 | `rpc_send_message` | `p_thread_id, p_token, p_body` | 发消息 |
 | `rpc_stats` | — | 首页统计 `{total, open, taken, expired, provinces}` |
 | `rpc_cleanup_expired` | — | 把过期的单子标记掉 |
+| `rpc_admin_check/list/delete_post/edit_post` | `p_password` 等 | 管理后台（密码 8843，bcrypt 存服务端）。**20 次失败锁 10 分钟** |
+| `rpc_set_pay_code` | `p_post_id, p_token, p_code, p_amount` | 发布者填自己的收款码和定金金额 |
+| `rpc_create_payment` | `p_post_id, p_token, p_amount_cents, p_stage, p_note` | 约定一笔定金/尾款/全款。**只有这条信息的双方能建**，单笔上限 500 元 |
+| `rpc_mark_paid` / `rpc_confirm_payment` / `rpc_cancel_payment` | `p_payment_id, p_token` | 付款方标记「已转」/ 收款方标记「已收到」/ 取消 |
+| `rpc_my_payments` | `p_token` | 我参与的定钱单（我付的 + 我收的） |
 
 **返回结构不统一，别猜**：`rpc_my_posts` / `rpc_my_joins` / `rpc_get_contact` / `rpc_join_group` 返回**带 `ok` 的对象**（`{ok:true, posts:[...]}` 这种）；`rpc_my_threads` / `rpc_thread_messages` / `rpc_posts_by_code` 返回**裸数组**。前端 `loadMine()` 之前就是因为按裸数组解析 `rpc_my_posts`，导致"同步不了"。
 
@@ -110,6 +128,7 @@
   并把 `rpc_thread_messages` 的参与者校验（要求 `owner_token` 或 `partner_token` 等于传进来的 `p_token`）保留住——这条校验加上之后，越权读别人的会话已经会返回空。
 - **接龙没有"一人多份"**：一台设备一个帖子只能报 1 份，想帮邻居带要邻居自己点。做多份得改 `group_joins` 的 `unique(post_id, token)`。
 - **`github.io` + `supabase.co` 在国内裸网不稳定**，微信里打开 github.io 可能被拦截。真要让村民用，建议换国内托管 + 国内后端，或做回微信小程序。
+- **定钱功能平台不经手资金**：发布者填自己的微信/支付宝收款码，付款人直接转给对方，平台只记「约定多少钱、付没付、收没收到」。这样平台是「信息中介 + 记账人」，**不构成无证经营支付结算业务（二清）**。单笔上限 500 元，避免变成资金池。
 - **前端读不到数据时会退回内置示例数据**，并在页顶显示红色横幅明确告知"别人看不到你发的内容"——不会静默假装成功。
 
 ---
@@ -142,6 +161,21 @@ grant execute on function public.add_moment_comment(bigint,text,text) to anon, a
 3. 前端在 `index.html` 顶部把 `TOKEN` 换成 `auth.uid()`，即可把设备令牌整套替换掉。
 
 ---
+
+## 为什么要有小工具箱
+
+邻里互助本身很难直接变现：抽成在熟人村里行不通（大家直接私下交易），信息费也没人买。
+
+**能变现的是「只有平台能做的事」。** 小工具免费用把人拉过来，用得深了就愿意付费：
+
+- 算账帮手 → 记账本（导出、多成员共享）收费
+- 查重润色 → 批量/长文本处理收费
+- 优惠券 → **本地商户推广位**（唯一能收商家钱的点：10 张 5 元、50 张 20 元）
+- 分类置顶 → 3 天 5 元、7 天 10 元
+
+收费方式全用自己的收款码 + 数据库一个激活码字段，**零成本、不需要营业执照、不需要 ICP 备案**。
+
+详见 `变现路径.md`。
 
 ## 回滚
 
