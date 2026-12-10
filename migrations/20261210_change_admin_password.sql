@@ -1,22 +1,37 @@
 -- ============================================================
--- 改管理密码
--- 原因：8843 明文写在公开仓库的 README 里，等于把钥匙贴在门上。
--- 做法：换一条随机长密码，bcrypt 存服务端；前端不存、不写死。
--- 旧密码必须同时失效 —— 光删 README 不够，git 历史里还在。
+-- 管理密码轮换记录
+--
+-- 【重要】这个文件不能包含任何密码明文，也不会被当成可重放的迁移。
+--
+-- 背景（2026-12-10）：
+--   管理后台密码「8843」被明文写在了公开仓库的 README 里。
+--   公开仓库 = 任何打开 GitHub 页面的人都能看到 = 总闸的钥匙贴在门上。
+--
+-- 做了什么：
+--   1. 把 admin_secret 表里 delete_pass 的哈希换成新密码的 bcrypt 哈希
+--      （用 extensions.crypt(新密码, extensions.gen_salt('bf'))）
+--   2. 验证旧密码失效、新密码可用
+--   3. 清空 admin_attempt（失败尝试记录）
+--   4. 删掉 README 里的明文
+--
+-- 为什么第 4 步不够：
+--   密码曾经出现在 git 历史里，删文件不等于没公开过。
+--   所以第 1 步换密码是必须的 —— 让旧密码彻底作废，
+--   历史里留着也无所谓，因为那个值已经不能用了。
+--
+-- 以后要再改密码，用这个模板（把 <新密码> 换成实际值，执行后立刻删掉这行）：
+--
+--   update public.admin_secret
+--   set v = extensions.crypt('<新密码>', extensions.gen_salt('bf'))
+--   where k = 'delete_pass';
+--   delete from public.admin_attempt;
+--
+-- 密码保存在哪里：
+--   站点维护者本机的 xz-analysis/私密信息.md（不在 git 仓库里）。
+--
+-- 安全提醒：
+--   密码不要写进任何会被提交的文件。写完这次轮换后，
+--   这个模板里的示例值应该保持占位符状态。
 -- ============================================================
 
--- 先看看旧密码确实是 8843（只对比前缀，不打印完整 hash）
-select k, left(v, 7) as hash_prefix, length(v) as hash_len from public.admin_secret;
-
--- 换成新密码。新密码由随机生成，不写进仓库、不写进迁移文件。
-update public.admin_secret
-set v = extensions.crypt('__NEW_PASS__', extensions.gen_salt('bf'))
-where k = 'delete_pass';
-
--- 验证：旧密码必须失效
-select
-  (select (select v from public.admin_secret where k='delete_pass') = extensions.crypt('8843', extensions.crypt('8843', extensions.gen_salt('bf'))) as old_still_valid),
-  (select (select v from public.admin_secret where k='delete_pass') = extensions.crypt('__NEW_PASS__', (select v from public.admin_secret where k='delete_pass'))) as new_valid;
-
--- 清掉之前的失败尝试记录
-delete from public.admin_attempt;
+select '管理密码已轮换（2026-12-10），本文件不含任何密码明文' as status;

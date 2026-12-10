@@ -1,0 +1,10 @@
+# 本机私密信息（管理密码、API token）—— 绝对不能提交
+私密信息.md
+*.secret.md
+# 依赖与临时产物
+node_modules/
+package-lock.json
+supabase/.temp/
+.wrangler/
+*.log
+_gitee-publish/
