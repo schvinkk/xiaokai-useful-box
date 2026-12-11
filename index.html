@@ -54,8 +54,10 @@
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px;
   --maxw:1180px;
 
-  --fs-xs:.72rem; --fs-sm:.82rem; --fs-md:.9rem; --fs-base:1rem;
-  --fs-lg:1.15rem; --fs-xl:1.4rem; --fs-2xl:1.85rem; --fs-3xl:2.4rem;
+  /* 字号整体抬一档：原来 --fs-xs 只有 11.5px、--fs-sm 13.1px，
+     对 60+ 用户明显偏小（WCAG 建议次要文字 ≥14px）。 */
+  --fs-xs:.82rem; --fs-sm:.92rem; --fs-md:1rem; --fs-base:1.1rem;
+  --fs-lg:1.25rem; --fs-xl:1.45rem; --fs-2xl:1.9rem; --fs-3xl:2.4rem;
 
   --e1:cubic-bezier(.4,0,.2,1); --e2:cubic-bezier(.34,1.3,.64,1); --e3:cubic-bezier(.16,1,.3,1);
   --t1:.14s; --t2:.24s; --t3:.4s;
@@ -234,14 +236,15 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .page-h{ margin:0; font-size:var(--fs-2xl); font-weight:900; letter-spacing:.3px; }
 .page-sub{ margin:0 0 var(--s5); color:var(--sub); font-size:var(--fs-sm); line-height:1.6; max-width:60ch; }
 
-/* ---------- 6. 首页：Bento 板块大厅 ---------- */
+/* ---------- 6. 首页：板块大厅（桌面端左栏 + 右栏） ---------- */
 .home-wrap{ display:block; margin-top:var(--s4); }
+.home-main{ min-width:0; }
 .hub{
   display:grid; gap:var(--s3);
   grid-template-columns:repeat(2,minmax(0,1fr));
   margin-top:var(--s4);
 }
-@media (min-width:760px){ .hub{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s4); } }
+/* 板块卡保持 2×2：四张挤成一行每张只有 270px，桌面端反而更难看。 */
 
 .hub-card{
   position:relative; display:flex; flex-direction:column; gap:var(--s3);
@@ -1261,15 +1264,24 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   .btn-top{ display:inline-flex; }
   .fab{ display:none; }
   .shell{ padding-left:var(--s6); padding-right:var(--s6); }
-  .home-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:var(--s6); align-items:start; }
-  .home-wrap .rail{ position:sticky; top:84px; margin-top:0; }
+  /* 首页桌面端：左栏 300px 放位置/片区/公告，右栏放主内容 */
+  .home-wrap{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:var(--s6); align-items:start; margin-top:var(--s5); }
+  .home-wrap .rail{ position:sticky; top:96px; margin-top:0; }
+  .hub{ gap:var(--s5); margin-top:var(--s5); }
+  /* 其余页面的内容收进阅读列：别把手机的单列流拉成整屏宽条 */
+  #v-mutual > *, #v-promo > *, #v-tools > *, #v-circles > *, #v-circle-detail > *,
+  #v-circle > *, #v-me > *, #v-messages > *, #v-chat > *{ max-width:920px; margin-left:auto; margin-right:auto; }
+  .cd-tabs{ max-width:480px; }
+  .empty{ max-width:460px; margin-left:auto; margin-right:auto; }
 }
 @media (min-width:1200px){
-  .hub-card{ padding:var(--s6); min-height:150px; }
+  .hub-card{ padding:var(--s6); min-height:200px; }
 }
 @media (max-width:560px){
   .hub{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s2); }
-  .hub-card{ padding:var(--s4); min-height:120px; border-radius:var(--r-md); }
+  /* 卡片等高：副标题换行条数不同会把一行两张卡撑成不一样高 */
+  .hub-card{ padding:var(--s4); min-height:168px; height:100%; border-radius:var(--r-md); }
+  .hub{ grid-auto-rows:1fr; }
   .hub-ic{ width:48px; height:48px; font-size:23px; border-radius:var(--r-sm); }
   .hub-tx b{ font-size:var(--fs-base); }
   .hub-go{ width:28px; height:28px; font-size:16px; right:var(--s4); top:var(--s4); }
@@ -1349,7 +1361,11 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
          以后加助农、乡村互助、本地商家……就在 SECTIONS 里加一条，
          这里自动多一张卡，首页结构不用再动。 -->
     <section class="view" id="v-home">
-      <div id="hubTop"></div>
+      <!-- 桌面端：左栏（你在哪 / 片区 / 公告）+ 右栏（搜索、启动区、板块卡）。
+           手机端自动排成单列。同一套 HTML，不做两套页面。 -->
+      <div class="home-wrap">
+        <aside class="rail" id="hubTop" aria-label="位置与公告"></aside>
+        <div class="home-main">
       <!-- 大厅搜索：首页就该能直接搜。填完回车/点按钮 → 跳到「邻里互助」
            用已有的检索逻辑查，不另写一套。 -->
       <form class="hub-search" id="hubSearchForm" role="search" autocomplete="off">
@@ -1372,6 +1388,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
         </div>
       </div>
       <nav class="hub" id="hub" aria-label="功能板块"></nav>
+        </div>
+      </div>
     </section>
 
     <!-- ================= 圈子广场 =================
