@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1e8c5a">
+<title>小K的小匣子 · 乡镇圈子 · 助农互助</title>
+<meta name="description" content="小K的小匣子——基于乡镇/村/校园的圈子互助：发需求、晒技能、精准到村、双向打赏。打开就能用，不用注册，不用下载。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="小K的小匣子 · 乡镇圈子 · 助农互助">
+<meta property="og:description" content="基于乡镇/村/校园的圈子互助：发需求、晒技能、精准到村、双向打赏。">
+<meta property="og:url" content="https://schvinkk.github.io/xiaokai-useful-box/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./favicon.svg">
+<link rel="manifest" href="./site.webmanifest">
+<style>
+/* ============================================================
+   小K的小匣子 — 全新架构版设计系统
+   核心：位置圈子（乡镇/村/校园）+ 双模式 + 双向打赏
+   设计语言：玻璃拟态·有机圆角·渐变层叠·微交互
+   ============================================================ */
+
+/* ---- CSS 变量系统 ---- */
+:root{
+  /* 品牌色 — 活泼绿 + 阳光橙 + 紫（Vaults 模式） */
+  --brand:#2eb576; --brand-strong:#1e8c5a; --brand-soft:#e8faf1; --brand-ring:#a3e4c7;
+  --accent:#ff8c42; --accent-soft:#fff0dd; --accent-ring:#ffd6a8;
+  --vault:#7c5cff; --vault-strong:#5a3ce8; --vault-soft:#f3ecfd; --vault-ring:#d6ccff;
+
+  /* 中性色 */
+  --bg:#faf9f6; --bg-elev:#ffffff; --card:#ffffff; --card-hover:#fdfdfb;
+  --text:#2c3e2d; --text-weak:#6f7a72; --text-on-brand:#fff;
+  --line:#ebe8e3; --line-strong:#dcd9d3;
+
+  /* 语义色 */
+  --ok:#2eb576; --ok-soft:#e8faf1; --ok-ring:#a3e4c7;
+  --warn:#ff8c42; --warn-soft:#fff0dd; --warn-ring:#ffd6a8;
+  --err:#e04a3a; --err-soft:#fcece8; --err-ring:#f0c4b8;
+  --info:#3a7bff; --info-soft:#eaf2fb; --info-ring:#b8d0ff;
+
+  /* 几何 */
+  --radius-s:10px; --radius-m:16px; --radius-l:24px; --radius-xl:32px; --radius-pill:999px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px;
+  --shadow-1:0 2px 8px rgba(30,140,90,.06);
+  --shadow-2:0 6px 24px rgba(30,140,90,.10);
+  --shadow-3:0 12px 40px rgba(30,140,90,.14);
+  --shadow-glow:0 0 0 3px rgba(46,181,118,.18);
+
+  /* 字号阶梯（支持大字模式 html.big） */
+  --fs-xs:.75rem; --fs-sm:.8125rem; --fs-md:.875rem; --fs-base:1rem; --fs-lg:1.125rem; --fs-xl:1.375rem; --fs-2xl:1.75rem;
+  --lh-tight:1.25; --lh-base:1.5; --lh-relaxed:1.7;
+
+  /* 过渡 */
+  --ease:smooth(0.4, 0.05); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --dur-1:120ms; --dur-2:200ms; --dur-3:300ms;
+
+  /* 安全区 */
+  --safe-top:env(safe-area-inset-top); --safe-bot:env(safe-area-inset-bottom); --safe-l:env(safe-area-inset-left); --safe-r:env(safe-area-inset-right);
+
+  /* 模式色（JS 切换 data-mode="vaults" 时生效） */
+  --mode-brand:var(--brand); --mode-brand-strong:var(--brand-strong); --mode-brand-soft:var(--brand-soft); --mode-brand-ring:var(--brand-ring);
+}
+[data-mode="vaults"]{
+  --mode-brand:var(--vault); --mode-brand-strong:var(--vault-strong); --mode-brand-soft:var(--vault-soft); --mode-brand-ring:var(--vault-ring);
+}
+
+/* 深色模式 */
+@media (prefers-color-scheme:dark){
+  :root{
+    --brand:#4caf7d; --brand-strong:#6fcf97; --brand-soft:#14291e; --brand-ring:#2a5440;
+    --accent:#ff9f5e; --accent-soft:#33291b; --accent-ring:#5e4a27;
+    --vault:#9d84ff; --vault-strong:#c8bfff; --vault-soft:#2b2140; --vault-ring:#3e345e;
+    --bg:#141a16; --bg-elev:#1e2420; --card:#1e2420; --card-hover:#252b26;
+    --text:#e8ede8; --text-weak:#9fada5; --text-on-brand:#141a16;
+    --line:#2e352e; --line-strong:#3e4540;
+    --ok:#4caf7d; --ok-soft:#14291e; --ok-ring:#2a5440;
+    --warn:#ff9f5e; --warn-soft:#33291b; --warn-ring:#5e4a27;
+    --err:#f26d5d; --err-soft:#3a2220; --err-ring:#6b3236;
+    --info:#7aa0ff; --info-soft:#1c2740; --info-ring:#2a3d6b;
+    --shadow-1:0 2px 8px rgba(0,0,0,.35);
+    --shadow-2:0 6px 24px rgba(0,0,0,.45);
+    --shadow-3:0 12px 40px rgba(0,0,0,.55);
+    --shadow-glow:0 0 0 3px rgba(76,175,125,.25);
+  }
+}
+
+/* 大字模式 */
+html.big{ font-size:20px; }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ transition:none !important; animation:none !important; }
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after{ box-sizing:border-box; }
+html{ font-size:16px; -webkit-text-size-adjust:100%; scroll-padding-top:calc(72px + var(--safe-top)); scroll-padding-bottom:calc(70px + var(--safe-bot)); }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:var(--fs-base); line-height:var(--lh-base);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  min-height:100vh; display:grid; grid-template-rows:auto 1fr auto;
+}
+
+/* 无障碍 */
+.skip{ position:absolute; left:var(--space-3); top:-100px; background:var(--card); color:var(--brand-strong); padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); z-index:200; font-weight:600; text-decoration:none; box-shadow:var(--shadow-2); transition:top var(--dur-1) var(--ease); }
+.skip:focus{ top:var(--safe-top); }
+.sr{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; border-radius:6px; }
+
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+a{ color:inherit; text-decoration:none; }
+input,textarea,select{ font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-m); padding:var(--space-2) var(--space-3); }
+input:focus,textarea:focus,select:focus{ border-color:var(--mode-brand); box-shadow:var(--shadow-glow); outline:none; }
+
+img,svg{ display:block; max-width:100%; }
+
+/* ============================================================
+   布局骨架
+   ============================================================ */
+
+/* 顶栏 — 玻璃渐变 + 模糊，支持模式色 */
+.appbar{
+  position:sticky; top:0; z-index:50;
+  background:linear-gradient(180deg, color-mix(in oklab, var(--mode-brand) 95%, transparent) 0%, color-mix(in oklab, var(--mode-brand) 90%, transparent) 60%, color-mix(in oklab, var(--mode-brand) 70%, transparent) 100%);
+  backdrop-filter:saturate(180%) blur(16px); -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.15);
+  color:var(--text-on-brand); padding-top:var(--safe-top);
+}
+[data-mode="vaults"] .appbar{
+  background:linear-gradient(180deg, color-mix(in oklab, var(--vault) 95%, transparent) 0%, color-mix(in oklab, var(--vault) 90%, transparent) 60%, color-mix(in oklab, var(--vault) 70%, transparent) 100%);
+}
+.bar-row{ display:flex; align-items:center; gap:var(--space-3); max-width:1240px; margin:0 auto; padding:var(--space-3) var(--space-4); }
+.brand{ display:flex; align-items:center; gap:var(--space-3); min-width:0; flex:1; }
+.brand .logo{ width:36px; height:36px; flex:0 0 auto; border-radius:var(--radius-m); background:linear-gradient(145deg, rgba(255,255,255,.3), rgba(255,255,255,.05)); padding:4px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2), 0 2px 8px rgba(0,0,0,.15); }
+.brand .logo svg{ width:100%; height:100%; }
+.brand-txt{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+.brand-txt b{ font-size:var(--fs-xl); font-weight:800; letter-spacing:.5px; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.2); }
+.brand small{ font-size:var(--fs-xs); opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.topnav{ display:none; gap:var(--space-1); margin-left:var(--space-4); }
+.topnav a{ padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); color:var(--text-on-brand); font-size:var(--fs-md); opacity:.9; white-space:nowrap; transition:opacity var(--dur-1), background var(--dur-1); }
+.topnav a:hover{ background:rgba(255,255,255,.18); opacity:1; }
+.topnav a.on{ background:rgba(255,255,255,.3); font-weight:700; opacity:1; }
+
+.bar-act{ display:flex; align-items:center; gap:var(--space-2); margin-left:auto; }
+.ibtn{ width:44px; height:44px; border-radius:var(--radius-m); display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); color:var(--text-on-brand); transition:background var(--dur-1), transform var(--dur-1); }
+.ibtn:hover{ background:rgba(255,255,255,.24); }
+.ibtn:active{ transform:scale(.94); }
+.ibtn[aria-pressed="true"]{ background:var(--text-on-brand); color:var(--brand-strong); }
+.ibtn svg{ width:22px; height:22px; }
+.btn-top{ display:none; } /* 桌面端显示，见 @media */
+
+/* 模式切换器 */
+.mode-toggle{ display:flex; align-items:center; gap:var(--space-2); padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:var(--text-on-brand); font-size:var(--fs-sm); font-weight:600; }
+.mode-toggle:hover{ background:rgba(255,255,255,.2); }
+.mode-toggle .dot{ width:8px; height:8px; border-radius:50%; background:var(--mode-brand); box-shadow:0 0 6px var(--mode-brand); }
+
+/* 状态条 */
+.statusbar{ margin:0; padding:var(--space-3) var(--space-4); font-size:var(--fs-sm); display:flex; align-items:center; gap:var(--space-3); border-bottom:1px solid transparent; animation:slideDown var(--dur-2) var(--ease); }
+@keyframes slideDown{ from{ opacity:0; transform:translateY(-10px); } to{ opacity:1; transform:translateY(0); } }
+.statusbar[data-kind="warn"]{ background:var(--warn-soft); color:var(--warn); border-color:var(--warn-ring); }
+.statusbar[data-kind="err"]{ background:var(--err-soft); color:var(--err); border-color:var(--err-ring); }
+.statusbar .sb-txt{ flex:1; min-width:0; }
+.statusbar button{ background:rgba(0,0,0,.08); border:0; border-radius:var(--radius-pill); padding:var(--space-2) var(--space-4); font-size:var(--fs-sm); font-weight:600; color:inherit; min-height:36px; transition:background var(--dur-1); }
+.statusbar button:hover{ background:rgba(0,0,0,.14); }
+@media (prefers-color-scheme:dark){
+  .statusbar button{ background:rgba(255,255,255,.1); }
+  .statusbar button:hover{ background:rgba(255,255,255,.18); }
+}
+
+/* 主壳 — 最大宽度 + 底部安全区 */
+.shell{ max-width:1240px; margin:0 auto; padding:var(--space-4) var(--space-4) calc(var(--space-10) + var(--safe-bot)); width:100%; }
+.view{ display:block; animation:fadeIn var(--dur-2) var(--ease); }
+.view[hidden]{ display:none !important; }
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+
+/* 通知条 */
+.notice{ background:var(--warn-soft); border:1px solid var(--warn-ring); color:var(--warn); padding:var(--space-3) var(--space-4); border-radius:var(--radius-m); display:flex; align-items:flex-start; gap:var(--space-3); font-size:var(--fs-sm); margin-top:var(--space-4); line-height:1.5; animation:fadeIn var(--dur-2); }
+.notice>span[aria-hidden]{ line-height:1.4; flex:0 0 auto; }
+.notice .txt{ flex:1; min-width:0; }
+.notice button{ background:transparent; border:0; color:inherit; font-weight:700; cursor:pointer; font-size:var(--fs-sm); padding:var(--space-1) var(--space-2); text-decoration:underline; flex:0 0 auto; align-self:flex-start; }
+.notice .x{ font-size:1.2rem; line-height:1; padding:0 var(--space-2); opacity:.6; }
+
+/* 页面返回条 */
+.page-back{ display:flex; align-items:center; gap:var(--space-3); margin:var(--space-2) 0 var(--space-5); }
+.back-btn{ background:transparent; border:0; color:var(--mode-brand-strong); font-size:var(--fs-lg); font-weight:700; cursor:pointer; padding:var(--space-2) var(--space-2) var(--space-2) 0; min-height:44px; transition:opacity var(--dur-1); }
+.back-btn:hover{ opacity:.7; text-decoration:underline; text-underline-offset:3px; }
+.page-h{ margin:0; font-size:var(--fs-2xl); font-weight:800; letter-spacing:.5px; }
+
+/* 网格系统 — 容器查询 */
+.grid{ display:grid; gap:var(--space-4); }
+@container (min-width: 600px){ .grid.cols-2{ grid-template-columns:repeat(2, 1fr); } }
+@container (min-width: 900px){ .grid.cols-3{ grid-template-columns:repeat(3, 1fr); } .grid.cols-4{ grid-template-columns:repeat(4, 1fr); } }
+
+/* ============================================================
+   组件库
+   ============================================================ */
+
+/* ---- Card 通用卡片 ---- */
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-l);
+  box-shadow:var(--shadow-1); transition:box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), border-color var(--dur-2);
+  overflow:hidden; position:relative;
+}
+.card:hover{ box-shadow:var(--shadow-2); border-color:var(--mode-brand-ring); }
+.card:active{ transform:scale(.99); }
+.card.glass{ background:rgba(255,255,255,.7); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-color:rgba(255,255,255,.3); }
+@media (prefers-color-scheme:dark){
+  .card.glass{ background:rgba(30,36,32,.7); border-color:rgba(255,255,255,.1); }
+}
+
+/* ---- Chip 标签/胶囊 ---- */
+.chip{ display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); font-size:var(--fs-xs); font-weight:600; line-height:1.4; white-space:nowrap; }
+.chip-brand{ background:var(--mode-brand-soft); color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); }
+.chip-accent{ background:var(--accent-soft); color:#c45a00; border:1px solid var(--accent-ring); }
+.chip-ok{ background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok-ring); }
+.chip-warn{ background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn-ring); }
+.chip-err{ background:var(--err-soft); color:var(--err); border:1px solid var(--err-ring); }
+.chip-info{ background:var(--info-soft); color:var(--info); border:1px solid var(--info-ring); }
+.chip-ghost{ background:transparent; color:var(--text-weak); border:1px dashed var(--line); }
+.chip-ghost:hover{ color:var(--mode-brand-strong); border-color:var(--mode-brand-ring); }
+
+/* ---- Sheet 底部抽屉 ---- */
+.sheet{ position:fixed; left:0; right:0; bottom:0; z-index:100; background:var(--card); border-radius:var(--radius-xl) var(--radius-xl) 0 0; box-shadow:var(--shadow-3); transform:translateY(100%); transition:transform var(--dur-3) var(--ease-spring); max-height:85vh; display:flex; flex-direction:column; }
+.sheet.open{ transform:translateY(0); }
+.sheet-handle{ width:40px; height:5px; background:var(--line); border-radius:3px; margin:var(--space-3) auto 0; }
+.sheet-header{ padding:var(--space-4) var(--space-5); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--card); z-index:1; border-radius:var(--radius-xl) var(--radius-xl) 0 0; }
+.sheet-title{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+.sheet-close{ width:40px; height:40px; border-radius:var(--radius-m); display:flex; align-items:center; justify-content:center; color:var(--text-weak); transition:background var(--dur-1), color var(--dur-1); }
+.sheet-close:hover{ background:var(--line); color:var(--text); }
+.sheet-body{ overflow-y:auto; padding:var(--space-4) var(--space-5) var(--space-8); -webkit-overflow-scrolling:touch; }
+.sheet-footer{ padding:var(--space-4) var(--space-5); border-top:1px solid var(--line); display:flex; gap:var(--space-3); position:sticky; bottom:0; background:var(--card); border-radius:0 0 var(--radius-xl) var(--radius-xl); }
+
+/* ---- Toast 轻提示 ---- */
+.toast-host{ position:fixed; left:50%; bottom:calc(var(--space-6) + var(--safe-bot)); transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:var(--space-2); pointer-events:none; }
+.toast{ pointer-events:auto; background:var(--card); color:var(--text); padding:var(--space-3) var(--space-5); border-radius:var(--radius-pill); box-shadow:var(--shadow-3); border:1px solid var(--line); display:flex; align-items:center; gap:var(--space-3); animation:toastIn var(--dur-2) var(--ease); max-width:90vw; }
+.toast.err{ border-color:var(--err-ring); }
+.toast.ok{ border-color:var(--ok-ring); }
+.toast .ico{ flex:0 0 auto; width:20px; height:20px; display:flex; align-items:center; justify-content:center; }
+.toast .txt{ flex:1; min-width:0; font-size:var(--fs-sm); line-height:1.4; }
+@keyframes toastIn{ from{ opacity:0; transform:translateY(20px); } to{ opacity:1; transform:translateY(0); } }
+
+/* ---- Fab 悬浮按钮 ---- */
+.fab{ position:fixed; right:var(--space-4); bottom:calc(70px + var(--safe-bot)); z-index:60; width:56px; height:56px; border-radius:var(--radius-pill); background:linear-gradient(135deg, var(--mode-brand-strong), var(--mode-brand)); color:var(--text-on-brand); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-3); transition:transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2); }
+.fab:hover{ box-shadow:0 8px 32px color-mix(in oklab, var(--mode-brand) 40%, transparent); transform:scale(1.05); }
+.fab:active{ transform:scale(.95); }
+.fab svg{ width:26px; height:26px; }
+
+/* ---- NavRail 底部导航 ---- */
+.navrail{ position:fixed; left:0; right:0; bottom:0; z-index:80; background:var(--card); border-top:1px solid var(--line); padding:var(--space-2) var(--space-3) calc(var(--space-3) + var(--safe-bot)); display:grid; grid-template-columns:repeat(5, 1fr); box-shadow:0 -4px 24px rgba(0,0,0,.08); }
+.navrail a{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:var(--space-2) 0; color:var(--text-weak); font-size:var(--fs-xs); font-weight:500; border-radius:var(--radius-m); transition:color var(--dur-1), background var(--dur-1); min-height:56px; justify-content:center; }
+.navrail a:hover{ color:var(--mode-brand-strong); background:var(--mode-brand-soft); }
+.navrail a.on{ color:var(--mode-brand); background:var(--mode-brand-soft); font-weight:700; }
+.navrail a svg{ width:24px; height:24px; }
+.navrail a small{ line-height:1; }
+
+/* ---- 搜索框 ---- */
+.search{ display:flex; align-items:center; gap:var(--space-3); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); padding:0 var(--space-3) 0 var(--space-4); min-height:52px; box-shadow:var(--shadow-1); transition:border-color var(--dur-1), box-shadow var(--dur-1), background var(--dur-1); }
+.search:focus-within{ border-color:var(--mode-brand); box-shadow:var(--shadow-glow); background:var(--card-hover); }
+.search svg{ width:22px; height:22px; color:var(--text-weak); flex:0 0 auto; transition:color var(--dur-1); }
+.search:focus-within svg{ color:var(--mode-brand); }
+.search input{ flex:1; min-width:0; border:0; background:transparent; padding:var(--space-3) 0; font-size:var(--fs-base); color:var(--text); outline:none; }
+.search input::placeholder{ color:var(--text-weak); }
+.search button{ flex:0 0 auto; background:linear-gradient(135deg, var(--mode-brand-strong), var(--mode-brand)); color:var(--text-on-brand); border:0; border-radius:var(--radius-pill); padding:0 var(--space-5); min-height:40px; font-size:var(--fs-md); font-weight:700; box-shadow:0 2px 8px color-mix(in oklab, var(--mode-brand) 25%, transparent); transition:box-shadow var(--dur-1), transform var(--dur-1); }
+.search button:hover{ box-shadow:0 4px 16px color-mix(in oklab, var(--mode-brand) 35%, transparent); }
+.search button:active{ transform:scale(.97); }
+
+/* ============================================================
+   首页（圈子大厅）
+   ============================================================ */
+#hubTop{ margin-bottom:var(--space-4); }
+
+/* 当前圈子卡 */
+.current-circle{ display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4) var(--space-5); background:linear-gradient(135deg, var(--mode-brand-soft), var(--card)); border:1px solid var(--mode-brand-ring); border-radius:var(--radius-xl); margin-bottom:var(--space-4); position:relative; overflow:hidden; }
+.current-circle::before{ content:""; position:absolute; inset:0; background:linear-gradient(135deg, rgba(255,255,255,.1), transparent); }
+.current-circle[data-mode="vaults"]{ background:linear-gradient(135deg, var(--vault-soft), var(--card)); border-color:var(--vault-ring); }
+.circle-avatar{ width:56px; height:56px; border-radius:var(--radius-xl); flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:28px; background:linear-gradient(135deg, var(--mode-brand), var(--mode-brand-strong)); color:var(--text-on-brand); box-shadow:0 4px 16px color-mix(in oklab, var(--mode-brand) 30%, transparent); }
+.current-circle[data-mode="vaults"] .circle-avatar{ background:linear-gradient(135deg, var(--vault), var(--vault-strong)); }
+.circle-info{ flex:1; min-width:0; }
+.circle-name{ font-size:var(--fs-lg); font-weight:800; color:var(--mode-brand-strong); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.current-circle[data-mode="vaults"] .circle-name{ color:var(--vault-strong); }
+.circle-meta{ font-size:var(--fs-sm); color:var(--text-weak); margin-top:2px; }
+.circle-switch{ flex:0 0 auto; }
+.circle-stat{ display:flex; gap:var(--space-4); margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--mode-brand-ring); font-size:var(--fs-sm); color:var(--text-weak); }
+.circle-stat span{ display:flex; align-items:center; gap:var(--space-1); font-weight:600; color:var(--mode-brand-strong); }
+
+/* 大厅搜索 */
+.search-hub{ margin-bottom:var(--space-4); }
+
+/* 附近圈子 / 热门圈子 */
+.section-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin:var(--space-6) 0 var(--space-4); flex-wrap:wrap; }
+.section-head h2{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+.section-head .link{ font-size:var(--fs-sm); color:var(--mode-brand); font-weight:700; display:flex; align-items:center; gap:var(--space-1); transition:opacity var(--dur-1); }
+.section-head .link:hover{ opacity:.7; }
+
+.circle-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:var(--space-3); }
+@media (min-width: 600px){ .circle-grid{ grid-template-columns:repeat(3, 1fr); } }
+@media (min-width: 900px){ .circle-grid{ grid-template-columns:repeat(4, 1fr); } }
+@media (min-width: 1200px){ .circle-grid{ grid-template-columns:repeat(5, 1fr); } }
+
+.circle-card{ display:flex; flex-direction:column; align-items:stretch; gap:var(--space-3); padding:var(--space-4); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); text-decoration:none; color:inherit; transition:box-shadow var(--dur-2), border-color var(--dur-2), transform var(--dur-2) var(--ease-spring); position:relative; }
+.circle-card:hover{ box-shadow:var(--shadow-2); border-color:var(--mode-brand-ring); transform:translateY(-3px); }
+.circle-card:active{ transform:translateY(0) scale(.99); }
+.circle-card[data-mode="vaults"]:hover{ border-color:var(--vault-ring); }
+.circle-ic{ width:52px; height:52px; border-radius:var(--radius-xl); margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:24px; background:linear-gradient(145deg, var(--mode-brand-soft), var(--card)); box-shadow:inset 0 0 0 1px var(--mode-brand-ring); color:var(--mode-brand-strong); }
+.circle-card[data-mode="vaults"] .circle-ic{ background:linear-gradient(145deg, var(--vault-soft), var(--card)); box-shadow:inset 0 0 0 1px var(--vault-ring); color:var(--vault-strong); }
+.circle-tx{ text-align:center; }
+.circle-tx b{ display:block; font-size:var(--fs-md); font-weight:700; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.circle-tx small{ display:block; font-size:var(--fs-xs); color:var(--text-weak); margin-top:2px; }
+.circle-count{ display:flex; align-items:center; justify-content:center; gap:var(--space-2); margin-top:auto; padding-top:var(--space-2); border-top:1px dashed var(--line); font-size:var(--fs-xs); color:var(--text-weak); }
+.circle-count span{ display:flex; align-items:center; gap:4px; }
+
+/* 创建圈子卡 */
+.circle-card.create{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-3); min-height:140px; border-style:dashed; border-color:var(--mode-brand-ring); background:var(--mode-brand-soft); color:var(--mode-brand-strong); }
+.circle-card.create:hover{ background:var(--mode-brand); color:var(--text-on-brand); border-color:var(--mode-brand); box-shadow:var(--shadow-2); }
+.circle-card.create .circle-ic{ background:transparent; box-shadow:inset 0 0 0 2px currentColor; color:inherit; animation:pulse 2s infinite; }
+@keyframes pulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+.circle-card.create b{ font-size:var(--fs-lg); }
+
+/* ============================================================
+   圈子内部 — 需求/技能列表
+   ============================================================ */
+.circle-header{ display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4) var(--space-5); background:linear-gradient(135deg, var(--mode-brand-soft), var(--card)); border:1px solid var(--mode-brand-ring); border-radius:var(--radius-xl); margin-bottom:var(--space-4); }
+.circle-header .avatar{ width:48px; height:48px; border-radius:var(--radius-xl); background:linear-gradient(135deg, var(--mode-brand), var(--mode-brand-strong)); color:var(--text-on-brand); display:flex; align-items:center; justify-content:center; font-size:24px; }
+.circle-header .info{ flex:1; min-width:0; }
+.circle-header .name{ font-size:var(--fs-lg); font-weight:800; color:var(--mode-brand-strong); }
+.circle-header .meta{ font-size:var(--fs-sm); color:var(--text-weak); }
+.circle-header .leave{ flex:0 0 auto; }
+
+/* 标签栏：需求 / 技能 / 全部 */
+.tab-bar{ display:flex; gap:var(--space-2); margin-bottom:var(--space-4); overflow-x:auto; padding-bottom:var(--space-2); -webkit-overflow-scrolling:touch; }
+.tab-btn{ padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); font-size:var(--fs-sm); font-weight:700; color:var(--text-weak); background:transparent; border:1px solid var(--line); white-space:nowrap; transition:all var(--dur-1); }
+.tab-btn:hover{ color:var(--mode-brand-strong); border-color:var(--mode-brand-ring); background:var(--mode-brand-soft); }
+.tab-btn.on{ color:var(--text-on-brand); background:linear-gradient(135deg, var(--mode-brand-strong), var(--mode-brand)); border-color:var(--mode-brand); box-shadow:0 2px 8px color-mix(in oklab, var(--mode-brand) 25%, transparent); }
+
+/* 卡片列表项 — 需求/技能 */
+.post-card{ display:grid; grid-template-columns:auto 1fr auto; gap:var(--space-4); align-items:start; padding:var(--space-4); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); margin-bottom:var(--space-3); transition:box-shadow var(--dur-2), border-color var(--dur-2), transform var(--dur-1); }
+.post-card:hover{ box-shadow:var(--shadow-2); border-color:var(--mode-brand-ring); }
+.post-card:active{ transform:scale(.995); }
+.post-card[data-type="skill"]{ border-left:3px solid var(--accent); }
+.post-ic{ width:48px; height:48px; border-radius:var(--radius-m); flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--mode-brand-soft); color:var(--mode-brand-strong); box-shadow:inset 0 0 0 1px var(--mode-brand-ring); }
+.post-card[data-type="skill"] .post-ic{ background:var(--accent-soft); color:#c45a00; box-shadow:inset 0 0 0 1px var(--accent-ring); }
+.post-tx{ min-width:0; display:flex; flex-direction:column; gap:var(--space-2); }
+.post-title{ margin:0; font-size:var(--fs-md); font-weight:700; line-height:var(--lh-tight); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.post-meta{ display:flex; flex-wrap:wrap; gap:var(--space-3); font-size:var(--fs-xs); color:var(--text-weak); line-height:1.4; }
+.post-meta .tag{ display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-2); border-radius:var(--radius-pill); font-size:10px; font-weight:700; background:var(--mode-brand-soft); color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); }
+.post-card[data-type="skill"] .post-meta .tag{ background:var(--accent-soft); color:#c45a00; border-color:var(--accent-ring); }
+.post-desc{ margin:0; font-size:var(--fs-sm); color:var(--text-weak); line-height:var(--lh-base); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.post-act{ flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:var(--space-2); }
+.post-btn{ min-width:84px; text-align:center; }
+.post-reward{ font-size:var(--fs-xs); font-weight:700; color:var(--accent); background:var(--accent-soft); padding:var(--space-1) var(--space-2); border-radius:var(--radius-pill); white-space:nowrap; }
+
+/* 空状态 */
+.empty{ text-align:center; padding:var(--space-10) var(--space-4); color:var(--text-weak); }
+.empty svg{ width:64px; height:64px; margin:0 auto var(--space-4); opacity:.5; }
+.empty p{ margin:0 0 var(--space-2); font-size:var(--fs-lg); font-weight:600; color:var(--text); }
+.empty small{ font-size:var(--fs-sm); }
+
+/* ============================================================
+   发布表单 — Sheet 内
+   ============================================================ */
+.form-grid{ display:grid; gap:var(--space-4); }
+.field{ display:flex; flex-direction:column; gap:var(--space-1); }
+.field label{ font-size:var(--fs-sm); font-weight:600; color:var(--text); }
+.field .hint{ font-size:var(--fs-xs); color:var(--text-weak); }
+.field input,.field textarea,.field select{ width:100%; min-height:44px; padding:var(--space-3); font-size:var(--fs-base); }
+.field textarea{ min-height:88px; resize:vertical; }
+.field .chips{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-2); }
+.field .chip-btn{ padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); font-size:var(--fs-xs); font-weight:600; background:var(--mode-brand-soft); color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); transition:background var(--dur-1), color var(--dur-1); }
+.field .chip-btn.on{ background:var(--mode-brand); color:var(--text-on-brand); border-color:var(--mode-brand); }
+.field .chip-btn:hover:not(.on){ background:var(--mode-brand); color:var(--text-on-brand); }
+
+/* 表单提交栏 */
+.form-actions{ display:flex; gap:var(--space-3); margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid var(--line); }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); padding:var(--space-3) var(--space-6); border-radius:var(--radius-pill); font-size:var(--fs-md); font-weight:700; min-height:48px; min-width:120px; transition:transform var(--dur-1), box-shadow var(--dur-1), background var(--dur-1); }
+.btn:active{ transform:scale(.97); }
+.btn.primary{ background:linear-gradient(135deg, var(--mode-brand-strong), var(--mode-brand)); color:var(--text-on-brand); box-shadow:0 3px 12px color-mix(in oklab, var(--mode-brand) 30%, transparent); }
+.btn.primary:hover{ box-shadow:0 5px 20px color-mix(in oklab, var(--mode-brand) 40%, transparent); }
+.btn.secondary{ background:transparent; color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); }
+.btn.secondary:hover{ background:var(--mode-brand-soft); }
+.btn.ghost{ background:transparent; color:var(--text-weak); border:1px dashed var(--line); }
+.btn.ghost:hover{ color:var(--text); border-color:var(--line-strong); }
+.btn.accent{ background:linear-gradient(135deg, #e05a1a, var(--accent)); color:#fff; box-shadow:0 3px 12px rgba(255,140,66,.3); }
+.btn.accent:hover{ box-shadow:0 5px 20px rgba(255,140,66,.4); }
+
+/* ============================================================
+   打赏/酬谢组件
+   ============================================================ */
+.reward-bar{ display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-4); background:var(--accent-soft); border:1px solid var(--accent-ring); border-radius:var(--radius-l); margin:var(--space-4) 0; }
+.reward-bar .ico{ width:36px; height:36px; border-radius:var(--radius-m); background:linear-gradient(135deg, var(--accent), #ffb47a); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.reward-bar .txt{ flex:1; font-size:var(--fs-sm); color:#8a5000; line-height:1.5; }
+.reward-bar .txt strong{ color:#c45a00; font-size:var(--fs-md); }
+.reward-btns{ display:flex; gap:var(--space-2); }
+.reward-btn{ padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); font-size:var(--fs-sm); font-weight:700; background:linear-gradient(135deg, #e05a1a, var(--accent)); color:#fff; box-shadow:0 2px 8px rgba(255,140,66,.3); transition:transform var(--dur-1), box-shadow var(--dur-1); }
+.reward-btn:active{ transform:scale(.95); }
+.reward-btn.ghost{ background:transparent; color:#c45a00; border:1px solid var(--accent-ring); box-shadow:none; }
+.reward-btn.ghost:hover{ background:var(--accent-soft); }
+
+/* 开发者打赏卡 */
+.dev-tip-card{ background:linear-gradient(135deg, var(--mode-brand-soft), var(--card)); border:1px solid var(--mode-brand-ring); border-radius:var(--radius-xl); padding:var(--space-5); text-align:center; margin:var(--space-4) 0; }
+.dev-tip-card .avatar{ width:64px; height:64px; border-radius:50%; margin:0 auto var(--space-3); background:linear-gradient(135deg, var(--mode-brand), var(--mode-brand-strong)); color:var(--text-on-brand); display:flex; align-items:center; justify-content:center; font-size:28px; }
+.dev-tip-card h3{ margin:0 0 var(--space-1); font-size:var(--fs-lg); font-weight:800; color:var(--mode-brand-strong); }
+.dev-tip-card p{ margin:0 0 var(--space-4); font-size:var(--fs-sm); color:var(--text-weak); }
+.dev-tip-card .tip-opts{ display:flex; gap:var(--space-3); justify-content:center; flex-wrap:wrap; margin-bottom:var(--space-3); }
+.dev-tip-card .tip-opt{ padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); font-size:var(--fs-sm); font-weight:700; background:var(--mode-brand-soft); color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); cursor:pointer; transition:all var(--dur-1); }
+.dev-tip-card .tip-opt.on, .dev-tip-card .tip-opt:hover{ background:var(--mode-brand); color:var(--text-on-brand); border-color:var(--mode-brand); }
+.dev-tip-card .tip-custom{ display:flex; gap:var(--space-2); justify-content:center; }
+.dev-tip-card .tip-custom input{ width:80px; text-align:center; font-size:var(--fs-md); font-weight:700; }
+.dev-tip-card .btn{ min-width:140px; }
+
+/* ============================================================
+   我的页面
+   ============================================================ */
+.ms-card{ display:flex; align-items:center; gap:var(--space-4); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); padding:var(--space-4); margin-bottom:var(--space-4); }
+.ms-ic{ width:52px; height:52px; border-radius:var(--radius-xl); flex:0 0 auto; display:grid; place-items:center; font-size:1.5rem; background:var(--mode-brand-soft); color:var(--mode-brand-strong); box-shadow:inset 0 0 0 1px var(--mode-brand-ring); }
+.ms-tx{ flex:1; min-width:0; line-height:1.4; }
+.ms-tx b{ display:block; font-size:var(--fs-base); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ms-tx small{ display:block; color:var(--text-weak); font-size:var(--fs-sm); margin-top:2px; }
+.ms-tx .ms-how{ color:var(--mode-brand-strong); background:var(--mode-brand-soft); border-radius:var(--radius-s); padding:var(--space-1) var(--space-2); margin-top:var(--space-2); font-size:var(--fs-xs); display:inline-block; }
+.ms-go{ flex:0 0 auto; background:linear-gradient(135deg, var(--mode-brand-strong), var(--mode-brand)); color:var(--text-on-brand); border:0; border-radius:var(--radius-pill); padding:0 var(--space-5); min-height:40px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-family:inherit; font-size:var(--fs-md); font-weight:700; box-shadow:0 3px 12px color-mix(in oklab, var(--mode-brand) 30%, transparent); transition:box-shadow var(--dur-1), transform var(--dur-1); }
+.ms-go:hover{ box-shadow:0 5px 20px color-mix(in oklab, var(--mode-brand) 40%, transparent); }
+.ms-go:active{ transform:scale(.97); }
+.ms-go.copy{ background:var(--mode-brand-soft); color:var(--mode-brand-strong); border:1px solid var(--mode-brand-ring); box-shadow:none; }
+.ms-go.copy:hover{ background:var(--card-hover); box-shadow:none; }
+
+/* 我的 — 功能列表 */
+.my-funcs{ display:flex; flex-direction:column; gap:var(--space-3); margin-top:var(--space-4); }
+.my-func{ display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); text-decoration:none; color:inherit; transition:box-shadow var(--dur-2), border-color var(--dur-2); }
+.my-func:hover{ box-shadow:var(--shadow-1); border-color:var(--mode-brand-ring); }
+.my-func .ico{ width:44px; height:44px; border-radius:var(--radius-m); flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--mode-brand-soft); color:var(--mode-brand-strong); }
+.my-func .tx{ flex:1; min-width:0; }
+.my-func .tx b{ display:block; font-size:var(--fs-md); font-weight:700; }
+.my-func .tx small{ display:block; color:var(--text-weak); font-size:var(--fs-sm); margin-top:2px; }
+.my-func .go{ color:var(--text-weak); font-size:22px; transition:color var(--dur-1), transform var(--dur-2); }
+.my-func:hover .go{ color:var(--mode-brand); transform:translateX(4px); }
+
+/* ============================================================
+   工具箱 — 网格卡片
+   ============================================================ */
+.tools-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:var(--space-3); }
+@media (min-width: 480px){ .tools-grid{ grid-template-columns:repeat(3, 1fr); } }
+@media (min-width: 720px){ .tools-grid{ grid-template-columns:repeat(4, 1fr); } }
+@media (min-width: 1000px){ .tools-grid{ grid-template-columns:repeat(5, 1fr); } }
+@media (min-width: 1240px){ .tools-grid{ grid-template-columns:repeat(6, 1fr); } }
+
+.tool-card{ display:flex; flex-direction:column; align-items:center; gap:var(--space-3); text-decoration:none; color:inherit; padding:var(--space-5) var(--space-3); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); transition:box-shadow var(--dur-2), border-color var(--dur-2), transform var(--dur-2) var(--ease-spring); min-height:110px; }
+.tool-card:hover{ box-shadow:var(--shadow-2); border-color:var(--mode-brand-ring); transform:translateY(-3px); }
+.tool-card:active{ transform:translateY(0) scale(.98); }
+.tool-ic{ width:56px; height:56px; border-radius:var(--radius-xl); display:flex; align-items:center; justify-content:center; font-size:26px; background:linear-gradient(145deg, var(--mode-brand-soft), var(--card)); box-shadow:inset 0 0 0 1px var(--mode-brand-ring); color:var(--mode-brand-strong); transition:transform var(--dur-2) var(--ease-spring); }
+.tool-card:hover .tool-ic{ transform:scale(1.12); }
+.tool-card:nth-child(2) .tool-ic{ background:linear-gradient(145deg, var(--accent-soft), #ffe8cc); color:#c45a00; box-shadow:inset 0 0 0 1px var(--accent-ring); }
+.tool-card:nth-child(3) .tool-ic{ background:linear-gradient(145deg, var(--info-soft), #d6e8ff); color:var(--info); box-shadow:inset 0 0 0 1px var(--info-ring); }
+.tool-card:nth-child(4) .tool-ic{ background:linear-gradient(145deg, var(--vault-soft), #e8daff); color:var(--vault-strong); box-shadow:inset 0 0 0 1px var(--vault-ring); }
+.tool-card .name{ font-size:var(--fs-sm); font-weight:700; text-align:center; line-height:1.3; }
+.tool-card .desc{ font-size:var(--fs-xs); color:var(--text-weak); text-align:center; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* ============================================================
+   定位面板
+   ============================================================ */
+.locate-panel{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius-xl); padding:var(--space-5); margin-bottom:var(--space-4); text-align:center; }
+.locate-panel .ico{ width:56px; height:56px; border-radius:50%; margin:0 auto var(--space-3); background:var(--mode-brand-soft); color:var(--mode-brand-strong); display:flex; align-items:center; justify-content:center; font-size:26px; animation:pulse 2s infinite; }
+.locate-panel.located .ico{ animation:none; background:linear-gradient(135deg, var(--mode-brand), var(--mode-brand-strong)); color:var(--text-on-brand); }
+.locate-panel h3{ margin:0 0 var(--space-1); font-size:var(--fs-lg); font-weight:800; }
+.locate-panel p{ margin:0 0 var(--space-3); font-size:var(--fs-sm); color:var(--text-weak); }
+.locate-panel .addr{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:var(--fs-md); font-weight:700; color:var(--mode-brand-strong); background:var(--mode-brand-soft); padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); display:inline-block; margin-bottom:var(--space-3); }
+.locate-panel .btn{ min-width:160px; }
+
+/* ============================================================
+   桌面端增强
+   ============================================================ */
+@media (min-width: 900px){
+  .btn-top{ display:inline-flex; align-items:center; gap:var(--space-2); background:rgba(255,255,255,.18); color:var(--text-on-brand); border:1px solid rgba(255,255,255,.28); border-radius:var(--radius-pill); padding:var(--space-2) var(--space-5); font-size:var(--fs-md); font-weight:700; min-height:42px; transition:background var(--dur-1); }
+  .btn-top:hover{ background:rgba(255,255,255,.28); }
+  .topnav{ display:flex; }
+  .navrail{ display:none; }
+  .fab{ display:none; }
+  .shell{ padding-left:var(--space-6); padding-right:var(--space-6); }
+}
+
+/* ============================================================
+   打印/导出样式
+   ============================================================ */
+@media print{
+  .appbar,.statusbar,.navrail,.fab,.sheet,.toast-host,.search button,.pbtn,.btn,.ibtn,.back-btn,.ghost,.mode-toggle,.reward-bar,.dev-tip-card{ display:none !important; }
+  .shell{ padding:0; max-width:none; }
+  .card,.post-card,.circle-card,.tool-card,.ms-card,.my-func{ break-inside:avoid; box-shadow:none; border:1px solid #ccc; }
+  body{ background:#fff; color:#000; }
+}
+
+/* ============================================================
+   滚动条美化
+   ============================================================ */
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--line-strong); border-radius:4px; border:2px solid transparent; background-clip:content-box; }
+::-webkit-scrollbar-thumb:hover{ background:var(--mode-brand-ring); }
+::-webkit-scrollbar-corner{ background:transparent; }
+
+/* 选择高亮 */
+::selection{ background:var(--mode-brand-ring); color:var(--mode-brand-strong); }
+::-moz-selection{ background:var(--mode-brand-ring); color:var(--mode-brand-strong); }
+
+/* 动画 */
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.loading{ display:inline-block; width:18px; height:18px; border:2px solid var(--line); border-top-color:var(--mode-brand); border-radius:50%; animation:spin .8s linear infinite; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<!-- ============ 顶栏 ============ -->
+<header class="appbar" role="banner">
+  <div class="bar-row">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M23 4.2c2.4-.8 4.3.1 4.9 2.2-2.2 1.1-4.3.2-4.9-2.2z" fill="#ff8c42"/>
+          <path d="M4 15.5 16 5l12 10.5V27a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 27z" fill="#fff"/>
+          <path d="M12 28.5v-8h8v8" fill="#1e8c5a"/>
+          <circle cx="16" cy="13" r="2.6" fill="#ff8c42"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <b>小K的小匣子</b>
+        <small id="brandSub">乡镇圈子 · 助农互助</small>
+      </span>
+    </div>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#/home" data-nav="home" class="on">首页</a>
+      <a href="#/circles" data-nav="circles">圈子</a>
+      <a href="#/tools" data-nav="tools">工具</a>
+      <a href="#/me" data-nav="me">我的</a>
+    </nav>
+    <div class="bar-act">
+      <button class="ibtn" id="btnRefresh" aria-label="刷新数据" title="刷新">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button class="ibtn" id="btnBig" aria-label="大字模式" aria-pressed="false" title="大字模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 19l5-13 5 13M4.6 15h6.8"/><path d="M15 19l3.2-8 3.2 8M16.2 16.4h4"/></svg>
+      </button>
+      <button class="ibtn" id="btnRule" aria-label="平台说明与免责声明" title="平台说明">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.4"/></svg>
+      </button>
+      <!-- 模式切换：普通 / Vaults -->
+      <div class="mode-toggle" id="modeToggle" role="switch" aria-checked="false" aria-label="切换模式：普通版 / 校园版">
+        <span class="dot" id="modeDot"></span>
+        <span id="modeText">普通版</span>
+      </div>
+      <a class="btn-top" href="#/publish">＋ 发布</a>
+    </div>
+  </div>
+</header>
+
+<!-- 状态条 -->
+<p class="statusbar" id="statusbar" role="status" hidden></p>
+
+<!-- ============ 主内容 ============ -->
+<div class="shell">
+  <main id="main">
+
+    <!-- ================= 首页：当前圈子 + 附近/热门圈子 ================= -->
+    <section class="view" id="v-home" aria-label="首页">
+      <!-- 当前圈子 -->
+      <div id="currentCircleWrap"></div>
+
+      <!-- 大厅搜索（圈子内搜索） -->
+      <form class="search search-hub" id="hubSearchForm" role="search" autocomplete="off" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="hubSearchInput" type="search" placeholder="搜需求、技能、关键词…" aria-label="搜索圈子内容">
+        <button type="submit">搜</button>
+      </form>
+
+      <!-- 附近圈子 / 热门圈子 -->
+      <div class="section-head"><h2>附近圈子</h2><a class="link" href="#/circles">查看全部 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+      <div class="circle-grid" id="nearbyCircles" role="list"></div>
+
+      <div class="section-head" style="margin-top:var(--space-8);"><h2>热门圈子</h2></div>
+      <div class="circle-grid" id="hotCircles" role="list"></div>
+
+      <!-- 创建圈子入口 -->
+      <a class="circle-card create" href="#/create-circle" role="button" aria-label="创建新圈子">
+        <div class="circle-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <b>创建新圈子</b>
+        <small>为你的乡镇/村/校园建立专属互助圈</small>
+      </a>
+    </section>
+
+    <!-- ================= 圈子列表页（所有圈子） ================= -->
+    <section class="view" id="v-circles" hidden aria-label="所有圈子">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">所有圈子</h2></div>
+      <div class="search" style="margin-bottom:var(--space-4);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="circlesSearch" placeholder="搜索乡镇、村、学校…" aria-label="搜索圈子"></div>
+      <div class="circle-grid" id="allCircles" role="list"></div>
+      <div class="empty" id="circlesEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/></svg><p>暂无圈子</p><small>去创建第一个圈子吧</small></div>
+    </section>
+
+    <!-- ================= 圈子内部：需求/技能流 ================= -->
+    <section class="view" id="v-circle" hidden aria-label="圈子详情">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h" id="circlePageTitle">圈子</h2></div>
+      <div id="circleHeader"></div>
+      <div class="tab-bar" role="tablist" aria-label="内容类型">
+        <button type="button" class="tab-btn on" role="tab" data-tab="need" aria-selected="true">需求 <span class="chip" id="tabNeedCnt" hidden>0</span></button>
+        <button type="button" class="tab-btn" role="tab" data-tab="skill" aria-selected="false">技能 <span class="chip" id="tabSkillCnt" hidden>0</span></button>
+        <button type="button" class="tab-btn" role="tab" data-tab="all" aria-selected="false">全部 <span class="chip" id="tabAllCnt" hidden>0</span></button>
+      </div>
+      <div id="circlePosts" role="feed"></div>
+      <button type="button" class="ghost" id="circleLoadMore" hidden>加载更多</button>
+      <div class="empty" id="circleEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6L12 18L4 12"/></svg><p id="circleEmptyText">暂无内容</p><small>发布第一个需求或技能吧</small></div>
+    </section>
+
+    <!-- ================= 创建圈子 ================= -->
+    <section class="view" id="v-create-circle" hidden aria-label="创建圈子">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/circles">‹ 返回</button><h2 class="page-h">创建圈子</h2></div>
+      <form id="createCircleForm" class="form-grid">
+        <div class="field">
+          <label>圈子名称 <span aria-hidden="true">*</span></label>
+          <input type="text" name="name" required placeholder="如：张家镇互助圈、北大校园圈" maxlength="30">
+          <p class="hint">建议用「乡镇/村/学校名 + 互助圈/校园圈」</p>
+        </div>
+        <div class="field">
+          <label>圈子类型 <span aria-hidden="true">*</span></label>
+          <div class="chips" role="radiogroup" aria-label="圈子类型">
+            <button type="button" class="chip-btn on" data-type="township" role="radio" aria-checked="true">乡镇/村</button>
+            <button type="button" class="chip-btn" data-type="vaults" role="radio" aria-checked="false">校园</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>所在省市区/校园 <span aria-hidden="true">*</span></label>
+          <div style="display:grid; gap:var(--space-3); grid-template-columns:1fr;">
+            <select name="province" required><option value="">选择省份</option></select>
+            <select name="city" required disabled><option value="">选择城市</option></select>
+            <select name="district" required disabled><option value="">选择区/县</option></select>
+            <input type="text" name="township" placeholder="乡镇/街道/校区名称" maxlength="30" style="display:none;">
+            <input type="text" name="village" placeholder="村/社区/宿舍楼（可选）" maxlength="30" style="display:none;">
+          </div>
+          <p class="hint">校园模式下只需填省市区+校区名</p>
+        </div>
+        <div class="field">
+          <label>圈子简介</label>
+          <textarea name="description" placeholder="一句话介绍这个圈子是做什么的…" maxlength="200" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn secondary" data-action="cancel">取消</button>
+          <button type="submit" class="btn primary">创建圈子</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= 发布需求/技能 ================= -->
+    <section class="view" id="v-publish" hidden aria-label="发布">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/circle">‹ 返回</button><h2 class="page-h" id="pubTitle">发布需求</h2></div>
+      <form id="pubForm" class="form-grid">
+        <div class="field">
+          <label>发布类型 <span aria-hidden="true">*</span></label>
+          <div class="chips" role="radiogroup" aria-label="发布类型">
+            <button type="button" class="chip-btn on" data-type="need" role="radio" aria-checked="true">我有需求（找人帮忙）</button>
+            <button type="button" class="chip-btn" data-type="skill" role="radio" aria-checked="false">我有技能（接单/被找）</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>标题 <span aria-hidden="true">*</span></label>
+          <input type="text" name="title" required placeholder="如：帮取快递、修水管、代购农资、教英语、写代码" maxlength="60">
+        </div>
+        <div class="field">
+          <label>详细说明</label>
+          <textarea name="detail" placeholder="写清楚：什么事、什么时间、什么地点、酬谢多少、联系方式…" maxlength="2000" rows="4"></textarea>
+        </div>
+        <div class="field" id="rewardField">
+          <label>酬谢/打赏（元）</label>
+          <div style="display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;">
+            <input type="number" name="reward" min="0" step="0.1" placeholder="0" style="width:100px;">
+            <span style="color:var(--text-weak); font-size:var(--fs-sm);">建议填写，空单没人接</span>
+          </div>
+        </div>
+        <div class="field" id="contactField">
+          <label>联系方式 <span aria-hidden="true">*</span></label>
+          <input type="text" name="contact" required placeholder="微信/电话/当面约" maxlength="50">
+        </div>
+        <div class="field" id="skillTagsField" hidden>
+          <label>擅长标签</label>
+          <div class="chips" id="skillTagsChips"></div>
+          <input type="text" name="skillTags" placeholder="输入标签回车添加，最多5个" style="margin-top:var(--space-2);">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn secondary" data-action="cancel">取消</button>
+          <button type="submit" class="btn primary">发布</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= 小工具箱 ================= -->
+    <section class="view" id="v-tools" hidden aria-label="小工具箱">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">小工具箱</h2></div>
+      <div class="tools-grid" id="toolsGrid" role="list"></div>
+    </section>
+
+    <!-- ================= 我的 ================= -->
+    <section class="view" id="v-me" hidden aria-label="我的">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">我的</h2></div>
+      <div class="ms-card" id="meProfile">
+        <div class="ms-ic" aria-hidden="true">👤</div>
+        <div class="ms-tx">
+          <b id="meName">未登录</b>
+          <small id="meSub">登录后可查看我的发布、收藏、设置</small>
+          <span class="ms-how" id="meHow" hidden>邀请码：<span id="meCode"></span></span>
+        </div>
+        <a class="ms-go" id="meLogin" href="#/login">登录 / 注册</a>
+      </div>
+      <!-- 开发者打赏卡 -->
+      <div class="dev-tip-card" id="devTipCard">
+        <div class="avatar" aria-hidden="true">🧑‍💻</div>
+        <h3>支持开发者</h3>
+        <p>如果这个小工具对你有帮助，请我喝杯茶 ☕</p>
+        <div class="tip-opts">
+          <button type="button" class="tip-opt" data-amount="1">1 元</button>
+          <button type="button" class="tip-opt" data-amount="5">5 元</button>
+          <button type="button" class="tip-opt" data-amount="10">10 元</button>
+          <button type="button" class="tip-opt" data-amount="20">20 元</button>
+        </div>
+        <div class="tip-custom">
+          <input type="number" id="tipCustomAmount" min="1" max="200" step="1" placeholder="自定义" aria-label="自定义金额">
+        </div>
+        <button type="button" class="btn primary" id="tipSubmit">确定打赏</button>
+      </div>
+      <div class="my-funcs" id="myFuncs"></div>
+    </section>
+
+    <!-- ================= 登录页 ================= -->
+    <section class="view" id="v-login" hidden aria-label="登录">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/me">‹ 返回</button><h2 class="page-h">登录 / 注册</h2></div>
+      <div class="card" style="padding:var(--space-6); text-align:center;">
+        <p style="margin:0 0 var(--space-4); color:var(--text-weak);">请选择登录方式</p>
+        <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+          <button type="button" class="btn primary" id="loginWx">微信一键登录</button>
+          <button type="button" class="btn secondary" id="loginPhone">手机验证码登录</button>
+          <button type="button" class="btn ghost" id="loginAdmin">管理员登录</button>
+        </div>
+        <p style="margin:var(--space-6) 0 0; font-size:var(--fs-xs); color:var(--text-weak);">登录即代表同意《用户协议》与《隐私政策》</p>
+      </div>
+    </section>
+
+    <!-- ================= 定位授权页 ================= -->
+    <section class="view" id="v-locate" hidden aria-label="获取位置">
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">定位授权</h2></div>
+      <div class="locate-panel" id="locatePanel">
+        <div class="ico" aria-hidden="true">📍</div>
+        <h3>获取你的位置</h3>
+        <p>精确到乡镇/村/校区，自动匹配或创建圈子</p>
+        <div class="addr" id="locateAddr" hidden></div>
+        <button type="button" class="btn primary" id="btnLocate">授权定位</button>
+        <button type="button" class="btn secondary" id="btnLocateManual" style="margin-top:var(--space-2);">手动选择</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ 底部导航（移动端） ============ -->
+<nav class="navrail" aria-label="主导航" role="navigation">
+  <a href="#/home" data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><small>首页</small></a>
+  <a href="#/circles" data-nav="circles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><small>圈子</small></a>
+  <a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h6M12 9v6"/></svg><small>工具</small></a>
+  <a href="#/me" data-nav="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg><small>我的</small></a>
+  <a href="#/publish" data-nav="publish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><small>发布</small></a>
+</nav>
+
+<!-- 悬浮发布按钮（移动端） -->
+<button class="fab" id="fabPublish" aria-label="发布需求/技能" title="发布需求/技能">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- Toast 容器 -->
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Sheet 容器（动态挂载） -->
+<div id="sheetHost"></div>
+
+<!-- ============================================================
+   完整 JavaScript 逻辑（新架构：圈子+双模式+双向打赏+定位）
+   ============================================================ -->
+<script>
+(function(){
+'use strict';
+
+/* ============ 配置常量 ============ */
+const SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
+const SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
+const COLS = 'id,circle_id,type,title,detail,reward,contact,skill_tags,author_id,author_name,status,is_demo,created_at,updated_at,province,city,district,township,village';
+const CIRCLE_COLS = 'id,name,mode,province,city,district,township,village,description,creator_id,creator_name,member_count,post_count,created_at';
+const PAGE = 20;
+const POLL_MS = 30000;
+
+/* ============ 省市区数据（内置精简版，完整可从 CDN 加载） ============ */
+const REGION_DATA = {
+  "北京市": {"北京市": ["东城区","西城区","朝阳区","丰台区","石景山区","海淀区","门头沟区","房山区","通州区","顺义区","昌平区","大兴区","怀柔区","平谷区","密云区","延庆区"]},
+  "上海市": {"上海市": ["黄浦区","徐汇区","长宁区","静安区","普陀区","虹口区","杨浦区","闵行区","宝山区","嘉定区","浦东新区","金山区","松江区","青浦区","奉贤区","崇明区"]},
+  "广东省": {"广州市": ["荔湾区","越秀区","海珠区","天河区","白云区","黄埔区","番禺区","花都区","南沙区","从化区","增城区"], "深圳市": ["罗湖区","福田区","南山区","宝安区","龙岗区","盐田区","龙华区","坪山区","光明区"], "东莞市": ["东莞市"], "佛山市": ["禅城区","南海区","顺德区","三水区","高明区"]},
+  "浙江省": {"杭州市": ["上城区","下城区","江干区","拱墅区","西湖区","滨江区","萧山区","余杭区","富阳区","临安区","桐庐县","淳安县","建德市"], "宁波市": ["海曙区","江北区","北仑区","镇海区","鄞州区","奉化区","余姚市","慈溪市","宁海县","象山县"]},
+  "江苏省": {"南京市": ["玄武区","秦淮区","建邺区","鼓楼区","浦口区","栖霞区","雨花台区","江宁区","六合区","溧水区","高淳区"], "苏州市": ["虎丘区","吴中区","相城区","姑苏区","吴江区","常熟市","张家港市","昆山市","太仓市"]},
+  "四川省": {"成都市": ["锦江区","青羊区","金牛区","武侯区","成华区","龙泉驿区","青白江区","新都区","温江区","双流区","郫都区","新津区","金堂县","大邑县","蒲江县","都江堰市","彭州市","邛崃市","崇州市"]},
+  // 其余省份精简，实际部署建议用完整 JSON
+};
+
+/* ============ 工具箱配置 ============ */
+const TOOLS = [
+  { id:'tool_ai', name:'查重润色', desc:'理顺去重缩短', icon:'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z', go:'#/tool/ai' },
+  { id:'tool_calc', name:'算账帮手', desc:'分摊算总价', icon:'M5 3h14v18H5zM8 7h8M8 12h8M8 17h8', go:'#/tool/calc' },
+  { id:'tool_convert', name:'单位换算', desc:'斤两米亩换算', icon:'M4 8h16M4 12h16M4 16h10M18 14l3 3-3 3', go:'#/tool/convert' },
+  { id:'tool_check', name:'条款自查', desc:'签前先看坑', icon:'M9 12l2 2 4-4M5 3h14v18H5z', go:'#/tool/check' },
+  { id:'tool_idphoto', name:'证件照', desc:'一寸二寸裁好', icon:'M4 5h16v14H4zM12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM7 19c1-2.5 2.8-3.6 5-3.6s4 1.1 5 3.6', go:'#/tool/idphoto' },
+  { id:'tool_compress', name:'图片压缩', desc:'几MB压到几百K', icon:'M4 16l4-5 3 3 3-4 4 6M5 4h14v16H5z', go:'#/tool/compress' },
+  { id:'tool_days', name:'算天数', desc:'还有多少天', icon:'M5 5h14v15H5zM8 3v4M16 3v4M5 10h14', go:'#/tool/days' },
+  { id:'tool_power', name:'电费估算', desc:'一个月多少钱', icon:'M13 3L5 14h5l-1 7 8-11h-5z', go:'#/tool/power' },
+  { id:'tool_pesticide', name:'农药配比', desc:'兑多少水', icon:'M9 3h6v4H9zM7 7h10v13H7zM12 11v5M9.5 13.5h5', go:'#/tool/pesticide' },
+  { id:'tool_qr', name:'二维码', desc:'文字变二维码', icon:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z', go:'#/tool/qr' }
+];
+
+/* ============ 图标辅助 ============ */
+function S(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+const ICONS = {
+  need: S('<path d="M12 5v14M9 12h6"/>'),
+  skill: S('<path d="M12 3l7 7-7 7M3 12h18"/>'),
+  location: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>'),
+  reward: S('<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/><path d="M12 6v6l4 2"/>'),
+  chat: S('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  settings: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  tip: S('<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/><path d="M12 6v6l4 2"/>'),
+  create: S('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+  search: S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  refresh: S('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/>'),
+  big: S('<path d="M3 19l5-13 5 13M4.6 15h6.8"/><path d="M15 19l3.2-8 3.2 8M16.2 16.4h4"/>'),
+  rule: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.4"/>'),
+  back: S('<path d="M19 12H5M12 5l-7 7 7 7"/>'),
+  chevron: S('<path d="M6 9l6 6 6-6"/>'),
+  user: S('<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>'),
+  home: S('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'),
+  circles: S('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+  tools: S('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h6M12 9v6"/>'),
+  publish: S('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+  tip_user: S('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>')
+};
+
+/* ============ 状态管理 ============ */
+const state = {
+  mode: 'township', // 'township' | 'vaults'
+  user: null,
+  currentCircle: null,
+  circles: [],
+  posts: [],
+  postsPage: 0,
+  postsHasMore: true,
+  currentTab: 'need',
+  lastLocate: null,
+  regionCache: REGION_DATA
+};
+
+/* ============ DOM 工具 ============ */
+const $ = (sel, ctx=document) => ctx.querySelector(sel);
+const $$ = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const attr = s => esc(String(s)).replace(/"/g, '&quot;');
+const money = n => Number(n).toFixed(2).replace(/.00$/, '');
+const fmtTime = ms => { if(!ms) return ''; const d=new Date(ms), now=Date.now(), diff=now-d; if(diff<6e4) return '刚刚'; if(diff<36e5) return Math.floor(diff/6e4)+'分钟前'; if(diff<864e5) return Math.floor(diff/36e5)+'小时前'; if(diff<6048e5) return Math.floor(diff/864e5)+'天前'; return d.getMonth()+1+'月'+d.getDate()+'日'; };
+
+/* ============ Supabase API ============ */
+async function api(path, opts={}){
+  const h = new Headers({ apikey:SB_KEY, Authorization:'Bearer '+SB_KEY, 'Content-Type':'application/json', Prefer:'return=representation' });
+  if(opts.method==='POST') h.set('Prefer','return=minimal');
+  const r = await fetch(SB_URL+path, { ...opts, headers:h, credentials:'omit' });
+  if(!r.ok){ const t=await r.text(); throw new Error(r.status+' '+t); }
+  return r.status===204 ? {} : r.json();
+}
+
+/* ============ Toast ============ */
+function showToast(msg, type='info'){
+  const host = $('#toastHost');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<span class="ico">'+(type==='ok'?ICONS.tip:type==='err'?'✕':'ℹ️')+'</span><span class="txt">'+esc(msg)+'</span>';
+  host.appendChild(el);
+  setTimeout(()=>{ el.style.animation='toastIn 0.2s var(--ease) reverse'; setTimeout(()=>el.remove(),200); }, 3000);
+}
+
+/* ============ Sheet ============ */
+let currentSheet = null;
+function openSheet(html, { title='', footer='' }={}){
+  closeSheet();
+  const host = $('#sheetHost');
+  const el = document.createElement('div');
+  el.className = 'sheet';
+  el.innerHTML = '<div class="sheet-handle"></div><header class="sheet-header"><h3 class="sheet-title">'+esc(title)+'</h3><button class="sheet-close" aria-label="关闭">✕</button></header><div class="sheet-body">'+html+'</div>'+(footer?'<footer class="sheet-footer">'+footer+'</footer>':'');
+  host.appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('open'));
+  el.querySelector('.sheet-close').onclick = closeSheet;
+  currentSheet = el;
+}
+function closeSheet(){
+  if(currentSheet){ currentSheet.classList.remove('open'); setTimeout(()=>currentSheet.remove(),300); currentSheet=null; }
+}
+
+/* ============ 路由 ============ */
+const routes = {
+  '#/home': ()=>showView('v-home'),
+  '#/circles': ()=>{ showView('v-circles'); renderAllCircles(); },
+  '#/circle': ()=>{},
+  '#/create-circle': ()=>{ showView('v-create-circle'); renderCreateCircleForm(); },
+  '#/publish': ()=>{ showView('v-publish'); renderPublishForm(); },
+  '#/tools': ()=>{ showView('v-tools'); renderToolsGrid(); },
+  '#/me': ()=>{ showView('v-me'); renderMe(); },
+  '#/login': ()=>showView('v-login'),
+  '#/locate': ()=>showView('v-locate'),
+  '#/tool/': ()=>{}
+};
+function navigate(hash){
+  if(history.state?.hash===hash) return;
+  history.pushState({hash}, '', hash);
+  handleRoute(hash);
+}
+function handleRoute(hash){
+  // 圈子详情特殊处理
+  if(hash.startsWith('#/circle/')){
+    const cid = hash.split('/')[2];
+    showView('v-circle');
+    loadCircle(cid);
+    return;
+  }
+  const fn = routes[hash] || routes['#/home'];
+  fn();
+  // 更新导航高亮
+  const nav = hash.split('/')[1] || 'home';
+  $$('.topnav a, .navrail a').forEach(a=>{ a.classList.toggle('on', a.dataset.nav===nav); });
+}
+window.addEventListener('popstate', e=>{ if(e.state?.hash) handleRoute(e.state.hash); });
+
+function showView(id){
+  $$('.view').forEach(v=>v.hidden=true);
+  const view = $('#'+id);
+  if(view){ view.hidden=false; view.scrollIntoView({behavior:'instant'}); }
+}
+
+/* ============ 模式切换 ============ */
+function setMode(mode){
+  state.mode = mode;
+  document.documentElement.dataset.mode = mode;
+  $('#modeText').textContent = mode==='vaults' ? '校园版' : '普通版';
+  $('#modeDot').style.background = mode==='vaults' ? 'var(--vault)' : 'var(--brand)';
+  $('#modeToggle').setAttribute('aria-checked', mode==='vaults');
+  // 重渲染当前视图
+  const hash = location.hash || '#/home';
+  handleRoute(hash);
+}
+
+/* ============ 大字模式 ============ */
+$('#btnBig').onclick = ()=>{
+  const big = document.documentElement.classList.toggle('big');
+  $('#btnBig').setAttribute('aria-pressed', big);
+  showToast(big ? '已开启大字模式' : '已关闭大字模式', 'ok');
+};
+
+/* ============ 刷新 ============ */
+$('#btnRefresh').onclick = async()=>{
+  const btn = $('#btnRefresh');
+  btn.querySelector('svg').style.animation = 'spin 0.8s linear infinite';
+  try{
+    if(state.currentCircle) await loadCircle(state.currentCircle.id);
+    else if(location.hash.startsWith('#/circles')) await renderAllCircles();
+    else await renderHome();
+    showToast('刷新完成', 'ok');
+  }catch(e){ showToast('刷新失败：'+e.message, 'err'); }
+  finally{ btn.querySelector('svg').style.animation = ''; }
+};
+
+/* ============ 首页渲染 ============ */
+async function renderHome(){
+  // 当前圈子
+  const wrap = $('#currentCircleWrap');
+  if(state.currentCircle){
+    const c = state.currentCircle;
+    wrap.hidden = false;
+    wrap.innerHTML = '<div class="current-circle" data-mode="'+esc(c.mode)+'" onclick="navigate('#/circle/'+attr(c.id)+'')">'+
+      '<div class="circle-avatar" aria-hidden="true">'+(c.mode==='vaults'?'🎓':'🌾')+'</div>'+
+      '<div class="circle-info"><div class="circle-name">'+esc(c.name)+'</div><div class="circle-meta">'+esc([c.province,c.city,c.district,c.township,c.village].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="circle-switch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>'+
+      '<div class="circle-stat"><span>👥 '+c.member_count+'</span><span>📝 '+c.post_count+'</span></div></div>';
+    $('#hubSearchForm').hidden = false;
+  }else{
+    wrap.hidden = false;
+    wrap.innerHTML = '<div class="locate-panel" id="homeLocatePanel">'+
+      '<div class="ico" aria-hidden="true">📍</div>'+
+      '<h3>还没有选择圈子</h3><p>定位到乡镇/村/校区，自动匹配或创建专属圈子</p>'+
+      '<button type="button" class="btn primary" onclick="navigate('#/locate')">授权定位</button>'+
+      '<button type="button" class="btn secondary" style="margin-top:var(--space-2);" onclick="navigate('#/circles')">浏览所有圈子</button></div>';
+    $('#hubSearchForm').hidden = true;
+  }
+
+  // 附近/热门圈子
+  await loadCirclesList();
+  renderCircleGrid($('#nearbyCircles'), state.circles.filter(c=>c.distance!=null).sort((a,b)=>(a.distance||0)-(b.distance||0)).slice(0,8), 'nearby');
+  renderCircleGrid($('#hotCircles'), state.circles.sort((a,b)=>b.post_count-a.post_count).slice(0,8), 'hot');
+}
+
+/* ============ 圈子列表加载 ============ */
+async function loadCirclesList(){
+  try{
+    const res = await api('/rest/v1/circles?select='+CIRCLE_COLS+'&order=post_count.desc,member_count.desc&limit=50');
+    state.circles = res.data || [];
+    // 计算距离（如果有定位）
+    if(state.lastLocate){
+      state.circles.forEach(c=>{ if(c.township && state.lastLocate.township===c.township) c.distance=0; });
+    }
+  }catch(e){ console.error(e); showToast('加载圈子失败', 'err'); }
+}
+
+function renderCircleGrid(container, circles, source){
+  if(!circles.length){ container.innerHTML = '<div class="empty" style="padding:var(--space-6); grid-column:1/-1;"><p>暂无'+(source==='nearby'?'附近':'热门')+'圈子</p><small>去创建第一个吧</small></div>'; return; }
+  container.innerHTML = circles.map(c=>'<a class="circle-card" data-mode="'+esc(c.mode)+'" href="#/circle/'+attr(c.id)+'">'+
+    '<div class="circle-ic" aria-hidden="true">'+(c.mode==='vaults'?'🎓':'🌾')+'</div>'+
+    '<div class="circle-tx"><b>'+esc(c.name)+'</b><small>'+esc([c.province,c.city,c.district,c.township,c.village].filter(Boolean).join(' · '))+'</small></div>'+
+    '<div class="circle-count"><span>👥 '+c.member_count+'</span><span>📝 '+c.post_count+'</span></div></a>').join('');
+}
+
+/* ============ 所有圈子页 ============ */
+async function renderAllCircles(){
+  await loadCirclesList();
+  const container = $('#allCircles');
+  if(!state.circles.length){ container.innerHTML=''; $('#circlesEmpty').hidden=false; return; }
+  $('#circlesEmpty').hidden=true;
+  container.innerHTML = state.circles.map(c=>'<a class="circle-card" data-mode="'+esc(c.mode)+'" href="#/circle/'+attr(c.id)+'">'+
+    '<div class="circle-ic" aria-hidden="true">'+(c.mode==='vaults'?'🎓':'🌾')+'</div>'+
+    '<div class="circle-tx"><b>'+esc(c.name)+'</b><small>'+esc([c.province,c.city,c.district,c.township,c.village].filter(Boolean).join(' · '))+'</small></div>'+
+    '<div class="circle-count"><span>👥 '+c.member_count+'</span><span>📝 '+c.post_count+'</span></div></a>').join('');
+}
+
+$('#circlesSearch').oninput = debounce(()=>{
+  const q = $('#circlesSearch').value.trim().toLowerCase();
+  const filtered = state.circles.filter(c=>c.name.toLowerCase().includes(q) || (c.township||'').toLowerCase().includes(q) || (c.village||'').toLowerCase().includes(q));
+  renderCircleGrid($('#allCircles'), filtered, 'all');
+}, 200);
+
+/* ============ 创建圈子表单 ============ */
+function renderCreateCircleForm(){
+  const form = $('#createCircleForm');
+  const mode = state.mode;
+  // 省份下拉
+  const provSel = form.querySelector('[name=province]');
+  provSel.innerHTML = '<option value="">选择省份</option>' + Object.keys(state.regionCache).map(p=>'<option value="'+attr(p)+'">'+esc(p)+'</option>').join('');
+  // 类型切换
+  $$('.chip-btn[data-type]', form).forEach(btn=>{ btn.onclick=()=>{ $$('.chip-btn[data-type]', form).forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-checked','false'); }); btn.classList.add('on'); btn.setAttribute('aria-checked','true'); toggleTownshipFields(form, btn.dataset.type); }; });
+  // 省市区联动
+  form.querySelector('[name=province]').onchange = e=>{
+    const citySel = form.querySelector('[name=city]');
+    const distSel = form.querySelector('[name=district]');
+    citySel.innerHTML = '<option value="">选择城市</option>';
+    distSel.innerHTML = '<option value="">选择区/县</option>';
+    citySel.disabled = true; distSel.disabled = true;
+    const prov = e.target.value;
+    if(prov && state.regionCache[prov]){
+      citySel.innerHTML += Object.keys(state.regionCache[prov]).map(c=>'<option value="'+attr(c)+'">'+esc(c)+'</option>').join('');
+      citySel.disabled = false;
+    }
+  };
+  form.querySelector('[name=city]').onchange = e=>{
+    const distSel = form.querySelector('[name=district]');
+    const prov = form.querySelector('[name=province]').value;
+    const city = e.target.value;
+    distSel.innerHTML = '<option value="">选择区/县</option>';
+    distSel.disabled = true;
+    if(prov && city && state.regionCache[prov]?.[city]){
+      distSel.innerHTML += state.regionCache[prov][city].map(d=>'<option value="'+attr(d)+'">'+esc(d)+'</option>').join('');
+      distSel.disabled = false;
+    }
+  };
+  // 提交
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const fd = new FormData(form);
+    const data = {
+      name: fd.get('name').trim(),
+      mode: fd.get('type') || mode,
+      province: fd.get('province'),
+      city: fd.get('city'),
+      district: fd.get('district'),
+      township: fd.get('township') || null,
+      village: fd.get('village') || null,
+      description: fd.get('description').trim() || null,
+      creator_id: state.user?.id || 'anon',
+      creator_name: state.user?.name || '匿名用户'
+    };
+    if(!data.name){ showToast('请填写圈子名称', 'warn'); return; }
+    if(!data.province || !data.city || !data.district){ showToast('请完善省市区', 'warn'); return; }
+    const btn = form.querySelector('.btn.primary');
+    btn.disabled = true; btn.textContent = '创建中…';
+    try{
+      const res = await api('/rest/v1/circles', { method:'POST', body:JSON.stringify(data) });
+      showToast('圈子创建成功', 'ok');
+      navigate('#/circles');
+    }catch(err){ showToast('创建失败：'+err.message, 'err'); }
+    finally{ btn.disabled = false; btn.textContent = '创建圈子'; }
+  };
+}
+
+function toggleTownshipFields(form, type){
+  const tw = form.querySelector('[name=township]');
+  const vl = form.querySelector('[name=village]');
+  if(type==='vaults'){ tw.style.display='none'; vl.style.display='none'; tw.required=false; vl.required=false; }
+  else{ tw.style.display='block'; vl.style.display='block'; tw.required=true; vl.required=false; }
+}
+
+/* ============ 圈子详情加载 ============ */
+async function loadCircle(cid){
+  try{
+    const [circleRes, postsRes] = await Promise.all([
+      api('/rest/v1/circles?id=eq.'+cid+'&select='+CIRCLE_COLS),
+      api('/rest/v1/posts?circle_id=eq.'+cid+'&type=in.(need,skill)&status=eq.开放&order=created_at.desc&limit='+PAGE)
+    ]);
+    const circle = circleRes.data?.[0];
+    if(!circle){ showToast('圈子不存在', 'err'); navigate('#/circles'); return; }
+    state.currentCircle = circle;
+    state.posts = postsRes.data || [];
+    state.postsPage = 1;
+    state.postsHasMore = state.posts.length >= PAGE;
+    renderCircleView(circle);
+  }catch(e){ showToast('加载圈子失败：'+e.message, 'err'); }
+}
+
+function renderCircleView(circle){
+  $('#circlePageTitle').textContent = circle.name;
+  // 头部
+  $('#circleHeader').innerHTML = '<div class="circle-header" data-mode="'+esc(circle.mode)+'">'+
+    '<div class="avatar" aria-hidden="true">'+(circle.mode==='vaults'?'🎓':'🌾')+'</div>'+
+    '<div class="info"><div class="name">'+esc(circle.name)+'</div><div class="meta">'+esc([circle.province,circle.city,circle.district,circle.township,circle.village].filter(Boolean).join(' · '))+'</div></div>'+
+    '<button class="btn ghost leave" onclick="leaveCircle(''+attr(circle.id)+'')">退出圈子</button></div>';
+  // 标签栏
+  updateTabCounts();
+  // 列表
+  renderCirclePosts();
+  $('#circleLoadMore').hidden = !state.postsHasMore;
+  $('#circleEmpty').hidden = state.posts.length > 0;
+  // 搜索框显示
+  $('#hubSearchForm').hidden = true;
+}
+
+function updateTabCounts(){
+  const needs = state.posts.filter(p=>p.type==='need').length;
+  const skills = state.posts.filter(p=>p.type==='skill').length;
+  $('#tabNeedCnt').textContent = needs; $('#tabNeedCnt').hidden = needs===0;
+  $('#tabSkillCnt').textContent = skills; $('#tabSkillCnt').hidden = skills===0;
+  $('#tabAllCnt').textContent = state.posts.length; $('#tabAllCnt').hidden = state.posts.length===0;
+}
+
+$$('.tab-btn').forEach(btn=>{ btn.onclick=()=>{ $$('.tab-btn').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-selected','false'); }); btn.classList.add('on'); btn.setAttribute('aria-selected','true'); state.currentTab = btn.dataset.tab; renderCirclePosts(); }; });
+
+function renderCirclePosts(){
+  let posts = state.posts;
+  if(state.currentTab==='need') posts = posts.filter(p=>p.type==='need');
+  else if(state.currentTab==='skill') posts = posts.filter(p=>p.type==='skill');
+  const container = $('#circlePosts');
+  if(!posts.length){ container.innerHTML=''; return; }
+  container.innerHTML = posts.map(p=>renderPostCard(p)).join('');
+  // 绑定打赏按钮
+  $$('.reward-btn[data-post]').forEach(btn=>{ btn.onclick=()=>handleReward(btn.dataset.post, btn.dataset.amount); });
+  $$('.reward-btn.ghost[data-post]').forEach(btn=>{ btn.onclick=()=>openRewardSheet(btn.dataset.post); });
+}
+
+function renderPostCard(p){
+  const isSkill = p.type==='skill';
+  const tags = (p.skill_tags||'').split(',').filter(Boolean).map(t=>'<span class="tag">'+esc(t.trim())+'</span>').join('');
+  const reward = p.reward ? '<span class="post-reward">💰 '+money(p.reward)+'/单</span>' : '';
+  return '<article class="post-card" data-type="'+p.type+'">'+
+    '<div class="post-ic" aria-hidden="true">'+ICONS[p.type]+'</div>'+
+    '<div class="post-tx">'+
+      '<h3 class="post-title">'+esc(p.title)+'</h3>'+
+      '<div class="post-meta">'+tags+'</div>'+
+      '<p class="post-desc">'+esc(p.detail||'')+'</p>'+
+    '</div>'+
+    '<div class="post-act">'+
+      reward+
+      '<button type="button" class="btn '+(isSkill?'accent':'primary')+' post-btn" onclick="contactPost(''+attr(p.id)+'')">'+(isSkill?'联系TA':'我要接单')+'</button>'+
+    '</div></article>';
+}
+
+/* ============ 加载更多 ============ */
+$('#circleLoadMore').onclick = async()=>{
+  if(!state.currentCircle || !state.postsHasMore) return;
+  const btn = $('#circleLoadMore');
+  btn.textContent = '加载中…'; btn.disabled = true;
+  try{
+    const res = await api('/rest/v1/posts?circle_id=eq.'+state.currentCircle.id+'&type=in.(need,skill)&status=eq.开放&order=created_at.desc&limit='+PAGE+'&offset='+(state.postsPage*PAGE));
+    if(res.data?.length){
+      state.posts.push(...res.data);
+      state.postsPage++;
+      state.postsHasMore = res.data.length >= PAGE;
+      updateTabCounts();
+      renderCirclePosts();
+    }else{ state.postsHasMore = false; }
+  }catch(e){ showToast('加载失败', 'err'); }
+  finally{ btn.textContent = '加载更多'; btn.disabled = false; $('#circleLoadMore').hidden = !state.postsHasMore; }
+};
+
+/* ============ 发布表单 ============ */
+function renderPublishForm(){
+  if(!state.currentCircle){ showToast('请先进入圈子', 'warn'); navigate('#/home'); return; }
+  if(!state.user){ showToast('请先登录', 'warn'); navigate('#/login'); return; }
+  $('#pubTitle').textContent = '发布需求';
+  const form = $('#pubForm');
+  form.innerHTML = '';
+  // 类型切换
+  const typeChips = '<div class="field"><label>发布类型 <span aria-hidden="true">*</span></label><div class="chips" role="radiogroup" id="pubTypeChips"><button type="button" class="chip-btn on" data-type="need" role="radio" aria-checked="true">我有需求（找人帮忙）</button><button type="button" class="chip-btn" data-type="skill" role="radio" aria-checked="false">我有技能（接单/被找）</button></div></div>';
+  form.innerHTML = typeChips + '<div class="field"><label>标题 <span aria-hidden="true">*</span></label><input type="text" name="title" required placeholder="如：帮取快递、修水管、代购农资、教英语、写代码" maxlength="60"></div>'+
+    '<div class="field"><label>详细说明</label><textarea name="detail" placeholder="写清楚：什么事、什么时间、什么地点、酬谢多少、联系方式…" maxlength="2000" rows="4"></textarea></div>'+
+    '<div class="field" id="rewardField"><label>酬谢/打赏（元）</label><div style="display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;"><input type="number" name="reward" min="0" step="0.1" placeholder="0" style="width:100px;"><span style="color:var(--text-weak); font-size:var(--fs-sm);">建议填写，空单没人接</span></div></div>'+
+    '<div class="field" id="contactField"><label>联系方式 <span aria-hidden="true">*</span></label><input type="text" name="contact" required placeholder="微信/电话/当面约" maxlength="50"></div>'+
+    '<div class="field" id="skillTagsField" hidden><label>擅长标签</label><div class="chips" id="skillTagsChips"></div><input type="text" name="skillTags" placeholder="输入标签回车添加，最多5个" style="margin-top:var(--space-2);"></div>'+
+    '<div class="form-actions"><button type="button" class="btn secondary" data-action="cancel" onclick="navigate('#/circle/'+attr(state.currentCircle.id)+'')">取消</button><button type="submit" class="btn primary">发布</button></div>';
+  // 类型切换逻辑
+  $$('#pubTypeChips .chip-btn').forEach(btn=>{ btn.onclick=()=>{ $$('#pubTypeChips .chip-btn').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-checked','false'); }); btn.classList.add('on'); btn.setAttribute('aria-checked','true'); togglePublishFields(btn.dataset.type); }; });
+  // 技能标签输入
+  const skillInput = form.querySelector('[name=skillTags]');
+  if(skillInput){ skillInput.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=skillInput.value.trim(); if(v && !skillInput.dataset.tags?.includes(v)){ addSkillTag(v); skillInput.value=''; } } }; }
+  // 提交
+  form.onsubmit = handlePublishSubmit;
+}
+
+function togglePublishFields(type){
+  const isSkill = type==='skill';
+  $('#rewardField').style.display = isSkill ? 'block' : 'block';
+  $('#contactField').style.display = 'block';
+  $('#skillTagsField').style.display = isSkill ? 'block' : 'none';
+  $('#pubTitle').textContent = isSkill ? '发布技能' : '发布需求';
+}
+
+let skillTags = [];
+function addSkillTag(tag){
+  if(skillTags.length>=5){ showToast('最多5个标签', 'warn'); return; }
+  if(skillTags.includes(tag)) return;
+  skillTags.push(tag);
+  renderSkillTags();
+}
+function removeSkillTag(tag){
+  skillTags = skillTags.filter(t=>t!==tag);
+  renderSkillTags();
+}
+function renderSkillTags(){
+  const container = $('#skillTagsChips');
+  container.innerHTML = skillTags.map(t=>'<span class="chip chip-brand" style="cursor:pointer;" onclick="removeSkillTag(''+attr(t)+'')">'+esc(t)+' ✕</span>').join('');
+  container.nextElementSibling.dataset.tags = JSON.stringify(skillTags);
+}
+
+async function handlePublishSubmit(e){
+  e.preventDefault();
+  if(!state.currentCircle || !state.user){ showToast('请先登录并进入圈子', 'warn'); return; }
+  const form = e.target;
+  const fd = new FormData(form);
+  const type = form.querySelector('#pubTypeChips .chip-btn.on')?.dataset.type || 'need';
+  const data = {
+    circle_id: state.currentCircle.id,
+    type: type,
+    title: fd.get('title').trim(),
+    detail: fd.get('detail').trim() || null,
+    reward: fd.get('reward') ? Number(fd.get('reward')) : null,
+    contact: fd.get('contact').trim(),
+    skill_tags: type==='skill' ? skillTags.join(',') : null,
+    author_id: state.user.id,
+    author_name: state.user.name,
+    status: '开放',
+    province: state.currentCircle.province,
+    city: state.currentCircle.city,
+    district: state.currentCircle.district,
+    township: state.currentCircle.township,
+    village: state.currentCircle.village
+  };
+  if(!data.title){ showToast('请填写标题', 'warn'); return; }
+  if(!data.contact){ showToast('请填写联系方式', 'warn'); return; }
+  const btn = form.querySelector('.btn.primary');
+  btn.disabled = true; btn.textContent = '发布中…';
+  try{
+    await api('/rest/v1/posts', { method:'POST', body:JSON.stringify(data) });
+    skillTags = [];
+    showToast('发布成功', 'ok');
+    navigate('#/circle/'+state.currentCircle.id);
+  }catch(err){ showToast('发布失败：'+err.message, 'err'); }
+  finally{ btn.disabled = false; btn.textContent = '发布'; }
+}
+
+/* ============ 联系/接单/打赏 ============ */
+function contactPost(pid){
+  const post = state.posts.find(p=>p.id===pid);
+  if(!post) return;
+  if(!state.user){ showToast('请先登录', 'warn'); navigate('#/login'); return; }
+  // 显示联系方式
+  openSheet('<div class="card" style="padding:var(--space-5); text-align:center;"><h3 style="margin:0 0 var(--space-3);">联系方式</h3><p style="font-size:var(--fs-xl); font-weight:800; font-family:monospace; color:var(--mode-brand); word-break:break-all;">'+esc(post.contact)+'</p><p style="margin:var(--space-3) 0 0; font-size:var(--fs-sm); color:var(--text-weak);">请礼貌沟通，确认详情后再行动</p></div>', { title:'联系发布者' });
+}
+
+function handleReward(pid, amount){
+  if(!state.user){ showToast('请先登录', 'warn'); navigate('#/login'); return; }
+  const post = state.posts.find(p=>p.id===pid);
+  if(!post) return;
+  // 这里对接支付/打赏逻辑，演示用 Toast
+  showToast('打赏 '+money(amount)+' 元给 '+esc(post.author_name)+'（演示模式）', 'ok');
+  // 实际应调用支付接口，成功后记录到 reward_logs 表
+}
+
+function openRewardSheet(pid){
+  const post = state.posts.find(p=>p.id===pid);
+  if(!post) return;
+  openSheet('<div class="card" style="padding:var(--space-5);"><h3 style="margin:0 0 var(--space-4);">打赏 '+esc(post.author_name)+'</h3><p style="margin:0 0 var(--space-4); font-size:var(--fs-sm); color:var(--text-weak);">为《'+esc(post.title)+'》打赏</p><div class="reward-bar"><span class="ico">💰</span><div class="txt">快捷金额</div><div class="reward-btns"><button class="reward-btn" data-post="'+attr(pid)+'" data-amount="1">1元</button><button class="reward-btn" data-post="'+attr(pid)+'" data-amount="5">5元</button><button class="reward-btn" data-post="'+attr(pid)+'" data-amount="10">10元</button><button class="reward-btn" data-post="'+attr(pid)+'" data-amount="20">20元</button></div></div><div class="reward-btns" style="margin-top:var(--space-3);"><button class="reward-btn ghost" data-post="'+attr(pid)+'">自定义金额</button></div></div>', { title:'打赏' });
+}
+
+/* ============ 我的页面 ============ */
+function renderMe(){
+  if(state.user){
+    $('#meName').textContent = state.user.name;
+    $('#meSub').textContent = 'ID: '+state.user.id.slice(0,8)+'…';
+    $('#meHow').hidden = false;
+    $('#meCode').textContent = state.user.invite_code || 'XK'+state.user.id.slice(0,6).toUpperCase();
+    $('#meLogin').textContent = '退出登录';
+    $('#meLogin').onclick = e=>{ e.preventDefault(); state.user=null; localStorage.removeItem('xk_user'); renderMe(); showToast('已退出登录', 'ok'); };
+  }else{
+    $('#meName').textContent = '未登录';
+    $('#meSub').textContent = '登录后可查看我的发布、收藏、设置';
+    $('#meHow').hidden = true;
+    $('#meLogin').textContent = '登录 / 注册';
+    $('#meLogin').onclick = ()=>navigate('#/login');
+  }
+  // 功能列表
+  const funcs = [
+    { icon:'📝', title:'我的发布', desc:'查看我发布的需求和技能', go:'#/my-posts' },
+    { icon:'💰', title:'打赏记录', desc:'我打赏给别人的、别人打赏给我的', go:'#/rewards' },
+    { icon:'⭐', title:'我的收藏', desc:'收藏的圈子、帖子、技能', go:'#/favorites' },
+    { icon:'🏷️', title:'我的圈子', desc:'我创建/加入的圈子', go:'#/my-circles' },
+    { icon:'⚙️', title:'设置', desc:'大字模式、通知、隐私', go:'#/settings' }
+  ];
+  $('#myFuncs').innerHTML = funcs.map(f=>'<a class="my-func" href="'+f.go+'"><div class="ico" aria-hidden="true">'+f.icon+'</div><div class="tx"><b>'+f.title+'</b><small>'+f.desc+'</small></div><span class="go" aria-hidden="true">›</span></a>').join('');
+}
+
+/* ============ 工具箱 ============ */
+function renderToolsGrid(){
+  $('#toolsGrid').innerHTML = TOOLS.map((t,i)=>'<a class="tool-card" href="'+t.go+'"><div class="tool-ic" aria-hidden="true">'+S(t.icon)+'</div><div class="name">'+t.name+'</div><div class="desc">'+t.desc+'</div></a>').join('');
+}
+
+/* ============ 定位页 ============ */
+$('#btnLocate').onclick = async()=>{
+  const btn = $('#btnLocate');
+  const panel = $('#locatePanel');
+  btn.disabled = true; btn.textContent = '定位中…'; panel.classList.add('locating');
+  try{
+    const pos = await getCurrentPosition();
+    const addr = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+    state.lastLocate = { ...pos.coords, ...addr };
+    panel.classList.remove('locating'); panel.classList.add('located');
+    $('#locateAddr').textContent = [addr.province, addr.city, addr.district, addr.township, addr.village].filter(Boolean).join(' · ');
+    $('#locateAddr').hidden = false;
+    btn.textContent = '重新定位';
+    showToast('定位成功：'+$('#locateAddr').textContent, 'ok');
+    // 自动匹配/创建圈子
+    await autoMatchCircle(addr);
+  }catch(e){
+    panel.classList.remove('locating');
+    btn.disabled = false; btn.textContent = '授权定位';
+    showToast('定位失败：'+e.message, 'err');
+  }
+};
+$('#btnLocateManual').onclick = ()=> navigate('#/circles');
+
+function getCurrentPosition(){
+  return new Promise((resolve, reject)=>{
+    if(!navigator.geolocation){ reject(new Error('浏览器不支持定位')); return; }
+    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy:true, timeout:10000, maximumAge:0 });
+  });
+}
+async function reverseGeocode(lat, lon){
+  // 使用免费逆地理编码（演示用高德/腾讯/百度任选一，这里用模拟）
+  // 实际部署请替换为真实 API Key
+  try{
+    const res = await fetch('https://restapi.amap.com/v3/geocode/regeo?key=YOUR_AMAP_KEY&location='+lon+','+lat+'&extensions=base&radius=1000&roadlevel=1');
+    const data = await res.json();
+    if(data.status==='1' && data.regeocode){
+      const c = data.regeocode.addressComponent;
+      return { province:c.province, city:c.city||c.province, district:c.district, township:c.township, village:c.neighborhood?.[0]?.name||c.streetNumber?.street||'' };
+    }
+  }catch{}
+  // 回退：根据坐标粗略映射（演示）
+  return { province:'未知省', city:'未知市', district:'未知区', township:'未知镇', village:'' };
+}
+
+async function autoMatchCircle(addr){
+  // 查找同 township 的圈子
+  const match = state.circles.find(c=>c.township===addr.township && c.mode===state.mode);
+  if(match){
+    state.currentCircle = match;
+    showToast('已进入圈子：'+match.name, 'ok');
+    navigate('#/home');
+  }else{
+    // 提示创建
+    if(confirm('当前位置（'+addr.township+'）暂无圈子，是否创建？')){
+      navigate('#/create-circle');
+      // 预填表单
+      setTimeout(()=>{
+        const form = $('#createCircleForm');
+        form.querySelector('[name=province]').value = addr.province;
+        form.querySelector('[name=province]').dispatchEvent(new Event('change'));
+        setTimeout(()=>{ form.querySelector('[name=city]').value = addr.city; form.querySelector('[name=city]').dispatchEvent(new Event('change')); }, 100);
+        setTimeout(()=>{ form.querySelector('[name=district]').value = addr.district; }, 200);
+        setTimeout(()=>{ form.querySelector('[name=township]').value = addr.township; }, 300);
+        form.querySelector('[name=name]').value = addr.township + '互助圈';
+      }, 200);
+    }
+  }
+}
+
+/* ============ 登录（演示） ============ */
+$('#loginWx').onclick = ()=>{ demoLogin('wx'); };
+$('#loginPhone').onclick = ()=>{ demoLogin('phone'); };
+$('#loginAdmin').onclick = ()=>{ demoLogin('admin'); };
+
+function demoLogin(type){
+  const users = {
+    wx: { id:'usr_wx_'+Date.now(), name:'微信用户'+Math.floor(Math.random()*1000), avatar:'', invite_code:'XK'+Math.random().toString(36).slice(2,8).toUpperCase() },
+    phone: { id:'usr_ph_'+Date.now(), name:'手机用户'+Math.floor(Math.random()*1000), avatar:'', invite_code:'XK'+Math.random().toString(36).slice(2,8).toUpperCase() },
+    admin: { id:'admin_001', name:'管理员', avatar:'', invite_code:'ADMIN001', is_admin:true }
+  };
+  state.user = users[type];
+  localStorage.setItem('xk_user', JSON.stringify(state.user));
+  showToast('登录成功', 'ok');
+  navigate('#/me');
+}
+
+/* ============ 开发者打赏 ============ */
+$('#tipSubmit').onclick = ()=>{
+  if(!state.user){ showToast('请先登录', 'warn'); navigate('#/login'); return; }
+  const amount = $('#tipCustomAmount').value || $$('#devTipCard .tip-opt.on')[0]?.dataset.amount || '5';
+  showToast('感谢打赏 '+money(amount)+' 元！(演示模式，未接入支付)', 'ok');
+  // 实际对接支付
+}
+$$('#devTipCard .tip-opt').forEach(btn=>{ btn.onclick=()=>{ $$('#devTipCard .tip-opt').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); $('#tipCustomAmount').value=''; }; });
+
+/* ============ 工具函数 ============ */
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+function leaveCircle(cid){
+  if(!confirm('确定要退出这个圈子吗？')) return;
+  showToast('退出圈子功能待接入后台', 'info');
+}
+
+/* ============ 初始化 ============ */
+function init(){
+  // 恢复登录态
+  const saved = localStorage.getItem('xk_user');
+  if(saved){ try{ state.user = JSON.parse(saved); }catch{} }
+  // 恢复模式
+  const savedMode = localStorage.getItem('xk_mode');
+  if(savedMode) setMode(savedMode);
+  // 监听模式切换
+  $('#modeToggle').onclick = ()=>{ const m = state.mode==='township'?'vaults':'township'; localStorage.setItem('xk_mode', m); setMode(m); };
+  // 首页搜索
+  $('#hubSearchForm').onsubmit = e=>{ e.preventDefault(); const q=$('#hubSearchInput').value.trim(); if(!q) return; if(state.currentCircle){ state.currentTab='all'; renderCirclePosts(); } };
+  // 首次进入
+  if(!location.hash) location.hash = '#/home';
+  handleRoute(location.hash || '#/home');
+  // 如果没圈子且没定位，去定位页
+  if(!state.currentCircle && !state.lastLocate){
+    // 可选：自动请求定位
+    // navigator.geolocation.getCurrentPosition(...)
+  }
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+// 暴露给内联 onclick 用
+window.navigate = navigate;
+window.contactPost = contactPost;
+window.handleReward = handleReward;
+window.openRewardSheet = openRewardSheet;
+window.removeSkillTag = removeSkillTag;
+window.togglePublishFields = togglePublishFields;
+window.toggleTownshipFields = toggleTownshipFields;
+window.addSkillTag = addSkillTag;
+window.renderSkillTags = renderSkillTags;
+window.leaveCircle = leaveCircle;
+
+})();
+</script>
+</body>
+</html>

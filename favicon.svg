@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="小K的小匣子">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fd08e"/>
+      <stop offset="1" stop-color="#1e8c5a"/>
+    </linearGradient>
+    <linearGradient id="bgVault" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a894ff"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <!-- 普通模式底 -->
+  <rect width="64" height="64" rx="17" fill="url(#bg)" class="mode-normal"/>
+  <!-- Vaults 模式底（CSS 控制显隐） -->
+  <rect width="64" height="64" rx="17" fill="url(#bgVault)" class="mode-vaults" style="display:none;"/>
+  <!-- 屋顶橙叶 -->
+  <path d="M46 10.5c4.8-1.6 8.6.2 9.8 4.4-4.4 2.2-8.6.4-9.8-4.4z" fill="#ff8c42" class="mode-normal"/>
+  <path d="M45.5 15.5c-.2 3.2 1.6 5.4 4.7 5.9.6-3.5-1.2-5.8-4.7-5.9z" fill="#ffb47a" class="mode-normal"/>
+  <!-- 校园模式：屋顶改成毕业帽 tassel -->
+  <path d="M44 12l-2 8h4l-2 8" fill="#7c5cff" class="mode-vaults" style="display:none;"/>
+  <circle cx="44" cy="12" r="3" fill="#ffd6a8" class="mode-vaults" style="display:none;"/>
+  <!-- 圆润房子/教学楼 -->
+  <path d="M13.5 30.5 32 15l18.5 15.5V48a3.5 3.5 0 0 1-3.5 3.5H17A3.5 3.5 0 0 1 13.5 48z" fill="#fff"/>
+  <path d="M25.5 51.5V38.5h13v13" fill="#1e8c5a"/>
+  <!-- 橙色小窗 -->
+  <circle cx="32" cy="28.5" r="4.4" fill="#ff8c42"/>
+  <circle cx="32" cy="28.5" r="1.8" fill="#fff"/>
+</svg>
