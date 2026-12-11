@@ -242,16 +242,11 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   margin-top:var(--s4);
 }
 @media (min-width:760px){ .hub{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s4); } }
-/* Bento：桌面端前两张各占 2 列做主视觉，后两张各占 1 列做次级入口 */
-@media (min-width:760px){
-  .hub-card:nth-child(1),
-  .hub-card:nth-child(2){ grid-column:span 2; }
-}
 
 .hub-card{
   position:relative; display:flex; flex-direction:column; gap:var(--s3);
   background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
-  padding:var(--s5); min-height:132px; overflow:hidden;
+  padding:var(--s5); min-height:186px; height:100%; overflow:hidden;
   box-shadow:var(--sh-1);
   transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
 }
@@ -301,6 +296,36 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   transition:transform var(--t2) var(--e2), background var(--t2), color var(--t2);
 }
 .hub-card:hover .hub-go{ transform:translateX(3px); background:var(--green); color:#fff; }
+
+/* 首页互助启动区：适老化设计的共识是「核心动作首页一键直达」，
+   不用先想清楚板块、也不用滚到底找小按钮。两个大热区按钮，64px 高。 */
+.home-cta{
+  margin-top:var(--s4); padding:var(--s4); border-radius:var(--r-xl);
+  background:linear-gradient(135deg,var(--green-soft),var(--card) 58%,var(--accent-soft));
+  border:1px solid var(--green-ring); box-shadow:var(--sh-1);
+}
+.home-cta-h{ font-size:var(--fs-md); font-weight:800; margin-bottom:var(--s3); }
+.home-cta-row{ display:grid; grid-template-columns:1fr; gap:var(--s3); }
+@media (min-width:520px){ .home-cta-row{ grid-template-columns:1fr 1fr; } }
+.home-cta-btn{
+  display:flex; align-items:center; gap:var(--s3); text-align:left;
+  min-height:64px; padding:var(--s3) var(--s4); border-radius:var(--r-lg);
+  background:var(--card); border:1.5px solid var(--line); box-shadow:var(--sh-1);
+  transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
+}
+.home-cta-btn .ic{
+  width:46px; height:46px; flex:0 0 auto; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  background:var(--green-soft); box-shadow:inset 0 0 0 1px rgba(46,181,118,.16);
+}
+.home-cta-btn .tx{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.home-cta-btn .tx b{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.home-cta-btn .tx small{ font-size:var(--fs-xs); color:var(--sub); line-height:1.4; }
+.home-cta-btn:hover{ transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--green-ring); }
+.home-cta-btn:active{ transform:scale(.985); }
+.home-cta-btn.primary{ border-color:var(--green); background:linear-gradient(135deg,#fff,var(--green-soft)); }
+.home-cta-btn.primary .ic{ background:var(--green); box-shadow:0 4px 12px rgba(46,181,118,.3); }
+.home-cta-btn.primary .tx b{ color:var(--green-dark); }
 
 /* 定位条 */
 .loc-bar{
@@ -849,10 +874,32 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   font-size:var(--fs-sm); margin-bottom:var(--s3); border:1px solid var(--line); }
 .chat-send{ display:flex; gap:var(--s2); margin-top:var(--s3); }
 .chat-send .inp{ flex:1; }
-.tabbar{ display:flex; gap:var(--s1); background:var(--bg-tint); padding:var(--s1); border-radius:var(--r-full); margin-bottom:var(--s4); }
-.tabbar .tab{ flex:1; padding:var(--s2) var(--s3); border-radius:var(--r-full); text-align:center;
-  font-size:var(--fs-sm); font-weight:700; color:var(--sub); transition:all var(--t1) var(--e1); min-height:40px; }
-.tabbar .tab.on{ background:var(--card); color:var(--green-dark); box-shadow:var(--sh-1); }
+/* 底部导航只给手机用。桌面上顶栏(topnav)已经有导航了，
+   这里再露一份、图标又没限尺寸，整页底部会撑出一块巨大的图标。 */
+.tabbar{ display:none; }
+.tabbar .tab{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:var(--s2) var(--s1); border-radius:var(--r-md); text-align:center;
+  font-size:var(--fs-xs); font-weight:700; color:var(--sub);
+  transition:all var(--t1) var(--e1); min-height:52px;
+}
+.tabbar .tab svg{ width:24px; height:24px; }
+.tabbar .tab.on{ background:var(--green-soft); color:var(--green-dark); }
+.bdg{
+  position:absolute; top:4px; left:50%; margin-left:6px; min-width:18px; height:18px;
+  padding:0 5px; border-radius:var(--r-full); background:var(--accent); color:#fff;
+  font-size:11px; font-weight:800; line-height:18px; text-align:center;
+}
+@media (max-width:899px){
+  .tabbar{
+    display:flex; position:fixed; left:0; right:0; bottom:0; z-index:58; gap:var(--s1);
+    background:var(--card); border-top:1px solid var(--line);
+    padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -4px 18px rgba(34,48,31,.07);
+  }
+  .tabbar .tab{ flex:1; }
+  body{ padding-bottom:72px; }
+}
 .bubble{ display:inline-block; padding:var(--s1) var(--s3); border-radius:var(--r-full);
   background:var(--bg-tint); font-size:var(--fs-xs); color:var(--text-2); }
 
@@ -964,6 +1011,152 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   padding:var(--s3); text-align:center; }
 .tips-sum b{ display:block; font-size:var(--fs-lg); font-weight:900; color:var(--green-dark); }
 .tips-sum span{ font-size:var(--fs-xs); color:var(--sub); }
+
+/* ---------- 18.8 圈子系统 ---------- */
+.circle-mode-row{ display:flex; gap:var(--s2); margin-bottom:var(--s4); flex-wrap:wrap; }
+.circle-mode{
+  padding:var(--s2) var(--s4); border-radius:var(--r-full); min-height:42px;
+  font-size:var(--fs-sm); font-weight:700; color:var(--sub);
+  background:var(--card); border:1.5px solid var(--line);
+  transition:all var(--t1) var(--e2);
+}
+.circle-mode:hover{ border-color:var(--green-ring); color:var(--green-dark); }
+.circle-mode.on{ background:linear-gradient(135deg,var(--green-dark),var(--green)); color:#fff; border-color:transparent; box-shadow:var(--sh-brand); }
+
+.circle-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+@media (min-width:600px){ .circle-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:900px){ .circle-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (min-width:1200px){ .circle-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
+
+.circle-card{
+  display:flex; flex-direction:column; align-items:center; gap:var(--s3);
+  padding:var(--s5) var(--s3); text-align:center;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-xl);
+  box-shadow:var(--sh-1); min-height:158px;
+  transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
+}
+.circle-card:hover{ transform:translateY(-4px); box-shadow:var(--sh-3); border-color:var(--green-ring); }
+.circle-card:active{ transform:translateY(-1px) scale(.99); }
+.circle-card[data-kind="campus"]:hover{ border-color:var(--violet-ring); }
+.circle-ic{
+  width:56px; height:56px; border-radius:var(--r-xl); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  background:linear-gradient(140deg,var(--green-soft),#d3f4e3);
+  box-shadow:inset 0 0 0 1px var(--green-ring), 0 3px 10px rgba(46,181,118,.12);
+  transition:transform var(--t2) var(--e2);
+}
+.circle-card:hover .circle-ic{ transform:scale(1.1) rotate(-5deg); }
+.circle-card[data-kind="campus"] .circle-ic{ background:linear-gradient(140deg,var(--violet-soft),#e3d7fd);
+  box-shadow:inset 0 0 0 1px var(--violet-ring), 0 3px 10px rgba(139,92,246,.12); }
+.circle-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; justify-content:center; }
+.circle-tx b{ font-size:var(--fs-md); font-weight:800; line-height:1.3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.circle-tx small{ font-size:var(--fs-xs); color:var(--sub); line-height:1.45;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.circle-meta{ display:flex; gap:var(--s3); font-size:var(--fs-xs); color:var(--sub);
+  padding-top:var(--s2); border-top:1px dashed var(--line); width:100%; justify-content:center; }
+
+.circle-create{
+  display:flex; align-items:center; gap:var(--s4); width:100%; text-align:left;
+  margin-top:var(--s4); padding:var(--s4) var(--s5);
+  background:linear-gradient(120deg,var(--green-soft),var(--card));
+  border:2px dashed var(--green-ring); border-radius:var(--r-xl);
+  transition:all var(--t2) var(--e2);
+}
+.circle-create:hover{ transform:translateY(-3px); box-shadow:var(--sh-2); background:var(--green-soft); }
+.circle-create-ic{
+  width:48px; height:48px; border-radius:var(--r-md); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:#fff; color:var(--green-dark); box-shadow:var(--sh-1);
+}
+.circle-create-ic svg{ width:24px; height:24px; }
+.circle-create-tx{ display:flex; flex-direction:column; gap:2px; }
+.circle-create-tx b{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.circle-create-tx small{ font-size:var(--fs-xs); color:var(--sub); }
+
+/* 圈详情 */
+.cd-head{
+  display:flex; align-items:center; gap:var(--s4);
+  padding:var(--s5); border-radius:var(--r-xl); margin-bottom:var(--s3);
+  background:linear-gradient(135deg,var(--green-soft),var(--card));
+  border:1px solid var(--green-ring); box-shadow:var(--sh-1);
+}
+.cd-head[data-kind="campus"]{ background:linear-gradient(135deg,var(--violet-soft),var(--card)); border-color:var(--violet-ring); }
+.cd-av{
+  width:56px; height:56px; border-radius:var(--r-xl); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  background:#fff; box-shadow:var(--sh-1);
+}
+.cd-tx{ flex:1; min-width:0; }
+.cd-tx b{ display:block; font-size:var(--fs-xl); font-weight:800; line-height:1.25; }
+.cd-tx small{ display:block; font-size:var(--fs-sm); color:var(--sub); margin-top:3px; }
+.cd-notice{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; margin:0 0 var(--s3); }
+.cd-stats{ display:flex; flex-wrap:wrap; gap:var(--s4); font-size:var(--fs-sm); color:var(--sub); margin-bottom:var(--s4); }
+.cd-stats span{ font-weight:600; }
+.cd-dist{ color:var(--green-dark); }
+
+.cd-tabs{ display:flex; gap:var(--s2); margin-bottom:var(--s4); }
+.cd-tab{
+  flex:1; padding:var(--s2) var(--s3); border-radius:var(--r-full); min-height:42px;
+  font-size:var(--fs-sm); font-weight:700; color:var(--sub);
+  background:var(--card); border:1.5px solid var(--line);
+  transition:all var(--t1) var(--e2);
+}
+.cd-tab:hover{ border-color:var(--green-ring); color:var(--green-dark); }
+.cd-tab.on{ background:var(--green); color:#fff; border-color:transparent; box-shadow:var(--sh-brand); }
+
+.cd-post{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:var(--s4); margin-bottom:var(--s3); position:relative; overflow:hidden;
+  box-shadow:var(--sh-1);
+  transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
+}
+.cd-post:hover{ transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--green-ring); }
+.cd-post[data-kind="skill"]{ border-left:4px solid var(--accent); }
+.cd-post[data-kind="need"]{ border-left:4px solid var(--green); }
+.cd-post-hd{ display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s2); flex-wrap:wrap; }
+.cd-post-kind{ font-size:var(--fs-xs); font-weight:800; color:var(--green-dark);
+  background:var(--green-soft); border:1px solid var(--green-ring); padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
+.cd-post[data-kind="skill"] .cd-post-kind{ color:var(--accent-dark); background:var(--accent-soft); border-color:var(--accent-ring); }
+.cd-post-reward{ font-size:var(--fs-sm); font-weight:800; color:var(--accent-dark);
+  background:var(--accent-soft); border:1px solid var(--accent-ring); padding:var(--s1) var(--s2); border-radius:var(--r-full); }
+.cd-post-t{ margin:0 0 var(--s2); font-size:var(--fs-lg); font-weight:800; line-height:1.35; }
+.cd-post-d{ margin:0 0 var(--s3); font-size:var(--fs-sm); color:var(--text-2); line-height:1.6;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.cd-post-ft{ display:flex; align-items:center; justify-content:space-between; gap:var(--s3); flex-wrap:wrap; }
+.cd-tags{ display:flex; gap:var(--s2); flex-wrap:wrap; }
+.cd-tag{ font-size:var(--fs-xs); font-weight:700; color:var(--accent-dark);
+  background:var(--accent-soft); border:1px solid var(--accent-ring); padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
+.cd-post-who{ font-size:var(--fs-xs); color:var(--sub-2); margin-left:auto; }
+.cd-actions{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); margin-top:var(--s5); }
+/* 显式定高：两个按钮一模一样，不靠继承的 padding/line-height 猜 */
+.cd-actions .btn{
+  height:60px; min-height:60px; padding:var(--s2) var(--s4);
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--s2);
+  font-size:var(--fs-md); font-weight:800; line-height:1;
+}
+/* 图标放固定尺寸的框里：不锁死的话 emoji 的字体行高会把两个按钮顶成不一样高 */
+.cd-btn-ic{
+  width:34px; height:34px; flex:0 0 auto; border-radius:var(--r-sm);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:19px; line-height:1; background:rgba(255,255,255,.3);
+}
+.cd-actions .btn.ghost .cd-btn-ic{ background:var(--accent-ring); }
+.cd-actions .btn.ghost{ background:var(--accent-soft); border-color:var(--accent-ring); color:var(--accent-dark); }
+
+/* 圈里的公告：村务公告降级到这里，跟着地点走，不再占首页主卡 */
+.cd-anns{ margin-top:var(--s5); padding-top:var(--s4); border-top:1px dashed var(--line); }
+.cd-anns-h{ font-size:var(--fs-md); font-weight:800; margin:0 0 var(--s3); }
+.cd-ann{ background:var(--bg-tint); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); margin-bottom:var(--s2); }
+.cd-ann-h{ display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap;
+  font-size:var(--fs-sm); font-weight:800; color:var(--text); line-height:1.4; }
+.cd-ann-lv{ font-size:var(--fs-xs); font-weight:800; padding:1px var(--s2);
+  border-radius:var(--r-xs); white-space:nowrap; }
+.cd-ann-lv[data-lv="top"]{ background:#ffe3e3; color:#c0392b; }
+.cd-ann-lv[data-lv="info"]{ background:var(--accent-soft); color:var(--accent-dark); }
+.cd-ann-lv[data-lv="norm"]{ background:var(--green-soft); color:var(--green-dark); }
+.cd-ann-b{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; margin:var(--s2) 0 0; }
 
 /* ---------- 19. 其它小组件 ---------- */
 .flowline{ display:flex; align-items:center; gap:var(--s2); font-size:var(--fs-sm); color:var(--sub); margin:var(--s3) 0; }
@@ -1127,7 +1320,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
     <nav class="topnav" aria-label="主导航">
       <a href="#/home" data-nav="home">首页</a>
       <a href="#/messages" data-nav="messages">消息</a>
-      <a href="#/circle" data-nav="circle">村务公告</a>
+      <a href="#/circles" data-nav="circles">圈子</a>
       <a href="#/me" data-nav="me">我的</a>
     </nav>
     <div class="bar-act">
@@ -1164,7 +1357,74 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
         <input id="hubSearchInput" type="search" placeholder="搜需求、村组、称呼…" aria-label="搜索全村需求">
         <button type="submit">搜</button>
       </form>
+      <!-- 互助启动区：第一屏就能发起和接活，不用先选板块 -->
+      <div class="home-cta">
+        <div class="home-cta-h">今天要办点什么？</div>
+        <div class="home-cta-row">
+          <button type="button" class="home-cta-btn primary" id="ctaNeed">
+            <span class="ic" aria-hidden="true">🙏</span>
+            <span class="tx"><b>我要找人帮忙</b><small>代取快递 · 跑腿 · 拼车</small></span>
+          </button>
+          <button type="button" class="home-cta-btn" id="ctaSkill">
+            <span class="ic" aria-hidden="true">🛠</span>
+            <span class="tx"><b>我要接活挣钱</b><small>晒出会干的活 · 找附近的人</small></span>
+          </button>
+        </div>
+      </div>
       <nav class="hub" id="hub" aria-label="功能板块"></nav>
+    </section>
+
+    <!-- ================= 圈子广场 =================
+         圈子 = 一个地点的互助空间：乡镇/村/校园。
+         第一个在这里发布的人，会自动成为这个圈子的创建者。
+         用户可以看哪些地方已经有圈子，进圈发需求或晒技能。 -->
+    <section class="view" id="v-circles" hidden>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">圈子广场</h2></div>
+      <p class="page-sub">每个乡镇、村、校园都是一个圈子。找到你的家乡或学校，进去看看谁在帮忙。</p>
+      <div class="circle-mode-row" role="tablist" aria-label="圈子类型">
+        <button type="button" class="circle-mode on" data-mode="all" role="tab" aria-selected="true">全部</button>
+        <button type="button" class="circle-mode" data-mode="town" role="tab" aria-selected="false">乡镇 / 村</button>
+        <button type="button" class="circle-mode" data-mode="campus" role="tab" aria-selected="false">校园</button>
+      </div>
+      <div class="search" style="margin-bottom:var(--s4);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="circleSearch" placeholder="搜乡镇、村、学校…" aria-label="搜索圈子" autocomplete="off">
+      </div>
+      <div class="circle-grid" id="circleGrid" role="list"></div>
+      <div class="empty" id="circleEmpty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        <p>还没有圈子</p><small>你是第一个，可以在下面创建</small>
+      </div>
+      <button type="button" class="circle-create" id="circleCreateBtn">
+        <span class="circle-create-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        <span class="circle-create-tx"><b>创建我的圈子</b><small>乡镇 / 村 / 校园，第一个发布的人建圈</small></span>
+      </button>
+    </section>
+
+    <!-- ================= 圈详情 ================= -->
+    <section class="view" id="v-circle-detail" hidden>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/circles">‹ 返回</button><h2 class="page-h" id="cdTitle">圈子</h2></div>
+      <div id="cdHeader"></div>
+      <div class="cd-tabs" role="tablist" aria-label="内容类型">
+        <button type="button" class="cd-tab on" data-tab="all" role="tab" aria-selected="true">全部</button>
+        <button type="button" class="cd-tab" data-tab="need" role="tab" aria-selected="false">需求</button>
+        <button type="button" class="cd-tab" data-tab="skill" role="tab" aria-selected="false">技能</button>
+      </div>
+      <div id="cdPosts" role="feed"></div>
+      <div class="empty" id="cdEmpty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <p>这个圈子还很安静</p><small>发一条需求，或者晒一项你会干的活</small>
+      </div>
+      <div class="cd-actions">
+        <button type="button" class="btn primary" id="cdPostNeed"><span class="cd-btn-ic" aria-hidden="true">🙏</span>我有需求</button>
+        <button type="button" class="btn ghost" id="cdPostSkill"><span class="cd-btn-ic" aria-hidden="true">🛠</span>我有技能</button>
+      </div>
+      <!-- 公告降级到圈子里：村务公告不是网站主轴，
+           它属于「这个地方的公共信息」，跟着圈子走更合理。 -->
+      <div class="cd-anns" id="cdAnns" hidden>
+        <h3 class="cd-anns-h">📢 圈里的公告</h3>
+        <div id="cdAnnsList"></div>
+      </div>
     </section>
 
     <!-- ================= 邻里互助 ================= -->
@@ -1329,8 +1589,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>消息
     <span class="bdg" id="msgBadge" hidden></span>
   </a>
-  <a class="tab" href="#/circle" data-tab="circle">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>公告
+  <a class="tab" href="#/circles" data-tab="circles">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>圈子
   </a>
   <a class="tab" href="#/me" data-tab="me" style="position:relative">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的
@@ -3690,6 +3950,7 @@ function loadCommitteeContact(){
 function loadRegions(){
   return rpc('rpc_regions', {}).then(function(r){    if (!r || !r.ok) { renderRegionBar(); renderRegionChips(); return []; }
     state.regions = r.regions || [];
+    if (state.view === 'home') renderHub();
     /* 公告可能比片区先到（两个是并行请求）。片区到了要重画一次，
        否则公告分组会显示成「全站通用」。 */
     if (state.anns && state.anns.length) { renderAnnouncements(); renderAnnRegionBar(); }
@@ -6963,6 +7224,8 @@ function parseHash(){
   if (h === '#/mysite') return { view: 'mysite' };
   if (h === '#/messages') return { view: 'messages' };
   if (h === '#/circle') return { view: 'circle' };
+  if (h === '#/circles') return { view: 'circles' };
+  if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/me') return { view: 'me' };
   return { view: 'home' };
 }
@@ -6974,8 +7237,11 @@ var HUB_SECTIONS = [
     go:'#/mutual', stat:function(){ var n=(state.items||[]).length; return n ? n+'条在帮' : ''; } },
   { id:'promo', icon:'🎁', title:'福利入口', sub:'省钱券 · 寄件 · 算力',
     go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length; return n ? n+'张券' : ''; } },
-  { id:'circle', icon:'📢', title:'村务公告', sub:'停水停电 · 补贴 · 村里大事',
-    go:'#/circle', stat:function(){ var n=(state.anns||[]).length; return n ? n+'条' : ''; } },
+  /* 村务公告降级：它不是这个网站的主轴。首页卡改成「圈子广场」当入口，
+     公告本身下沉到每个圈子的详情页，跟着地点走。 */
+  { id:'circle', icon:'📍', title:'圈子广场', sub:'乡镇 · 村 · 校园 · 就近互助',
+    go:'#/circles',
+    stat:function(){ var n=(state.regions&&state.regions.length) ? state.regions.length : ((circleState&&circleState.list&&circleState.list.length)||0); return n ? n+'个圈' : ''; } },
   { id:'tools', icon:'🧰', title:'小工具箱', sub:'润色 · 算账 · 换算',
     go:'#/tools', stat:function(){ return TOOLS.length+'个工具'; } },
   /* 我的门面：只有站长放进去内容时才显示这张卡，
@@ -7041,10 +7307,9 @@ function hubPeek(id){
       return ps[0].title || '';
     }
     if (id === 'circle') {
-      var as = state.anns || [];
-      if (!as.length) return '';
-      var real = as.filter(function(a){ return !a.is_demo; });
-      return (real.length ? real[0] : as[0]).title || '';
+      var cs = (state.regions && state.regions.length) ? state.regions : ((circleState && circleState.list) || []);
+      if (!cs.length) return '';
+      return cs[0].name || '';
     }
     if (id === 'tools') {
       /* 工具名本身就是内容：列出来比「4个工具」有用，
@@ -7055,6 +7320,336 @@ function hubPeek(id){
   } catch (e) {}
   return '';
 }
+/* ================= 圈子系统 =================
+   圈子 = 一个地点的互助空间（乡镇 / 村 / 校园）。
+   - 列表页 rpc_regions_public：看哪些地方已经有圈子
+   - 定位页 rpc_regions_nearby：GPS 坐标找最近的圈
+   - 建圈   rpc_create_region：同一地点已有圈就直接返回那个，不重复建
+   圈里的帖子还是 posts 表，用 region_id 关联；kind 区分「需求」和「技能」。 */
+var circleState = { list: [], mode: 'all', q: '', current: null, tab: 'all', posts: [] };
+
+function circleIcon(kind){ return kind === 'campus' ? '🎓' : '🌾'; }
+
+/* ---------- 创建圈子 ---------- */
+function openCircleCreate(){
+  var saved = kvGet('xz_geo', null);
+  var g = saved || {};
+  var isCampus = circleState.mode === 'campus';
+  var body =
+    '<div class="tool-form">' +
+      '<label class="tool-lbl" for="ccKind">圈子类型</label>' +
+      '<div class="modes" id="ccKind">' +
+        '<div class="mode-row"><button type="button" class="chip' + (isCampus ? '' : ' on') + '" data-ck="town" role="radio" aria-checked="' + (isCampus ? 'false' : 'true') + '">乡镇 / 村</button></div>' +
+        '<div class="mode-row"><button type="button" class="chip' + (isCampus ? ' on' : '') + '" data-ck="campus" role="radio" aria-checked="' + (isCampus ? 'true' : 'false') + '">校园</button></div>' +
+      '</div>' +
+      '<label class="tool-lbl" for="ccName">圈子名称</label>' +
+      '<input id="ccName" class="tool-input" maxlength="30" placeholder="' +
+        (isCampus ? '如：县第一中学校园圈' : '如：石桥镇互助圈') + '">' +
+      '<label class="tool-lbl" for="ccAddr">所在乡镇 / 村（选填）</label>' +
+      '<input id="ccAddr" class="tool-input" maxlength="40" placeholder="' +
+        (isCampus ? '如：城东校区' : '如：石桥镇李村') + '">' +
+      '<p class="tool-note">如果这个地方已经有圈子了，我们会直接把你带过去，不会重复建。</p>' +
+      '<div class="tool-acts">' +
+        '<button type="button" class="primary" id="ccOk">创建并进入</button>' +
+      '</div>' +
+    '</div>';
+  showTool('circleCreate', '创建圈子', '给乡镇、村或校园建一个互助空间', body);
+
+  var kind = isCampus ? 'campus' : 'town';
+  Array.prototype.slice.call(document.querySelectorAll('#ccKind [data-ck]')).forEach(function(b){
+    b.addEventListener('click', function(){
+      kind = b.getAttribute('data-ck');
+      Array.prototype.slice.call(document.querySelectorAll('#ccKind [data-ck]')).forEach(function(x){
+        var on = (x.getAttribute('data-ck') === kind);
+        x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      $('#ccName').setAttribute('placeholder', kind === 'campus' ? '如：县第一中学校园圈' : '如：石桥镇互助圈');
+    });
+  });
+
+  $('#ccOk').addEventListener('click', function(){
+    var btn = this;
+    var name = ($('#ccName').value || '').trim();
+    var addrText = ($('#ccAddr').value || '').trim();
+    if (!name){ toast('给圈子起个名字'); return; }
+    btn.disabled = true; btn.textContent = '创建中…';
+    var g2 = Object.assign({}, g);
+    if (addrText && !g2.town) g2.town = addrText;
+    else if (addrText) g2.village = addrText;
+    createCircleFor(g2, kind).then(function(c){
+      btn.disabled = false; btn.textContent = '创建并进入';
+      if (!c){ return; }
+      closeDlg($('#dlgTool'));
+      toast('圈子建好了：' + c.name);
+      go('#/circle/' + c.id);
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = '创建并进入';
+      toast('创建失败');
+    });
+  });
+}
+
+/* ---------- 在圈里发需求 / 晒技能 ---------- */
+function openCirclePost(kind){
+  var c = circleState.current;
+  if (!c){ toast('先进入一个圈子'); return; }
+  var isSkill = (kind === 'skill');
+  var body =
+    '<div class="tool-form">' +
+      '<label class="tool-lbl" for="cpTitle">' + (isSkill ? '你会做什么' : '你需要什么') + '</label>' +
+      '<input id="cpTitle" class="tool-input" maxlength="100" placeholder="' +
+        (isSkill ? '如：会修水管、能开车、懂手机维修' : '如：帮取快递、代买农资、陪老人去医院') + '">' +
+      '<label class="tool-lbl" for="cpDetail">详细说明</label>' +
+      '<textarea id="cpDetail" class="tool-input" maxlength="2000" rows="4" placeholder="' +
+        (isSkill ? '写清楚你擅长什么、在哪、什么时候方便' : '写清楚是什么事、什么时候、在哪、需要几个人') + '"></textarea>' +
+      (isSkill
+        ? '<label class="tool-lbl" for="cpTags">擅长标签（逗号分隔）</label>' +
+          '<input id="cpTags" class="tool-input" maxlength="100" placeholder="如：修水电,开车,手机维修">'
+        : '<label class="tool-lbl" for="cpReward">酬谢（选填）</label>' +
+          '<input id="cpReward" class="tool-input" maxlength="30" placeholder="如：20元 / 一箱农资">') +
+      '<label class="tool-lbl" for="cpContact">联系方式</label>' +
+      '<input id="cpContact" class="tool-input" maxlength="100" placeholder="微信 / 电话 / 当面约">' +
+      '<div class="tool-acts"><button type="button" class="primary" id="cpOk">' + (isSkill ? '发布技能' : '发布需求') + '</button></div>' +
+    '</div>';
+  showTool('circlePost', isSkill ? '晒技能' : '发需求', '发布到「' + c.name + '」', body);
+
+  $('#cpOk').addEventListener('click', function(){
+    var btn = this;
+    var title = ($('#cpTitle').value || '').trim();
+    var detail = ($('#cpDetail').value || '').trim();
+    var contact = ($('#cpContact').value || '').trim();
+    if (!title){ toast('写个标题'); return; }
+    if (!contact){ toast('留个联系方式，不然别人找不着你'); return; }
+    btn.disabled = true; btn.textContent = '发布中…';
+
+    var payload = {
+      p_category: isSkill ? 'skill' : 'need',
+      p_title: title,
+      p_detail: detail,
+      p_village: c.village || c.township || '',
+      p_expected_time: '',
+      p_reward: isSkill ? '' : (($('#cpReward') && $('#cpReward').value) || '').trim(),
+      p_contact: contact,
+      p_author_name: (state.profile && state.profile.name) || '热心村民',
+      p_province: c.province || '',
+      p_city: c.city || '',
+      p_district: c.district || '',
+      p_town: c.township || '',
+      p_identity: 'both',
+      p_owner_token: TOKEN
+    };
+    rpc('rpc_create_post', payload).then(function(r){
+      if (!r || !r.ok){
+        btn.disabled = false; btn.textContent = '发布';
+        toast('发布失败：' + ((r && r.reason) || '未知错误'));
+        return;
+      }
+      var postId = r.id;
+      var upd = {
+        region_id: c.id,
+        kind: isSkill ? 'skill' : 'need',
+        skill_tags: (isSkill && $('#cpTags')) ? (($('#cpTags').value || '').trim()) : null
+      };
+      return api('/rest/v1/posts?id=eq.' + postId, { method: 'PATCH', body: JSON.stringify(upd) })
+        .then(function(){ return rpc('rpc_regions_public', {}); })
+        .then(function(){
+          closeDlg($('#dlgTool'));
+          toast(isSkill ? '技能发布成功' : '需求发布成功');
+          loadCircleDetail(c.id);
+        });
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = '发布';
+      toast('网络不好，稍后再试');
+    });
+  });
+}
+
+function circleWhere(c){
+  return [c.township, c.village, c.district, c.city, c.province].filter(Boolean).join(' · ');
+}
+
+function loadCircles(mode){
+  return rpc('rpc_regions_public', { p_mode: (mode && mode !== 'all') ? mode : null }).then(function(r){
+    circleState.list = (r && r.ok && r.regions) ? r.regions : [];
+    renderCircleGrid();
+    return circleState.list;
+  }).catch(function(){ circleState.list = []; renderCircleGrid(); return []; });
+}
+
+function renderCircleGrid(){
+  var grid = $('#circleGrid');
+  if (!grid) return;
+  var list = circleState.list;
+  /* 搜索过滤 */
+  if (circleState.q) {
+    var q = circleState.q.toLowerCase();
+    list = list.filter(function(c){
+      return (c.name||'').toLowerCase().indexOf(q) >= 0
+        || (c.township||'').toLowerCase().indexOf(q) >= 0
+        || (c.village||'').toLowerCase().indexOf(q) >= 0
+        || (c.city||'').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  if (!list.length) {
+    grid.innerHTML = '';
+    $('#circleEmpty').hidden = false;
+    return;
+  }
+  $('#circleEmpty').hidden = true;
+  grid.innerHTML = list.map(function(c){
+    return '<a class="circle-card" href="#/circle/' + c.id + '" data-kind="' + esc(c.kind) + '">' +
+      '<span class="circle-ic" aria-hidden="true">' + circleIcon(c.kind) + '</span>' +
+      '<span class="circle-tx"><b>' + esc(c.name) + '</b><small>' + esc(circleWhere(c) || (c.notice || '')) + '</small></span>' +
+      '<span class="circle-meta">' +
+        '<span>👥 ' + (c.member_count || 0) + '</span>' +
+        '<span>📝 ' + (c.post_count || 0) + '</span>' +
+      '</span></a>';
+  }).join('');
+}
+
+function openCircle(id){
+  var cid = Number(id);
+  circleState.current = null;
+  circleState.posts = [];
+  setView('circle-detail');
+  loadCircleDetail(cid);
+}
+
+async function loadCircleDetail(cid){
+  try{
+    var r = await rpc('rpc_regions_public', {});
+    var all = (r && r.ok && r.regions) ? r.regions : [];
+    var c = null;
+    for (var i=0;i<all.length;i++) if (Number(all[i].id) === cid) c = all[i];
+    if (!c){ toast('这个圈子已经不在了'); setView('circles'); return; }
+    circleState.current = c;
+    $('#cdTitle').textContent = c.name;
+    $('#cdHeader').innerHTML =
+      '<div class="cd-head" data-kind="' + esc(c.kind) + '">' +
+        '<span class="cd-av" aria-hidden="true">' + circleIcon(c.kind) + '</span>' +
+        '<span class="cd-tx"><b>' + esc(c.name) + '</b><small>' + esc(circleWhere(c)) + '</small></span>' +
+      '</div>' +
+      '<p class="cd-notice">' + esc(c.notice || '这个圈子的互助需求都在这儿') + '</p>' +
+      '<div class="cd-stats"><span>👥 成员 ' + (c.member_count||0) + '</span><span>📝 需求 ' + (c.post_count||0) + '</span>' +
+        '<span class="cd-dist">' + (c.distance_km != null ? ('📍 ' + c.distance_km + ' km') : '') + '</span></div>';
+    await loadCirclePosts(cid);
+    loadCircleAnns(cid);
+  }catch(e){ toast('打不开这个圈子'); setView('circles'); }
+}
+
+async function loadCirclePosts(cid){
+  try{
+    var r = await api('/rest/v1/posts?select=id,category,title,detail,reward,status,author_name,created_at,kind,skill_tags,village,is_demo&region_id=eq.' + cid + '&order=created_at.desc&limit=50');
+    circleState.posts = Array.isArray(r.data) ? r.data : [];
+    renderCirclePosts();
+  }catch(e){ circleState.posts = []; renderCirclePosts(); }
+}
+
+/* 圈里的公告：公告表本来就带 region_id，指的就是这个地点。
+   村务公告不是网站主轴，跟着圈子走更合理 —— 谁关心哪个地方，就看哪个圈。 */
+async function loadCircleAnns(cid){
+  var wrap = $('#cdAnns'), box = $('#cdAnnsList');
+  if (!wrap || !box) return;
+  try{
+    var r = await api('/rest/v1/announcements?select=' + ANN_COLS + '&region_id=eq.' + cid + '&order=created_at.desc&limit=10');
+    var list = (r && Array.isArray(r.data)) ? r.data : [];
+    if (!list.length){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    box.innerHTML = list.map(function(a){
+      var lv = a.level === 'top' ? 'top' : (a.level === 'info' ? 'info' : 'norm');
+      var lvTx = lv === 'top' ? '置顶' : (lv === 'info' ? '活动' : '通知');
+      return '<div class="cd-ann">' +
+        '<div class="cd-ann-h"><span class="cd-ann-lv" data-lv="' + lv + '">' + lvTx + '</span>' +
+        '<span>' + esc(a.title || '') + '</span></div>' +
+        (a.body ? '<p class="cd-ann-b">' + esc(a.body) + '</p>' : '') +
+      '</div>';
+    }).join('');
+  }catch(e){ wrap.hidden = true; }
+}
+
+function renderCirclePosts(){
+  var box = $('#cdPosts');
+  if (!box) return;
+  var list = circleState.posts;
+  if (circleState.tab !== 'all') {
+    list = list.filter(function(p){ return (p.kind || 'need') === circleState.tab; });
+  }
+  if (!list.length){ box.innerHTML = ''; $('#cdEmpty').hidden = false; return; }
+  $('#cdEmpty').hidden = true;
+  box.innerHTML = list.map(function(p){
+    var isSkill = (p.kind || 'need') === 'skill';
+    var tags = (p.skill_tags || '').split(',').filter(Boolean).map(function(t){
+      return '<span class="cd-tag">' + esc(t.trim()) + '</span>';
+    }).join('');
+    return '<article class="cd-post" data-kind="' + (isSkill ? 'skill' : 'need') + '">' +
+      '<div class="cd-post-hd">' +
+        '<span class="cd-post-kind">' + (isSkill ? '🛠 我能做的' : '🙏 我需要') + '</span>' +
+        (p.reward ? '<span class="cd-post-reward">' + esc(p.reward) + '</span>' : '') +
+      '</div>' +
+      '<h3 class="cd-post-t">' + esc(p.title) + '</h3>' +
+      (p.detail ? '<p class="cd-post-d">' + esc(p.detail) + '</p>' : '') +
+      '<div class="cd-post-ft">' +
+        (tags ? '<span class="cd-tags">' + tags + '</span>' : '') +
+        '<span class="cd-post-who">' + esc(p.author_name || '热心村民') + ' · ' + esc(p.village || '') + '</span>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+/* 建圈：先查同地点有没有，有就直接进，没有才问用户要不要建 */
+async function findOrCreateCircle(addr){
+  try{
+    if (addr && addr.lat != null && addr.lng != null){
+      var r = await rpc('rpc_regions_nearby', { p_lat: addr.lat, p_lng: addr.lng, p_max_km: 60 });
+      var near = (r && r.ok && r.regions) ? r.regions : [];
+      if (near.length){
+        /* 最近的圈优先 */
+        var best = near[0];
+        for (var i=1;i<near.length;i++){
+          if ((near[i].distance_km||0) < (best.distance_km||0)) best = near[i];
+        }
+        return { circle: best, created: false };
+      }
+    }
+  }catch(e){}
+  /* 没有近的圈：看看同镇/同村有没有（不靠坐标的老圈子） */
+  if (addr && addr.town){
+    var all = await loadCircles('all');
+    for (var j=0;j<all.length;j++){
+      if (all[j].township === addr.town || all[j].village === addr.village) {
+        return { circle: all[j], created: false };
+      }
+    }
+  }
+  return { circle: null, created: false };
+}
+
+async function createCircleFor(addr, kind){
+  var name = (kind === 'campus')
+    ? ((addr.school || addr.town || '我的') + '校园圈')
+    : ((addr.town || addr.village || '我的') + '互助圈');
+  var r = await rpc('rpc_create_region', {
+    p_name: name,
+    p_mode: kind || 'town',
+    p_creator_token: TOKEN,
+    p_creator_name: (state.profile && state.profile.name) || '',
+    p_province: addr.prov || addr.province || null,
+    p_city: addr.city || null,
+    p_district: addr.dist || addr.district || null,
+    p_township: addr.town || addr.township || null,
+    p_village: addr.village || null,
+    p_lat: (addr.lat != null) ? addr.lat : null,
+    p_lng: (addr.lng != null) ? addr.lng : null,
+    p_notice: (kind === 'campus') ? '校内校外的互助都在这儿' : '这个地方的互助需求都在这儿'
+  });
+  if (!r || !r.ok) { toast('建圈失败：' + ((r && r.reason) || '未知错误')); return null; }
+  await loadCircles('all');
+  /* 重新查一次拿到完整对象 */
+  var all = circleState.list;
+  for (var i=0;i<all.length;i++) if (Number(all[i].id) === Number(r.id)) return all[i];
+  return { id: r.id, name: name, kind: kind || 'town' };
+}
+
 function renderHub(){
   var hub = $('#hub'); if (!hub) return;
   var h = '';
@@ -7091,16 +7686,16 @@ function renderHub(){
 }
 function setView(v){
   state.view = v;
-  ['home','mutual','promo','tools','mysite','messages','chat','circle','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
-  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='mysite') ? 'home' : v;
+  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circle:'村务公告', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', mysite:'我的门面' };
+  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子') };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v !== 'mutual') { clearInterval(tickerTimer); } else renderTicker();
   if (v === 'circle') renderAnnRegionBar();
@@ -7122,10 +7717,22 @@ function onRoute(){
     loadThreads();
   } else if (r.publish) {
     openPublish(null, null);
+  } else if (r.view === 'circles') {
+    loadCircles(circleState.mode);
+  } else if (r.view === 'circle-detail') {
+    openCircle(r.circleId);
   }
 }
 
 /* ================= 事件绑定 ================= */
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'circleSearch'){
+    circleState.q = (t.value || '').trim();
+    renderCircleGrid();
+  }
+});
 document.addEventListener('click', function(e){
   var t = e.target;
   if (t.closest && t.closest('[data-close]')) { var d = t.closest('dialog'); if (d) closeDlg(d); return; }
@@ -7134,6 +7741,29 @@ document.addEventListener('click', function(e){
   var el;
   if ((el = t.closest('[data-tool]'))) { openToolById(el.getAttribute('data-tool')); return; }
   if ((el = t.closest('#btnLocate'))) { tryLocate(); return; }
+  if ((el = t.closest('#circleCreateBtn'))) { openCircleCreate(); return; }
+  if ((el = t.closest('#cdPostNeed'))) { openCirclePost('need'); return; }
+  if ((el = t.closest('#cdPostSkill'))) { openCirclePost('skill'); return; }
+  if ((el = t.closest('.circle-mode'))) {
+    var cm = el.getAttribute('data-mode');
+    circleState.mode = cm;
+    Array.prototype.slice.call(document.querySelectorAll('.circle-mode')).forEach(function(b){
+      var on = (b.getAttribute('data-mode') === cm);
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    loadCircles(cm);
+    return;
+  }
+  if ((el = t.closest('.cd-tab'))) {
+    var ct = el.getAttribute('data-tab');
+    circleState.tab = ct;
+    Array.prototype.slice.call(document.querySelectorAll('.cd-tab')).forEach(function(b){
+      var on = (b.getAttribute('data-tab') === ct);
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderCirclePosts();
+    return;
+  }
   if ((el = t.closest('#btnRelocate'))) { tryLocate(); return; }
   if ((el = t.closest('#geoEdit'))) { e.stopPropagation(); e.preventDefault(); openGeoEdit(); return; }
   if ((el = t.closest('#regionPick'))) { openRegionPicker(); return; }
@@ -7273,6 +7903,9 @@ $('#miRule').addEventListener('click', function(){ openDlg($('#dlgRule')); });
 $('#btnRefresh').addEventListener('click', function(){ refreshAll(true); });
 $('#ticker').addEventListener('click', function(){ go('#/circle'); });
 $('#fab').addEventListener('click', function(){ openPublish(state.filter !== 'all' ? state.filter : null, null); });
+/* 首页启动区：找人帮忙直接开发布框；接活先去圈子（技能按圈子发） */
+$('#ctaNeed').addEventListener('click', function(){ openPublish(null, null); });
+$('#ctaSkill').addEventListener('click', function(){ go('#/circles'); });
 $('#pubSubmit').addEventListener('click', function(e){ e.preventDefault(); submitPublish(); });
 $('#aiGo').addEventListener('click', function(e){ e.preventDefault(); runAi(); });
 $('#aiUse').addEventListener('click', function(e){ e.preventDefault(); useAi(); });
