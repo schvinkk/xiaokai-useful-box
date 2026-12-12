@@ -912,8 +912,33 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 .gal-dots i{ width:7px; height:7px; border-radius:50%; background:var(--line-2); transition:background var(--t1), transform var(--t1); }
 .gal-dots i.on{ background:var(--green); transform:scale(1.3); }
 
+/* ---------- 16.5 消息列表 ---------- */
+/* .msg-item 之前完全没有样式，消息页渲染出来是裸 HTML。 */
+#msgList{ display:grid; gap:var(--s3); }
+.msg-item{
+  display:block; width:100%; text-align:left; cursor:pointer;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:var(--s4); box-shadow:var(--sh-1);
+  transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
+}
+.msg-item:hover{ transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--green-ring); }
+.msg-item:active{ transform:translateY(-1px) scale(.995); }
+.mh{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s2); }
+.mt{ font-size:var(--fs-md); font-weight:800; color:var(--text); line-height:1.35; }
+.mh .st{ font-size:var(--fs-xs); font-weight:700; color:var(--green-dark);
+  background:var(--green-soft); border:1px solid var(--green-ring); padding:var(--s1) var(--s2); border-radius:var(--r-full); white-space:nowrap; }
+.mb{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.55; margin-bottom:var(--s2);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.mf{ display:flex; gap:var(--s3); font-size:var(--fs-xs); color:var(--sub); }
+@media (min-width:900px){ #msgList{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s4); } }
+@media (min-width:1200px){ #msgList{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
 /* ---------- 17. 聊天 ---------- */
 .chat-hd{ display:flex; align-items:center; gap:var(--s3); padding:var(--s3) 0 var(--s4); }
+/* 聊天是窄栏对话，电脑上拉满 1132px 会很怪 —— 收成对话窗宽度 */
+@media (min-width:900px){
+  #v-chat{ max-width:760px; margin:0 auto; }
+}
 .chat-body{ display:flex; flex-direction:column; gap:var(--s3); padding-bottom:var(--s4); }
 .chat-s{ max-width:78%; padding:var(--s3) var(--s4); border-radius:var(--r-lg);
   font-size:var(--fs-sm); line-height:1.6; box-shadow:var(--sh-1); word-break:break-word; }
@@ -1182,6 +1207,14 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   background:var(--accent-soft); border:1px solid var(--accent-ring); padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
 .cd-post-who{ font-size:var(--fs-xs); color:var(--sub-2); margin-left:auto; }
 .cd-actions{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); margin-top:var(--s5); }
+/* 圈详情：手机单列，电脑左信息右帖子流 */
+.cd-wrap{ display:block; }
+.cd-side, .cd-main{ min-width:0; }
+@media (min-width:900px){
+  .cd-wrap{ display:grid; grid-template-columns:340px minmax(0,1fr); gap:var(--s6); align-items:start; }
+  .cd-side{ position:sticky; top:96px; }
+  .cd-main .cd-post{ padding:var(--s4); }
+}
 #cdEmpty{ padding:var(--s6) var(--s4); }
 /* 显式定高：两个按钮一模一样，不靠继承的 padding/line-height 猜 */
 .cd-actions .btn{
@@ -1465,26 +1498,34 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
     <!-- ================= 圈详情 ================= -->
     <section class="view" id="v-circle-detail" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/circles">‹ 返回</button><h2 class="page-h" id="cdTitle">圈子</h2></div>
-      <div id="cdHeader"></div>
-      <div class="cd-tabs" role="tablist" aria-label="内容类型">
-        <button type="button" class="cd-tab on" data-tab="all" role="tab" aria-selected="true">全部</button>
-        <button type="button" class="cd-tab" data-tab="need" role="tab" aria-selected="false">需求</button>
-        <button type="button" class="cd-tab" data-tab="skill" role="tab" aria-selected="false">技能</button>
-      </div>
-      <div id="cdPosts" role="feed"></div>
-      <div class="empty" id="cdEmpty" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <p>这个圈子还很安静</p><small>发一条需求，或者晒一项你会干的活</small>
-      </div>
-      <div class="cd-actions">
-        <button type="button" class="btn primary" id="cdPostNeed"><span class="cd-btn-ic" aria-hidden="true">🙏</span>我有需求</button>
-        <button type="button" class="btn ghost" id="cdPostSkill"><span class="cd-btn-ic" aria-hidden="true">🛠</span>我有技能</button>
-      </div>
-      <!-- 公告降级到圈子里：村务公告不是网站主轴，
-           它属于「这个地方的公共信息」，跟着圈子走更合理。 -->
-      <div class="cd-anns" id="cdAnns" hidden>
-        <h3 class="cd-anns-h">📢 圈里的公告</h3>
-        <div id="cdAnnsList"></div>
+      <!-- 电脑端：左边圈子信息+发帖+公告，右边帖子流。
+           手机端靠 CSS 排回单列，顺序不变（信息在前、帖子在后）。 -->
+      <div class="cd-wrap">
+        <aside class="cd-side">
+          <div id="cdHeader"></div>
+          <div class="cd-actions">
+            <button type="button" class="btn primary" id="cdPostNeed"><span class="cd-btn-ic" aria-hidden="true">🙏</span>我有需求</button>
+            <button type="button" class="btn ghost" id="cdPostSkill"><span class="cd-btn-ic" aria-hidden="true">🛠</span>我有技能</button>
+          </div>
+          <!-- 公告降级到圈子里：村务公告不是网站主轴，
+               它属于「这个地方的公共信息」，跟着圈子走更合理。 -->
+          <div class="cd-anns" id="cdAnns" hidden>
+            <h3 class="cd-anns-h">📢 圈里的公告</h3>
+            <div id="cdAnnsList"></div>
+          </div>
+        </aside>
+        <div class="cd-main">
+          <div class="cd-tabs" role="tablist" aria-label="内容类型">
+            <button type="button" class="cd-tab on" data-tab="all" role="tab" aria-selected="true">全部</button>
+            <button type="button" class="cd-tab" data-tab="need" role="tab" aria-selected="false">需求</button>
+            <button type="button" class="cd-tab" data-tab="skill" role="tab" aria-selected="false">技能</button>
+          </div>
+          <div id="cdPosts" role="feed"></div>
+          <div class="empty" id="cdEmpty" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <p>这个圈子还很安静</p><small>发一条需求，或者晒一项你会干的活</small>
+          </div>
+        </div>
       </div>
     </section>
 
