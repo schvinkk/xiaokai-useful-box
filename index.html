@@ -7389,9 +7389,9 @@ function hubPeek(id){
 }
 /* ================= 圈子系统 =================
    圈子 = 一个地点的互助空间（乡镇 / 村 / 校园）。
-   - 列表页 rpc_regions_public：看哪些地方已经有圈子
-   - 定位页 rpc_regions_nearby：GPS 坐标找最近的圈
-   - 建圈   rpc_create_region：同一地点已有圈就直接返回那个，不重复建
+   - 列表：REST 直查 regions 表（原来用 rpc_regions_public，浏览器里会被拦）
+   - 附近的圈：本地列表 + 前端算距离（原来用 rpc_regions_nearby，同样被拦）
+   - 建圈：REST 插入 regions 表（原来用 rpc_create_region，同样被拦）
    圈里的帖子还是 posts 表，用 region_id 关联；kind 区分「需求」和「技能」。 */
 var circleState = { list: [], mode: 'all', q: '', current: null, tab: 'all', posts: [] };
 
@@ -7518,7 +7518,6 @@ function openCirclePost(kind){
         skill_tags: (isSkill && $('#cpTags')) ? (($('#cpTags').value || '').trim()) : null
       };
       return api('/rest/v1/posts?id=eq.' + postId, { method: 'PATCH', body: JSON.stringify(upd) })
-        .then(function(){ return rpc('rpc_regions_public', {}); })
         .then(function(){
           closeDlg($('#dlgTool'));
           toast(isSkill ? '技能发布成功' : '需求发布成功');
@@ -7535,9 +7534,27 @@ function circleWhere(c){
   return [c.township, c.village, c.district, c.city, c.province].filter(Boolean).join(' · ');
 }
 
+/* 圈子列表：直接查 regions 表。
+   原来走 rpc_regions_public，但那个 RPC 在部分浏览器环境里会被拦
+   （ERR_BLOCKED_BY_CLIENT，圈子广场整页空白）。REST 直查同一张表，
+   字段还更全（mode/township/village/member_count/post_count/坐标）。 */
+var CIRCLE_COLS = 'id,slug,name,kind,mode,city,district,province,township,village,' +
+                  'notice,center_lat,center_lng,radius_km,member_count,post_count,is_active';
 function loadCircles(mode){
-  return rpc('rpc_regions_public', { p_mode: (mode && mode !== 'all') ? mode : null }).then(function(r){
-    circleState.list = (r && r.ok && r.regions) ? r.regions : [];
+  var q = '/rest/v1/regions?select=' + CIRCLE_COLS + '&is_active=eq.true&order=sort_order.asc,id.asc&limit=100';
+  return api(q, {}).then(function(r){
+    var list = Array.isArray(r.data) ? r.data : [];
+    /* RPC 返回 lat/lng，这里表里叫 center_lat/center_lng，统一成一套字段名 */
+    list = list.map(function(c){
+      return Object.assign({}, c, {
+        lat: c.center_lat, lng: c.center_lng,
+        kind: c.kind || c.mode || 'town'
+      });
+    });
+    if (mode && mode !== 'all') {
+      list = list.filter(function(c){ return (c.mode || c.kind) === mode; });
+    }
+    circleState.list = list;
     renderCircleGrid();
     return circleState.list;
   }).catch(function(){ circleState.list = []; renderCircleGrid(); return []; });
@@ -7584,8 +7601,7 @@ function openCircle(id){
 
 async function loadCircleDetail(cid){
   try{
-    var r = await rpc('rpc_regions_public', {});
-    var all = (r && r.ok && r.regions) ? r.regions : [];
+    var all = await loadCircles('all');
     var c = null;
     for (var i=0;i<all.length;i++) if (Number(all[i].id) === cid) c = all[i];
     if (!c){ toast('这个圈子已经不在了'); setView('circles'); return; }
@@ -7665,23 +7681,24 @@ function renderCirclePosts(){
 
 /* 建圈：先查同地点有没有，有就直接进，没有才问用户要不要建 */
 async function findOrCreateCircle(addr){
-  try{
-    if (addr && addr.lat != null && addr.lng != null){
-      var r = await rpc('rpc_regions_nearby', { p_lat: addr.lat, p_lng: addr.lng, p_max_km: 60 });
-      var near = (r && r.ok && r.regions) ? r.regions : [];
-      if (near.length){
-        /* 最近的圈优先 */
-        var best = near[0];
-        for (var i=1;i<near.length;i++){
-          if ((near[i].distance_km||0) < (best.distance_km||0)) best = near[i];
-        }
-        return { circle: best, created: false };
-      }
+  /* 附近的圈：列表已经在本地，坐标距离自己算。
+     原来调 rpc_regions_nearby，那个 RPC 在浏览器里会被拦。 */
+  var all = await loadCircles('all');
+  if (addr && addr.lat != null && addr.lng != null){
+    var near = [];
+    for (var i=0;i<all.length;i++){
+      var c = all[i];
+      if (c.lat == null || c.lng == null) continue;
+      var d = distKm(addr.lat, addr.lng, c.lat, c.lng);
+      if (d <= 60) { c.distance_km = Math.round(d * 10) / 10; near.push(c); }
     }
-  }catch(e){}
+    if (near.length){
+      near.sort(function(a,b){ return (a.distance_km||0) - (b.distance_km||0); });
+      return { circle: near[0], created: false };
+    }
+  }
   /* 没有近的圈：看看同镇/同村有没有（不靠坐标的老圈子） */
   if (addr && addr.town){
-    var all = await loadCircles('all');
     for (var j=0;j<all.length;j++){
       if (all[j].township === addr.town || all[j].village === addr.village) {
         return { circle: all[j], created: false };
@@ -7695,26 +7712,41 @@ async function createCircleFor(addr, kind){
   var name = (kind === 'campus')
     ? ((addr.school || addr.town || '我的') + '校园圈')
     : ((addr.town || addr.village || '我的') + '互助圈');
-  var r = await rpc('rpc_create_region', {
-    p_name: name,
-    p_mode: kind || 'town',
-    p_creator_token: TOKEN,
-    p_creator_name: (state.profile && state.profile.name) || '',
-    p_province: addr.prov || addr.province || null,
-    p_city: addr.city || null,
-    p_district: addr.dist || addr.district || null,
-    p_township: addr.town || addr.township || null,
-    p_village: addr.village || null,
-    p_lat: (addr.lat != null) ? addr.lat : null,
-    p_lng: (addr.lng != null) ? addr.lng : null,
-    p_notice: (kind === 'campus') ? '校内校外的互助都在这儿' : '这个地方的互助需求都在这儿'
-  });
-  if (!r || !r.ok) { toast('建圈失败：' + ((r && r.reason) || '未知错误')); return null; }
+  /* 同地点已经有圈就不重复建 */
+  var exist = await findOrCreateCircle(addr);
+  if (exist && exist.circle) return exist.circle;
+  /* slug 用地点+名字做唯一键，再加随机后缀防重 */
+  var base = (addr.town || addr.city || addr.village || 'r').toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-') || 'r';
+  var slug = base + '-' + Math.random().toString(36).slice(2, 8);
+  var row = {
+    slug: slug,
+    name: name,
+    kind: kind || 'town',
+    mode: kind || 'town',
+    province: addr.prov || addr.province || null,
+    city: addr.city || null,
+    district: addr.dist || addr.district || null,
+    township: addr.town || addr.township || null,
+    village: addr.village || null,
+    center_lat: (addr.lat != null) ? addr.lat : null,
+    center_lng: (addr.lng != null) ? addr.lng : null,
+    radius_km: (kind === 'campus') ? 15 : 25,
+    notice: (kind === 'campus') ? '校内校外的互助都在这儿' : '这个地方的互助需求都在这儿',
+    creator_token: TOKEN,
+    creator_name: (state.profile && state.profile.name) || '',
+    member_count: 1,
+    post_count: 0,
+    is_active: true,
+    sort_order: 100,
+    source: 'user'
+  };
+  var r = await api('/rest/v1/regions', { method: 'POST', body: JSON.stringify(row), headers: { 'Prefer': 'return=representation' } });
+  var created = Array.isArray(r.data) ? r.data[0] : r.data;
+  if (!created || !created.id) { toast('建圈失败，稍后再试'); return null; }
   await loadCircles('all');
-  /* 重新查一次拿到完整对象 */
   var all = circleState.list;
-  for (var i=0;i<all.length;i++) if (Number(all[i].id) === Number(r.id)) return all[i];
-  return { id: r.id, name: name, kind: kind || 'town' };
+  for (var i=0;i<all.length;i++) if (Number(all[i].id) === Number(created.id)) return all[i];
+  return { id: created.id, name: name, kind: kind || 'town' };
 }
 
 function renderHub(){
