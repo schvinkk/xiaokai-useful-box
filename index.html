@@ -484,7 +484,8 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   #postList .post{ padding:var(--s3); }
   #postList .post .title{ font-size:var(--fs-md); }
   #postList .post .detail,
-  #postList .post .desc{ -webkit-line-clamp:2; }
+  #postList .post .desc,
+  #postList .post .body{ -webkit-line-clamp:2; }
   #postList .post .meta{ flex-wrap:wrap; row-gap:var(--s1); }
 }
 .post{
@@ -1046,7 +1047,34 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 /* ---------- 16. 详情页 ---------- */
 .detail-body{ font-size:var(--fs-base); line-height:1.75; color:var(--text-2); white-space:pre-wrap; word-break:break-word; }
 .detail-meta{ display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s4); }
-.detail-mgmt{ display:flex; gap:var(--s2); margin-top:var(--s5); padding-top:var(--s4); border-top:1px solid var(--line); flex-wrap:wrap; }
+/* 详情页顶部的发布者信息条 */
+.publisher{
+  display:flex; align-items:center; gap:var(--s3);
+  padding:var(--s3) var(--s4); background:var(--card-2);
+  border:1px solid var(--line); border-radius:var(--r-lg); }
+.publisher .avatar{
+  width:46px; height:46px; border-radius:var(--r-sm); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  font-size:21px; font-weight:800; color:var(--green-dark);
+  background:var(--green-soft); box-shadow:inset 0 0 0 1px var(--green-ring); }
+/* 状态底色交给全局 .st-*，这里只管排版 */
+.publisher .status{
+  margin-left:auto; flex:0 0 auto; white-space:nowrap;
+  font-size:var(--fs-xs); font-weight:800;
+  padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
+/* 发布者自己的管理面板：原来是 display:flex，标题、状态、按钮被排成一行糊在一起。 */
+.detail-mgmt{ display:block; margin-top:var(--s5); padding:var(--s4);
+  background:var(--card-2); border:1px solid var(--line); border-radius:var(--r-lg); }
+.dtitle{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.dacts{ display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s3); }
+.dacts button{
+  min-height:40px; padding:var(--s2) var(--s4); border-radius:var(--r-full);
+  border:1.5px solid var(--line); background:var(--card); color:var(--text-2);
+  font-size:var(--fs-sm); font-weight:700; cursor:pointer; transition:all var(--t1) var(--e2); }
+.dacts button:hover{ border-color:var(--green-ring); color:var(--green-dark); background:var(--green-soft); }
+.dacts .done{ border-color:var(--green-ring); color:var(--green-dark); background:var(--green-soft); }
+.dacts .del{ border-color:var(--err-bd); color:var(--err-tx); background:var(--err-bg); }
+.dacts .del:hover{ border-color:var(--err-tx); color:var(--err-tx); background:var(--err-bg); }
 .mgmt-panel{ margin-top:var(--s3); padding:var(--s4); background:var(--card-2); border:1px solid var(--line); border-radius:var(--r-md); }
 .mgmt-open{ display:block; }
 .pics{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin:var(--s3) 0; }
@@ -1084,17 +1112,28 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   #v-chat{ max-width:760px; margin:0 auto; }
 }
 .chat-body{ display:flex; flex-direction:column; gap:var(--s3); padding-bottom:var(--s4); }
-.chat-s{ max-width:78%; padding:var(--s3) var(--s4); border-radius:var(--r-lg);
+.chat-sub{ font-size:var(--fs-xs); color:var(--sub-2); margin-top:2px; }
+/* 消息气泡：JS 里用的是 .bubble/.mine/.them，之前 CSS 写的是 .chat-s，两边对不上，
+   聊天气泡全是同一个样式，分不清谁说的。 */
+.bubble{ max-width:78%; padding:var(--s3) var(--s4); border-radius:var(--r-lg);
   font-size:var(--fs-sm); line-height:1.6; box-shadow:var(--sh-1); word-break:break-word; }
-.chat-s.them{ align-self:flex-start; background:var(--card); border:1px solid var(--line);
+.bubble.them{ align-self:flex-start; background:var(--card); border:1px solid var(--line);
   border-bottom-left-radius:var(--r-xs); }
-.chat-s.in{ align-self:flex-end; background:linear-gradient(135deg,var(--green-dark),var(--green));
+.bubble.mine{ align-self:flex-end; background:linear-gradient(135deg,var(--green-dark),var(--green));
   color:#fff; border-bottom-right-radius:var(--r-xs); box-shadow:var(--sh-brand); }
 .chat-t{ font-size:var(--fs-xs); color:var(--sub-2); margin-top:2px; }
 .chat-post{ padding:var(--s3); background:var(--bg-tint); border-radius:var(--r-sm);
   font-size:var(--fs-sm); margin-bottom:var(--s3); border:1px solid var(--line); }
-.chat-send{ display:flex; gap:var(--s2); margin-top:var(--s3); }
-.chat-send .inp{ flex:1; }
+/* 输入框和发送键原来没有任何布局，发送键的 flex 写错了目标（.chat-send .inp），
+   输入框从来没被撑开过，聊天页底部是一堆没对齐的裸元素。 */
+.chat-in{ display:flex; align-items:center; gap:var(--s2); padding:var(--s3) var(--s4);
+  border-top:1px solid var(--line); background:var(--card-2); }
+.chat-in .inp{ flex:1; min-width:0; }
+.chat-send{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  min-height:44px; padding:0 var(--s5); border:0; border-radius:var(--r-full);
+  background:var(--green); color:#fff; font-size:var(--fs-md); font-weight:800;
+  cursor:pointer; box-shadow:var(--sh-brand); transition:transform var(--t1), box-shadow var(--t1); }
+.chat-send:hover{ transform:translateY(-1px); }
 /* 底部导航只给手机用。桌面上顶栏(topnav)已经有导航了，
    这里再露一份、图标又没限尺寸，整页底部会撑出一块巨大的图标。 */
 .tabbar{ display:none; }
@@ -1122,8 +1161,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   .tabbar .tab{ flex:1; }
   body{ padding-bottom:72px; }
 }
-.bubble{ display:inline-block; padding:var(--s1) var(--s3); border-radius:var(--r-full);
-  background:var(--bg-tint); font-size:var(--fs-xs); color:var(--text-2); }
+.bubble .tm{ display:block; font-size:var(--fs-xs); color:var(--sub-2); margin-top:var(--s1); text-align:right; }
+.bubble.mine .tm{ color:rgba(255,255,255,.8); }
 
 /* ---------- 18. 管理 ---------- */
 .adm-bar{ display:flex; gap:var(--s2); margin-bottom:var(--s4); flex-wrap:wrap; }
@@ -1490,6 +1529,142 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 .ld-spin{ display:inline-block; width:16px; height:16px; border:2px solid var(--line-2);
   border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; }
 
+/* ---------- 23. 补齐：JS 拼出来的类 ---------- */
+/* 这些类名是在 JS 字符串里拼出来的，扫 HTML 扫不到，
+   结果点开就是裸 HTML：发布表单模板、管理面板、工具结果、
+   消息空态、公告片区条这些地方以前全是浏览器默认样式。 */
+
+/* 发布表单：常用模板 */
+.pchip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:40px; padding:var(--s2) var(--s4); border-radius:var(--r-full);
+  border:1.5px solid var(--accent-ring); background:var(--accent-soft);
+  color:var(--accent-dark); font-size:var(--fs-sm); font-weight:700;
+  cursor:pointer; transition:all var(--t1) var(--e2); }
+.pchip:hover{ background:var(--accent); border-color:transparent; color:#fff; }
+
+/* 发布表单：AI 查重润色框 */
+.aibox{
+  background:var(--card-2); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:var(--s4); margin-top:var(--s4); }
+.aibox .lbl{ margin-bottom:var(--s2); }
+.aibox .row{ margin-top:var(--s3); }
+.row{ display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; }
+.row h3{ margin:0; flex:1; min-width:0; font-size:var(--fs-md); font-weight:800;
+  color:var(--text); line-height:1.4; }
+
+/* 发布表单：加照片 */
+.imgpick .add{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  aspect-ratio:1; min-height:64px; padding:var(--s2);
+  border:1.5px dashed var(--line-2); border-radius:var(--r-md);
+  background:var(--card-2); color:var(--sub);
+  font-size:var(--fs-xs); font-weight:700; cursor:pointer; transition:all var(--t1); }
+.imgpick .add:hover{ border-color:var(--green); color:var(--green-dark); }
+.imgpick .add .ic{ font-size:20px; }
+
+/* 工具箱卡片里的文字块 */
+.tool-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.tool-txt b{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.tool-txt .tool-desc{ font-size:var(--fs-xs); font-weight:600; color:var(--sub); line-height:1.45; }
+
+/* 自查工具：结果块 + 重复率进度条 */
+.chk-out{
+  background:var(--card-2); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s4); font-size:var(--fs-sm); line-height:1.8; color:var(--text-2);
+  white-space:pre-wrap; word-break:break-word; }
+.chk-bar{ height:10px; border-radius:var(--r-full); background:var(--bg-tint);
+  overflow:hidden; margin:var(--s3) 0; }
+.chk-bar i{ display:block; height:100%; border-radius:var(--r-full);
+  background:var(--ok); transition:width var(--t3) var(--e2); }
+.chk-bar.warn i{ background:var(--warn-bd); }
+.chk-bar.bad i{ background:var(--err-tx); }
+
+/* 优惠券工具：面额徽标 */
+.cp-off{ font-size:var(--fs-xs); font-weight:800; color:var(--accent-dark);
+  background:var(--accent-soft); border:1px solid var(--accent-ring);
+  padding:1px var(--s2); border-radius:var(--r-xs); white-space:nowrap; }
+
+/* 身份选择里的说明 */
+.idopt .d{ display:block; font-size:var(--fs-xs); font-weight:500; color:var(--sub); margin-top:2px; }
+
+/* 联系方式脱敏后的号码 */
+.cnum{ font-size:var(--fs-lg); font-weight:800; color:var(--text);
+  letter-spacing:.08em; margin-top:2px; word-break:break-all; }
+
+/* 我的发布列表里的状态行 */
+.mrow{ font-size:var(--fs-sm); color:var(--green-dark); }
+.mrow .st{ display:inline-block; font-size:var(--fs-xs); font-weight:800;
+  padding:var(--s1) var(--s2); border-radius:var(--r-xs);
+  background:var(--green-soft); color:var(--green-dark); }
+
+/* 接龙进度块 */
+.grp{ background:var(--card-2); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); margin-top:var(--s3); }
+.grp.big{ margin:var(--s4) 0; }
+.dl{ font-size:var(--fs-xs); color:var(--sub); white-space:nowrap; }
+.bar{ height:8px; border-radius:var(--r-full); background:var(--bg-tint); overflow:hidden; }
+.bar i{ display:block; height:100%; border-radius:var(--r-full);
+  background:linear-gradient(90deg,var(--green),var(--green-dark)); transition:width var(--t3) var(--e2); }
+.bar i.full{ background:var(--accent); }
+
+/* 列表卡片：正文 + 底部一行 */
+.post .body{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; margin-top:var(--s2);
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.ft{ display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s3); }
+.cat{ font-size:var(--fs-xs); font-weight:700; color:var(--sub);
+  background:var(--bg-tint); padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
+
+/* 公告：标题与正文 */
+.ann h3{ margin:0; font-size:var(--fs-md); font-weight:800; color:var(--text); line-height:1.4; }
+.ann p{ margin:var(--s2) 0 0; font-size:var(--fs-sm); color:var(--text-2); line-height:1.65; }
+
+/* 公告页顶部的片区条 */
+.region-btn{
+  display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:var(--s3) var(--s4); box-shadow:var(--sh-1); cursor:pointer; transition:all var(--t1); }
+.region-btn:hover{ border-color:var(--green-ring); box-shadow:var(--sh-2); }
+.region-sub{ display:block; font-size:var(--fs-xs); font-weight:500; color:var(--sub); }
+
+/* 片区筛选条上的「片区」二字 */
+.rc-label{ font-size:var(--fs-xs); font-weight:800; color:var(--sub); white-space:nowrap; }
+
+/* 首页左栏的「分类」标题 */
+.rail-h{ display:flex; align-items:center; justify-content:space-between; gap:var(--s2);
+  margin:0 0 var(--s3); font-size:var(--fs-sm); font-weight:800; color:var(--text); }
+
+/* 消息页与聊天页的空态 */
+.msg-empty{
+  text-align:center; color:var(--sub); font-size:var(--fs-sm); line-height:1.75;
+  padding:var(--s8) var(--s4); background:var(--card-2);
+  border:1px dashed var(--line-2); border-radius:var(--r-lg); }
+.chat-body .msg-empty{ align-self:center; }
+
+/* 管理台：每行左边的标题 + 右侧按钮组 */
+.adm-row .t{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; color:var(--sub); }
+.adm-row .t b{ font-size:var(--fs-md); font-weight:700; color:var(--text); }
+.adm-row .m{ font-size:var(--fs-xs); }
+.adm-row .m em{ font-style:normal; opacity:.7; }
+.adm-acts{ display:flex; gap:var(--s2); flex-wrap:wrap; margin-left:auto; }
+.adm-btn.del{ color:var(--err-tx); border-color:var(--err-bd); background:var(--err-bg); }
+.adm-btn.del:hover{ border-color:var(--err-tx); color:var(--err-tx); background:var(--err-bg); }
+
+/* 福利管理：说明文字 */
+.adsec-hint{ font-size:var(--fs-xs); color:var(--sub); margin:var(--s2) 0 0; line-height:1.6; }
+
+/* 发布表单：分类型扩展字段，短字段并排、长字段整行 */
+#extraFields{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3) var(--s4); }
+.xrow{ display:flex; flex-direction:column; min-width:0; }
+.xrow.xfull{ grid-column:1 / -1; }
+@media (max-width:600px){ #extraFields{ grid-template-columns:1fr; } }
+
+/* 福利页分区标题里的副标题 */
+.sec-hd .sub{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+
+/* 弹窗内层：内容区撑开、底部条贴底 */
+.dlg .sheet{ display:flex; flex-direction:column; min-height:0; }
+
 /* ---------- 20. 响应式 ---------- */
 @media (min-width:900px){
   .topnav{ display:flex; }
@@ -1839,7 +2014,7 @@ html{ overscroll-behavior-y: contain; }
         <button type="button" class="x" id="chatBack" aria-label="返回消息列表">←</button>
         <div style="flex:1;min-width:0">
           <div class="chat-t" id="chatTitle"></div>
-          <div class="chat-s" id="chatSub"></div>
+          <div class="chat-sub" id="chatSub"></div>
         </div>
         <a class="chat-post" id="chatPostLink" href="#/home">查看需求 ›</a>
       </div>
@@ -3268,7 +3443,7 @@ function renderToolGrid(){
     return '<button type="button" class="tool-card" data-tool="' + attr(t.id) + '">' +
       '<span class="tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
         pathOf(t.icon) + '</svg></span>' +
-      '<span class="tool-txt"><b>' + esc(t.name) + '</b><br>' +
+      '<span class="tool-txt"><b>' + esc(t.name) + '</b>' +
         '<span class="tool-desc">' + esc(t.desc) + '</span></span>' +
       '<span class="tool-arrow" aria-hidden="true">›</span>' +
     '</button>';
