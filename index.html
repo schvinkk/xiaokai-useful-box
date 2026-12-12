@@ -8984,6 +8984,15 @@ $('#miClear').addEventListener('click', function(){
      那会让管理员以为自己的券全被删了。 */
   var promoLoaded = false;
 
+  /* 每种类型的填写提示：选了会员卡还提示「口令和链接至少填一个」，站长会以为自己填错了 */
+  var PROMO_KIND_HINT = {
+    coupon: '口令和链接至少填一个，不然村民没法领。到期之后这条会自动从首页消失。',
+    link: '填个链接就行，村民点一下就跳过去。到期之后会自动隐藏。',
+    miniapp: '填复制口令，村民粘到微信就能打开。到期之后会自动隐藏。',
+    voucher: '面额填「金额」，使用条件填「标签」，例如标签写「满100可用」。',
+    vip: '会员名填「标题」，权益写「说明」，有开通链接就填「链接」。'
+  };
+
   /* ES5 版的浅合并（文件里全是 ES5，不用 Object.assign，老 WebView 稳一点） */
   function promoMerge(base, extra){
     var o = {}, k;
@@ -9062,13 +9071,7 @@ $('#miClear').addEventListener('click', function(){
        voucher=站内券票（要面额） vip=会员卡（要权益说明） */
     var kind = (p && p.kind) || 'coupon';
     var kindOpt = function(v, t) { return '<option value="' + v + '"' + (kind === v ? ' selected' : '') + '>' + esc(t) + '</option>'; };
-    var kindHint = {
-      coupon: '口令和链接至少填一个，不然村民没法领。到期之后这条会自动从首页消失。',
-      link: '填个链接就行，村民点一下就跳过去。到期之后会自动隐藏。',
-      miniapp: '填复制口令，村民粘到微信就能打开。到期之后会自动隐藏。',
-      voucher: '面额填「金额」，使用条件填「标签」，例如标签写「满100可用」。',
-      vip: '会员名填「标题」，权益写「说明」，有开通链接就填「链接」。'
-    }[kind] || '';
+    var kindHint = PROMO_KIND_HINT[kind] || '';
     return '<div class="adsec-form">' +
       /* 编辑时要让站长看清在改哪一条：光给个 #编号，几条券名字差不多就会改错行 */
       '<p class="adm-hint" style="margin:0 0 6px">' + (promoIsEdit()
@@ -9107,7 +9110,7 @@ $('#miClear').addEventListener('click', function(){
         '<input class="inp" id="adPSort" type="number" inputmode="numeric" min="0" max="9999" placeholder="100" value="' + (p ? (p.sort_order != null ? p.sort_order : 100) : 100) + '"></div>' +
       '</div>' +
       '<label class="adsec-chk"><input type="checkbox" id="adPActive"' + (!p || p.is_active ? ' checked' : '') + '> 启用（勾掉=村民看不到）</label>' +
-      '<p class="adsec-hint">' + esc(kindHint) + '</p>' +
+      '<p class="adsec-hint" id="adPromoKindHint">' + esc(kindHint) + '</p>' +
       '<p class="adsec-err" id="adPromoErr" role="alert"></p>' +
       '<div class="adsec-acts">' +
         '<button type="button" class="adm-btn" id="adPCancel">取消</button>' +
@@ -9160,6 +9163,12 @@ $('#miClear').addEventListener('click', function(){
     }
     if (promoFormOpen()) h += promoFormHtml();
     el.innerHTML = h;
+    /* 类型一变，下面的提示语跟着换 */
+    var ks = $('#adPKind');
+    if (ks) ks.addEventListener('change', function(){
+      var t = $('#adPromoKindHint');
+      if (t) t.textContent = PROMO_KIND_HINT[this.value] || '';
+    });
   }
   function promoFormVals(){
     var title = ($('#adPTitle').value || '').trim();
