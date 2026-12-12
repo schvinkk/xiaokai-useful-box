@@ -21,8 +21,17 @@ You may not, without the copyright holder's prior express written permission:
 
 For clarity, permission to self-host or modify the Software does not grant permission to redistribute copies of it or derivative works. Merely operating your own instance as a hosted service, without providing a copy of the Software to users, is not by itself a redistribution under this section.
 
-3. No other rights
+3. No other rights; brand, domain, and service protection
 No rights are granted to use the copyright holder's names, brands, logos, domains, or hosted services. This license does not grant access to, credentials for, or permission to operate any service or infrastructure maintained by the copyright holder.
+
+You may not, without the copyright holder's prior express written permission:
+- use, register, or claim ownership of the copyright holder's official domain names, subdomains, brand names, logos, or other identifying marks;
+- use a domain name, subdomain, branding, page design, or presentation that is confusingly similar to the copyright holder's official website or identity in a way likely to mislead users about source, affiliation, sponsorship, or authorization; or
+- represent or imply that your self-hosted instance is the copyright holder's official website, product, or service, or is operated, sponsored, or endorsed by the copyright holder.
+
+You may identify your project as an independently operated, self-hosted version or derivative of the Software, provided that you do not imply official affiliation and comply with the redistribution restrictions in Section 2. This section does not prevent truthful, non-misleading references to the Software that are reasonably necessary to describe compatibility or origin.
+
+For clarity, a self-hosted instance must use domains and branding that you are authorized to use and that do not mislead users into believing they are visiting or using the copyright holder's own service.
 
 4. Notices
 You must retain this license and all existing copyright, attribution, and proprietary notices in copies of the Software that you are permitted to make under this license.
@@ -41,3 +50,5 @@ This license is intended to permit private or organizational self-hosting and mo
 - 未经版权持有人事先明确书面许可，不得再发布、转售、转授权、分享或分发原始版本、修改版、衍生作品或其重要组成部分。
 - 可以在自己控制的基础设施上运行自建实例；仅提供托管访问、而不向用户提供软件副本，本身不视为本许可项下的再分发。
 - 本许可不授予使用版权持有人的品牌、域名、标识，也不授予使用或运营版权持有人所部署的线上服务的权利。
+- 未经书面许可，不得使用版权持有人的官方域名、子域名、品牌或标识，不得注册或使用容易让用户误认为是官方网站的近似域名、品牌或页面标识，也不得冒充官方服务或暗示获得官方授权。
+- 自建版本应使用自己有权使用的域名和品牌，并清楚表明其独立运营身份；在不造成混淆的前提下，可以如实说明与本软件的来源或兼容关系。
