@@ -245,7 +245,8 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   grid-template-columns:repeat(2,minmax(0,1fr));
   margin-top:var(--s4);
 }
-@media (min-width:760px){ .hub{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s4); } }
+@media (min-width:600px){ .hub{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s4); } }
+@media (min-width:900px){ .hub{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
 .hub-card{
   position:relative; display:flex; flex-direction:column; gap:var(--s3);
@@ -554,9 +555,9 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3);
   margin-top:var(--s4);
 }
-@media (min-width:560px){ .toolbox-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (min-width:820px){ .toolbox-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media (min-width:1080px){ .toolbox-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
+@media (min-width:600px){ .toolbox-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:900px){ .toolbox-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (min-width:1200px){ .toolbox-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
 
 .tool-card{
   position:relative; display:flex; flex-direction:column; gap:var(--s2);
@@ -603,8 +604,8 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .sec-hd{ display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s3); flex-wrap:wrap; }
 .sec-hd h2{ margin:0; font-size:var(--fs-xl); font-weight:800; }
 .promo-wrap{ display:grid; grid-template-columns:1fr; gap:var(--s3); }
-@media (min-width:640px){ .promo-wrap{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (min-width:960px){ .promo-wrap{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:600px){ .promo-wrap{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:900px){ .promo-wrap{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
 .pcard{
   position:relative; display:flex; flex-direction:column; gap:var(--s3);
@@ -7690,24 +7691,51 @@ function circleWhere(c){
    字段还更全（mode/township/village/member_count/post_count/坐标）。 */
 var CIRCLE_COLS = 'id,slug,name,kind,mode,city,district,province,township,village,' +
                   'notice,center_lat,center_lng,radius_km,member_count,post_count,is_active';
+/* 圈子列表的三级降级：REST 直查 → 旧 RPC → 本机缓存。
+   任何一条路被网络、扩展或 CORS 挡住，用户都还能看到圈子，不会白屏。 */
+var CIRCLE_CACHE_KEY = 'xz_circles_cache';
+function normalizeCircles(list){
+  return (list || []).map(function(c){
+    return Object.assign({}, c, {
+      lat: (c.lat != null) ? c.lat : c.center_lat,
+      lng: (c.lng != null) ? c.lng : c.center_lng,
+      kind: c.kind || c.mode || 'town'
+    });
+  });
+}
+function filterCircles(list, mode){
+  if (mode && mode !== 'all') {
+    return list.filter(function(c){ return (c.mode || c.kind) === mode; });
+  }
+  return list;
+}
 function loadCircles(mode){
   var q = '/rest/v1/regions?select=' + CIRCLE_COLS + '&is_active=eq.true&order=sort_order.asc,id.asc&limit=100';
   return api(q, {}).then(function(r){
-    var list = Array.isArray(r.data) ? r.data : [];
-    /* RPC 返回 lat/lng，这里表里叫 center_lat/center_lng，统一成一套字段名 */
-    list = list.map(function(c){
-      return Object.assign({}, c, {
-        lat: c.center_lat, lng: c.center_lng,
-        kind: c.kind || c.mode || 'town'
-      });
-    });
-    if (mode && mode !== 'all') {
-      list = list.filter(function(c){ return (c.mode || c.kind) === mode; });
+    var list = normalizeCircles(Array.isArray(r.data) ? r.data : []);
+    if (list.length){
+      circleState.list = list;
+      kvSet(CIRCLE_CACHE_KEY, list);
     }
-    circleState.list = list;
+    circleState.list = filterCircles(circleState.list, mode);
     renderCircleGrid();
     return circleState.list;
-  }).catch(function(){ circleState.list = []; renderCircleGrid(); return []; });
+  }).catch(function(){
+    /* REST 不通：试老 RPC，它返回的字段少一点但够用 */
+    return rpc('rpc_regions', {}).then(function(r){
+      var list = normalizeCircles((r && r.ok && r.regions) ? r.regions : []);
+      if (list.length){ circleState.list = list; kvSet(CIRCLE_CACHE_KEY, list); }
+      circleState.list = filterCircles(circleState.list, mode);
+      renderCircleGrid();
+      return circleState.list;
+    }).catch(function(){
+      /* 两条路都不通：显示上次看到的圈子，总比空白好 */
+      var cached = kvGet(CIRCLE_CACHE_KEY, null);
+      circleState.list = filterCircles(normalizeCircles(Array.isArray(cached) ? cached : []), mode);
+      renderCircleGrid();
+      return circleState.list;
+    });
+  });
 }
 
 function renderCircleGrid(){
