@@ -35,7 +35,7 @@
   --rose:#f0567a; --rose-soft:#feeaef; --rose-ring:#fac3d0;
 
   --bg:#f7f8f5; --bg-tint:#eef6f0; --card:#ffffff; --card-2:#fbfcfa;
-  --text:#22301f; --text-2:#4a5a4d; --sub:#78857b; --sub-2:#9aa69d;
+  --text:#22301f; --text-2:#4a5a4d; --sub:#6b7a70; --sub-2:#7a887e;
   --line:#e7ece8; --line-2:#d6e0d8;
   --white:#ffffff;
 
@@ -54,7 +54,9 @@
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px;
   --maxw:1180px;
 
-  --fs-xs:.72rem; --fs-sm:.82rem; --fs-md:.9rem; --fs-base:1rem;
+  /* 字号阶梯：最小 13px（11.5px 在手机上太难认），正文基准 15px。
+     不是给老年人放大，是通用可读性下限。 */
+  --fs-xs:.81rem; --fs-sm:.88rem; --fs-md:.94rem; --fs-base:1rem;
   --fs-lg:1.15rem; --fs-xl:1.4rem; --fs-2xl:1.85rem; --fs-3xl:2.4rem;
 
   --e1:cubic-bezier(.4,0,.2,1); --e2:cubic-bezier(.34,1.3,.64,1); --e3:cubic-bezier(.16,1,.3,1);
@@ -73,7 +75,7 @@
     --rose:#fb7d9a; --rose-soft:#331a22; --rose-ring:#5c2e3b;
 
     --bg:#111713; --bg-tint:#16201a; --card:#1b231d; --card-2:#212a23;
-    --text:#e9f0e9; --text-2:#c0cdc2; --sub:#93a396; --sub-2:#758375;
+    --text:#e9f0e9; --text-2:#c0cdc2; --sub:#a3b3a6; --sub-2:#8e9e91;
     --line:#26302a; --line-2:#354138;
     --white:#1b231d;
 
@@ -100,7 +102,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
   font-size:var(--fs-base); line-height:1.6;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
-  min-height:100vh; overflow-x:hidden;
+  min-height:100vh; min-height:100dvh; overflow-x:hidden;
 }
 body::before{
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
@@ -648,6 +650,54 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .promo-foot{ margin-top:var(--s4); font-size:var(--fs-xs); color:var(--sub-2); text-align:center; line-height:1.6; }
 /* 券卡铺满网格：之前全塞进 .promo-rail，只占第一列，右边两列空着 */
 .promo-wrap > .pcard{ margin:0; }
+
+/* ---------- 10.5 变现预留：会员 / 站内券 ---------- */
+/* 现在没有这类数据，整块自动隐藏。
+   以后要做会员、优惠券、充值，只要在 promo_items 里加 kind='vip' / 'voucher' 的行，
+   这里就会自动出现 —— 不用改前端。 */
+.promo-vip{
+  position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#2b1b45,#5b3a9e 55%,#8b5cf6);
+  border-radius:var(--r-lg); padding:var(--s5); color:#fff; margin-bottom:var(--s4);
+  box-shadow:0 10px 30px rgba(91,58,158,.28);
+}
+.promo-vip::after{
+  content:""; position:absolute; right:-30px; top:-30px; width:150px; height:150px;
+  border-radius:50%; background:rgba(255,255,255,.09);
+}
+.promo-vip-h{ display:flex; align-items:center; gap:var(--s3); margin-bottom:var(--s2); position:relative; z-index:1; }
+.promo-vip-ic{ font-size:28px; line-height:1; }
+.promo-vip-h b{ font-size:var(--fs-lg); font-weight:900; display:block; }
+.promo-vip-h small{ font-size:var(--fs-xs); color:rgba(255,255,255,.78); }
+.promo-vip-body{ font-size:var(--fs-sm); line-height:1.6; color:rgba(255,255,255,.9); position:relative; z-index:1; }
+.promo-vip-cta{
+  display:inline-flex; align-items:center; gap:var(--s2); margin-top:var(--s4);
+  min-height:48px; padding:var(--s3) var(--s5); border-radius:var(--r-full);
+  background:#fff; color:#5b3a9e; font-size:var(--fs-md); font-weight:800;
+  border:0; cursor:pointer; position:relative; z-index:1;
+  transition:transform var(--t1) var(--e2), box-shadow var(--t1);
+}
+.promo-vip-cta:hover{ transform:translateY(-2px); box-shadow:0 8px 22px rgba(0,0,0,.2); }
+/* 站内优惠券：带券面额和折扣感的票券样式 */
+.promo-voucher{
+  position:relative; display:flex; align-items:stretch; gap:0;
+  background:var(--card); border:1px dashed var(--accent-ring); border-radius:var(--r-md);
+  overflow:hidden; margin-bottom:var(--s3);
+}
+.promo-voucher-l{
+  flex:0 0 108px; background:linear-gradient(135deg,var(--accent-soft),#ffe0c6);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:var(--s3); border-right:1px dashed var(--accent-ring); text-align:center;
+}
+.promo-voucher-amt{ font-size:var(--fs-2xl); font-weight:900; color:var(--accent-dark); line-height:1.1; }
+.promo-voucher-cond{ font-size:var(--fs-xs); color:var(--accent-dark); opacity:.8; margin-top:2px; }
+.promo-voucher-r{ flex:1; min-width:0; padding:var(--s4); display:flex; flex-direction:column; justify-content:center; }
+.promo-voucher-t{ font-size:var(--fs-md); font-weight:800; }
+.promo-voucher-b{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.5; margin-top:var(--s1); }
+@media (max-width:480px){
+  .promo-voucher{ flex-direction:column; }
+  .promo-voucher-l{ flex:none; flex-direction:row; gap:var(--s2); align-items:baseline; border-right:0; border-bottom:1px dashed var(--accent-ring); }
+}
 
 /* ---------- 11. 公告 ---------- */
 .ann-grp{ margin-bottom:var(--s4); background:var(--card); border:1px solid var(--line);
@@ -1413,6 +1463,27 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 ::-webkit-scrollbar-thumb:hover{ background:var(--green-ring); background-clip:content-box; }
 ::-webkit-scrollbar-corner{ background:transparent; }
 ::selection{ background:var(--green-ring); color:var(--green-dark); }
+
+/* ---------- 23. 移动端触摸与滚动 ---------- */
+/* touch-action:manipulation 去掉移动浏览器 300ms 点击延迟；
+   overscroll-behavior 防止下拉误触发整页刷新。 */
+button, a, .chip, .tab, .hub-card, .circle-card, .post, .msg-item{
+  touch-action: manipulation;
+}
+html{ overscroll-behavior-y: contain; }
+/* 触摸设备上 hover 效果不该粘住（鼠标离开后样式还挂着） */
+@media (hover: none){
+  .hub-card:hover, .circle-card:hover, .post:hover, .msg-item:hover,
+  .tool-card:hover, .pcard:hover, .cd-post:hover{ transform:none; }
+}
+/* 按下时的反馈：触摸设备主要靠这个，不是 hover */
+@media (hover: none){
+  .hub-card:active, .circle-card:active, .post:active, .msg-item:active,
+  .tool-card:active, .pcard:active, .cd-post:active{ transform:scale(.985); }
+}
+/* 滚动条容器用 dvh，避免地址栏收起时高度跳变 */
+.dlg{ max-height:88vh; max-height:88dvh; }
+.dlg .sh-bd{ max-height:62vh; max-height:62dvh; }
 
 </style>
 </head>
@@ -4788,16 +4859,54 @@ function promoCardHtml(p){
     '<span class="pcard-btns">' + btns + '</span>' +
     '</div>';
 }
+/* 会员卡（kind='vip'）：以后做会员/特权时用，现在没有数据就不显示 */
+function promoVipHtml(p){
+  var body = p.body || '开通会员，解锁更多权益';
+  var link = p.link_url || '';
+  var cta = link
+    ? '<a class="promo-vip-cta" href="' + attr(link) + '" target="_blank" rel="noopener noreferrer">立即开通 ›</a>'
+    : '<button type="button" class="promo-vip-cta" data-promoopen="' + attr(p.id) + '">立即开通 ›</button>';
+  return '<div class="promo-vip">' +
+    '<div class="promo-vip-h"><span class="promo-vip-ic" aria-hidden="true">👑</span>' +
+      '<span><b>' + esc(p.title || '会员') + '</b>' +
+      '<small>' + esc(p.tag || '小K的小匣子') + '</small></span></div>' +
+    '<div class="promo-vip-body">' + esc(body) + '</div>' + cta + '</div>';
+}
+/* 站内优惠券（kind='voucher'）：带面额的票券样式 */
+function promoVoucherHtml(p){
+  var amt = p.amount_cents != null ? (p.amount_cents / 100) : null;
+  var face = amt != null ? (amt + '元') : (p.tag || '优惠');
+  var cond = p.tag && amt != null ? p.tag : (p.platform || '站内可用');
+  return '<div class="promo-voucher">' +
+    '<div class="promo-voucher-l"><span class="promo-voucher-amt">' + esc(face) + '</span>' +
+      '<span class="promo-voucher-cond">' + esc(cond) + '</span></div>' +
+    '<div class="promo-voucher-r"><span class="promo-voucher-t">' + esc(p.title || '优惠券') + '</span>' +
+      (p.body ? '<span class="promo-voucher-b">' + esc(p.body) + '</span>' : '') + '</div>' +
+  '</div>';
+}
 function renderPromos(el, sec){
-  var items = (state.promos || []).filter(promoUsable);
-  if (!items.length) { el.hidden = true; el.innerHTML = ''; return; }
-  /* 标题不再重复一遍：这一块现在是独立页面，页头已经有「福利入口」了。
-     只留副标题和数量，视觉上属于同一页的同一块内容。 */
-  var h = '<div class="sec-hd"><span class="sub">' + esc(sec.sub) + '</span>' +
-          '<span class="cnt">' + items.length + ' 张</span></div>' +
-          '<div class="promo-wrap">' +
-          items.map(promoCardHtml).join('') +
-          '</div><p class="promo-foot">复制口令后，打开对应 App 粘贴就能用</p>';
+  var all = (state.promos || []).filter(promoUsable);
+  if (!all.length) { el.hidden = true; el.innerHTML = ''; return; }
+  /* 分区：会员 → 站内券 → 第三方券。
+     哪一区没数据就不渲染那一区，所以现在跟以前长得一样。 */
+  var vips = all.filter(function(p){ return p.kind === 'vip'; });
+  var vouchers = all.filter(function(p){ return p.kind === 'voucher'; });
+  var items = all.filter(function(p){ return p.kind !== 'vip' && p.kind !== 'voucher'; });
+  var h = '';
+  if (vips.length){
+    h += vips.map(promoVipHtml).join('');
+  }
+  if (vouchers.length){
+    h += '<div class="sec-hd"><span class="sub">站内优惠券</span>' +
+         '<span class="cnt">' + vouchers.length + ' 张</span></div>' +
+         vouchers.map(promoVoucherHtml).join('');
+  }
+  if (items.length){
+    h += '<div class="sec-hd"><span class="sub">' + esc(sec.sub) + '</span>' +
+         '<span class="cnt">' + items.length + ' 张</span></div>' +
+         '<div class="promo-wrap">' + items.map(promoCardHtml).join('') + '</div>' +
+         '<p class="promo-foot">复制口令后，打开对应 App 粘贴就能用</p>';
+  }
   el.innerHTML = h;
 }
 /* 埋点：fire-and-forget。这些数字只是给站长看的效果统计，
