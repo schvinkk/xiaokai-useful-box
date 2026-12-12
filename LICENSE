@@ -1,21 +1,43 @@
-MIT License
-
+CUSTOM SOURCE-AVAILABLE LICENSE
+Version 1.0
 Copyright (c) 2026 schvinkk
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license applies to the source code and other materials in this repository (the "Software"), unless a file or component contains a separate license notice.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Permission to use and modify
+The copyright holder grants you a non-exclusive, worldwide, royalty-free, revocable only as stated by applicable law, non-transferable license to:
+- access and download the Software;
+- install, run, and self-host your own copy of the Software;
+- use the Software for personal, educational, research, or organizational purposes;
+- modify the Software and create derivative works for your own use; and
+- deploy and operate your own modified or unmodified instance on infrastructure you control.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. No redistribution without written permission
+You may not, without the copyright holder's prior express written permission:
+- redistribute, publish, share, mirror, sublicense, sell, rent, or otherwise transfer copies of the Software;
+- distribute or publish modified versions, derivative works, or substantial portions of the Software, in source or object/binary form;
+- include the Software or a derivative work in another product, package, template, repository, or distribution; or
+- make the Software available for download or copying by third parties.
+
+For clarity, permission to self-host or modify the Software does not grant permission to redistribute copies of it or derivative works. Merely operating your own instance as a hosted service, without providing a copy of the Software to users, is not by itself a redistribution under this section.
+
+3. No other rights
+No rights are granted to use the copyright holder's names, brands, logos, domains, or hosted services. This license does not grant access to, credentials for, or permission to operate any service or infrastructure maintained by the copyright holder.
+
+4. Notices
+You must retain this license and all existing copyright, attribution, and proprietary notices in copies of the Software that you are permitted to make under this license.
+
+5. Termination
+If you violate this license, the permissions granted to you terminate automatically. They may be reinstated only by the copyright holder in writing.
+
+6. Disclaimer
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. Governing interpretation
+This license is intended to permit private or organizational self-hosting and modification while prohibiting redistribution without prior written permission. If any provision is held unenforceable, the remaining provisions remain in effect to the fullest extent permitted by law.
+
+中文说明（便于理解；如与英文条款存在解释差异，以英文条款为准）：
+- 允许下载、个人或组织自行部署、运行、修改和二次开发。
+- 未经版权持有人事先明确书面许可，不得再发布、转售、转授权、分享或分发原始版本、修改版、衍生作品或其重要组成部分。
+- 可以在自己控制的基础设施上运行自建实例；仅提供托管访问、而不向用户提供软件副本，本身不视为本许可项下的再分发。
+- 本许可不授予使用版权持有人的品牌、域名、标识，也不授予使用或运营版权持有人所部署的线上服务的权利。
