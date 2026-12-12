@@ -549,7 +549,94 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   background-size:220% 100%; animation:shimmer 1.3s infinite; }
 @keyframes shimmer{ from{ background-position:180% 0; } to{ background-position:-40% 0; } }
 
+/* ---------- 8.5 弹窗内的通用元件 ---------- */
+/* .actions 是弹窗底部的按钮区，之前没样式，按钮会挤在一起 */
+.actions{ display:flex; gap:var(--s3); flex-wrap:wrap; margin-top:var(--s4); }
+.actions .btn, .actions button{ flex:1; min-width:130px; }
+/* 联系方式被隐藏时的提示（需求详情里会出现） */
+.locked{
+  padding:var(--s3) var(--s4); border-radius:var(--r-md);
+  background:var(--bg-tint); border:1px dashed var(--line-2);
+  color:var(--sub); font-size:var(--fs-sm); line-height:1.6;
+}
+/* 接龙进度条：已接 / 上限 */
+.gtop{ display:flex; align-items:baseline; gap:var(--s3); font-size:var(--fs-sm); color:var(--sub); margin-bottom:var(--s2); }
+.gtop b{ font-size:var(--fs-lg); font-weight:900; color:var(--green-dark); }
+.unit{ font-size:var(--fs-xs); color:var(--sub); font-weight:700; }
+/* 提示说明块（怎么用这个功能） */
+.tip-how{
+  padding:var(--s3) var(--s4); border-radius:var(--r-md);
+  background:var(--green-soft); border:1px solid var(--green-ring);
+  color:var(--green-dark); font-size:var(--fs-sm); line-height:1.65;
+  margin-bottom:var(--s4);
+}
+.tip-how b{ font-weight:800; }
+/* 后台密码行 */
+.pw-row{ display:flex; gap:6px; margin-bottom:6px; align-items:center; }
+.pw-n{ flex:1; }
+.pw-del{ flex:0 0 auto; background:none; border:0; color:var(--sub); font-size:18px; cursor:pointer; padding:0 4px; }
+.pw-del:hover{ color:var(--err-tx); }
+/* 更多按钮 */
+.more{ color:var(--green-dark); font-weight:700; }
 /* ---------- 9. 工具箱 ---------- */
+/* 工具弹窗里的界面元素此前完全没有样式，点开是裸 HTML。 */
+/* 模式切换小按钮（理顺/去重/缩短/润色） */
+.modes{ display:flex; gap:var(--s2); flex-wrap:wrap; }
+.mchip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; padding:var(--s2) var(--s4); border-radius:var(--r-full);
+  border:1.5px solid var(--line); background:var(--card); color:var(--text-2);
+  font-size:var(--fs-sm); font-weight:700; cursor:pointer;
+  transition:all var(--t1) var(--e2);
+}
+.mchip:hover{ border-color:var(--green-ring); color:var(--green-dark); }
+.mchip.on{ background:var(--green); color:#fff; border-color:transparent; box-shadow:var(--sh-brand); }
+/* 多行输入（AI 润色框） */
+.tool-text{
+  width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); font-size:var(--fs-base); color:var(--text);
+  font-family:inherit; line-height:1.7; min-height:160px; resize:vertical;
+  transition:border-color var(--t2), box-shadow var(--t2);
+}
+.tool-text:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(46,181,118,.14); }
+/* 工具输出结果区 */
+.tool-out{
+  margin-top:var(--s4); padding:var(--s4); border-radius:var(--r-md);
+  background:var(--bg-tint); border:1px solid var(--line);
+  font-size:var(--fs-sm); line-height:1.7; color:var(--text-2);
+}
+.tool-out b{ color:var(--text); font-weight:800; }
+.tool-dim{ color:var(--sub); font-size:var(--fs-sm); }
+.tool-out ul{ margin:var(--s3) 0 0; padding-left:var(--s5); }
+.tool-out li{ margin-bottom:var(--s2); }
+/* 单位换算：一行 数量 + 单位 = 结果 + 单位 */
+.cv-group{ margin-bottom:var(--s4); }
+.cv-gname{ font-size:var(--fs-md); font-weight:800; margin-bottom:var(--s2); }
+.cv-row{ display:grid; grid-template-columns:1fr 84px auto 1fr 84px; gap:var(--s2); align-items:center; }
+.cv-eq{ font-size:var(--fs-lg); font-weight:800; color:var(--green-dark); text-align:center; }
+.cv-num[readonly]{ background:var(--bg-tint); color:var(--green-dark); font-weight:800; }
+@media (max-width:520px){
+  .cv-row{ grid-template-columns:1fr 78px; }
+  .cv-eq{ display:none; }
+}
+/* 条款自查：每条一行可勾选 */
+.ck-row{
+  display:flex; align-items:flex-start; gap:var(--s3); cursor:pointer;
+  padding:var(--s3) var(--s4); margin-bottom:var(--s2);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
+  transition:border-color var(--t1), background var(--t1);
+}
+.ck-row:hover{ border-color:var(--green-ring); background:var(--card-2); }
+.ck-row input{ width:22px; height:22px; margin-top:2px; flex:0 0 auto; accent-color:var(--green); }
+.ck-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ck-txt b{ font-size:var(--fs-md); font-weight:700; color:var(--text); line-height:1.4; }
+.ck-bad{ font-size:var(--fs-xs); color:var(--err-tx); line-height:1.5; }
+.ck-tip{ font-size:var(--fs-xs); color:var(--green-dark); line-height:1.5; }
+.ck-miss{ margin:var(--s3) 0 0; padding-left:var(--s5); }
+.ck-miss li{ margin-bottom:var(--s3); font-size:var(--fs-sm); }
+.ck-dim{ color:var(--sub); font-size:var(--fs-xs); }
+.ck-bar{ height:8px; border-radius:var(--r-full); background:var(--line); overflow:hidden; margin:var(--s2) 0; }
+.ck-bar i{ display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--green-dark)); border-radius:var(--r-full); transition:width var(--t3) var(--e3); }
 .toolbox{ margin-top:var(--s4); }
 .toolbox-grid{
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3);
@@ -928,6 +1015,12 @@ textarea.tool-input{ min-height:96px; resize:vertical; line-height:1.6; }
   font-size:var(--fs-md); font-weight:800; cursor:pointer;
   transition:transform var(--t1) var(--e2), box-shadow var(--t1);
 }
+/* ghost 是次要操作：白底描边，和主按钮并排，不该占满整行 */
+.tool-acts button.ghost, .tool-acts .ghost{
+  background:var(--card); color:var(--green-dark); border-color:var(--green-ring); box-shadow:none;
+}
+.tool-acts button.ghost:hover, .tool-acts .ghost:hover{ border-color:var(--green); background:var(--green-soft); box-shadow:var(--sh-1); }
+@media (max-width:420px){ .tool-acts{ flex-direction:column; } }
 .tool-acts button:hover{ transform:translateY(-2px); box-shadow:0 10px 28px rgba(46,181,118,.4); }
 .tool-acts button:active{ transform:scale(.97); }
 .tool-acts button:disabled{ opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
