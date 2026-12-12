@@ -1173,8 +1173,13 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 .adm-btn.on{ background:var(--green); color:#fff; border-color:var(--green); }
 .adm-row{ display:flex; align-items:center; gap:var(--s3); padding:var(--s3) var(--s4);
   background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); margin-bottom:var(--s2); }
-.adm-sel{ width:20px; height:20px; border-radius:var(--r-xs); border:2px solid var(--line-2); flex:0 0 auto; }
-.adm-sel.on{ background:var(--green); border-color:var(--green); }
+/* .adm-sel 只用在 <select> 上（片区/分类/状态）。原来给它写的是 20×20 的小方块
+   （当时当勾选框做的），后台四个下拉框全被压成小方块，点不开也看不清。 */
+.adm-sel{ width:100%; min-height:44px; padding:var(--s2) var(--s3);
+  border-radius:var(--r-sm); border:1.5px solid var(--line);
+  background:var(--card); color:var(--text); font-size:var(--fs-sm); font-family:inherit;
+  transition:border-color var(--t2), box-shadow var(--t2); }
+.adm-sel:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(46,181,118,.14); }
 .adm-tag{ font-size:var(--fs-xs); font-weight:700; padding:var(--s1) var(--s2); border-radius:var(--r-xs); background:var(--bg-tint); }
 .adm-time{ font-size:var(--fs-xs); color:var(--sub-2); margin-left:auto; white-space:nowrap; }
 .adm-hint{ font-size:var(--fs-sm); color:var(--sub); padding:var(--s3) var(--s4); background:var(--bg-tint);
@@ -9052,11 +9057,31 @@ $('#miClear').addEventListener('click', function(){
     state_regions.forEach(function(r){
       regOpt += '<option value="' + r.id + '"' + (p && String(p.region_id) === String(r.id) ? ' selected' : '') + '>' + esc(r.name) + '</option>';
     });
+    /* 类型决定这张卡长什么样、用哪些字段：
+       coupon=第三方券（要口令/链接） link=跳转 miniapp=小程序
+       voucher=站内券票（要面额） vip=会员卡（要权益说明） */
+    var kind = (p && p.kind) || 'coupon';
+    var kindOpt = function(v, t) { return '<option value="' + v + '"' + (kind === v ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    var kindHint = {
+      coupon: '口令和链接至少填一个，不然村民没法领。到期之后这条会自动从首页消失。',
+      link: '填个链接就行，村民点一下就跳过去。到期之后会自动隐藏。',
+      miniapp: '填复制口令，村民粘到微信就能打开。到期之后会自动隐藏。',
+      voucher: '面额填「金额」，使用条件填「标签」，例如标签写「满100可用」。',
+      vip: '会员名填「标题」，权益写「说明」，有开通链接就填「链接」。'
+    }[kind] || '';
     return '<div class="adsec-form">' +
       /* 编辑时要让站长看清在改哪一条：光给个 #编号，几条券名字差不多就会改错行 */
       '<p class="adm-hint" style="margin:0 0 6px">' + (promoIsEdit()
         ? ('编辑 #' + promoEditing + '：' + esc(p && p.title ? p.title : '(无标题)'))
         : '新增一条福利') + '</p>' +
+      '<div class="lbl"><label for="adPKind">这条是什么</label></div>' +
+      '<select class="adm-sel" id="adPKind">' +
+        kindOpt('coupon', '第三方优惠券（美团/淘宝这类，要口令或链接）') +
+        kindOpt('link', '跳转链接（点一下就打开）') +
+        kindOpt('miniapp', '小程序（复制口令到微信打开）') +
+        kindOpt('voucher', '站内优惠券（本站发的券票，村民直接领）') +
+        kindOpt('vip', '会员卡（开通会员 / 权益卡）') +
+      '</select>' +
       '<div class="lbl"><label for="adPTitle">标题（必填，最多 60 字）</label></div>' +
       '<input class="inp" id="adPTitle" maxlength="60" placeholder="例如：美团外卖 满25减18" value="' + (p ? attr(p.title) : '') + '">' +
       '<div class="lbl"><label for="adPBody">说明（可选，村民看到的第二行）</label></div>' +
@@ -9082,7 +9107,7 @@ $('#miClear').addEventListener('click', function(){
         '<input class="inp" id="adPSort" type="number" inputmode="numeric" min="0" max="9999" placeholder="100" value="' + (p ? (p.sort_order != null ? p.sort_order : 100) : 100) + '"></div>' +
       '</div>' +
       '<label class="adsec-chk"><input type="checkbox" id="adPActive"' + (!p || p.is_active ? ' checked' : '') + '> 启用（勾掉=村民看不到）</label>' +
-      '<p class="adsec-hint">口令和链接至少填一个，不然村民没法领。到期之后这条会自动从首页消失。</p>' +
+      '<p class="adsec-hint">' + esc(kindHint) + '</p>' +
       '<p class="adsec-err" id="adPromoErr" role="alert"></p>' +
       '<div class="adsec-acts">' +
         '<button type="button" class="adm-btn" id="adPCancel">取消</button>' +
@@ -9160,14 +9185,18 @@ $('#miClear').addEventListener('click', function(){
   }
   function saveAdPromo(){
     var v = promoFormVals();
+    var kind = ($('#adPKind') && $('#adPKind').value) || 'coupon';
     if (!v.p_title) { promoErr('标题要填'); return; }
     if (v.p_title.length > 60) { promoErr('标题最多 60 字'); return; }
-    if (!v.p_copy_text && !v.p_link_url) { promoErr('口令和链接至少填一个，不然村民没法领'); return; }
+    /* 第三方券才要口令或链接；站内券要面额；会员卡两样都不强制 */
+    if (kind === 'voucher' && !(v.p_amount_cents > 0)) { promoErr('站内券要填面额（金额）'); return; }
+    if (kind !== 'voucher' && kind !== 'vip' && !v.p_copy_text && !v.p_link_url) {
+      promoErr('口令和链接至少填一个，不然村民没法领'); return;
+    }
     if (v.p_link_url && v.p_link_url.indexOf('http://') !== 0 && v.p_link_url.indexOf('https://') !== 0) { promoErr('链接要 http:// 或 https:// 开头'); return; }
     var btn = $('#adPSave');
     btn.disabled = true; btn.textContent = '保存中…';
-    var cur = promoIsEdit() ? promoRowById(promoEditing) : null;
-    rpc('rpc_admin_set_promo', promoMerge({ p_password: pass, p_id: promoIsEdit() ? promoEditing : null, p_kind: (cur && cur.kind) || 'coupon' }, v))
+    rpc('rpc_admin_set_promo', promoMerge({ p_password: pass, p_id: promoIsEdit() ? promoEditing : null, p_kind: kind }, v))
       .then(function(r){
         btn.disabled = false;
         if (!r || !r.ok) {
