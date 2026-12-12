@@ -220,8 +220,10 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .notice>span[aria-hidden]{ line-height:1.4; flex:0 0 auto; }
 .notice .txt{ flex:1; min-width:0; }
 .notice button{ background:transparent; color:inherit; font-weight:800; font-size:var(--fs-sm);
-  padding:var(--s1) var(--s2); text-decoration:underline; flex:0 0 auto; align-self:flex-start; }
-.notice .x{ font-size:1.2rem; line-height:1; padding:0 var(--s2); opacity:.55; transition:opacity var(--t1); }
+  padding:var(--s1) var(--s2); text-decoration:underline; flex:0 0 auto; align-self:flex-start;
+  min-height:40px; display:inline-flex; align-items:center; }
+.notice .x{ font-size:1.2rem; line-height:1; padding:0 var(--s3); opacity:.55; transition:opacity var(--t1);
+  min-width:40px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; }
 .notice .x:hover{ opacity:1; }
 
 .page-back{ display:flex; align-items:center; gap:var(--s3); margin:var(--s1) 0 var(--s3); }
@@ -318,7 +320,7 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .loc-addr.empty{ color:var(--sub); font-weight:700; }
 .loc-fix{ flex:0 0 auto; font-size:var(--fs-xs); font-weight:700; color:var(--green-dark);
   background:var(--green-soft); border:1px solid var(--green-ring); border-radius:var(--r-xs);
-  padding:1px var(--s2); cursor:pointer; }
+  padding:var(--s2); cursor:pointer; min-height:40px; display:inline-flex; align-items:center; }
 .loc-fix:hover{ background:var(--green); color:#fff; }
 .loc-arrow{ color:var(--sub); font-size:19px; transition:transform var(--t2); flex:0 0 auto; }
 .loc-btn{
@@ -455,14 +457,15 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .sec-title h2{ margin:0; font-size:var(--fs-xl); font-weight:800; }
 .cnt{ font-size:var(--fs-sm); color:var(--sub); font-weight:500; margin-left:var(--s2); }
 .linkbtn{ background:transparent; color:var(--green-dark); font-size:var(--fs-sm); font-weight:700;
-  padding:var(--s1) var(--s2); border-radius:var(--r-sm); transition:background var(--t1); }
+  padding:var(--s2) var(--s3); border-radius:var(--r-sm); transition:background var(--t1);
+  min-height:40px; display:inline-flex; align-items:center; }
 .linkbtn:hover{ background:var(--green-soft); }
 
 .chips{ display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s3); }
 .chip{
   display:inline-flex; align-items:center; gap:var(--s1);
-  padding:var(--s1) var(--s3); border-radius:var(--r-full);
-  font-size:var(--fs-xs); font-weight:700; line-height:1.6; white-space:nowrap;
+  padding:var(--s2) var(--s3); border-radius:var(--r-full); min-height:40px;
+  font-size:var(--fs-xs); font-weight:700; line-height:1.4; white-space:nowrap;
   background:var(--card); border:1px solid var(--line); color:var(--text-2);
   transition:all var(--t1) var(--e1); cursor:pointer;
 }
@@ -470,7 +473,17 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .chip.on,.chip.active{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:var(--sh-brand); }
 .chip-more{ background:var(--bg-tint); border-style:dashed; }
 
+/* 列表：手机单列，桌面三列 */
 .list, .list.three{ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s3); align-content:start; }
+@media (min-width:900px){
+  .list.three, #postList{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s4); }
+  /* 三列下卡片变窄，文字收行、底部信息换行，别挤成一团 */
+  #postList .post{ padding:var(--s3); }
+  #postList .post .title{ font-size:var(--fs-md); }
+  #postList .post .detail,
+  #postList .post .desc{ -webkit-line-clamp:2; }
+  #postList .post .meta{ flex-wrap:wrap; row-gap:var(--s1); }
+}
 .post{
   background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
   padding:var(--s4); position:relative; overflow:hidden;
@@ -525,6 +538,9 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .note{ font-size:var(--fs-xs); color:var(--sub-2); margin:var(--s3) 0 0; text-align:center; }
 .empty{ text-align:center; padding:var(--s10) var(--s4); color:var(--sub); }
 .empty .ic{ width:60px; height:60px; margin:0 auto var(--s3); opacity:.45; }
+/* 空状态里的 svg 必须限尺寸：不限的话 SVG 会撑到容器宽度，
+   把「还没有内容」撑成一整屏空白。 */
+.empty svg{ width:52px; height:52px; margin:0 auto var(--s3); opacity:.45; display:block; }
 .empty p{ margin:0 0 var(--s1); font-size:var(--fs-lg); font-weight:700; color:var(--text-2); }
 .skeleton{ height:88px; border-radius:var(--r-lg); background:linear-gradient(100deg,var(--line) 30%,var(--card-2) 50%,var(--line) 70%);
   background-size:220% 100%; animation:shimmer 1.3s infinite; }
@@ -630,6 +646,8 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .pcard-how{ font-size:var(--fs-xs); color:var(--sub-2); line-height:1.5; }
 .promo-rail{ margin-top:var(--s4); }
 .promo-foot{ margin-top:var(--s4); font-size:var(--fs-xs); color:var(--sub-2); text-align:center; line-height:1.6; }
+/* 券卡铺满网格：之前全塞进 .promo-rail，只占第一列，右边两列空着 */
+.promo-wrap > .pcard{ margin:0; }
 
 /* ---------- 11. 公告 ---------- */
 .ann-grp{ margin-bottom:var(--s4); background:var(--card); border:1px solid var(--line);
@@ -659,6 +677,13 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .lv-info{ background:var(--info-bg); color:var(--info-tx); }
 
 /* ---------- 12. 我的 ---------- */
+/* 手机单列；桌面分两栏：左栏身份+打赏+隐私，右栏内容+其他 */
+.me-wrap{ display:block; }
+.me-side, .me-main{ min-width:0; }
+@media (min-width:900px){
+  .me-wrap{ display:grid; grid-template-columns:360px minmax(0,1fr); gap:var(--s6); align-items:start; }
+  .me-side{ position:sticky; top:96px; }
+}
 .me-card{ display:flex; align-items:center; gap:var(--s4); background:var(--card);
   border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--s4); margin-bottom:var(--s4);
   box-shadow:var(--sh-1); }
@@ -801,6 +826,63 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .btnrow .btn.primary-loc{ flex:1; }
 
 /* ---------- 15. 表单 ---------- */
+/* 通用关闭按钮：弹窗头部的 × 等，之前没有样式，28px 太小点不准 */
+.x{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:40px; min-height:40px; padding:0 var(--s2);
+  border-radius:var(--r-full); border:0; background:transparent;
+  color:var(--sub); font-size:1.35rem; line-height:1; cursor:pointer;
+  transition:background var(--t1), color var(--t1);
+}
+.x:hover{ background:var(--bg-tint); color:var(--text); }
+/* .primary 主按钮：全站 53 处在用（弹窗确认、列表操作、卡片按钮），
+   之前完全没定义样式，全是浏览器默认 28px 灰按钮。 */
+.primary{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--s2);
+  min-height:48px; padding:var(--s3) var(--s5); border:1.5px solid transparent;
+  border-radius:var(--r-full); cursor:pointer;
+  background:linear-gradient(135deg,var(--green-dark),var(--green)); color:#fff;
+  font-size:var(--fs-md); font-weight:800; line-height:1.3;
+  box-shadow:var(--sh-brand);
+  transition:transform var(--t1) var(--e2), box-shadow var(--t1), background var(--t1);
+}
+.primary:hover{ transform:translateY(-2px); box-shadow:0 10px 28px rgba(46,181,118,.4); }
+.primary:active{ transform:scale(.97); }
+.primary:disabled{ opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+.primary.outline{
+  background:var(--card); color:var(--green-dark); border-color:var(--green-ring); box-shadow:none;
+}
+.primary.outline:hover{ border-color:var(--green); background:var(--green-soft); box-shadow:var(--sh-1); }
+/* 工具栏里并排的主按钮不要撑满整行 */
+.tool-acts .primary, .tool-acts button{ min-height:52px; }
+/* .tool-input 之前没定义，弹窗里的输入框用的是浏览器默认高度（32px），
+   中老年用户打字很费劲。跟 .inp 对齐。 */
+.tool-input{
+  width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); font-size:var(--fs-base); color:var(--text); min-height:48px;
+  font-family:inherit; transition:border-color var(--t2), box-shadow var(--t2);
+}
+.tool-input:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(46,181,118,.14); }
+textarea.tool-input{ min-height:96px; resize:vertical; line-height:1.6; }
+/* 弹窗表单标签：之前也没定义，标签是默认 16px 且没有间距 */
+.tool-form{ display:block; }
+/* 弹窗底部按钮区：.tool-acts / .primary 之前都没定义样式，
+   所有弹窗的主按钮（发布需求、发布技能、创建圈子…）都是 28px 的浏览器默认样式，
+   对中老年用户来说太小、也不像主按钮。 */
+.tool-acts{ display:flex; gap:var(--s3); margin-top:var(--s5); flex-wrap:wrap; }
+.tool-acts button, .tool-acts .primary, .tool-acts .btn{
+  flex:1; min-height:52px; min-width:140px; padding:var(--s3) var(--s5);
+  border-radius:var(--r-full); border:1.5px solid transparent;
+  background:linear-gradient(135deg,var(--green-dark),var(--green)); color:#fff;
+  font-size:var(--fs-md); font-weight:800; cursor:pointer;
+  transition:transform var(--t1) var(--e2), box-shadow var(--t1);
+}
+.tool-acts button:hover{ transform:translateY(-2px); box-shadow:0 10px 28px rgba(46,181,118,.4); }
+.tool-acts button:active{ transform:scale(.97); }
+.tool-acts button:disabled{ opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+.tool-lbl{ display:block; font-size:var(--fs-md); font-weight:700; color:var(--text); margin:0 0 var(--s2); }
+.tool-lbl + .tool-input, .tool-lbl + .modes, .tool-lbl + .chips{ margin-bottom:var(--s4); }
+.tool-note{ font-size:var(--fs-sm); color:var(--sub); line-height:1.6; margin:var(--s3) 0; }
 .inp{
   width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:var(--r-md);
   padding:var(--s3) var(--s4); font-size:var(--fs-base); color:var(--text); min-height:48px;
@@ -847,6 +929,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 /* 底部导航只给手机用。桌面上顶栏(topnav)已经有导航了，
    这里再露一份、图标又没限尺寸，整页底部会撑出一块巨大的图标。 */
 .tabbar{ display:none; }
+.tabbar .tab svg{ width:24px; height:24px; flex:0 0 auto; }
 .tabbar .tab{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
   padding:var(--s2) var(--s1); border-radius:var(--r-md); text-align:center;
@@ -1099,6 +1182,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   background:var(--accent-soft); border:1px solid var(--accent-ring); padding:var(--s1) var(--s2); border-radius:var(--r-xs); }
 .cd-post-who{ font-size:var(--fs-xs); color:var(--sub-2); margin-left:auto; }
 .cd-actions{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); margin-top:var(--s5); }
+#cdEmpty{ padding:var(--s6) var(--s4); }
 /* 显式定高：两个按钮一模一样，不靠继承的 padding/line-height 猜 */
 .cd-actions .btn{
   height:60px; min-height:60px; padding:var(--s2) var(--s4);
@@ -1178,7 +1262,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 .rg-note{ font-size:var(--fs-xs); color:var(--sub); }
 .rg-group{ margin-bottom:var(--s4); }
 .rg-h{ font-size:var(--fs-sm); font-weight:800; color:var(--sub); margin:0 0 var(--s2); }
-.rc-chip{ font-size:var(--fs-xs); font-weight:700; padding:var(--s1) var(--s2); border-radius:var(--r-xs);
+.rc-chip{ font-size:var(--fs-xs); font-weight:700; padding:var(--s2) var(--s3); border-radius:var(--r-xs); min-height:40px; display:inline-flex; align-items:center;
   background:var(--green-soft); color:var(--green-dark); border:1px solid var(--green-ring); }
 .region-chips{ display:flex; flex-wrap:wrap; gap:var(--s2); margin:var(--s3) 0; }
 .region-row{ display:flex; align-items:center; gap:var(--s3); padding:var(--s3) var(--s4);
@@ -1236,14 +1320,31 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   .fab{ display:none; }
   .shell{ padding-left:var(--s6); padding-right:var(--s6); }
   .home-wrap{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:var(--s6); align-items:start; }
+  /* 侧栏只有 260px，分类不能排 8 列（每格 32px，图标会压扁） */
+  .home-wrap .rail .catgrp-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); }
   .home-wrap .rail{ position:sticky; top:84px; margin-top:0; }
 }
 @media (min-width:1200px){
   .hub-card{ padding:var(--s6); min-height:150px; }
 }
+/* 大屏：版心放宽 + 网格增列，别让内容缩在中间一条窄带里 */
+@media (min-width:1500px){
+  :root{ --maxw:1400px; }
+  .shell{ padding-left:var(--s10); padding-right:var(--s10); }
+  .bar-row{ padding-left:var(--s10); padding-right:var(--s10); }
+  .hub{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s5); }
+  .home-wrap{ grid-template-columns:300px minmax(0,1fr); }
+  .home-wrap .rail .catgrp-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .catgrp-grid{ grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .toolbox-grid{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .circle-grid{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .promo-wrap{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .me-wrap{ grid-template-columns:400px minmax(0,1fr); }
+}
 @media (max-width:560px){
   .hub{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s2); }
-  .hub-card{ padding:var(--s4); min-height:120px; border-radius:var(--r-md); }
+  .hub-card{ padding:var(--s4); min-height:168px; height:100%; border-radius:var(--r-md); }
+  .hub{ grid-auto-rows:1fr; }
   .hub-ic{ width:48px; height:48px; font-size:23px; border-radius:var(--r-sm); }
   .hub-tx b{ font-size:var(--fs-base); }
   .hub-go{ width:28px; height:28px; font-size:16px; right:var(--s4); top:var(--s4); }
@@ -1455,6 +1556,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 
     <!-- ================= 我的 ================= -->
     <section class="view" id="v-me" hidden>
+      <div class="me-wrap">
+      <div class="me-side">
       <div class="me-card">
         <div class="avatar" id="meAvatar">村</div>
         <div style="min-width:0">
@@ -1484,7 +1587,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
       </div>
 
       <button type="button" class="mi" id="miPrivacy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>隐私说明与用户协议<span class="arr">›</span></button>
-
+      </div>
+      <div class="me-main">
       <!-- 计数和筛选合并成一行：之前上面一排数字、下面一排同名标签，
            说的是同一件事，摆两遍既占地方又像两个不相干的功能。 -->
       <div class="seg" role="tablist" id="meSeg">
@@ -1512,6 +1616,8 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
       <button type="button" class="mi" id="miMaint"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>网站维护<span class="arr">›</span></button>
       <!-- 开发者入口：连点「清空」按钮 5 次后出现，普通村民不会误触 -->
       <button type="button" class="mi" id="miAdmin" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>管理入口<span class="arr">›</span></button>
+      </div>
+      </div>
     </section>
 
     <!-- ================= 消息 ================= -->
@@ -4648,9 +4754,9 @@ function renderPromos(el, sec){
      只留副标题和数量，视觉上属于同一页的同一块内容。 */
   var h = '<div class="sec-hd"><span class="sub">' + esc(sec.sub) + '</span>' +
           '<span class="cnt">' + items.length + ' 张</span></div>' +
-          '<div class="promo-wrap"><div class="promo-rail">' +
+          '<div class="promo-wrap">' +
           items.map(promoCardHtml).join('') +
-          '</div><p class="promo-foot">复制口令后，打开对应 App 粘贴就能用</p></div>';
+          '</div><p class="promo-foot">复制口令后，打开对应 App 粘贴就能用</p>';
   el.innerHTML = h;
 }
 /* 埋点：fire-and-forget。这些数字只是给站长看的效果统计，
