@@ -1159,7 +1159,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
     box-shadow:0 -4px 18px rgba(34,48,31,.07);
   }
   .tabbar .tab{ flex:1; }
-  body{ padding-bottom:72px; }
+  body{ padding-bottom:88px; }
 }
 .bubble .tm{ display:block; font-size:var(--fs-xs); color:var(--sub-2); margin-top:var(--s1); text-align:right; }
 .bubble.mine .tm{ color:rgba(255,255,255,.8); }
@@ -1503,8 +1503,10 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
   transition:opacity var(--t2) var(--e3), transform var(--t2) var(--e3), visibility var(--t2);
 }
 .toast.show{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+/* 手机上底栏占住最下面 80px，提示条压在上面看不见，抬到底栏上方 */
+@media (max-width:899px){ .toast{ bottom:calc(var(--s8) + 60px + var(--sab)); } }
 .fab{
-  position:fixed; right:var(--s4); bottom:calc(var(--s8) + var(--sab)); z-index:55;
+  position:fixed; right:var(--s4); bottom:calc(var(--s8) + 60px + var(--sab)); z-index:55;
   width:56px; height:56px; border-radius:var(--r-full);
   background:linear-gradient(135deg,var(--green-dark),var(--green)); color:#fff;
   display:flex; align-items:center; justify-content:center; box-shadow:var(--sh-3);
