@@ -59,13 +59,14 @@
 
 <script>
 /* 网址清单。
-   境内实测能直连的只有 GitHub Pages（Gitee 的代码托管也能访问，
-   但它的 Pages 服务下线过一次、入口要实名认证，不适合当备用站）。
+   主站是 Cloudflare 自定义域名：境内实测能直连，而且数据走中转能加载出来。
+   GitHub Pages 是备用站：页面打得开，但数据在境内可能加载不出来。
    以后上了腾讯云 COS 之类真正部署好的国内托管，往这里加一行，
    下面的检测会自动多探一个入口。
    —— 只写已经部署好的。没部署的地址放上来，村民点不开只会以为这是骗子网站。 */
 var SITES = [
-  { name: '网站', url: 'https://schvinkk.github.io/xiaokai-useful-box/' }
+  { name: '网站', url: 'https://xiaokai-useful-box.us.ci/' },
+  { name: '备用站', url: 'https://schvinkk.github.io/xiaokai-useful-box/' }
 ];
 
 var SB_API = 'https://kcbnsjcrhnekkltdxuhi.supabase.co/rest/v1/posts?select=id&limit=1';
