@@ -2446,10 +2446,16 @@ html{ overscroll-behavior-y: contain; }
    两种方式的数据都在 Supabase 里，RLS 行为完全一致。 */
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
-/* 同源代理的路径前缀；空串表示直连 */
-var SB_PROXY = (location.hostname.indexOf('us.ci') >= 0 || location.hostname.indexOf('workers.dev') >= 0) ? '/api' : '';
+/* 数据源，按顺序试，第一个通的就算数：
+   1) '/api' 同源代理 —— 跑在 Cloudflare 自定义域名上，Worker 转到 Supabase
+   2) Cloudflare 自定义域名的代理 —— 跑在 GitHub Pages 上时借主站中转
+      （直连 supabase.co 在国内打不开，所以必须先走中转）
+   3) 直连 Supabase —— 最后兜底，主站和代理都挂了才轮到它 */
+var SB_BASES = (location.hostname.indexOf('us.ci') >= 0 || location.hostname.indexOf('workers.dev') >= 0)
+  ? ['/api', 'https://kcbnsjcrhnekkltdxuhi.supabase.co']
+  : ['https://xiaokai-useful-box.us.ci/api', 'https://kcbnsjcrhnekkltdxuhi.supabase.co'];
 /* api() 用来发请求的基址 */
-var SB_URL = SB_PROXY ? SB_PROXY : SB_HOST;
+var SB_URL = SB_BASES[0];
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
 var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,avail_date,unit,qty_desc,meta,pay_code,pay_amount,images';
 var ANN_COLS = 'id,level,title,body,source,is_demo,created_at,region_id';
@@ -3183,34 +3189,50 @@ var REQ_TIMEOUT = 12000;
 var UPLOAD_TIMEOUT = 45000;
 function api(path, opts){
   opts = opts || {};
-  var ctrl = null, timer = null;
   var tmo = opts.timeout || REQ_TIMEOUT;
-  try { if (window.AbortController) ctrl = new AbortController(); } catch(e){}
-  var cfg = {
-    method: opts.method || 'GET',
-    headers: hdrs(opts.headers),
-    body: opts.body
-  };
-  if (ctrl) {
-    cfg.signal = ctrl.signal;
-    timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, tmo);
-  }
-  function clear(){ if (timer) { clearTimeout(timer); timer = null; } }
-  return fetch(SB_URL + path, cfg).then(function(res){
-    clear();
-    return res.text().then(function(text){
-      var j = null; try { j = JSON.parse(text); } catch(e){}
-      if (!res.ok) { var e = errOf(res.status, j); e.status = res.status; return Promise.reject(e); }
-      return { data: j, headers: res.headers };
+  var method = opts.method || 'GET';
+  var baseIdx = 0;
+  /* 每次尝试都重新计时：换源重试不能复用已经超时的那个 AbortController */
+  function attempt(){
+    var ctrl = null, timer = null;
+    try { if (window.AbortController) ctrl = new AbortController(); } catch(e){}
+    var cfg = {
+      method: method,
+      headers: hdrs(opts.headers),
+      body: opts.body
+    };
+    if (ctrl) {
+      cfg.signal = ctrl.signal;
+      timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, tmo);
+    }
+    function clear(){ if (timer) { clearTimeout(timer); timer = null; } }
+    return fetch(SB_BASES[baseIdx] + path, cfg).then(function(res){
+      clear();
+      /* 换源重试只用于 GET：写操作重试可能造成重复提交 */
+      if (res.status >= 500 && method === 'GET' && baseIdx < SB_BASES.length - 1) {
+        baseIdx++;
+        return attempt();
+      }
+      return res.text().then(function(text){
+        var j = null; try { j = JSON.parse(text); } catch(e){}
+        if (!res.ok) { var e = errOf(res.status, j); e.status = res.status; return Promise.reject(e); }
+        return { data: j, headers: res.headers };
+      });
+    }, function(err){
+      clear();
+      var aborted = !!(err && (err.name === 'AbortError' || String(err).indexOf('abort') >= 0));
+      if (!aborted && method === 'GET' && baseIdx < SB_BASES.length - 1) {
+        baseIdx++;
+        return attempt();
+      }
+      var e = errOf(0, null);
+      e.status = 0;
+      e.timeout = aborted;
+      if (e.timeout) e.msg = '请求超时（' + Math.round(tmo/1000) + ' 秒没响应），网络可能不太好';
+      return Promise.reject(e);
     });
-  }, function(err){
-    clear();
-    var e = errOf(0, null);
-    e.status = 0;
-    e.timeout = !!(err && (err.name === 'AbortError' || String(err).indexOf('abort') >= 0));
-    if (e.timeout) e.msg = '请求超时（' + Math.round(tmo/1000) + ' 秒没响应），网络可能不太好';
-    return Promise.reject(e);
-  });
+  }
+  return attempt();
 }
 function rpc(name, payload){
   return api('/rest/v1/rpc/' + name, {
@@ -3322,7 +3344,7 @@ function imgSrc(p){
   if (/^https?:\/\//.test(p)) return p;
   /* 图片是 <img src> 直接加载，不走 api()，所以要自己拼基址。
      走代理时前缀是 /api/storage/v1/...，Worker 原样转发到 Supabase。 */
-  return (SB_PROXY ? SB_PROXY : SB_HOST) + p;
+  return SB_BASES[0] + p;
 }
 /* 一条信息的第一张图（列表用） */
 function firstImg(p){
