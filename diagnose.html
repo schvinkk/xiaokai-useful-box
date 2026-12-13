@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小K的小匣子 · 打不开怎么办</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#f6f4ef;color:#2a2f2b;padding:16px 14px 40px;line-height:1.6}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  .sub{color:#6b7167;font-size:.86rem;margin:0 0 16px}
+  .box{background:#fff;border:1px solid #e3e0d8;border-radius:14px;padding:14px;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+       padding:9px 0;border-bottom:1px dashed #ece9e1;font-size:.9rem}
+  .row:last-child{border-bottom:0}
+  .k{color:#6b7167;flex:0 0 auto}
+  .v{flex:1;text-align:right;word-break:break-all;font-weight:600}
+  .ok{color:#1f7a4d}.bad{color:#c0392b}.wait{color:#b8860b}
+  .big{font-size:1.25rem;font-weight:800;margin:4px 0 8px}
+  a{color:#a94e1b}
+  button{font-family:inherit;font-size:.95rem;padding:11px 16px;border-radius:10px;border:1px solid #a94e1b;
+         background:#a94e1b;color:#fff;width:100%;cursor:pointer;margin-top:8px;min-height:44px}
+  ol{padding-left:20px;margin:8px 0}
+  li{margin-bottom:8px}
+  code{background:#f0ede6;padding:1px 5px;border-radius:4px;font-size:.85em;word-break:break-all}
+  .hide{display:none}
+  .copy{font-size:.85rem;color:#a94e1b;background:none;border:1px dashed #d8c9b8;border-radius:6px;
+        padding:3px 8px;margin-left:6px;min-height:0;width:auto}
+  @media (prefers-color-scheme:dark){
+    body{background:#161917;color:#e6e3dc}
+    .box{background:#1e2220;border-color:#333a36}
+    .row{border-bottom-color:#2b312e}
+    .k,.sub{color:#9aa39c}
+    .big{color:#e6e3dc}
+    a{color:#e0a27a}
+    code{background:#2a302c;color:#d8d4cb}
+    .copy{border-color:#4a4038;color:#e0a27a}
+  }
+</style>
+</head>
+<body>
+
+<h1>打不开怎么办</h1>
+<p class="sub">下面是自动检测结果。先点「重新检测」，再照着给你的办法试。</p>
+
+<div class="box">
+  <div class="row"><span class="k">这个页面能打开</span><span class="v ok" id="r-page">是</span></div>
+  <div class="row"><span class="k">数据服务器能否连上</span><span class="v wait" id="r-sb">检测中…</span></div>
+  <div class="row"><span class="k">网站能否打开</span><span class="v wait" id="r-site">检测中…</span></div>
+  <div class="row"><span class="k">你的网络</span><span class="v" id="r-net">—</span></div>
+  <button id="btn">重新检测</button>
+</div>
+
+<div class="box hide" id="fix-box">
+  <div class="big" id="fix-title"></div>
+  <div id="fix-body"></div>
+</div>
+
+<script>
+/* 网址清单。
+   境内实测能直连的只有 GitHub Pages（Gitee 的代码托管也能访问，
+   但它的 Pages 服务下线过一次、入口要实名认证，不适合当备用站）。
+   以后上了腾讯云 COS 之类真正部署好的国内托管，往这里加一行，
+   下面的检测会自动多探一个入口。
+   —— 只写已经部署好的。没部署的地址放上来，村民点不开只会以为这是骗子网站。 */
+var SITES = [
+  { name: '网站', url: 'https://schvinkk.github.io/xiaokai-useful-box/' }
+];
+
+var SB_API = 'https://kcbnsjcrhnekkltdxuhi.supabase.co/rest/v1/posts?select=id&limit=1';
+var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function set(id, cls, text){
+  var e = document.getElementById(id);
+  if (!e) return;
+  e.className = 'v ' + (cls || '');
+  e.textContent = text;
+}
+function showFix(title, html){
+  document.getElementById('fix-title').textContent = title;
+  document.getElementById('fix-body').innerHTML = html;
+  document.getElementById('fix-box').classList.remove('hide');
+}
+
+/* 测一个地址通不通。
+   三个坑，都踩过：
+   1) 不能用 <img> 探 —— 服务器返回 HTML，img 一定失败，会把好网站报成不通。
+   2) 只看 fetch 有没有 resolve 不够 —— 404、403 也会 resolve，
+      那只是"服务器有响应"，不代表页面是对的。所以要求正文里有本站标志。
+   3) 给 Supabase 这种 API 加 ?t=时间戳 破缓存，会让它认不出 api key 返回 401，
+      于是把好数据报成"连不上"。所以 API 不加时间戳（bust:false）。 */
+function ping(url, ms, opt){
+  opt = opt || {};
+  var bust = opt.bust !== false;
+  var marker = opt.marker || null;
+  return new Promise(function(resolve){
+    var t0 = Date.now();
+    var done = false;
+    function finish(ok, why, st){
+      if (done) return;
+      done = true;
+      resolve({ ok: ok, ms: Date.now() - t0, why: why, status: st });
+    }
+    var timer = setTimeout(function(){ finish(false, '连不上（超时）'); }, ms || 9000);
+    var full = bust ? (url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now()) : url;
+    try {
+      fetch(full, { method: 'GET', cache: 'no-store', headers: opt.headers || undefined })
+        .then(function(r){
+          clearTimeout(timer);
+          if (!r.ok) { finish(false, '服务器返回 ' + r.status, r.status); return; }
+          return r.text().then(function(t){
+            if (marker) {
+              var good = t.indexOf(marker) >= 0;
+              finish(good, good ? '' : '打开的不是本站', r.status);
+              return;
+            }
+            finish(true, '', r.status);
+          }).catch(function(){ finish(r.status === 200, '', r.status); });
+        })
+        .catch(function(e){
+          clearTimeout(timer);
+          var em = String((e && e.message) || '');
+          if (/Failed to fetch|NetworkError|load failed|CORS/i.test(em)) {
+            try {
+              fetch(full, { method: 'GET', mode: 'no-cors', cache: 'no-store', headers: opt.headers || undefined })
+                .then(function(){
+                  /* no-cors 拿不到状态码也读不到正文。
+                     没标志要求时算"有响应"；有标志要求时不能瞎说，老实报不确定。 */
+                  finish(!marker, marker ? '打不开' : '', 0);
+                })
+                .catch(function(){ finish(false, '被挡住或断了'); });
+              return;
+            } catch (e2) { /* 往下 */ }
+          }
+          finish(false, '被挡住或断了');
+        });
+    } catch (e) {
+      clearTimeout(timer);
+      finish(false, '浏览器拦了');
+    }
+  });
+}
+
+async function check(){
+  document.getElementById('fix-box').classList.add('hide');
+  set('r-page', 'ok', '是');
+
+  // 1) 数据服务器（网站能不能用的关键，内容都在它上面）
+  set('r-sb', 'wait', '检测中…');
+  var sb = await ping(SB_API, 8000, { bust: false, headers: { apikey: SB_KEY } });
+  set('r-sb', sb.ok ? 'ok' : 'bad', sb.ok ? ('能，' + sb.ms + '毫秒') : ('连不上（' + sb.why + '）'));
+
+  // 2) 各个入口
+  set('r-site', 'wait', '检测中…');
+  for (var i = 0; i < SITES.length; i++) {
+    var it = SITES[i];
+    var r = await ping(it.url, 9000, { bust: true, marker: '小K的小匣子' });
+    it.reachable = r.ok;
+    it.ms = r.ms;
+    it.why = r.why;
+  }
+  var open = SITES.filter(function(x){ return x.reachable; });
+  set('r-site', open.length ? 'ok' : 'bad',
+      open.length ? ('能，' + open[0].ms + '毫秒') : ('打不开（' + (SITES[0].why || '连不上') + '）'));
+
+  // 3) 网络状况
+  var net = [];
+  if (navigator.onLine === false) net.push('设备显示离线');
+  else if (navigator.connection && navigator.connection.effectiveType) net.push(navigator.connection.effectiveType);
+  else net.push('在线');
+  set('r-net', '', net.join(' · '));
+
+  // 4) 检测详情 —— 截图发给我时用得上
+  var old = document.getElementById('detBox');
+  if (old) old.parentNode.removeChild(old);
+  var det = [];
+  det.push('数据服务器：' + (sb.ok ? ('通，' + sb.ms + 'ms') : ('不通，' + sb.why)));
+  SITES.forEach(function(x){
+    det.push(x.name + '：' + (x.reachable ? ('通，' + x.ms + 'ms') : ('不通，' + (x.why || '连不上'))));
+  });
+  det.push('网络：' + net.join(' · '));
+  det.push('时间：' + new Date().toLocaleString('zh-CN'));
+  det.push('机型：' + navigator.userAgent.slice(0, 90));
+  var db = document.createElement('div');
+  db.className = 'box';
+  db.id = 'detBox';
+  db.style.cssText = 'font-size:.78rem;color:#6b7167;line-height:1.7;word-break:break-all';
+  db.innerHTML = '<b style="color:inherit">检测详情（截图发给我时带上这段）</b><br>' +
+    det.map(function(x){ return esc(x); }).join('<br>');
+  document.querySelector('.box').parentNode.insertBefore(db, document.getElementById('fix-box').nextSibling);
+
+  // 5) 给结论
+  var addr = SITES[0].url;
+  var siteOK = !!SITES[0].reachable;
+
+  if (siteOK && sb.ok) {
+    showFix('你的网络没问题',
+      '<p>能打开。刚才打不开多半是缓存，或者地址少打了一个字母。</p>' +
+      '<p><a href="' + addr + '"><b>→ 点这里打开小K的小匣子</b></a></p>' +
+      '<p style="color:#6b7167;font-size:.86rem">下面这个地址存到微信「文件传输助手」里，以后点开就行，不用手输：</p>' +
+      '<p><code id="addrTxt">' + esc(addr) + '</code>' +
+      '<button class="copy" id="copyBtn">复制</button></p>');
+    bindCopy();
+  } else if (siteOK && !sb.ok) {
+    showFix('页面能开，但内容出不来',
+      '<p>网址是通的，可数据服务器这会儿连不上，所以列表是空的。</p>' +
+      '<p>这多半是网络波动。先点上面的「重新检测」，不行就等几分钟再看。</p>' +
+      '<p>一直这样的话，把最下面「检测详情」截图发给管理员，这个要你这边处理，村民等着就行。</p>');
+  } else {
+    showFix('这个网络打不开网站',
+      '<p><b>网站本身是好的</b>，是你的手机/宽带到网站这条路上被挡了或者太慢。按顺序试，一般第一两条就解决：</p>' +
+      '<ol>' +
+      '<li><b>关掉 VPN / 代理 / 加速器</b>，再点上面的「重新检测」。<br>' +
+      '<span style="color:#6b7167;font-size:.86rem">这是最常见的原因。开了加速器反而打不开。</span></li>' +
+      '<li><b>用流量而不是 Wi-Fi 试一次</b>：把 Wi-Fi 关掉，用移动数据再打开本页。<br>' +
+      '<span style="color:#6b7167;font-size:.86rem">如果关 Wi-Fi 就能开 → 是你家/村里这个网络的问题，' +
+      '找能打开的人把网址发过去就行。</span></li>' +
+      '<li><b>在微信里打开</b>：把下面地址发给「文件传输助手」，然后在微信里点它。<br>' +
+      '<span style="color:#6b7167;font-size:.86rem">微信自带的浏览器通常走得通。</span>' +
+      '<br><code>' + esc(addr) + '</code></li>' +
+      '<li><b>换台手机或换个地方试</b>：院子里、村口信号好的地方再打开一次。</li>' +
+      '<li>还是不行 → 把最下面「检测详情」整段截图发给管理员，我给你对症的办法。</li>' +
+      '</ol>' +
+      '<p style="color:#6b7167;font-size:.86rem;margin-top:10px">' +
+      '这个页放在网站的 <code>/diagnose.html</code>，换网络后随时可以再打开来看。</p>');
+  }
+}
+
+function bindCopy(){
+  var btn = document.getElementById('copyBtn');
+  var txt = document.getElementById('addrTxt');
+  if (!btn || !txt) return;
+  btn.addEventListener('click', function(){
+    var s = txt.textContent;
+    function done(ok){ btn.textContent = ok ? '已复制' : '长按上面地址复制'; setTimeout(function(){ btn.textContent = '复制'; }, 2200); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(s).then(function(){ done(true); }, function(){ done(false); });
+        return;
+      }
+    } catch (e) { /* 往下兜底 */ }
+    /* 老安卓 WebView 没有 clipboard API，用临时输入框兜底 */
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      done(ok);
+    } catch (e2) { done(false); }
+  });
+}
+
+document.getElementById('btn').addEventListener('click', check);
+check();
+</script>
+</body>
+</html>
