@@ -2437,8 +2437,18 @@ html{ overscroll-behavior-y: contain; }
 'use strict';
 
 /* ================= 配置 ================= */
-var SB_URL = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
+/* 数据接口地址。
+   站点部署在 Cloudflare Worker 上时（xiaokai-useful-box.us.ci），
+   请求改走同源 /api 代理，由 Worker 转发到 Supabase —— 这样浏览器
+   根本不直连 supabase.co，国内网络打不开那个域名也不影响本站。
+   部署在 GitHub Pages 上时没有 Worker 代理，自动退回直连。
+   两种方式的数据都在 Supabase 里，RLS 行为完全一致。 */
+var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
+/* 同源代理的路径前缀；空串表示直连 */
+var SB_PROXY = (location.hostname.indexOf('us.ci') >= 0 || location.hostname.indexOf('workers.dev') >= 0) ? '/api' : '';
+/* api() 用来发请求的基址 */
+var SB_URL = SB_PROXY ? SB_PROXY : SB_HOST;
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
 var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,avail_date,unit,qty_desc,meta,pay_code,pay_amount,images';
 var ANN_COLS = 'id,level,title,body,source,is_demo,created_at,region_id';
@@ -3309,7 +3319,9 @@ function deleteImage(path){
 function imgSrc(p){
   if (!p) return '';
   if (/^https?:\/\//.test(p)) return p;
-  return SB_URL + p;
+  /* 图片是 <img src> 直接加载，不走 api()，所以要自己拼基址。
+     走代理时前缀是 /api/storage/v1/...，Worker 原样转发到 Supabase。 */
+  return (SB_PROXY ? SB_PROXY : SB_HOST) + p;
 }
 /* 一条信息的第一张图（列表用） */
 function firstImg(p){
