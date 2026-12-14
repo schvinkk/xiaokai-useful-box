@@ -2447,13 +2447,14 @@ html{ overscroll-behavior-y: contain; }
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
 /* 数据源，按顺序试，第一个通的就算数：
-   1) '/api' 同源代理 —— 跑在 Cloudflare 自定义域名上，Worker 转到 Supabase
-   2) Cloudflare 自定义域名的代理 —— 跑在 GitHub Pages 上时借主站中转
-      （直连 supabase.co 在国内打不开，所以必须先走中转）
-   3) 直连 Supabase —— 最后兜底，主站和代理都挂了才轮到它 */
-var SB_BASES = (location.hostname.indexOf('us.ci') >= 0 || location.hostname.indexOf('workers.dev') >= 0)
-  ? ['/api', 'https://kcbnsjcrhnekkltdxuhi.supabase.co']
-  : ['https://xiaokai-useful-box.us.ci/api', 'https://kcbnsjcrhnekkltdxuhi.supabase.co'];
+   1) 直连 Supabase —— 平时走这条。Supabase 的接口本来就挂在 Cloudflare 的 CDN 上，
+      直连和走中转速度实测一样（400-2700ms），而且不占 Cloudflare 的每日额度。
+   2) Cloudflare 中转 —— 直连抽风（DNS 抖动、运营商干扰）时自动换路。
+   两个网址用同一套顺序，所以谁都不依赖对方：Cloudflare 额度用完了，主站照常。 */
+var SB_BASES = [
+  'https://kcbnsjcrhnekkltdxuhi.supabase.co',
+  'https://xiaokai-useful-box.us.ci/api'
+];
 /* api() 用来发请求的基址 */
 var SB_URL = SB_BASES[0];
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
@@ -3208,8 +3209,10 @@ function api(path, opts){
     function clear(){ if (timer) { clearTimeout(timer); timer = null; } }
     return fetch(SB_BASES[baseIdx] + path, cfg).then(function(res){
       clear();
-      /* 换源重试只用于 GET：写操作重试可能造成重复提交 */
-      if (res.status >= 500 && method === 'GET' && baseIdx < SB_BASES.length - 1) {
+      /* 换源重试只用于 GET：写操作重试可能造成重复提交。
+         429 也要重试：Cloudflare 每日额度用完时返回的 Error 1027 是 429，不是 5xx，
+         不认它的话兜底不会触发，备用数据源就白留了。 */
+      if ((res.status >= 500 || res.status === 429) && method === 'GET' && baseIdx < SB_BASES.length - 1) {
         baseIdx++;
         return attempt();
       }
