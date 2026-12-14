@@ -1,7 +1,7 @@
 # 小K的小匣子
 
-> **中：** 轻量、打开即用的实用信息与工具站，包含邻里互助、福利入口、村务公告和小工具箱。
-> **英：** A lightweight, ready-to-use practical information and tools site, including neighborhood mutual aid, welfare entries, village announcements, and small toolbox.
+> 轻量、打开即用的实用信息与工具站，包含邻里互助、福利入口、村务公告和小工具箱。
+> A lightweight, ready-to-use practical information and tools site, including neighborhood mutual aid, welfare entries, village announcements, and small toolbox.
 
 ---
 
