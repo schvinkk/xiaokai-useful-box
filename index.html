@@ -1971,6 +1971,13 @@ html{ overscroll-behavior-y: contain; }
     </section>
 
     <!-- ================= 小工具箱（独立板块页） ================= -->
+    <section class="view" id="v-llmproxy" hidden>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">模型中转</h2></div>
+      <p class="page-sub">用你已有的账号登录，创建 API Key，即可把本站大模型接入 OpenAI / Anthropic 客户端。</p>
+      <div class="card" style="padding:0;overflow:hidden">
+        <iframe src="ai-proxy-panel.html" title="模型中转" style="width:100%;min-height:900px;border:0;display:block;background:#fff"></iframe>
+      </div>
+    </section>
     <section class="view" id="v-tools" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">小工具箱</h2></div>
       <p class="page-sub">打开就能用，不用发布，不联网、不上传。</p>
@@ -8152,6 +8159,7 @@ function parseHash(){
   if (h === '#/circle') return { view: 'circle' };
   if (h === '#/circles') return { view: 'circles' };
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
+  if (h === '#/llmproxy') return { view: 'llmproxy' };
   if (h === '#/me') return { view: 'me' };
   return { view: 'home' };
 }
@@ -8168,6 +8176,9 @@ var HUB_SECTIONS = [
   { id:'circle', icon:'📍', title:'圈子广场', sub:'乡镇 · 村 · 校园 · 就近互助',
     go:'#/circles',
     stat:function(){ var n=(state.regions&&state.regions.length) ? state.regions.length : ((circleState&&circleState.list&&circleState.list.length)||0); return n ? n+'个圈' : ''; } },
+  /* 模型中转：独立的收费 API 板块，不放小工具箱里。 */
+  { id:'llmproxy', icon:'🤖', title:'模型中转', sub:'API 调用 · Token 计费',
+    go:'#/llmproxy', stat:function(){ return '在线'; } },
   { id:'tools', icon:'🧰', title:'小工具箱', sub:'润色 · 算账 · 换算',
     go:'#/tools', stat:function(){ return TOOLS.length+'个工具'; } },
   /* 我的门面：只有站长放进去内容时才显示这张卡，
@@ -8671,16 +8682,16 @@ function renderHub(){
 }
 function setView(v){
   state.view = v;
-  ['home','mutual','promo','tools','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
-  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
+  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子') };
+  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', llmproxy:'模型中转', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子') };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v !== 'mutual') { clearInterval(tickerTimer); } else renderTicker();
   if (v === 'circle') renderAnnRegionBar();
