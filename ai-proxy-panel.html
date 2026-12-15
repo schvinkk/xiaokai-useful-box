@@ -3,55 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 中转板块</title>
+<title>AI 中转站</title>
 <style>
-* { box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 8px; background: #fff; max-width: none; }
-.app { max-width: 100%; padding: 0; }
-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
-.logo { font-weight: 700; font-size: 1rem; color: #2563eb; }
-.btn { border: 1px solid #e5e7eb; background: #ffffff; color: #111827; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-.btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
-.btn.danger { color: #dc2626; border-color: #fecaca; background: #fff; }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
-h3 { margin: 0 0 8px 0; font-size: 0.9rem; color: #374151; }
-label { display: block; font-size: 12px; color: #4b5563; margin-bottom: 4px; }
-input[type="text"], input[type="email"], input[type="password"], select { width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
-input:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
-.keybox { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; word-break: break-all; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.msg { margin-top: 8px; font-size: 12px; }
-.ok { color: #16a34a; }
-.err { color: #dc2626; }
-.hide { display: none; }
-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f3f4f6; }
-th { color: #6b7280; }
-code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; font-size: 11px; }
-pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; font-size: 11px; overflow: auto; margin: 8px 0; }
-.tab { display: none; }
-.tab.active { display: block; }
-.nav { display: flex; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-.nav button { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 10px; cursor: pointer; color: #6b7280; font-size: 13px; }
-.nav button.active { color: #2563eb; border-bottom-color: #2563eb; }
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0;padding:16px;background:#f9fafb;color:#111827}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:16px}
+h3{margin:0 0 10px;font-size:14px;color:#374151}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:17px;color:#2563eb}
+.btn{border:1px solid #d1d5db;background:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn.danger{color:#dc2626;border-color:#fecaca}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;margin-bottom:8px}
+textarea{resize:vertical}
+label{font-size:12px;color:#4b5563;display:block;margin-bottom:4px}
+.nav{display:flex;gap:8px;border-bottom:1px solid #e5e7eb;margin-bottom:12px;padding-bottom:10px;flex-wrap:wrap}
+.nav button{background:none;border:none;border-bottom:2px solid transparent;padding:6px 12px;cursor:pointer;color:#6b7280;font-size:13px}
+.nav button.active{color:#2563eb;border-bottom-color:#2563eb}
+.tab{display:none}.tab.active{display:block}
+.msg{margin-top:8px;font-size:12px}.ok{color:#16a34a}.err{color:#dc2626}
+.keybox{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:6px;padding:10px;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #f3f4f6}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:11px}
+pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;font-size:11px;overflow:auto;max-height:320px}
+.badge{display:inline-block;font-size:11px;background:#eff6ff;color:#2563eb;border-radius:4px;padding:1px 6px;margin-left:6px}
+.hide{display:none}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
 <header>
-<div class="logo">AI 中转</div>
-<div style="margin-left:auto; font-size:11px; color:#6b7280;" id="userInfo">未登录</div>
-<div style="margin-left:auto; font-size:11px; color:#16a34a; font-weight:bold;" id="balanceInfo">余额：0.00 元</div>
+<div class="logo">AI 中转站</div>
+<span class="badge" id="upstreamBadge">上游检测中…</span>
+<div style="margin-left:auto;font-size:12px;color:#6b7280" id="userInfo">未登录</div>
+<div style="font-size:12px;color:#16a34a;font-weight:700" id="balanceInfo">余额：0.00 元</div>
 </header>
 
 <div class="nav">
-<button onclick="showTab('login')" id="nav-login">登录</button>
+<button onclick="showTab('login')" id="nav-login" class="active">登录</button>
 <button onclick="showTab('register')" id="nav-register">注册</button>
 <button onclick="showTab('keys')" id="nav-keys">API Key</button>
+<button onclick="showTab('usage')" id="nav-usage">用量</button>
 <button onclick="showTab('chat')" id="nav-chat">对话</button>
 </div>
 
-<div class="tab" id="tab-login">
+<div class="card">
+<div class="tab active" id="tab-login">
 <h3>登录</h3>
 <input id="lg_user" type="text" placeholder="用户名">
 <input id="lg_pass" type="password" placeholder="密码">
@@ -59,51 +60,62 @@ pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; paddin
 <div id="lg_msg" class="msg"></div>
 </div>
 
-<div class="tab hide" id="tab-register">
+<div class="tab" id="tab-register">
 <h3>注册</h3>
-<input id="rg_user" type="text" placeholder="用户名">
+<input id="rg_user" type="text" placeholder="用户名（3-32位）">
 <input id="rg_email" type="email" placeholder="邮箱">
-<input id="rg_pass" type="password" placeholder="密码">
+<input id="rg_pass" type="password" placeholder="密码（至少6位）">
 <button class="btn primary" onclick="doRegister()">注册</button>
 <div id="rg_msg" class="msg"></div>
 </div>
 
-<div class="tab hide" id="tab-keys">
+<div class="tab" id="tab-keys">
 <h3>API Key 管理</h3>
-<div class="keybox" id="keyBox" style="display:none;"></div>
-<button class="btn primary" id="btnFetchKey" style="display:none;" onclick="fetchKey()">查看/刷新 API Key</button>
-<button class="btn danger" onclick="logout()" style="float:right;">退出</button>
-<table id="keyTable"><thead><tr><th>前缀</th><th>名称</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody></tbody></table>
+<div class="keybox" id="keyBox" style="display:none"></div>
+<div style="margin:10px 0">
+<button class="btn primary" onclick="newKey()">新建一把 Key</button>
+<button class="btn danger" onclick="logout()">退出登录</button>
+</div>
+<table id="keyTable"><thead><tr><th>前缀</th><th>名称</th><th>状态</th><th>最后使用</th><th>操作</th></tr></thead><tbody></tbody></table>
 <div id="keys_msg" class="msg"></div>
 </div>
 
-<div class="tab hide" id="tab-chat">
+<div class="tab" id="tab-usage">
+<h3>最近用量</h3>
+<table id="usageTable"><thead><tr><th>时间</th><th>模型</th><th>total tokens</th><th>花费(元)</th></tr></thead><tbody></tbody></table>
+<div id="usage_msg" class="msg"></div>
+</div>
+
+<div class="tab" id="tab-chat">
 <h3>对话测试</h3>
-<div style="margin-bottom:8px;">
-<button class="btn primary" onclick="doSignIn()" style="margin-right:8px;">每日签到</button>
-<span id="signinMsg" style="font-size:11px;color:#6b7280;"></span>
+<div style="margin-bottom:10px">
+<button class="btn primary" onclick="doSignIn()" style="margin-right:8px">每日签到</button>
+<span id="signinMsg" class="msg" style="display:inline"></span>
 </div>
 <select id="chat_model"></select>
-<textarea id="chat_msg" rows="3" placeholder="输入消息..."></textarea>
-<label style="font-size:11px;color:#6b7280;">思考强度</label>
+<label>思考强度（仅部分上游支持）</label>
 <select id="chat_effort">
-<option value="">默认</option>
-<option value="minimal">minimal</option>
-<option value="low">low</option>
-<option value="medium">medium</option>
-<option value="high">high</option>
+<option value="">默认</option><option value="minimal">minimal</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="xhigh">xhigh</option>
 </select>
+<textarea id="chat_msg" rows="4" placeholder="输入消息..."></textarea>
 <button class="btn primary" onclick="doChat()">发送</button>
 <div id="chat_msg_out" class="msg"></div>
 <pre id="chat_res"></pre>
-<div class="msg" style="font-size:11px;color:#6b7280;">中转站地址：<span id="proxyBase"></span></div>
+<div style="font-size:11px;color:#6b7280">
+调用方式：<code>POST /ai/v1/chat/completions</code>，Header <code>Authorization: Bearer sk_proxy_xxx</code>
+</div>
+</div>
+</div>
 </div>
 
-</div>
 <script>
-// === 用户配置：将这里改为你部署的中转站地址 ===
-const PROXY_BASE = "http://你的电脑IP:8000";
+/* 中转站地址。部署到自己的服务器后改成 https://你的域名；
+   留空则与当前页面同源（适合反代到同域 /ai 的场景）。 */
+const PROXY_BASE = window.PROXY_BASE || "";
 const API_PREFIX = "/ai";
+const BRAND_PREFIX = "xkb-";
+const BASE = PROXY_BASE || window.location.origin;
+const KEY = () => localStorage.getItem("proxy_key");
 
 function showTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -113,179 +125,151 @@ function showTab(name){
 }
 
 async function api(path, body, method="POST"){
-  const res = await fetch(PROXY_BASE + API_PREFIX + path, {
-    method, headers: {"Content-Type":"application/json"},
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const txt = await res.text();
-  let data;
-  try { data = JSON.parse(txt); } catch(e) { data = {raw: txt}; }
-  return {ok: res.ok, status: res.status, data};
+  const headers={"Content-Type":"application/json"};
+  if(KEY()) headers["Authorization"]="Bearer "+KEY();
+  const res=await fetch(BASE+API_PREFIX+path,{method,headers,body:body?JSON.stringify(body):undefined});
+  const txt=await res.text();
+  let data; try{data=JSON.parse(txt)}catch(e){data={raw:txt}}
+  return {ok:res.ok,status:res.status,data};
+}
+
+async function loadHealth(){
+  const {ok,data}=await api("/health",null,"GET");
+  if(!ok){document.getElementById("upstreamBadge").textContent="后端未连接";return}
+  const active=(data.upstreams||[]).filter(u=>u.enabled&&u.has_key).map(u=>u.name);
+  document.getElementById("upstreamBadge").textContent="上游："+(active.join(", ")||"无");
 }
 
 async function loadBalance(){
-  const key = localStorage.getItem("proxy_key");
-  if(!key) return;
-  const res = await fetch(PROXY_BASE + API_PREFIX + "/auth/balance", {
-    headers: {"Authorization": "Bearer "+key}
-  });
-  if(res.ok){
-    const d = await res.json();
-    document.getElementById("balanceInfo").textContent = "余额："+d.balance.toFixed(2)+" 元";
-  }
+  if(!KEY())return;
+  const {ok,data}=await api("/auth/balance",null,"GET");
+  if(ok)document.getElementById("balanceInfo").textContent="余额："+Number(data.balance).toFixed(2)+" 元";
 }
 
 async function loadModels(){
-  const res = await api("/v1/models", null, "GET");
-  const sel = document.getElementById("chat_model");
-  sel.innerHTML = "";
-  if(res.ok && res.data.data){
-    res.data.data.forEach(m=>{
-      const o = document.createElement("option");
-      o.value = m.id;
-      o.textContent = m.id;
+  const {ok,data}=await api("/v1/models",null,"GET");
+  const sel=document.getElementById("chat_model");
+  sel.innerHTML="";
+  if(ok&&data.data){
+    const models=data.data.filter(m=>String(m.id).startsWith(BRAND_PREFIX));
+    (models.length?models:data.data).forEach(m=>{
+      const o=document.createElement("option");
+      o.value=m.id;
+      o.textContent=m.id+"  ["+(m.owned_by||"")+"]";
       sel.appendChild(o);
     });
-  } else {
-    const o = document.createElement("option");
-    o.value = "nvidia/llama-3.1-nemotron-70b-instruct";
-    o.textContent = "nvidia/llama-3.1-nemotron-70b-instruct";
-    sel.appendChild(o);
   }
-  document.getElementById("proxyBase").textContent = PROXY_BASE;
 }
 
 async function doLogin(){
-  const u=document.getElementById('lg_user').value, p=document.getElementById('lg_pass').value;
+  const u=document.getElementById('lg_user').value,p=document.getElementById('lg_pass').value;
   const m=document.getElementById('lg_msg');
-  const {ok,data} = await api("/auth/login", {username:u,password:p});
-  if(ok && data.api_key){
-    localStorage.setItem("proxy_key", data.api_key);
-    localStorage.setItem("proxy_user", data.username);
-    m.className="msg ok"; m.textContent="登录成功，API Key: "+data.api_key;
+  const {ok,data}=await api("/auth/login",{username:u,password:p});
+  if(ok&&data.api_key){
+    localStorage.setItem("proxy_key",data.api_key);
+    localStorage.setItem("proxy_user",data.username);
+    m.className="msg ok";m.textContent="登录成功";
     refreshUI();
-  } else {
-    m.className="msg err"; m.textContent = data.detail || "登录失败";
-  }
+  }else{m.className="msg err";m.textContent=(data.detail&&typeof data.detail==="string")?data.detail:"登录失败"}
 }
 
 async function doRegister(){
-  const u=document.getElementById('rg_user').value, e=document.getElementById('rg_email').value, p=document.getElementById('rg_pass').value;
+  const u=document.getElementById('rg_user').value,e=document.getElementById('rg_email').value,p=document.getElementById('rg_pass').value;
   const m=document.getElementById('rg_msg');
-  const {ok,data} = await api("/auth/register", {username:u,email:e,password:p});
-  if(ok && data.api_key){
-    localStorage.setItem("proxy_key", data.api_key);
-    localStorage.setItem("proxy_user", data.username);
-    m.className="msg ok"; m.textContent="注册成功，API Key: "+data.api_key;
+  const {ok,data}=await api("/auth/register",{username:u,email:e,password:p});
+  if(ok&&data.api_key){
+    localStorage.setItem("proxy_key",data.api_key);
+    localStorage.setItem("proxy_user",data.username);
+    m.className="msg ok";m.textContent="注册成功，余额 "+Number(data.balance||0).toFixed(2)+" 元";
     refreshUI();
-  } else {
-    m.className="msg err"; m.textContent = data.detail || "注册失败";
-  }
+  }else{m.className="msg err";m.textContent=Array.isArray(data.detail)?data.detail.map(d=>d.msg).join("; "):((data.detail&&typeof data.detail==="string")?data.detail:"注册失败")}
 }
 
 async function doSignIn(){
-  const key = localStorage.getItem("proxy_key");
-  if(!key){ alert("请先登录"); return; }
-  const res = await fetch(PROXY_BASE + API_PREFIX + "/auth/signin", {
-    method:"POST",
-    headers: {"Content-Type":"application/json", "Authorization":"Bearer "+key}
-  });
-  const txt = await res.text();
-  let data;
-  try { data = JSON.parse(txt); } catch(e) { data = {raw: txt}; }
-  const msgEl = document.getElementById("signinMsg");
-  if(res.ok && data.success){
-    msgEl.className="msg ok";
-    msgEl.textContent = data.message + "，当前余额："+data.balance.toFixed(2)+" 元";
-    loadBalance();
-  } else {
-    msgEl.className="msg err";
-    msgEl.textContent = data.message || "签到失败";
-  }
+  if(!KEY()){alert("请先登录");return}
+  const {ok,data}=await api("/auth/signin");
+  const el=document.getElementById("signinMsg");
+  if(ok&&data.success){el.className="msg ok";el.textContent=data.message+"，余额 "+Number(data.balance).toFixed(2)+" 元";loadBalance()}
+  else{el.className="msg err";el.textContent=data.message||"签到失败"}
 }
 
 async function loadKeys(){
-  const {ok,data} = await api("/auth/keys", null, "GET");
-  const tbody=document.querySelector("#keyTable tbody");
-  tbody.innerHTML="";
-  if(ok && Array.isArray(data)){
+  const {ok,data}=await api("/auth/keys",null,"GET");
+  const tb=document.querySelector("#keyTable tbody");tb.innerHTML="";
+  if(ok&&Array.isArray(data)){
     data.forEach(k=>{
       const tr=document.createElement("tr");
-      tr.innerHTML=`<td>${k.prefix}</td><td>${k.name}</td><td>${k.is_active?"启用":"禁用"}</td><td>${k.created_at||""}</td><td><button class="btn danger" onclick="delKey(${k.id})">删除</button></td>`;
-      tbody.appendChild(tr);
+      tr.innerHTML=`<td>${k.prefix}</td><td>${k.name}</td><td>${k.is_active?"启用":"禁用"}</td><td>${k.last_used||"从未"}</td><td><button class="btn danger" onclick="delKey(${k.id})">删除</button></td>`;
+      tb.appendChild(tr);
     });
   }
 }
 
-async function fetchKey(){
-  const {ok,data} = await api("/auth/keys", null, "POST");
-  if(ok && data.api_key){
-    localStorage.setItem("proxy_key", data.api_key);
-    document.getElementById("keyBox").style.display="block";
-    document.getElementById("keyBox").textContent = data.api_key;
-    document.getElementById("btnFetchKey").style.display="none";
-    loadKeys();
-  }
+async function newKey(){
+  const {ok,data}=await api("/auth/keys");
+  const m=document.getElementById("keys_msg");
+  if(ok&&data.api_key){m.className="msg ok";m.textContent="新 Key（仅显示一次）："+data.api_key;loadKeys()}
+  else{m.className="msg err";m.textContent="创建失败"}
 }
 
 async function delKey(id){
-  await api("/auth/keys/"+id, null, "DELETE");
+  await api("/auth/keys/"+id,null,"DELETE");
   loadKeys();
 }
 
-async function logout(){
-  localStorage.removeItem("proxy_key");
-  localStorage.removeItem("proxy_user");
-  refreshUI();
+async function loadUsage(){
+  const {ok,data}=await api("/auth/usage?limit=50",null,"GET");
+  const tb=document.querySelector("#usageTable tbody");tb.innerHTML="";
+  if(ok&&Array.isArray(data)){
+    data.forEach(u=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${u.created_at||""}</td><td>${u.model}</td><td>${u.total_tokens}</td><td>${Number(u.cost).toFixed(6)}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+}
+
+function logout(){
+  localStorage.removeItem("proxy_key");localStorage.removeItem("proxy_user");refreshUI();
 }
 
 function refreshUI(){
-  const key = localStorage.getItem("proxy_key");
-  const user = localStorage.getItem("proxy_user");
-  const ui=document.getElementById("userInfo");
-  ui.textContent = user ? (user+" （已登录）") : "未登录";
-  document.getElementById("nav-keys").style.display = key ? "inline-block" : "none";
-  document.getElementById("nav-chat").style.display = key ? "inline-block" : "none";
-  if(!key){
+  const k=KEY(),u=localStorage.getItem("proxy_user");
+  document.getElementById("userInfo").textContent=u?(u+"（已登录）"):"未登录";
+  ["keys","usage","chat"].forEach(t=>{
+    document.getElementById("nav-"+t).style.display=k?"inline-block":"none";
+  });
+  if(!k){
     showTab("login");
     document.getElementById("keyBox").style.display="none";
-    document.getElementById("btnFetchKey").style.display="inline-block";
-    document.getElementById("balanceInfo").textContent = "余额：0.00 元";
-  } else {
-    showTab("keys");
+    document.getElementById("balanceInfo").textContent="余额：0.00 元";
+  }else{
     document.getElementById("keyBox").style.display="block";
-    document.getElementById("keyBox").textContent = key;
-    document.getElementById("btnFetchKey").style.display="none";
-    loadKeys();
-    loadBalance();
+    document.getElementById("keyBox").textContent=k;
+    loadKeys();loadBalance();
   }
 }
 
 async function doChat(){
-  const key = localStorage.getItem("proxy_key");
-  if(!key){ alert("请先登录"); return; }
+  const k=KEY();if(!k){alert("请先登录");return}
   const model=document.getElementById("chat_model").value;
-  const msg=document.getElementById("chat_msg").value;
+  const content=document.getElementById("chat_msg").value;
   const effort=document.getElementById("chat_effort").value;
-  const out=document.getElementById("chat_res");
-  const msgEl=document.getElementById("chat_msg_out");
-  msgEl.textContent="请求中...";
-  out.textContent="";
-  const body = {model, messages:[{role:"user",content:msg}]};
-  if(effort) body.reasoning_effort = effort;
-  try{
-    const res = await api("/v1/chat/completions", body);
-    out.textContent = JSON.stringify(res.data, null, 2);
-    msgEl.className = res.ok ? "msg ok" : "msg err";
-    msgEl.textContent = res.ok ? "成功" : ("失败 HTTP "+res.status);
-    if(res.ok) loadBalance();
-  }catch(e){
-    msgEl.className="msg err"; msgEl.textContent = "网络错误: "+e.message;
+  const out=document.getElementById("chat_res"),msg=document.getElementById("chat_msg_out");
+  msg.className="msg";msg.textContent="请求中…";out.textContent="";
+  const body={model,messages:[{role:"user",content}]};
+  if(effort)body.reasoning_effort=effort;
+  const {ok,status,data}=await api("/v1/chat/completions",body);
+  out.textContent=JSON.stringify(data,null,2);
+  if(ok){msg.className="msg ok";msg.textContent="成功";loadBalance();loadUsage()}
+  else{
+    msg.className="msg err";
+    const d=data.detail;
+    msg.textContent="失败 HTTP "+status+"："+(typeof d==="string"?d:JSON.stringify(d));
   }
 }
 
-refreshUI();
-loadModels();
+refreshUI();loadHealth();loadModels();
 </script>
 </body>
 </html>
