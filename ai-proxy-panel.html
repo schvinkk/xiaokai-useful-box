@@ -32,6 +32,9 @@ code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:11px}
 pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;font-size:11px;overflow:auto;max-height:320px}
 .badge{display:inline-block;font-size:11px;background:#eff6ff;color:#2563eb;border-radius:4px;padding:1px 6px;margin-left:6px}
 .hide{display:none}
+.disclaimer{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.5;margin:0 0 12px}
+.terms{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#6b7280;line-height:1.5;margin:8px 0 4px;cursor:pointer}
+.terms input{margin:1px 0 0;width:16px;height:16px;flex:0 0 auto;accent-color:#dc2626}
 </style>
 </head>
 <body>
@@ -52,6 +55,7 @@ pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;f
 </div>
 
 <div class="card">
+<div class="disclaimer">本服务仅供学习参考与个人测试使用，禁止用于任何盈利性、商业性或批量转售用途。</div>
 <div class="tab active" id="tab-login">
 <h3>登录</h3>
 <input id="lg_user" type="text" placeholder="用户名">
@@ -65,6 +69,7 @@ pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;f
 <input id="rg_user" type="text" placeholder="用户名（3-32位）">
 <input id="rg_email" type="email" placeholder="邮箱">
 <input id="rg_pass" type="password" placeholder="密码（至少6位）">
+<label class="terms"><input type="checkbox" id="rg_terms"><span>我已阅读并同意：仅供学习参考与个人测试，禁止盈利性、商业性或转售使用</span></label>
 <button class="btn primary" onclick="doRegister()">注册</button>
 <div id="rg_msg" class="msg"></div>
 </div>
@@ -176,7 +181,9 @@ async function doLogin(){
 async function doRegister(){
   const u=document.getElementById('rg_user').value,e=document.getElementById('rg_email').value,p=document.getElementById('rg_pass').value;
   const m=document.getElementById('rg_msg');
-  const {ok,data}=await api("/auth/register",{username:u,email:e,password:p});
+  const t=document.getElementById('rg_terms');
+  if(!t||!t.checked){m.className="msg err";m.textContent="注册前请先勾选同意服务条款";return}
+  const {ok,data}=await api("/auth/register",{username:u,email:e,password:p,accept_terms:true});
   if(ok&&data.api_key){
     localStorage.setItem("proxy_key",data.api_key);
     localStorage.setItem("proxy_user",data.username);
