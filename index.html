@@ -1006,6 +1006,48 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 textarea.tool-input{ min-height:96px; resize:vertical; line-height:1.6; }
 /* 弹窗表单标签：之前也没定义，标签是默认 16px 且没有间距 */
 .tool-form{ display:block; }
+
+/* ================= AI 中转站面板（工具弹窗内） ================= */
+.aiapi-wrap{ display:block; }
+.aiapi-bar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--s3); flex-wrap:wrap; margin-bottom:var(--s3);
+}
+.aiapi-tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+.aiapi-bal{
+  font-size:var(--fs-sm); color:var(--sub); font-weight:700;
+  padding:4px 10px; border:1px solid var(--line); border-radius:999px;
+  background:var(--card-2,rgba(127,127,127,.06)); white-space:nowrap;
+}
+.aiapi-tbl, .tool-tbl{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+.aiapi-tbl th, .aiapi-tbl td,
+.tool-tbl th, .tool-tbl td{
+  text-align:left; padding:7px 6px; border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.aiapi-tbl th, .tool-tbl th{ color:var(--sub); font-weight:700; }
+.aiapi-del, .tool-tbl button{
+  border:1px solid var(--line); background:transparent; color:var(--text);
+  border-radius:8px; padding:3px 9px; font-size:var(--fs-sm); cursor:pointer;
+}
+.aiapi-del:active{ background:var(--line); }
+.aiapi-note{
+  margin-top:var(--s3); font-size:var(--fs-sm); color:var(--sub);
+}
+.aiapi-disclaimer{
+  margin-bottom:var(--s3); padding:9px 11px; border-radius:10px;
+  border:1px solid var(--line); background:rgba(220,38,38,.07);
+  color:var(--danger,#dc2626); font-size:var(--fs-sm); font-weight:700; line-height:1.5;
+}
+.aiapi-terms{
+  display:flex; align-items:flex-start; gap:8px; margin-top:var(--s3);
+  font-size:var(--fs-sm); color:var(--sub); line-height:1.5; cursor:pointer;
+}
+.aiapi-terms input{
+  margin:2px 0 0; width:18px; height:18px; flex:0 0 auto;
+  accent-color:var(--danger,#dc2626);
+}
+.tool-msg{ margin-top:var(--s2); font-size:var(--fs-sm); min-height:1.2em; }
 /* 弹窗底部按钮区：.tool-acts / .primary 之前都没定义样式，
    所有弹窗的主按钮（发布需求、发布技能、创建圈子…）都是 28px 的浏览器默认样式，
    对中老年用户来说太小、也不像主按钮。 */
@@ -2580,6 +2622,11 @@ var TOOLS = [
     id: 'tool_qr', name: '二维码', desc: '文字变二维码',
     icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',
     go: '#/tool/qr'
+  },
+  {
+    id: 'tool_aiapi', name: 'AI 中转站', desc: '注册领额度·对话',
+    icon: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z',
+    go: '#/tool/aiapi'
   }
 ];
 var toolMap = {};
@@ -4149,6 +4196,353 @@ function openToolQr(){
   });
 }
 
+/* ---------- 工具：AI 中转站 ----------
+   把中转站面板直接嵌进工具弹窗：注册、签到领额度、拿 API Key、对话。
+   中转站部署在 PROXY_HOST 指向的地址（与主站同域时用空串）。 */
+var AIAPI_HOST = '';
+function openToolAiApi(){
+  showTool('aiapi', 'AI 中转站',
+    '注册就能用，每天签到领额度。拿到 Key 后可以在任何支持 OpenAI 格式的客户端里用。',
+    '<div class="tool-form aiapi-wrap">' +
+      '<div class="aiapi-disclaimer">本服务仅供学习参考与个人测试使用，禁止用于任何盈利性、商业性或批量转售用途。</div>' +
+      '<div class="aiapi-bar">' +
+        '<div class="aiapi-tabs" id="aiapiTabs">' +
+          '<button type="button" class="mchip on" data-at="chat">对话</button>' +
+          '<button type="button" class="mchip" data-at="key">API Key</button>' +
+          '<button type="button" class="mchip" data-at="usage">用量</button>' +
+          '<button type="button" class="mchip" data-at="acct">账号</button>' +
+        '</div>' +
+        '<span class="aiapi-bal" id="aiapiBal">余额 --</span>' +
+      '</div>' +
+      '<div id="aiapiPane"></div>' +
+      '<p class="tool-note" id="aiapiNote">对话内容会经过模型服务处理，请勿填写密码等敏感信息。本服务仅供学习参考与个人测试，禁止盈利性使用。</p>' +
+    '</div>');
+  aiapiInit();
+}
+
+var aiapiState = { key:'', user:'', model:'', pane:'chat' };
+
+function aiapiApi(path, body, method){
+  method = method || 'GET';
+  var headers = { 'Content-Type':'application/json' };
+  if (aiapiState.key) headers['Authorization'] = 'Bearer ' + aiapiState.key;
+  return fetch(AIAPI_HOST + '/ai' + path, {
+    method: method, headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var d; try { d = JSON.parse(t); } catch(e){ d = { raw:t }; }
+      return { ok:r.ok, status:r.status, data:d };
+    });
+  });
+}
+
+function aiapiKey(){
+  try { return localStorage.getItem('xkb_proxy_key') || ''; } catch(e){ return ''; }
+}
+function aiapiUser(){
+  try { return localStorage.getItem('xkb_proxy_user') || ''; } catch(e){ return ''; }
+}
+function aiapiSave(key, user){
+  aiapiState.key = key; aiapiState.user = user;
+  try {
+    if (key) localStorage.setItem('xkb_proxy_key', key);
+    else localStorage.removeItem('xkb_proxy_key');
+    if (user) localStorage.setItem('xkb_proxy_user', user);
+    else localStorage.removeItem('xkb_proxy_user');
+  } catch(e){}
+}
+
+function aiapiMsg(text, ok){
+  var el = document.getElementById('aiapiMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = ok ? 'var(--ok,#16a34a)' : 'var(--danger,#dc2626)';
+}
+
+function aiapiInit(){
+  aiapiState.key = aiapiKey();
+  aiapiState.user = aiapiUser();
+  var tabs = document.getElementById('aiapiTabs');
+  if (tabs) {
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('[data-at]');
+      if (!b) return;
+      aiapiState.pane = b.getAttribute('data-at');
+      Array.prototype.slice.call(tabs.querySelectorAll('[data-at]')).forEach(function(x){
+        x.classList.toggle('on', x === b);
+      });
+      aiapiRender();
+    });
+  }
+  aiapiRender();
+  aiapiLoadBalance();
+}
+
+function aiapiRender(){
+  var pane = document.getElementById('aiapiPane');
+  if (!pane) return;
+  if (!aiapiState.key) {
+    pane.innerHTML =
+      '<div class="tool-form">' +
+        '<div class="mode-row" id="aiapiMode">' +
+          '<button type="button" class="mchip on" data-am="login">登录</button>' +
+          '<button type="button" class="mchip" data-am="register">注册</button>' +
+        '</div>' +
+        '<label class="tool-lbl" for="aiapiUser">用户名</label>' +
+        '<input id="aiapiUser" class="tool-input" type="text" autocomplete="username" placeholder="3-32 位">' +
+        '<label class="tool-lbl" for="aiapiMail">邮箱</label>' +
+        '<input id="aiapiMail" class="tool-input" type="email" autocomplete="email" placeholder="注册时填，登录不用">' +
+        '<label class="tool-lbl" for="aiapiPass">密码</label>' +
+        '<input id="aiapiPass" class="tool-input" type="password" autocomplete="current-password" placeholder="至少 6 位">' +
+        '<label class="aiapi-terms"><input type="checkbox" id="aiapiTerms">' +
+          '<span>我已阅读并同意：仅供学习参考与个人测试，禁止盈利性、商业性或转售使用</span></label>' +
+        '<div class="tool-acts"><button type="button" class="primary" id="aiapiGo">登录</button>' +
+          '<button type="button" id="aiapiSwitch">没有账号，去注册</button></div>' +
+        '<div class="tool-msg" id="aiapiMsg"></div>' +
+      '</div>';
+    var mode = 'login';
+    var modeRow = document.getElementById('aiapiMode');
+    var goBtn = document.getElementById('aiapiGo');
+    var switchBtn = document.getElementById('aiapiSwitch');
+    function setMode(m){
+      mode = m;
+      Array.prototype.slice.call(modeRow.querySelectorAll('[data-am]')).forEach(function(x){
+        x.classList.toggle('on', x.getAttribute('data-am') === m);
+      });
+      goBtn.textContent = (m === 'login') ? '登录' : '注册';
+      switchBtn.textContent = (m === 'login') ? '没有账号，去注册' : '已有账号，去登录';
+      aiapiMsg('');
+    }
+    modeRow.addEventListener('click', function(e){
+      var b = e.target.closest('[data-am]');
+      if (b) setMode(b.getAttribute('data-am'));
+    });
+    switchBtn.addEventListener('click', function(){ setMode(mode === 'login' ? 'register' : 'login'); });
+    goBtn.addEventListener('click', function(){
+      var u = (document.getElementById('aiapiUser').value || '').trim();
+      var mail = (document.getElementById('aiapiMail').value || '').trim();
+      var p = document.getElementById('aiapiPass').value || '';
+      if (!u) { aiapiMsg('填一下用户名'); return; }
+      if (mode === 'register' && !mail) { aiapiMsg('注册要填邮箱'); return; }
+      if (!p) { aiapiMsg('填一下密码'); return; }
+      var termsBox = document.getElementById('aiapiTerms');
+      if (mode === 'register' && (!termsBox || !termsBox.checked)) {
+        aiapiMsg('注册前请先勾选同意服务条款');
+        return;
+      }
+      goBtn.disabled = true;
+      var path = (mode === 'login') ? '/auth/login' : '/auth/register';
+      var payload = (mode === 'login')
+        ? { username:u, password:p }
+        : { username:u, email:mail, password:p, accept_terms:true };
+      aiapiApi(path, payload, 'POST').then(function(res){
+        goBtn.disabled = false;
+        if (res.ok && res.data.api_key) {
+          aiapiSave(res.data.api_key, res.data.username || u);
+          aiapiMsg(mode === 'login' ? '登录成功' : '注册成功，去签到领额度', true);
+          aiapiRender(); aiapiLoadBalance();
+        } else {
+          var d = res.data && res.data.detail;
+          if (Array.isArray(d)) d = d.map(function(x){ return x.msg; }).join('；');
+          aiapiMsg(d || '失败，再试一次');
+        }
+      }).catch(function(){
+        goBtn.disabled = false;
+        aiapiMsg('连不上服务，稍后再试');
+      });
+    });
+    return;
+  }
+
+  if (aiapiState.pane === 'chat') {
+    pane.innerHTML =
+      '<div class="tool-form">' +
+        '<div class="tool-acts" style="margin-bottom:10px">' +
+          '<button type="button" class="primary" id="aiapiSignin">每日签到</button>' +
+          '<button type="button" id="aiapiLogout">退出</button>' +
+          '<span class="tool-msg" id="aiapiMsg" style="margin:0"></span>' +
+        '</div>' +
+        '<label class="tool-lbl" for="aiapiModel">模型</label>' +
+        '<select id="aiapiModel" class="tool-input"><option value="">加载中…</option></select>' +
+        '<label class="tool-lbl" for="aiapiPrompt">说点什么</label>' +
+        '<textarea id="aiapiPrompt" class="tool-text" rows="5" placeholder="例如：帮我写一条招工启事"></textarea>' +
+        '<div class="tool-acts"><button type="button" class="primary" id="aiapiSend">发送</button></div>' +
+        '<div class="tool-out" id="aiapiOut" hidden></div>' +
+      '</div>';
+    document.getElementById('aiapiSignin').addEventListener('click', aiapiSignin);
+    document.getElementById('aiapiLogout').addEventListener('click', function(){
+      aiapiSave('', ''); aiapiState.pane = 'chat'; aiapiRender();
+    });
+    document.getElementById('aiapiSend').addEventListener('click', aiapiSend);
+    aiapiLoadModels();
+    return;
+  }
+
+  if (aiapiState.pane === 'key') {
+    pane.innerHTML =
+      '<div class="tool-form">' +
+        '<div class="tool-acts" style="margin-bottom:10px">' +
+          '<button type="button" class="primary" id="aiapiNewKey">新建一把 Key</button>' +
+        '</div>' +
+        '<div class="tool-out" id="aiapiKeyOut" hidden></div>' +
+        '<table class="tool-tbl" id="aiapiKeyTbl"><tbody></tbody></table>' +
+        '<div class="tool-msg" id="aiapiMsg"></div>' +
+      '</div>';
+    document.getElementById('aiapiNewKey').addEventListener('click', function(){
+      aiapiApi('/auth/keys', {}, 'POST').then(function(res){
+        if (res.ok && res.data.api_key) {
+          var out = document.getElementById('aiapiKeyOut');
+          out.hidden = false;
+          out.innerHTML = '<b>新 Key（只显示这一次）</b><br><code style="word-break:break-all">' +
+            esc(res.data.api_key) + '</code>';
+          aiapiLoadKeys();
+        } else aiapiMsg('创建失败');
+      });
+    });
+    aiapiLoadKeys();
+    return;
+  }
+
+  if (aiapiState.pane === 'usage') {
+    pane.innerHTML =
+      '<div class="tool-form">' +
+        '<table class="tool-tbl" id="aiapiUseTbl"><tbody></tbody></table>' +
+        '<div class="tool-msg" id="aiapiMsg"></div>' +
+      '</div>';
+    aiapiApi('/auth/usage?limit=30', null, 'GET').then(function(res){
+      var tb = document.querySelector('#aiapiUseTbl tbody');
+      if (!tb) return;
+      if (!res.ok || !Array.isArray(res.data)) { tb.innerHTML = '<tr><td>读不到用量</td></tr>'; return; }
+      if (!res.data.length) { tb.innerHTML = '<tr><td>还没有调用记录</td></tr>'; return; }
+      tb.innerHTML = '<tr><th>时间</th><th>模型</th><th>tokens</th><th>花费</th></tr>' +
+        res.data.map(function(u){
+          return '<tr><td>' + esc(String(u.created_at || '').slice(5, 16)) + '</td>' +
+            '<td>' + esc(u.model || '') + '</td>' +
+            '<td>' + esc(u.total_tokens) + '</td>' +
+            '<td>' + esc(Number(u.cost || 0).toFixed(4)) + ' 元</td></tr>';
+        }).join('');
+    });
+    return;
+  }
+
+  // acct
+  pane.innerHTML =
+    '<div class="tool-form">' +
+      '<div class="tool-out" id="aiapiAcct"></div>' +
+      '<div class="tool-acts" style="margin-top:12px">' +
+        '<button type="button" id="aiapiLogout2">退出登录</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('aiapiLogout2').addEventListener('click', function(){
+    aiapiSave('', ''); aiapiState.pane = 'chat'; aiapiRender();
+  });
+  aiapiApi('/auth/me', null, 'GET').then(function(res){
+    var el = document.getElementById('aiapiAcct');
+    if (!el) return;
+    if (!res.ok) { el.innerHTML = '账号读不到，重新登录吧'; return; }
+    el.innerHTML = '<ul>' +
+      '<li>用户名：' + esc(res.data.username || '') + '</li>' +
+      '<li>邮箱：' + esc(res.data.email || '') + '</li>' +
+      '<li>余额：' + esc(Number(res.data.balance || 0).toFixed(2)) + ' 元</li>' +
+      '<li>注册于：' + esc(String(res.data.created_at || '').slice(0, 10)) + '</li>' +
+      '</ul>';
+  });
+}
+
+function aiapiLoadBalance(){
+  if (!aiapiState.key) return;
+  aiapiApi('/auth/balance', null, 'GET').then(function(res){
+    var el = document.getElementById('aiapiBal');
+    if (el && res.ok) el.textContent = '余额 ' + Number(res.data.balance || 0).toFixed(2) + ' 元';
+  });
+}
+
+function aiapiLoadModels(){
+  aiapiApi('/v1/models', null, 'GET').then(function(res){
+    var sel = document.getElementById('aiapiModel');
+    if (!sel) return;
+    if (!res.ok || !res.data.data) { sel.innerHTML = '<option value="">读不到模型</option>'; return; }
+    var list = res.data.data.filter(function(m){ return String(m.id).indexOf('xkb-') === 0; });
+    if (!list.length) list = res.data.data;
+    sel.innerHTML = list.map(function(m){
+      return '<option value="' + attr(m.id) + '">' + esc(m.id) + '</option>';
+    }).join('');
+  });
+}
+
+function aiapiLoadKeys(){
+  aiapiApi('/auth/keys', null, 'GET').then(function(res){
+    var tb = document.querySelector('#aiapiKeyTbl tbody');
+    if (!tb) return;
+    if (!res.ok || !Array.isArray(res.data) || !res.data.length) {
+      tb.innerHTML = '<tr><td>还没有 Key</td></tr>'; return;
+    }
+    tb.innerHTML = '<tr><th>前缀</th><th>状态</th><th>最后使用</th><th></th></tr>' +
+      res.data.map(function(k){
+        return '<tr><td>' + esc(k.prefix || '') + '</td>' +
+          '<td>' + (k.is_active ? '启用' : '禁用') + '</td>' +
+          '<td>' + esc(String(k.last_used || '从未').slice(0, 16)) + '</td>' +
+          '<td><button type="button" class="aiapi-del" data-kid="' + attr(k.id) + '">删</button></td></tr>';
+      }).join('');
+    Array.prototype.slice.call(tb.querySelectorAll('.aiapi-del')).forEach(function(b){
+      b.addEventListener('click', function(){
+        aiapiApi('/auth/keys/' + b.getAttribute('data-kid'), null, 'DELETE')
+          .then(function(){ aiapiLoadKeys(); });
+      });
+    });
+  });
+}
+
+function aiapiSignin(){
+  var btn = document.getElementById('aiapiSignin');
+  if (btn) btn.disabled = true;
+  aiapiApi('/auth/signin', {}, 'POST').then(function(res){
+    if (btn) btn.disabled = false;
+    var d = res.data || {};
+    if (res.ok && d.success) {
+      aiapiMsg(d.message || '签到成功', true);
+      aiapiLoadBalance();
+    } else {
+      aiapiMsg(d.message || '签到失败');
+    }
+  });
+}
+
+function aiapiSend(){
+  var btn = document.getElementById('aiapiSend');
+  var sel = document.getElementById('aiapiModel');
+  var ta = document.getElementById('aiapiPrompt');
+  var out = document.getElementById('aiapiOut');
+  var model = sel ? sel.value : '';
+  var content = ta ? ta.value : '';
+  if (!model) { aiapiMsg('先选个模型'); return; }
+  if (!content.trim()) { aiapiMsg('说点什么吧'); return; }
+  if (btn) btn.disabled = true;
+  aiapiMsg('生成中…');
+  aiapiApi('/v1/chat/completions', {
+    model: model, messages: [{ role:'user', content: content }]
+  }, 'POST').then(function(res){
+    if (btn) btn.disabled = false;
+    if (res.ok && res.data.choices && res.data.choices.length) {
+      var msg = res.data.choices[0].message || {};
+      var text = msg.content || msg.reasoning_content || '';
+      out.hidden = false;
+      out.innerHTML = '<b>回复</b><br>' + esc(text);
+      aiapiMsg('完成', true);
+      aiapiLoadBalance();
+    } else {
+      var d = res.data && res.data.detail;
+      if (typeof d !== 'string') d = JSON.stringify(d);
+      aiapiMsg('失败 ' + res.status + '：' + (d || '未知错误'));
+      if (out) { out.hidden = false; out.innerHTML = ''; }
+    }
+  }).catch(function(){
+    if (btn) btn.disabled = false;
+    aiapiMsg('请求失败，检查网络');
+  });
+}
+
 /* ---------- 工具分发 ---------- */
 function openToolById(id){
   if (id === 'tool_ai') return openToolAi();
@@ -4162,6 +4556,7 @@ function openToolById(id){
   if (id === 'tool_power') return openToolPower();
   if (id === 'tool_pesticide') return openToolPesticide();
   if (id === 'tool_qr') return openToolQr();
+  if (id === 'tool_aiapi') return openToolAiApi();
 }
 /* ---------- 定钱：记下这笔 ---------- */
 (function(){
