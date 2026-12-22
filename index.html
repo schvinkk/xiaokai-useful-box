@@ -1964,6 +1964,16 @@ html{ overscroll-behavior-y: contain; }
         </div>
         <button type="button" class="edit" id="btnName">设置称呼</button>
       </div>
+      <!-- 站台账号卡：和中转站同一套账号（llm_users）。
+           登录前发布只绑设备；登录后发布绑账号，换设备不丢。 -->
+      <div class="me-card" id="acctCard">
+        <div class="avatar" id="acctAvatar">账</div>
+        <div style="min-width:0">
+          <div class="n"><span id="acctName">未登录站台账号</span></div>
+          <div class="v" id="acctHint">登录后发布的内容跟着账号走，换设备也能看到和管理</div>
+        </div>
+        <button type="button" class="edit" id="btnAcct">登录 / 注册</button>
+      </div>
       <!-- 隐私说明放在身份卡下面一条整行：之前塞在绿卡内部，
            竖着排把卡片撑成一大块白，称呼文案被挤成四行，很难看 -->
       <!-- 支持开发者：这个站点是个人搭的，站长就是开发者本人。
@@ -2255,6 +2265,33 @@ html{ overscroll-behavior-y: contain; }
       <button type="button" class="primary outline" id="cfCancel" style="margin-top:0">取消</button>
       <button type="button" class="primary" id="cfOk" style="margin-top:0">确定</button>
     </div>
+  </div>
+</dialog>
+
+<!-- ================= 站台账号 ================= -->
+<dialog class="dlg" id="dlgAcct" aria-labelledby="acH">
+  <div class="sheet" style="max-width:420px">
+    <div class="sh-hd"><h3 id="acH">登录 / 注册</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-bd">
+      <div class="seg" id="acctSeg" style="margin-bottom:12px">
+        <button type="button" class="on" data-amode="login">登录</button>
+        <button type="button" data-amode="register">注册</button>
+      </div>
+      <div class="lbl"><label for="acUser">用户名</label></div>
+      <input id="acUser" type="text" placeholder="3-32 位" autocomplete="username">
+      <div id="acEmailWrap" hidden>
+        <div class="lbl"><label for="acEmail">邮箱</label></div>
+        <input id="acEmail" type="email" placeholder="用于找回账号" autocomplete="email">
+      </div>
+      <div class="lbl"><label for="acPass">密码</label></div>
+      <input id="acPass" type="password" placeholder="至少 6 位" autocomplete="current-password">
+      <label id="acTermsWrap" hidden style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--sub);line-height:1.55;margin-top:10px">
+        <input type="checkbox" id="acTerms" style="margin-top:2px;width:15px;height:15px;flex:0 0 auto">
+        <span>我已阅读并同意：账号与模型中转站共用，仅供学习参考与个人测试，禁止盈利性、商业性或转售使用</span>
+      </label>
+      <div id="acctMsg" style="min-height:18px;margin-top:8px;font-size:12.5px;line-height:1.5"></div>
+    </div>
+    <div class="sh-ft"><button type="button" class="primary" id="acctOk">登录</button></div>
   </div>
 </dialog>
 
@@ -3098,6 +3135,119 @@ function token(){
   return t;
 }
 var TOKEN = token();
+
+/* ================= 站台账号（与模型中转站共用 llm_users） =================
+   发布原来只绑设备 token，换设备就找不回自己发的内容。
+   登录后把账号 ID 一并写进帖子；所有归属校验 RPC 同时认 token 或账号，
+   新设备登录同一账号即可看到并管理自己发布的内容。 */
+var AUTH_BASE = 'https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/ai-auth/ai';
+function acct(){ try { return JSON.parse(localStorage.getItem('xz_acct') || 'null'); } catch(e){ return null; } }
+function acctId(){ var a = acct(); return (a && a.userId) ? a.userId : null; }
+function authApi(path, body, withKey){
+  var h = { 'Content-Type': 'application/json' };
+  if (withKey) h['Authorization'] = 'Bearer ' + withKey;
+  return fetch(AUTH_BASE + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: h,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  }).then(function(res){
+    return res.text().then(function(t){
+      var j = null; try { j = JSON.parse(t); } catch(e){}
+      return { ok: res.ok, status: res.status, data: j };
+    });
+  }, function(){ return { ok: false, status: 0, data: null }; });
+}
+var acctMode = 'login';
+function acctSwitch(mode){
+  acctMode = mode;
+  var seg = document.getElementById('acctSeg');
+  if (seg) Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-amode') === mode);
+  });
+  var ew = document.getElementById('acEmailWrap'), tw = document.getElementById('acTermsWrap');
+  if (ew) ew.hidden = mode !== 'register';
+  if (tw) tw.hidden = mode !== 'register';
+  var ok = document.getElementById('acctOk');
+  if (ok) ok.textContent = mode === 'register' ? '注册并登录' : '登录';
+  var m = document.getElementById('acctMsg'); if (m) m.textContent = '';
+}
+function renderAcct(){
+  var a = acct();
+  var n = document.getElementById('acctName'), h = document.getElementById('acctHint'),
+      b = document.getElementById('btnAcct'), av = document.getElementById('acctAvatar');
+  if (!n) return;
+  if (a && a.username) {
+    n.textContent = a.username;
+    h.textContent = '发布跟着账号走 · 换设备登录仍可管理';
+    b.textContent = '退出登录';
+    av.textContent = a.username.slice(0, 1).toUpperCase();
+  } else {
+    n.textContent = '未登录站台账号';
+    h.textContent = '登录后发布的内容跟着账号走，换设备也能看到和管理';
+    b.textContent = '登录 / 注册';
+    av.textContent = '账';
+  }
+}
+function acctSubmit(){
+  var msg = document.getElementById('acctMsg');
+  var u = (document.getElementById('acUser').value || '').trim();
+  var p = document.getElementById('acPass').value || '';
+  if (!u || !p) { msg.style.color = 'var(--err)'; msg.textContent = '请填写用户名和密码'; return; }
+  var body;
+  if (acctMode === 'register') {
+    if (!document.getElementById('acTerms').checked) { msg.style.color = 'var(--err)'; msg.textContent = '请先勾选同意条款'; return; }
+    body = { username: u, email: (document.getElementById('acEmail').value || '').trim(), password: p, accept_terms: true };
+  } else {
+    body = { username: u, password: p };
+  }
+  msg.style.color = 'var(--sub)'; msg.textContent = '请稍候…';
+  authApi('/auth/' + (acctMode === 'register' ? 'register' : 'login'), body).then(function(r){
+    if (r.ok && r.data && r.data.api_key) {
+      /* 线上 edge 的 login/register 不回 user_id，用 /auth/me 补一次；
+         拿到 id 发布才会绑账号，拿不到就退化为纯设备 token（功能不坏）。 */
+      var finish = function(uid){
+        localStorage.setItem('xz_acct', JSON.stringify({ key: r.data.api_key, username: r.data.username, userId: uid || null }));
+        closeDlg(document.getElementById('dlgAcct'));
+        renderAcct();
+        loadMine().catch(function(){});
+        toast(acctMode === 'register' ? '注册成功，已登录' : '登录成功');
+      };
+      if (r.data.user_id) finish(r.data.user_id);
+      else authApi('/auth/me', undefined, r.data.api_key).then(function(m){
+        finish(m.ok && m.data ? m.data.id : null);
+      });
+    } else {
+      var d = r.data || {};
+      var t = typeof d.detail === 'string' ? d.detail : (Array.isArray(d.detail) ? d.detail.map(function(x){ return x.msg; }).join('; ') : ('请求失败' + (r.status ? '（' + r.status + '）' : '')));
+      msg.style.color = 'var(--err)'; msg.textContent = t;
+    }
+  });
+}
+(function bindAcct(){
+  var btn = document.getElementById('btnAcct');
+  if (btn) btn.addEventListener('click', function(){
+    if (acct()) {
+      if (!confirm('退出站台账号？发布的内容仍在，重新登录即可继续管理。')) return;
+      localStorage.removeItem('xz_acct');
+      renderAcct();
+      loadMine().catch(function(){});
+      toast('已退出登录');
+      return;
+    }
+    acctSwitch('login');
+    openDlg(document.getElementById('dlgAcct'));
+  });
+  var seg = document.getElementById('acctSeg');
+  if (seg) seg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-amode]');
+    if (b) acctSwitch(b.getAttribute('data-amode'));
+  });
+  var ok = document.getElementById('acctOk');
+  if (ok) ok.addEventListener('click', acctSubmit);
+  var pass = document.getElementById('acPass');
+  if (pass) pass.addEventListener('keydown', function(e){ if (e.key === 'Enter') acctSubmit(); });
+  renderAcct();
+})();
 
 /* ================= 状态 ================= */
 var state = {
@@ -5648,7 +5798,7 @@ function loadList(opts){
   return state.loadingP;
 }
 function loadMine(){
-  return rpc('rpc_my_posts', { p_token: TOKEN }).then(function(res){
+  return rpc('rpc_my_posts', { p_token: TOKEN, p_user_id: acctId() }).then(function(res){
     // 关键修复：rpc_my_posts 返回的是 {"ok":true,"posts":[...]}，不是裸数组。
     // 之前直接 Array.isArray(rows) 判断 → 恒为 false → state.mine 永远为空，
     // 于是"我发布的"永远 0 条、明细里拿不到 contact、编辑会把联系方式清空。
@@ -6872,7 +7022,7 @@ function submitPublish(){
        少一个 return，外层 uploadTask.then() 立刻就返回了，
        后面的"保存成功"逻辑抢在图片写入之前跑 ——
        结果是：界面说"修改已保存"，但图片没写进数据库。 */
-    return rpc('rpc_edit_post', { p_post_id: editIdNow, p_token: TOKEN, p_patch: patch })
+    return rpc('rpc_edit_post', { p_post_id: editIdNow, p_token: TOKEN, p_patch: patch, p_user_id: acctId() })
       .then(function(r){
         if (!r || !r.ok) throw (errOf(400, { message: (r && r.detail) || 'edit' }));
         return r;
@@ -6885,7 +7035,7 @@ function submitPublish(){
         var old = imgState.existing || [];
         var removed = old.filter(function(p){ return paths.indexOf(p) < 0; });
         if (!paths.length && !removed.length) return r;
-        return rpc('rpc_set_post_images', { p_post_id: editIdNow, p_token: TOKEN, p_images: paths })
+        return rpc('rpc_set_post_images', { p_post_id: editIdNow, p_token: TOKEN, p_images: paths, p_user_id: acctId() })
           .then(function(){
             removed.forEach(function(p){ deleteImage(p); });
             return r;
@@ -6918,7 +7068,8 @@ function submitPublish(){
       p_unit: payload.unit || '',
       p_qty_desc: payload.qty_desc || '',
       p_avail_date: payload.avail_date || '',
-      p_meta: payload.meta
+      p_meta: payload.meta,
+      p_owner_user_id: acctId()
     }).then(function(r){
       if (!r || !r.ok) throw (errOf(400, { message: (r && r.reason) || 'create' }));
       /* 收款码单独写一次：改 rpc_create_post 的签名会产生函数重载，
@@ -6926,7 +7077,8 @@ function submitPublish(){
       var setPay = payF.pay_code
         ? rpc('rpc_set_pay_code', {
             p_post_id: r.id, p_token: TOKEN,
-            p_code: payF.pay_code, p_amount: payF.pay_amount || null
+            p_code: payF.pay_code, p_amount: payF.pay_amount || null,
+            p_user_id: acctId()
           }).catch(function(){ /* 收款码写不进去不该让整条发布失败 */ })
         : Promise.resolve();
       /* 图片也单独写一次（同样的理由：不改 rpc_create_post 的签名）。
@@ -6937,7 +7089,7 @@ function submitPublish(){
         return { created: [{ id: r.id, manage_code: r.manage_code, category: r.category }] };
       };
       var setImgs = paths.length
-        ? rpc('rpc_set_post_images', { p_post_id: r.id, p_token: TOKEN, p_images: paths })
+        ? rpc('rpc_set_post_images', { p_post_id: r.id, p_token: TOKEN, p_images: paths, p_user_id: acctId() })
             .catch(function(){
               toast('文字已经发出去了，但照片没传上，可以进去编辑再传一次');
             })
@@ -7611,7 +7763,7 @@ function doLeaveGroup(id, btn){
 }
 function doStatus(id, to, btn){
   if (btn) btn.disabled = true;
-  rpc('rpc_set_status', { p_post_id: id, p_token: TOKEN, p_status: to }).then(function(r){
+  rpc('rpc_set_status', { p_post_id: id, p_token: TOKEN, p_status: to, p_user_id: acctId() }).then(function(r){
     if (r && r.ok) {
       toast(to === '已完成' ? '已标记完成，谢谢使用' : '已标记进行中');
       return Promise.all([loadList({}), loadMine()]).then(function(){
@@ -7633,7 +7785,7 @@ function doDelete(id, btn){
     : '确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。';
   askConfirm(msg, isWithdraw ? '撤下' : '删除').then(function(yes){
     if (!yes) { if (btn) btn.disabled = false; return; }
-    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN, p_user_id: acctId() }).then(function(r){
       if (r && r.ok) {
         closeDlg($('#dlgDetail'));
         state.openMgmt = null;
@@ -7669,7 +7821,7 @@ function doOwnerDone(id, btn){
   if (btn) { btn.disabled = true; btn.textContent = '处理中…'; }
   askConfirm('确定把这条标成「已完成」吗？标完以后别人就看不到联系方式了。', '标记完成').then(function(yes){
     if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '标记完成'; } return; }
-    rpc('rpc_close_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+    rpc('rpc_close_post', { p_post_id: id, p_token: TOKEN, p_user_id: acctId() }).then(function(r){
       if (r && r.ok) {
         return afterOwnerChange(id, '已标记完成，谢谢使用');
       }
@@ -7704,7 +7856,7 @@ function doOwnerDelete(id, btn){
   if (btn) { btn.disabled = true; btn.textContent = '删除中…'; }
   askConfirm('确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。', '删除').then(function(yes){
     if (!yes) { if (btn) { btn.disabled = false; btn.textContent = '删除这条'; } return; }
-    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN }).then(function(r){
+    rpc('rpc_delete_post', { p_post_id: id, p_token: TOKEN, p_user_id: acctId() }).then(function(r){
       if (r && r.ok) {
         closeDlg($('#dlgDetail'));
         state.openMgmt = null;
