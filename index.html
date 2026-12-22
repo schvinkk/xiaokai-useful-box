@@ -4241,16 +4241,24 @@ function showTool(id, title, desc, bodyHtml){
   else { d.setAttribute('open',''); }
 }
 function copyText(t){
+  var done = function(){ toast('已复制'); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(function(){ toast('已复制'); }, function(){ fallbackCopy(t); });
-  } else fallbackCopy(t);
+    navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t, done); });
+  } else fallbackCopy(t, done);
 }
-function fallbackCopy(t){
+function fallbackCopy(text, done){
   var ta = document.createElement('textarea');
-  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  ta.value = text; ta.setAttribute('readonly','');
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); toast('已复制'); } catch (e) { toast('复制没成功，请手动选中'); }
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(ta);
+  if (ok) {
+    if (typeof done === 'function') done();
+  } else {
+    window.prompt('请长按复制：', text);
+  }
 }
 function money(v){
   v = Math.round((Number(v) || 0) * 100) / 100;
@@ -4484,6 +4492,8 @@ function setRegion(id, silent){
   renderRegionChips();
   loadList({});
   loadAnnouncements();
+  /* 打赏项也按片区隔离：切换片区后不能继续沿用上一个片区的选项。 */
+  loadPublicTipItems(state.regionId);
   reloadSections();   /* 片区变了，福利入口要换成这个片区的内容 */
   if (!silent) {
     toast(state.region ? ('已切换到「' + state.region.name + '」') : '现在看全站');
@@ -4808,10 +4818,7 @@ function regionCond(){
 
 /* ---------- 打赏项 ---------- */
 function loadTipItems(){
-  return rpc('rpc_admin_tip_items', { p_password: ADMIN_PASS }).then(function(r){
-    state.tipItems = (r && r.ok && r.items) ? r.items : [];
-    return state.tipItems;
-  }).catch(function(){ state.tipItems = []; });
+  return loadPublicTipItems(state.regionId);
 }
 
 /* 公开读打赏项：列表页和详情页都要显示"可以打赏什么"，
@@ -7722,15 +7729,6 @@ function copyLink(id){
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url, done); });
   } else fallbackCopy(url, done);
-}
-function fallbackCopy(text, done){
-  var ta = document.createElement('textarea');
-  ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
-  document.body.appendChild(ta); ta.select();
-  var ok = false;
-  try { ok = document.execCommand('copy'); } catch(e){}
-  document.body.removeChild(ta);
-  if (ok) done(); else window.prompt('请长按复制：', text);
 }
 function copyAny(text){
   var done = function(){ toast('已复制'); };
