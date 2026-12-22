@@ -1938,6 +1938,14 @@ html{ overscroll-behavior-y: contain; }
         <iframe src="ai-proxy-panel.html" title="模型中转" style="width:100%;min-height:900px;border:0;display:block;background:#fff"></iframe>
       </div>
     </section>
+    <section class="view" id="v-exam" hidden>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 备考</h2></div>
+      <p class="page-sub">考公考编 · 考研 · 四六级 · K12 免费刷题：错题本、AI 讲题、组卷打印。每个人的学习数据各自独立，互不影响。</p>
+      <div class="card" style="padding:0;overflow:hidden">
+        <iframe id="examFrame" src="" title="AI 备考" style="width:100%;min-height:900px;border:0;display:block;background:#fff"></iframe>
+      </div>
+      <p class="page-sub" style="margin-top:10px">打不开说明备考服务还在部署中，过段时间再来。</p>
+    </section>
     <section class="view" id="v-tools" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">小工具箱</h2></div>
       <p class="page-sub">打开就能用，不用发布，不联网、不上传。</p>
@@ -2492,6 +2500,8 @@ html{ overscroll-behavior-y: contain; }
    两种方式的数据都在 Supabase 里，RLS 行为完全一致。 */
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
+/* AI 备考板块（dsh-examboost-ai）的线上地址：部署好前 iframe 打不开属正常 */
+var EXAM_URL = 'https://exam.xiaokai-useful-box.us.ci/';
 /* 数据源，按顺序试，第一个通的就算数：
    1) 直连 Supabase —— 平时走这条。Supabase 的接口本来就挂在 Cloudflare 的 CDN 上，
       直连和走中转速度实测一样（400-2700ms），而且不占 Cloudflare 的每日额度。
@@ -7918,6 +7928,7 @@ function parseHash(){
   if (h === '#/circles') return { view: 'circles' };
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/llmproxy') return { view: 'llmproxy' };
+  if (h === '#/exam') return { view: 'exam' };
   if (h === '#/me') return { view: 'me' };
   return { view: 'home' };
 }
@@ -7937,6 +7948,9 @@ var HUB_SECTIONS = [
   /* 模型中转：独立的收费 API 板块，不放小工具箱里。 */
   { id:'llmproxy', icon:'🤖', title:'模型中转', sub:'API 调用 · Token 计费',
     go:'#/llmproxy', stat:function(){ return '在线'; } },
+  /* AI 备考：独立项目库 dsh-examboost-ai，部署好后 iframe 接入，网址在 EXAM_URL */
+  { id:'exam', icon:'📚', title:'AI 备考', sub:'刷题 · 组卷 · AI 讲题',
+    go:'#/exam', stat:function(){ return '28143题'; } },
   { id:'tools', icon:'🧰', title:'小工具箱', sub:'润色 · 算账 · 换算',
     go:'#/tools', stat:function(){ return TOOLS.length+'个工具'; } },
   /* 我的门面：只有站长放进去内容时才显示这张卡，
@@ -8440,16 +8454,18 @@ function renderHub(){
 }
 function setView(v){
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
+  if (v === 'exam') { var ef = $('#examFrame'); if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL; }
   /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
-  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
+  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', llmproxy:'模型中转', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子') };
+  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', llmproxy:'模型中转', exam:'AI 备考', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子') };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v !== 'mutual') { clearInterval(tickerTimer); } else renderTicker();
   if (v === 'circle') renderAnnRegionBar();
