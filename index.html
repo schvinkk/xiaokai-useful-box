@@ -3196,6 +3196,14 @@ function acctSwitch(mode){
   if (ok) ok.textContent = mode === 'register' ? '注册并登录' : '登录';
   var m = document.getElementById('acctMsg'); if (m) m.textContent = '';
 }
+/* 把中转站账号 Key 推给备考 iframe（跨域用 postMessage），
+   备考应用收到后 AI 请求带 X-Relay-Key，走用户站内余额，失败自动降级免费通道 */
+function postRelayKeyToExam(){
+  var f = document.getElementById('examFrame');
+  if (!f || !f.contentWindow) return;
+  var a = acct();
+  try { f.contentWindow.postMessage({ type: 'xkb-relay-key', key: a ? a.key : '' }, '*'); } catch(e){}
+}
 function renderAcct(){
   var a = acct();
   /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
@@ -3235,6 +3243,7 @@ function acctSubmit(){
         try { localStorage.setItem('proxy_key', r.data.api_key); localStorage.setItem('proxy_user', r.data.username); } catch(e){}
         closeDlg(document.getElementById('dlgAcct'));
         renderAcct();
+        postRelayKeyToExam();
         loadMine().catch(function(){});
         toast(acctMode === 'register' ? '注册成功，已登录' : '登录成功');
       };
@@ -8485,7 +8494,15 @@ function setView(v){
   state.view = v;
   ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
-  if (v === 'exam') { var ef = $('#examFrame'); if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL; }
+  if (v === 'exam') {
+    var ef = $('#examFrame');
+    if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL;
+    /* 把中转站账号 Key 推给备考应用：AI 讲题走站内余额 */
+    if (ef) {
+      if (!ef.__relayHooked) { ef.__relayHooked = 1; ef.addEventListener('load', postRelayKeyToExam); }
+      postRelayKeyToExam();
+    }
+  }
   /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
   var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite'||v==='circle-detail') ? 'home' : v;
   var tabs = document.querySelectorAll('.tabbar .tab');
@@ -8775,6 +8792,7 @@ $('#btnName').addEventListener('click', function(){
     localStorage.removeItem('xz_acct');
     try { localStorage.removeItem('proxy_key'); localStorage.removeItem('proxy_user'); } catch(e){}
     renderAcct();
+    postRelayKeyToExam();
     loadMine().catch(function(){});
     toast('已退出登录');
     return;
