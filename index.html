@@ -1902,6 +1902,13 @@ html{ overscroll-behavior-y: contain; }
       </div>
       <div id="regionBar"></div><div class="region-chips" id="regionChips" hidden></div>
 
+      <!-- 互助需求与圈子广场合并为一个板块，顶部定位条选片区，下面 tab 切换 -->
+      <div class="seg" id="mutualSeg" role="tablist" style="margin:var(--s3) 0">
+        <button type="button" class="on" data-mseg="posts" role="tab">互助需求</button>
+        <button type="button" data-mseg="circles" role="tab">圈子广场</button>
+      </div>
+      <div id="mutualPosts">
+
       <div class="search-wrap">
         <div class="search" id="searchBox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--sub)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1933,6 +1940,8 @@ html{ overscroll-behavior-y: contain; }
           <p class="note" id="footNote">正在连接共享数据…</p>
         </div>
       </div>
+      </div><!-- /#mutualPosts -->
+      <div id="mutualCircles" hidden></div>
     </section>
 
     <!-- ================= 福利入口（独立板块页） ================= -->
@@ -1952,16 +1961,13 @@ html{ overscroll-behavior-y: contain; }
     <section class="view" id="v-llmproxy" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">模型中转</h2></div>
       <p class="page-sub">用你已有的账号登录，创建 API Key，即可把本站大模型接入 OpenAI / Anthropic 客户端。</p>
-      <div class="card" style="padding:0;overflow:hidden">
-        <iframe src="ai-proxy-panel.html" title="模型中转" style="width:100%;min-height:900px;border:0;display:block;background:#fff"></iframe>
-      </div>
+      <!-- 融合式嵌入：无卡片框，面板通过 postMessage 上报高度，iframe 随内容自适应，去掉小窗口感 -->
+      <iframe id="llmFrame" src="ai-proxy-panel.html" title="模型中转" style="width:100%;min-height:860px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
     </section>
     <section class="view" id="v-exam" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 备考</h2></div>
       <p class="page-sub">考公考编 · 考研 · 四六级 · K12 免费刷题：错题本、AI 讲题、组卷打印。每个人的学习数据各自独立，互不影响。</p>
-      <div class="card" style="padding:0;overflow:hidden">
-        <iframe id="examFrame" src="" title="AI 备考" style="width:100%;min-height:900px;border:0;display:block;background:#fff"></iframe>
-      </div>
+      <iframe id="examFrame" src="" title="AI 备考" style="width:100%;height:calc(100vh - 230px);min-height:620px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
       <p class="page-sub" style="margin-top:10px">打不开说明备考服务还在部署中，过段时间再来。</p>
     </section>
     <section class="view" id="v-tools" hidden>
@@ -1990,16 +1996,7 @@ html{ overscroll-behavior-y: contain; }
         </div>
         <button type="button" class="edit" id="btnName">设置称呼</button>
       </div>
-      <!-- 站台账号卡：和中转站同一套账号（llm_users）。
-           登录前发布只绑设备；登录后发布绑账号，换设备不丢。 -->
-      <div class="me-card" id="acctCard">
-        <div class="avatar" id="acctAvatar">账</div>
-        <div style="min-width:0">
-          <div class="n"><span id="acctName">未登录站台账号</span></div>
-          <div class="v" id="acctHint">登录后发布的内容跟着账号走，换设备也能看到和管理</div>
-        </div>
-        <button type="button" class="edit" id="btnAcct">登录 / 注册</button>
-      </div>
+      <!-- 站台账号已合并进上面的身份卡：登录/退出都在那张卡上，不再单独一张账号卡 -->
       <!-- 隐私说明放在身份卡下面一条整行：之前塞在绿卡内部，
            竖着排把卡片撑成一大块白，称呼文案被挤成四行，很难看 -->
       <!-- 支持开发者：这个站点是个人搭的，站长就是开发者本人。
@@ -3201,19 +3198,18 @@ function acctSwitch(mode){
 }
 function renderAcct(){
   var a = acct();
-  var n = document.getElementById('acctName'), h = document.getElementById('acctHint'),
-      b = document.getElementById('btnAcct'), av = document.getElementById('acctAvatar');
+  /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
+  var n = document.getElementById('meName'), h = document.getElementById('meHint'),
+      b = document.getElementById('btnName'), av = document.getElementById('meAvatar');
   if (!n) return;
   if (a && a.username) {
     n.textContent = a.username;
-    h.textContent = '发布跟着账号走 · 换设备登录仍可管理';
-    b.textContent = '退出登录';
-    av.textContent = a.username.slice(0, 1).toUpperCase();
+    if (av) av.textContent = a.username.slice(0, 1).toUpperCase();
+    if (h && h.textContent.indexOf('没同步下来') < 0) h.textContent = '已登录 · 发布跟着账号跨设备同步';
+    if (b) b.textContent = '退出登录';
   } else {
-    n.textContent = '未登录站台账号';
-    h.textContent = '登录后发布的内容跟着账号走，换设备也能看到和管理';
-    b.textContent = '登录 / 注册';
-    av.textContent = '账';
+    if (b) b.textContent = '登录 / 注册';
+    /* 未登录：名字/头像/提示回落到本机称呼逻辑（updateMe 已设好） */
   }
 }
 function acctSubmit(){
@@ -3235,6 +3231,8 @@ function acctSubmit(){
          拿到 id 发布才会绑账号，拿不到就退化为纯设备 token（功能不坏）。 */
       var finish = function(uid){
         localStorage.setItem('xz_acct', JSON.stringify({ key: r.data.api_key, username: r.data.username, userId: uid || null }));
+        /* 与中转控制台（同源 iframe）共享登录态：一次登录全站通用 */
+        try { localStorage.setItem('proxy_key', r.data.api_key); localStorage.setItem('proxy_user', r.data.username); } catch(e){}
         closeDlg(document.getElementById('dlgAcct'));
         renderAcct();
         loadMine().catch(function(){});
@@ -3252,18 +3250,13 @@ function acctSubmit(){
   });
 }
 (function bindAcct(){
-  var btn = document.getElementById('btnAcct');
-  if (btn) btn.addEventListener('click', function(){
-    if (acct()) {
-      if (!confirm('退出站台账号？发布的内容仍在，重新登录即可继续管理。')) return;
-      localStorage.removeItem('xz_acct');
-      renderAcct();
-      loadMine().catch(function(){});
-      toast('已退出登录');
-      return;
+  /* 嵌入面板高度自适应：中转控制台通过 postMessage 上报自身高度 */
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d && d.type === 'xkb-frame-height' && d.h > 200) {
+      var f = document.getElementById('llmFrame');
+      if (f) { f.style.height = Math.min(d.h + 24, 4000) + 'px'; f.style.minHeight = '0'; }
     }
-    acctSwitch('login');
-    openDlg(document.getElementById('dlgAcct'));
   });
   var seg = document.getElementById('acctSeg');
   if (seg) seg.addEventListener('click', function(e){
@@ -3275,6 +3268,21 @@ function acctSubmit(){
   var pass = document.getElementById('acPass');
   if (pass) pass.addEventListener('keydown', function(e){ if (e.key === 'Enter') acctSubmit(); });
   renderAcct();
+  /* 反向收养：只在中转控制台登录过（有 proxy_key 没 xz_acct）时，
+     拉一次 /auth/me 补全主站账号态，发布同样跟着账号跨设备同步 */
+  if (!acct()) {
+    var pk = null; try { pk = localStorage.getItem('proxy_key'); } catch(e){}
+    if (pk) {
+      authApi('/auth/me', undefined, pk).then(function(m){
+        var d = m.data || {};
+        if (m.ok && (d.id || d.user_id)) {
+          try { localStorage.setItem('xz_acct', JSON.stringify({ key: pk, username: d.username || '', userId: d.id || d.user_id })); } catch(e){}
+          renderAcct();
+          loadMine().catch(function(){});
+        }
+      });
+    }
+  }
 })();
 
 /* ================= 状态 ================= */
@@ -7594,6 +7602,7 @@ function updateMe(){
     $('#meHint').textContent = nm ? ('这台设备身份已记录 · 换手机不会同步') : '填个称呼，发布的单子会署你的名字';
   }
   renderMeSeg();
+  renderAcct();
 }
 function renderMeSeg(){
   var rows;
@@ -7944,7 +7953,7 @@ function parseHash(){
   if (h === '#/mysite') return { view: 'mysite' };
   if (h === '#/messages') return { view: 'messages' };
   if (h === '#/circle') return { view: 'circle' };
-  if (h === '#/circles') return { view: 'circles' };
+  if (h === '#/circles') return { view: 'mutual', mseg: 'circles' };
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/llmproxy') return { view: 'llmproxy' };
   if (h === '#/exam') return { view: 'exam' };
@@ -7970,14 +7979,9 @@ var HUB_SECTIONS = [
   { id:'promo', group:'生活服务', title:'福利入口', sub:'省钱券 · 寄件 · 外卖红包',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4zM12 8s1.5-4 3.5-4a2 2 0 0 1 0 4z"/></svg>',
     go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length; return n ? n+'张券' : ''; } },
-  { id:'mutual', group:'生活服务', title:'邻里互助', sub:'助农 · 跑腿 · 拼车 · 闲置',
+  { id:'mutual', group:'生活服务', title:'邻里互助', sub:'圈子 · 跑腿 · 拼车 · 闲置 · 助农',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 15.7 4.5 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 2.2c0 5.3-7.5 10.1-7.5 10.1z"/></svg>',
-    go:'#/mutual', stat:function(){ var n=(state.items||[]).length; return n ? n+'条在帮' : ''; } },
-  /* 村务公告下沉到圈子详情页，跟着地点走 */
-  { id:'circle', group:'生活服务', title:'圈子广场', sub:'乡镇 · 村 · 校园 · 就近互助',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.3 6-10a6 6 0 0 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.4"/></svg>',
-    go:'#/circles',
-    stat:function(){ var n=(state.regions&&state.regions.length) ? state.regions.length : ((circleState&&circleState.list&&circleState.list.length)||0); return n ? n+'个圈' : ''; } },
+    go:'#/mutual', stat:function(){ var n=(state.items||[]).length; var c=(state.regions&&state.regions.length)||((circleState&&circleState.list&&circleState.list.length)||0); return n ? (n+'条在帮' + (c ? ' · '+c+'个圈' : '')) : (c ? c+'个圈' : ''); } },
   /* 我的门面：只有站长放进去内容时才显示这张卡 */
   { id:'mysite', group:'生活服务', title:'我的门面', sub:'公众号 · 小程序 · 小店',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M9 20v-6h6v6"/></svg>',
@@ -8479,11 +8483,11 @@ function renderHub(){
 }
 function setView(v){
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle','circles','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle','circle-detail','me'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
   if (v === 'exam') { var ef = $('#examFrame'); if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL; }
   /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
-  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : (v==='circle-detail' ? 'circles' : v);
+  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite'||v==='circle-detail') ? 'home' : v;
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
@@ -8512,11 +8516,39 @@ function onRoute(){
     loadThreads();
   } else if (r.publish) {
     openPublish(null, null);
-  } else if (r.view === 'circles') {
-    loadCircles(circleState.mode);
+  } else if (r.view === 'mutual' && r.mseg === 'circles') {
+    activateMutualSeg('circles');
   } else if (r.view === 'circle-detail') {
     openCircle(r.circleId);
   }
+}
+
+/* ================= 互助 / 圈子合并 =================
+   圈子广场不再是独立板块：内容整体搬进「邻里互助」的圈子 tab，
+   #/circles 老链接照样能进（映射到互助页 + 圈子 tab）。 */
+function activateMutualSeg(which){
+  var seg = $('#mutualSeg'); if (!seg) return;
+  var bs = seg.querySelectorAll('button');
+  for (var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-mseg') === which);
+  var p = $('#mutualPosts'), c = $('#mutualCircles');
+  if (p) p.hidden = (which !== 'posts');
+  if (c) c.hidden = (which !== 'circles');
+  if (which === 'circles') loadCircles(circleState.mode);
+}
+function initMergedCircles(){
+  var wrap = $('#mutualCircles'), src = $('#v-circles');
+  if (!wrap || !src) return;
+  /* 整节点搬迁：id 与已绑定的事件全跟着走，零重写 */
+  Array.prototype.slice.call(src.children).forEach(function(n){
+    if (n.classList.contains('page-back')) return;
+    wrap.appendChild(n);
+  });
+  src.remove();
+  var seg = $('#mutualSeg');
+  if (seg) seg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mseg]');
+    if (b) activateMutualSeg(b.getAttribute('data-mseg'));
+  });
 }
 
 /* ================= 事件绑定 ================= */
@@ -8737,14 +8769,32 @@ $('#imgPick').addEventListener('click', function(e){
   });
 });
 $('#btnName').addEventListener('click', function(){
-  askText('怎么称呼你', '', '如：李阿姨', kvGet('xz_name','')).then(function(v){
-    if (v === null) return;
-    v = String(v).trim().slice(0, 40);
-    kvSet('xz_name', v);
-    updateMe();
-    toast(v ? '好的，' + v : '已清空称呼');
-  });
+  /* 合并后的唯一入口：未登录 → 登录/注册；已登录 → 退出。改本地称呼点名字那一行。 */
+  if (acct()) {
+    if (!confirm('退出站台账号？发布的内容仍在，重新登录即可继续管理。')) return;
+    localStorage.removeItem('xz_acct');
+    try { localStorage.removeItem('proxy_key'); localStorage.removeItem('proxy_user'); } catch(e){}
+    renderAcct();
+    loadMine().catch(function(){});
+    toast('已退出登录');
+    return;
+  }
+  acctSwitch('login');
+  openDlg($('#dlgAcct'));
 });
+(function(){
+  var mn = $('#meName');
+  if (mn) mn.parentElement.style.cursor = 'pointer';
+  if (mn) mn.parentElement.addEventListener('click', function(){
+    askText('怎么称呼你', '', '如：李阿姨', kvGet('xz_name','')).then(function(v){
+      if (v === null) return;
+      v = String(v).trim().slice(0, 40);
+      kvSet('xz_name', v);
+      updateMe();
+      toast(v ? '好的，' + v : '已清空称呼');
+    });
+  });
+})();
 $('#miCode').addEventListener('click', findByCode);
 $('#mgCopy').addEventListener('click', function(){
   var txt = '编号 #' + $('#mgId').textContent.replace('#','') + '  管理码 ' + $('#mgCode').textContent;
@@ -9807,6 +9857,7 @@ window.__xzImgState = function(){
 })();
 initRegionSelects();
 renderToolGrid();
+initMergedCircles();
 loadRegions().then(maybeAutoLocate);   /* 片区列表到手才认得出「定位到的坐标属于哪个片区」 */
 loadPublicTipItems();
 loadMyTips();

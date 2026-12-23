@@ -200,6 +200,11 @@
     else { store.del("proxy_key"); }
     if (S.user) { try { localStorage.setItem("proxy_user", S.user); } catch (e) {} }
     else { store.del("proxy_user"); }
+    /* 与主站账号态（xz_acct）共享登录：同源部署时一次登录全站通用 */
+    try {
+      if (S.key && S.user) localStorage.setItem("xz_acct", JSON.stringify({ key: S.key, username: S.user, userId: S.userId || null }));
+      else localStorage.removeItem("xz_acct");
+    } catch (e) {}
     applyAuthUI();
   }
 
@@ -254,6 +259,15 @@
     loadModels(true);
     showView(S.view === "overview" ? "overview" : S.view);
     renderDocs();
+    /* 补 userId 回写 xz_acct：主站发布绑定账号需要它 */
+    api("/auth/me").then(function (r) {
+      var d = r.data || {};
+      var uid = d.id || d.user_id;
+      if (r.ok && uid) {
+        S.userId = uid;
+        try { localStorage.setItem("xz_acct", JSON.stringify({ key: S.key, username: S.user, userId: uid })); } catch (e) {}
+      }
+    });
   }
 
   function logout() {
@@ -772,6 +786,20 @@
     if ($("authTitle")) $("authTitle").textContent = isReg ? "注册" : "登录";
     if ($("authSub")) $("authSub").textContent = isReg ? "注册成功自动登录，立刻可用" : "登录后创建 API Key，即可接入客户端";
   }
+
+  /* ---------- 嵌入模式：向父页上报自身高度，iframe 随内容自适应，消除小窗口感 ---------- */
+  function reportHeight() {
+    if (window.parent === window) return;
+    try {
+      var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "xkb-frame-height", h: h }, "*");
+    } catch (e) {}
+  }
+  if (window.ResizeObserver) { try { new ResizeObserver(reportHeight).observe(document.body); } catch (e) {} }
+  window.addEventListener("resize", reportHeight);
+  window.addEventListener("load", reportHeight);
+  setTimeout(reportHeight, 300);
+  setTimeout(reportHeight, 1200);
 
   /* ---------- 启动 ---------- */
   bindAll();
