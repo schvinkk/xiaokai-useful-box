@@ -1962,7 +1962,7 @@ html{ overscroll-behavior-y: contain; }
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">模型中转</h2></div>
       <p class="page-sub">用你已有的账号登录，创建 API Key，即可把本站大模型接入 OpenAI / Anthropic 客户端。</p>
       <!-- 融合式嵌入：无卡片框，面板通过 postMessage 上报高度，iframe 随内容自适应，去掉小窗口感 -->
-      <iframe id="llmFrame" src="ai-proxy-panel.html" title="模型中转" style="width:100%;min-height:860px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
+      <iframe id="llmFrame" src="ai-proxy-panel.html?embed=1" title="模型中转" style="width:100%;min-height:860px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
     </section>
     <section class="view" id="v-exam" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 备考</h2></div>
@@ -8496,15 +8496,15 @@ function setView(v){
   /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
   if (v === 'exam') {
     var ef = $('#examFrame');
-    if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL;
+    if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL + '?embed=1';
     /* 把中转站账号 Key 推给备考应用：AI 讲题走站内余额 */
     if (ef) {
       if (!ef.__relayHooked) { ef.__relayHooked = 1; ef.addEventListener('load', postRelayKeyToExam); }
       postRelayKeyToExam();
     }
   }
-  /* 大厅里的子页（互助/福利/工具）高亮「首页」tab —— 它们都属于首页体系 */
-  var tabKey = (v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite'||v==='circle-detail') ? 'home' : v;
+  /* 大厅里的子页（互助/福利/工具）高亮「首页」tab；互助里切到圈子 tab 时高亮「圈子」 */
+  var tabKey = (v==='mutual' && state.mseg === 'circles') ? 'circles' : ((v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite'||v==='circle-detail') ? 'home' : v);
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
@@ -8545,11 +8545,20 @@ function onRoute(){
    #/circles 老链接照样能进（映射到互助页 + 圈子 tab）。 */
 function activateMutualSeg(which){
   var seg = $('#mutualSeg'); if (!seg) return;
+  state.mseg = which;
   var bs = seg.querySelectorAll('button');
   for (var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-mseg') === which);
   var p = $('#mutualPosts'), c = $('#mutualCircles');
   if (p) p.hidden = (which !== 'posts');
   if (c) c.hidden = (which !== 'circles');
+  /* 底栏高亮跟随：圈子 tab 亮「圈子」，互助需求亮「首页」 */
+  if (state.view === 'mutual') {
+    var tk = which === 'circles' ? 'circles' : 'home';
+    var tabs = document.querySelectorAll('.tabbar .tab');
+    for (var ti=0;ti<tabs.length;ti++) tabs[ti].classList.toggle('on', tabs[ti].getAttribute('data-tab') === tk);
+    var navs = document.querySelectorAll('.topnav a');
+    for (var ni=0;ni<navs.length;ni++) navs[ni].classList.toggle('on', navs[ni].getAttribute('data-nav') === tk);
+  }
   if (which === 'circles') loadCircles(circleState.mode);
 }
 function initMergedCircles(){
