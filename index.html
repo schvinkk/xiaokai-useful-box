@@ -22,12 +22,12 @@
    小K的小匣子 · 设计系统 v3
    风格：活泼亲和 · Bento Grid · 责任玻璃拟态 · 多巴胺配色 · 微交互
    参考：美团本地生活信息架构 / 2026 UI 趋势（Bento、Glassmorphism、3D）
-   目标受众：乡镇居民（年龄偏大）—— 大热区、高对比、字大易读
+   目标受众：普通用户 —— 大热区、高对比、字大易读
    ========================================================================== */
 
 /* ---------- 1. 设计令牌 ---------- */
 :root{
-  /* 品牌色：田野绿（主）· 阳光橙（强调/变现）· 天空蓝（信息）· 稻穗紫（工具） */
+  /* 品牌色：青绿（主）· 暖橙（强调/变现）· 天空蓝（信息）· 淡紫（工具） */
   --green:#0d9488; --green-dark:#0f766e; --green-soft:#e0f5f1; --green-ring:#8fe0d3;
   --accent:#ff8a3d; --accent-dark:#e2631a; --accent-soft:#fff1e4; --accent-ring:#ffd0aa;
   --blue:#3b82f6; --blue-soft:#eaf2ff; --blue-ring:#c3d9fd;
@@ -1524,7 +1524,7 @@ textarea.inp{ min-height:96px; resize:vertical; line-height:1.6; }
 .cd-actions .btn.ghost .cd-btn-ic{ background:var(--accent-ring); }
 .cd-actions .btn.ghost{ background:var(--accent-soft); border-color:var(--accent-ring); color:var(--accent-dark); }
 
-/* 圈里的公告：村务公告降级到这里，跟着地点走，不再占首页主卡 */
+/* 圈里的公告样式（已随公告功能一起下线，样式保留） */
 .cd-anns{ margin-top:var(--s5); padding-top:var(--s4); border-top:1px dashed var(--line); }
 .cd-anns-h{ font-size:var(--fs-md); font-weight:800; margin:0 0 var(--s3); }
 .cd-ann{ background:var(--bg-tint); border:1px solid var(--line); border-radius:var(--r-md);
@@ -1921,7 +1921,7 @@ html{ overscroll-behavior-y: contain; }
 /* ============ v6 视觉层：两栏首页 / 公告栏 / 统一的板块卡 ============
    上一版的问题：整块白底大盒子 + 四个统计白盒 + 六张各配一种马卡龙色的卡。
    这一版的做法：
-   - 首页两栏：左边是入口，右边是村里最新在发生的事（公告栏）
+   - 首页两栏：左边是入口，右边是站内最新在发生的事
    - 数字改成一条横线串起来的 facts，不用四个盒子
    - 板块卡只保留一种图标处理，去掉每张卡各配一色的马卡龙
    - 公告条目带日期戳，像一张张贴出来的告示 */
@@ -2059,6 +2059,108 @@ html{ overscroll-behavior-y: contain; }
 }
 .board-more:hover{ border-color:var(--green-ring); color:var(--green-dark); background:var(--green-soft); }
 
+/* ============ 万能工具箱（v7，2026-12） ============
+   25 个工具从微信小程序 packageTools 移植到网页，全部在浏览器本机算。
+   样式前缀 tb-，避免和站内旧样式撞名。 */
+.tb-hero{ background:linear-gradient(135deg,var(--green-soft),var(--card)); border:1px solid var(--green-ring);
+  border-radius:var(--r-lg); padding:var(--s5); margin:var(--s3) 0 var(--s4); }
+.tb-hero-top{ display:flex; align-items:center; justify-content:space-between; gap:var(--s3); }
+.tb-hero-left{ display:flex; align-items:center; gap:var(--s3); }
+.tb-hero-icon{ font-size:34px; line-height:1; }
+.tb-hero-text{ display:flex; flex-direction:column; gap:2px; }
+.tb-hero-title{ font-size:var(--fs-xl); font-weight:900; color:var(--text); }
+.tb-hero-sub{ font-size:var(--fs-sm); color:var(--sub); }
+.tb-hero-note{ margin:var(--s3) 0 0; font-size:var(--fs-sm); color:var(--text-2); line-height:1.7; }
+.tb-group{ margin:var(--s5) 0; }
+.tb-group-head{ display:flex; align-items:center; gap:var(--s3); margin-bottom:var(--s3); }
+.tb-group-icon{ font-size:24px; }
+.tb-group-titlewrap{ display:flex; flex-direction:column; gap:1px; }
+.tb-group-title{ font-size:var(--fs-lg); font-weight:800; }
+.tb-group-desc{ font-size:var(--fs-xs); color:var(--sub); }
+.tb-grid{ display:grid; gap:var(--s3); grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (min-width:600px){ .tb-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:960px){ .tb-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.tb-cell{ display:flex; flex-direction:column; gap:6px; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-md); padding:var(--s4); color:inherit; text-decoration:none; box-shadow:var(--sh-1);
+  transition:transform var(--t2) var(--e2), border-color var(--t2), box-shadow var(--t2); }
+.tb-cell:hover{ transform:translateY(-3px); border-color:var(--green-ring); box-shadow:var(--sh-2); }
+.tb-cell-icon{ font-size:26px; line-height:1.1; }
+.tb-cell-name{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.tb-cell-desc{ font-size:var(--fs-xs); color:var(--sub); line-height:1.45; }
+.tb-foot{ margin:var(--s5) 0; font-size:var(--fs-xs); color:var(--sub); line-height:1.7; }
+
+/* 工具页 */
+.tb-tool{ max-width:760px; }
+.tb-tool-head{ margin-bottom:var(--s4); }
+.tb-back{ display:inline-flex; align-items:center; gap:4px; font-size:var(--fs-md); font-weight:800;
+  color:var(--green-dark); text-decoration:none; padding:var(--s2) 0; }
+.tb-tool-title{ display:flex; align-items:center; gap:var(--s3); margin-top:var(--s2); }
+.tb-tool-icon{ font-size:32px; }
+.tb-tool-title b{ display:block; font-size:var(--fs-xl); font-weight:900; }
+.tb-tool-title small{ display:block; font-size:var(--fs-xs); color:var(--sub); margin-top:2px; }
+.tb-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:var(--s4); margin:var(--s3) 0; box-shadow:var(--sh-1); }
+.tb-card-t{ display:block; font-size:var(--fs-md); font-weight:800; margin-bottom:var(--s3); color:var(--text); }
+.tb-tabs{ display:flex; gap:var(--s1); overflow-x:auto; padding-bottom:4px; margin:var(--s2) 0 var(--s3); }
+.tb-tabs button{ flex:0 0 auto; padding:8px 14px; border-radius:var(--r-full); font-size:var(--fs-sm);
+  color:var(--sub); background:var(--bg-tint); white-space:nowrap; min-height:40px; }
+.tb-tabs button.on{ background:var(--green); color:#fff; font-weight:800; }
+.tb-seg{ margin:var(--s2) 0 var(--s3); }
+.tb-field{ display:block; margin-bottom:var(--s3); font-size:var(--fs-sm); color:var(--text-2); }
+.tb-field-l{ display:block; font-weight:700; margin-bottom:6px; color:var(--text); font-size:var(--fs-sm); }
+.tb-row{ display:flex; gap:var(--s3); flex-wrap:wrap; }
+.tb-row > .tb-field{ flex:1; min-width:140px; }
+.tb-unit{ margin-left:6px; font-size:var(--fs-sm); color:var(--sub); }
+.tb-num{ width:100%; }
+.tb-result{ background:var(--green-soft); border:1px solid var(--green-ring); border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); margin:var(--s3) 0; word-break:break-word; }
+.tb-result b{ font-size:var(--fs-lg); color:var(--green-dark); }
+.tb-sub{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; margin-top:4px; }
+.tb-result-top{ display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; }
+.tb-tag{ display:inline-block; padding:2px 10px; border-radius:var(--r-full); font-size:var(--fs-xs); font-weight:800; }
+.tb-tag.ok{ background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-bd); }
+.tb-tag.warn{ background:var(--warn-bg); color:var(--warn-tx); border:1px solid var(--warn-bd); }
+.tb-tag.bad{ background:var(--err-bg); color:var(--err-tx); border:1px solid var(--err-bd); }
+.tb-warn{ background:var(--warn-bg); border:1px solid var(--warn-bd); color:var(--warn-tx);
+  border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm); margin-top:6px; }
+.tb-err{ color:var(--err-tx); font-size:var(--fs-sm); min-height:1.2em; margin:-6px 0 6px; }
+.tb-table{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); margin:var(--s2) 0; }
+.tb-table td,.tb-table th{ border:1px solid var(--line); padding:6px 8px; text-align:left; }
+.tb-table th{ background:var(--bg-tint); font-weight:700; }
+.tb-chips,.tb-scales{ display:flex; flex-wrap:wrap; gap:6px; margin:var(--s3) 0; }
+.tb-check{ display:flex; align-items:center; gap:8px; padding:6px 0; font-size:var(--fs-sm); color:var(--text); }
+.tb-check em{ margin-left:auto; font-style:normal; color:var(--sub); font-size:var(--fs-xs); }
+.tb-checkes{ display:flex; flex-direction:column; }
+.tb-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 16px;
+  border-radius:var(--r-full); border:1.5px solid var(--green-ring); background:var(--card);
+  color:var(--green-dark); font-weight:800; font-size:var(--fs-sm); text-decoration:none; cursor:pointer; }
+.tb-btn:hover{ background:var(--green-soft); }
+.tb-group-item{ border-top:1px dashed var(--line); padding:var(--s3) 0; font-size:var(--fs-sm); }
+.tb-mini-list{ display:flex; flex-direction:column; gap:4px; margin:var(--s2) 0; }
+.tb-mini-item{ display:flex; align-items:center; gap:6px; font-size:var(--fs-sm); padding:6px 8px;
+  background:var(--bg-tint); border-radius:var(--r-xs); }
+.tb-mini-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tb-x{ flex:0 0 auto; min-width:32px; height:32px; border-radius:8px; background:var(--card);
+  border:1px solid var(--line); font-size:13px; color:var(--text-2); }
+.tb-x:hover{ border-color:var(--green); color:var(--green-dark); }
+.tb-grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:var(--s3); }
+.tb-grid3-cell{ position:relative; }
+.tb-grid3-cell img{ width:100%; display:block; border-radius:6px; }
+.tb-grid3-cell span{ position:absolute; left:4px; top:4px; background:rgba(0,0,0,.55); color:#fff;
+  font-size:11px; border-radius:4px; padding:0 5px; }
+.tb-preview-canvas{ width:100%; max-width:360px; border-radius:8px; display:block; touch-action:none; margin:var(--s2) 0; }
+.tb-actions-row{ display:flex; gap:var(--s2); margin:var(--s2) 0; }
+.tb-quick{ display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:6px; }
+.tb-quick-cell{ background:var(--card); border:1px solid var(--line); border-radius:var(--r-xs);
+  padding:6px 8px; font-size:var(--fs-xs); color:var(--sub); }
+.tb-quick-cell b{ display:block; font-size:var(--fs-sm); color:var(--text); }
+.tb-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:var(--s2) 0; }
+.tb-tag2{ background:var(--bg-tint); border-radius:var(--r-full); padding:4px 10px; font-size:var(--fs-xs); }
+.tb-swap{ align-self:flex-end; min-height:48px; }
+.tb-details{ background:var(--card); border:1px dashed var(--line); border-radius:var(--r-md); padding:var(--s3); margin:var(--s3) 0; }
+.tb-details summary{ cursor:pointer; font-weight:700; font-size:var(--fs-sm); }
+.tb-empty{ padding:28px 0; text-align:center; color:var(--sub); }
+.tb-foot-note{ margin-top:var(--s4); }
 </style>
 </head>
 <body>
@@ -2073,7 +2175,7 @@ html{ overscroll-behavior-y: contain; }
     <nav class="topnav" aria-label="主导航">
       <a href="#/home" data-nav="home">首页</a>
       <a href="#/messages" data-nav="messages">消息</a>
-      <a href="#/mutual" data-nav="mutual">邻里互助</a>
+      <a href="#/toolbox" data-nav="toolbox">万能工具箱</a>
       <a href="#/me" data-nav="me">我的</a>
     </nav>
     <div class="bar-act">
@@ -2099,7 +2201,7 @@ html{ overscroll-behavior-y: contain; }
     <!-- ================= 首页（板块大厅） =================
          参考 58同城 / 美团 / 闲鱼 的通用做法：首页只做「入口」，
          每个板块一张大卡，点进去才是具体内容页。
-         以后加助农、乡村互助、本地商家……就在 SECTIONS 里加一条，
+         以后加新板块，就在 HUB_SECTIONS 里加一条，
          这里自动多一张卡，首页结构不用再动。 -->
     <section class="view" id="v-home">
       <div class="home-grid">
@@ -2108,12 +2210,12 @@ html{ overscroll-behavior-y: contain; }
         <div class="hero">
           <span class="hero-eyebrow"><i class="hero-dot"></i>打开即用 · 无需安装</span>
           <h1 class="hero-title">一个什么都有点的<br><span class="hero-grad">在线工具匣子</span></h1>
-          <p class="hero-sub">AI 中转 · AI 备考 · 实用工具 · 福利入口 · 邻里互助，一站直达。</p>
+          <p class="hero-sub">AI 中转 · AI 备考 · 万能工具箱 · 福利入口 · 邻里互助，一站直达。</p>
           <!-- 数字条：一条横线串起来，不再是四个互不相干的白盒子 -->
           <dl class="hero-facts">
             <div><dt>备考题库</dt><dd>31126</dd></div>
             <div><dt>在线模型</dt><dd>31</dd></div>
-            <div><dt>实用工具</dt><dd>10+</dd></div>
+            <div><dt>万能工具</dt><dd>25</dd></div>
             <div><dt>签到额度</dt><dd>免费</dd></div>
           </dl>
         </div>
@@ -2125,13 +2227,8 @@ html{ overscroll-behavior-y: contain; }
         </form>
         <nav id="hub" aria-label="功能板块"></nav>
       </div>
-      <!-- 公告栏：把站内最新的公告和互助贴在右边，像村口那张告示板 -->
-      <aside class="home-side" aria-label="公告栏">
-        <section class="board">
-          <h3 class="board-h"><i class="board-dot"></i>村务公告</h3>
-          <div id="boardAnns" class="board-list"></div>
-          <button type="button" class="board-more" data-act="board-ann">看全部公告</button>
-        </section>
+      <!-- 侧栏：最新互助。首页只摆入口和正在发生的事。 -->
+      <aside class="home-side" aria-label="最新互助">
         <section class="board">
           <h3 class="board-h"><i class="board-dot"></i>最新互助</h3>
           <div id="boardItems" class="board-list"></div>
@@ -2142,20 +2239,20 @@ html{ overscroll-behavior-y: contain; }
     </section>
 
     <!-- ================= 圈子广场 =================
-         圈子 = 一个地点的互助空间：乡镇/村/校园。
+         圈子 = 一个地点的互助空间：社区/城市/校园。
          第一个在这里发布的人，会自动成为这个圈子的创建者。
          用户可以看哪些地方已经有圈子，进圈发需求或晒技能。 -->
     <section class="view" id="v-circles" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">圈子广场</h2></div>
-      <p class="page-sub">每个乡镇、村、校园都是一个圈子。找到你的家乡或学校，进去看看谁在帮忙。</p>
+      <p class="page-sub">每个社区、城市片区、校园都是一个圈子。找到你所在的地方或学校，进去看看谁在帮忙。</p>
       <div class="circle-mode-row" role="tablist" aria-label="圈子类型">
         <button type="button" class="circle-mode on" data-mode="all" role="tab" aria-selected="true">全部</button>
-        <button type="button" class="circle-mode" data-mode="town" role="tab" aria-selected="false">乡镇 / 村</button>
+        <button type="button" class="circle-mode" data-mode="town" role="tab" aria-selected="false">社区 / 城区</button>
         <button type="button" class="circle-mode" data-mode="campus" role="tab" aria-selected="false">校园</button>
       </div>
       <div class="search" style="margin-bottom:var(--s4);">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="circleSearch" placeholder="搜乡镇、村、学校…" aria-label="搜索圈子" autocomplete="off">
+        <input type="search" id="circleSearch" placeholder="搜社区、城区、学校…" aria-label="搜索圈子" autocomplete="off">
       </div>
       <div class="circle-grid" id="circleGrid" role="list"></div>
       <div class="empty" id="circleEmpty" hidden>
@@ -2164,7 +2261,7 @@ html{ overscroll-behavior-y: contain; }
       </div>
       <button type="button" class="circle-create" id="circleCreateBtn">
         <span class="circle-create-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-        <span class="circle-create-tx"><b>创建我的圈子</b><small>乡镇 / 村 / 校园，第一个发布的人建圈</small></span>
+        <span class="circle-create-tx"><b>创建我的圈子</b><small>社区 / 城区 / 校园，第一个发布的人建圈</small></span>
       </button>
     </section>
 
@@ -2179,12 +2276,6 @@ html{ overscroll-behavior-y: contain; }
           <div class="cd-actions">
             <button type="button" class="btn primary" id="cdPostNeed"><span class="cd-btn-ic" aria-hidden="true">🙏</span>我有需求</button>
             <button type="button" class="btn ghost" id="cdPostSkill"><span class="cd-btn-ic" aria-hidden="true">🛠</span>我有技能</button>
-          </div>
-          <!-- 公告降级到圈子里：村务公告不是网站主轴，
-               它属于「这个地方的公共信息」，跟着圈子走更合理。 -->
-          <div class="cd-anns" id="cdAnns" hidden>
-            <h3 class="cd-anns-h">📢 圈里的公告</h3>
-            <div id="cdAnnsList"></div>
           </div>
         </aside>
         <div class="cd-main">
@@ -2206,7 +2297,7 @@ html{ overscroll-behavior-y: contain; }
     <section class="view" id="v-mutual" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">邻里互助</h2></div>
       <p class="page-sub">这附近的需求都在这儿：代取快递、跑腿捎带、拼车、闲置、零工。发布不用注册，留个称呼就行。</p>
-      <!-- 告示与片区定位从首页下沉到互助板块内部：首页是通用门户，不再整站乡村主题 -->
+      <!-- 片区定位放在互助板块内部：首页是通用门户 -->
       <div class="notice" id="notice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex:0 0 auto"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/></svg>
         <span class="txt">只撮合不代收钱 · <a href="./privacy.html" class="lnk">隐私说明</a></span>
@@ -2215,8 +2306,7 @@ html{ overscroll-behavior-y: contain; }
       </div>
       <div id="regionBar"></div><div class="region-chips" id="regionChips" hidden></div>
 
-      <!-- 互助需求与圈子广场合并为一个板块，顶部定位条选片区，下面 tab 切换 -->
-      <div class="seg" id="mutualSeg" role="tablist" style="margin:var(--s3) 0">
+      <!-- 互助需求与圈子广场合并为一个板块，顶部定位条选片区，下面 tab 切换 -->      <div class="seg" id="mutualSeg" role="tablist" style="margin:var(--s3) 0">
         <button type="button" class="on" data-mseg="posts" role="tab">互助需求</button>
         <button type="button" data-mseg="circles" role="tab">圈子广场</button>
       </div>
@@ -2225,16 +2315,10 @@ html{ overscroll-behavior-y: contain; }
       <div class="search-wrap">
         <div class="search" id="searchBox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--sub)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="searchInput" type="search" placeholder="搜需求、村组、称呼…" autocomplete="off" aria-label="搜索需求">
+          <input id="searchInput" type="search" placeholder="搜需求、地点、称呼…" autocomplete="off" aria-label="搜索需求">
           <button type="button" class="clr" id="searchClear" aria-label="清空搜索">×</button>
         </div>
       </div>
-
-      <button type="button" class="ticker" id="ticker" aria-label="查看村务公告">
-        <span class="tag">村务公告</span>
-        <span class="msg" id="tickerMsg">正在加载公告…</span>
-        <span class="go" aria-hidden="true">›</span>
-      </button>
 
       <div class="home-wrap">
         <aside class="rail">
@@ -2284,9 +2368,7 @@ html{ overscroll-behavior-y: contain; }
       <p class="page-sub" style="margin-top:10px">打不开说明备考服务还在部署中，过段时间再来。</p>
     </section>
     <section class="view" id="v-tools" hidden>
-      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">小工具箱</h2></div>
-      <p class="page-sub">打开就能用，不用发布，不联网、不上传。</p>
-      <div class="toolbox-grid" id="toolGrid"></div>
+      <div id="toolboxRoot"></div>
     </section>
 
     <!-- ================= 体验广场（从小程序迁移） =================
@@ -2308,20 +2390,12 @@ html{ overscroll-behavior-y: contain; }
       <div id="hkBody"></div>
     </section>
 
-    <!-- ================= 村务公告 ================= -->
-    <section class="view" id="v-circle" hidden>
-      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">村务公告</h2></div>
-      <p class="page-sub">公告由镇政府 / 村委会发布维护，具体事项以官方通知为准。</p>
-      <div id="annRegionBar"></div>
-      <div id="annList"></div>
-    </section>
-
     <!-- ================= 我的 ================= -->
     <section class="view" id="v-me" hidden>
       <div class="me-wrap">
       <div class="me-side">
       <div class="me-card">
-        <div class="avatar" id="meAvatar">村</div>
+        <div class="avatar" id="meAvatar">邻</div>
         <div style="min-width:0">
           <div class="n"><span id="meName">未设置称呼</span></div>
           <div class="v" id="meHint">尚未登录，身份仅保存在本机</div>
@@ -2368,16 +2442,15 @@ html{ overscroll-behavior-y: contain; }
       <h2 class="page-h" style="font-size:var(--fs-base)">其他</h2>
       <button type="button" class="mi" id="miRule"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg></span>平台说明与免责声明<span class="arr">›</span></button>
       <button type="button" class="mi" id="miCode"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7h5v5M20 7l-9 9-5 1 1-5 9-9"/><circle cx="7" cy="17" r="2"/></svg></span>凭管理码找回 / 删除我发布的信息<span class="arr">›</span></button>
-      <button type="button" class="mi" id="miVillage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>联系村委会 / 便民服务中心<span class="arr">›</span></button>
+      <button type="button" class="mi" id="miVillage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>便民服务电话<span class="arr">›</span></button>
       <!-- 发现虚假信息怎么办：成本最低但最能免责的一条。
-           平台不做交易、不核实真假，必须给村民一条"出事了找谁"的明确出路，
-           否则一条假消息害了人，平台要背全部责任。 -->
+           平台不做交易、不核实真假，得给用户一条"出事了找谁"的明确出路。 -->
       <button type="button" class="mi" id="miFake"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.1"/></svg></span>发现虚假信息怎么办<span class="arr">›</span></button>
       <button type="button" class="mi" id="miClear"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>清空本机收藏与身份记录<span class="arr">›</span></button>
-      <!-- 网站维护入口：明面上的正规入口，管理员不用再靠连点 logo 找暗门。
-           刻意放在「其他」区最后、用一个低调的齿轮图标，普通村民不会当成日常功能去点。 -->
+      <!-- 网站维护入口：明面上的正规入口。
+           放在「其他」区最后、用一个低调的齿轮图标，普通用户不会当成日常功能去点。 -->
       <button type="button" class="mi" id="miMaint"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>网站维护<span class="arr">›</span></button>
-      <!-- 开发者入口：连点「清空」按钮 5 次后出现，普通村民不会误触 -->
+      <!-- 开发者入口：连点「清空」按钮 5 次后出现，普通用户不会误触 -->
       <button type="button" class="mi" id="miAdmin" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>管理入口<span class="arr">›</span></button>
       </div>
       </div>
@@ -2418,8 +2491,8 @@ html{ overscroll-behavior-y: contain; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>消息
     <span class="bdg" id="msgBadge" hidden></span>
   </a>
-  <a class="tab" href="#/mutual" data-tab="mutual">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>邻里互助
+  <a class="tab" href="#/toolbox" data-tab="toolbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>万能工具箱
   </a>
   <a class="tab" href="#/me" data-tab="me" style="position:relative">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的
@@ -2453,7 +2526,7 @@ html{ overscroll-behavior-y: contain; }
       </div>
 
       <div class="lbl"><label for="fTitle" id="lblTitle">标题</label><span id="cTitle"></span></div>
-      <input class="inp" id="fTitle" maxlength="100" placeholder="例如：代取快递 - 镇菜鸟驿站">
+      <input class="inp" id="fTitle" maxlength="100" placeholder="例如：代取快递 - 小区菜鸟驿站">
 
       <div class="lbl"><label for="fDesc" id="lblDesc">详细说明</label><span id="cDesc"></span></div>
       <textarea class="inp" id="fDesc" maxlength="2000" placeholder="说清楚要做什么、时间、地点、几件包裹等"></textarea>
@@ -2464,18 +2537,18 @@ html{ overscroll-behavior-y: contain; }
       <div class="lbl"><label for="fRegion">归属片区</label></div>
       <select class="inp" id="fRegion" aria-label="归属片区"></select>
       <p class="hint" style="margin:2px 0 8px">这条信息会出现在这个片区里。选「全站通用」的话，谁都能看到。</p>
-      <div class="lbl">服务地区（可选任意省市区县，不局限本地）</div>
+      <div class="lbl">服务地区（可选任意省市区县，不限本地）</div>
       <div class="region-row">
         <select class="inp" id="fProv" aria-label="省份"><option value="">省份</option></select>
         <select class="inp" id="fCity" aria-label="城市"><option value="">城市</option></select>
       </div>
       <div class="region-row" style="margin-top:8px">
         <input class="inp" id="fDistrict" maxlength="40" placeholder="区 / 县（可手填）">
-        <input class="inp" id="fTown" maxlength="40" placeholder="乡镇 / 街道">
+        <input class="inp" id="fTown" maxlength="40" placeholder="街道 / 片区">
       </div>
 
       <div class="two">
-        <div><div class="lbl"><label for="fVill">详细地点</label></div><input class="inp" id="fVill" maxlength="100" list="villageList" placeholder="如：李家村3组 / 阳光小区"></div>
+        <div><div class="lbl"><label for="fVill">详细地点</label></div><input class="inp" id="fVill" maxlength="100" list="villageList" placeholder="如：阳光小区 3 栋 / 学府路"></div>
         <div><div class="lbl"><label for="fTime">期望时间</label></div><input class="inp" id="fTime" maxlength="100" placeholder="如：今天18:00前"></div>
       </div>
       <datalist id="villageList"></datalist>
@@ -2571,24 +2644,24 @@ html{ overscroll-behavior-y: contain; }
     <div class="sh-hd"><h3 id="ruleH">平台说明与免责声明</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
     <div class="sh-bd">
       <div class="detail-body">
-        <p>1. 本平台仅提供乡镇邻里之间的信息发布与撮合服务，不参与任何交易，不代收、不代付款项。</p>
+        <p>1. 本平台仅提供邻里之间的信息发布与撮合服务，不参与任何交易，不代收、不代付款项。</p>
         <p>2. 快递代取、跑腿、拼车等线下服务，请双方自行约定报酬并当面交接，注意核对身份。</p>
         <p>3. 拼车出行请确认车辆及驾驶员资质；就医陪诊不替代专业医疗建议。</p>
-        <p>4. 村务公告以村委会、乡镇政府正式发布为准。</p>
+        <p>4. 本地公共通知请以政府、社区或相关单位的正式发布为准。</p>
         <p>5. 平台不要求注册账号，"我的发布 / 接单 / 参与 / 收藏"靠这台设备上的身份标识识别。换手机或清空浏览器数据后，请用发布时拿到的管理码找回；收藏只存在本机，不会跨设备同步。</p>
-        <p>6. 发布的内容全村公开可见，请勿发布违法违规、虚假广告等信息。</p>
+        <p>6. 发布的内容全站公开可见，请勿发布违法违规、虚假广告等信息。</p>
       </div>
       <button type="button" class="primary outline" data-close>我知道了</button>
     </div>
   </div>
 </dialog>
 
-<!-- ================= 联系村委会 ================= -->
+<!-- ================= 便民服务 ================= -->
 <dialog class="dlg" id="dlgContact" aria-labelledby="ctH">
   <div class="sheet">
-    <div class="sh-hd"><h3 id="ctH">联系村委会 / 便民服务中心</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-hd"><h3 id="ctH">便民服务电话</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
     <div class="sh-bd">
-      <p class="hint">下面是占位号码，请替换为你所在乡镇的真实电话后再对外发布。</p>
+      <p class="hint">下面是占位号码，请替换为你所在片区 / 城市的真实电话后再对外发布。</p>
       <div id="ctList"></div>
     </div>
   </div>
@@ -2600,10 +2673,10 @@ html{ overscroll-behavior-y: contain; }
     <div class="sh-hd"><h3 id="fkH">发现虚假信息怎么办</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
     <div class="sh-bd">
       <div class="detail-body">
-        <p>这个网站上的信息都是村民自己发的，平台不核实真假、不参与交易。看到骗人的、违法的内容，按下面三步来：</p>
+        <p>这个网站上的信息都是用户自己发的，平台不核实真假、不参与交易。看到骗人的、违法的内容，按下面三步来：</p>
         <p><b>第一步：举报。</b>打开那条信息，点最下面的「这条有问题？举报一下」，选一个原因。3 个人举报同一条，它会先被藏起来，管理员看过再处理。</p>
         <p><b>第二步：别转。</b>不要把可疑内容转发到群里，也别按里面的要求打钱、扫码、给身份证。</p>
-        <p><b>第三步：找村里。</b>涉及钱和身份证的，直接找村委会或派出所核实。</p>
+        <p><b>第三步：找官方核实。</b>涉及钱和身份证的，直接找社区居委会、派出所或官方客服核实。</p>
       </div>
       <div id="fkContact" style="margin-top:12px"></div>
       <button type="button" class="primary outline" data-close>我知道了</button>
@@ -2741,7 +2814,7 @@ html{ overscroll-behavior-y: contain; }
         <button type="button" class="adm-btn" id="adReload">刷新</button>
       </div>
       <p class="adm-time" id="adTime">数据时间：—</p>
-      <input class="inp" id="adFilter" placeholder="按标题 / 编号 / 村名 / 分类找" aria-label="筛选信息" style="margin:0 0 10px">
+      <input class="inp" id="adFilter" placeholder="按标题 / 编号 / 地点 / 分类找" aria-label="筛选信息" style="margin:0 0 10px">
       <div id="adList" style="max-height:52vh;overflow:auto"></div>
       <!-- 打赏管理：只有管理员能增删改打赏项，普通用户只能打赏 -->
       <div class="adm-bar" style="margin-top:14px">
@@ -2749,7 +2822,7 @@ html{ overscroll-behavior-y: contain; }
         <button type="button" class="adm-btn" id="adTipToggle">管理打赏项</button>
       </div>
       <div id="adTipPanel" hidden>
-        <p class="adm-hint">打赏项是给对方"表示支持"的固定选项。只有你能增删改，普通村民只能打赏。<br>
+        <p class="adm-hint">打赏项是给对方"表示支持"的固定选项。只有你能增删改，普通用户只能打赏。<br>
           钱直接打给对方，平台只记个账，不代收、不担保。</p>
         <div id="adTipList"></div>
         <div class="lbl"><label for="adTipTitle">名称</label></div>
@@ -2796,8 +2869,8 @@ html{ overscroll-behavior-y: contain; }
           <select class="adm-sel" id="adEStatus" aria-label="状态"></select>
         </div>
       </div>
-      <div class="lbl"><label for="adEVillage">村组 / 地区</label></div>
-      <input class="inp" id="adEVillage" maxlength="100" placeholder="如：李家村3组">
+      <div class="lbl"><label for="adEVillage">地点 / 地区</label></div>
+      <input class="inp" id="adEVillage" maxlength="100" placeholder="如：阳光小区 3 栋">
       <div class="adm-two">
         <div>
           <div class="lbl"><label for="adEContact">联系方式</label></div>
@@ -2866,17 +2939,16 @@ var SB_ACTIVE = 0;
 var SB_URL = SB_BASES[0];
 /* 注意：contact 不在列表字段内（数据库层已禁止匿名读取该列） */
 var COLS = 'id,category,title,detail,village,expected_time,reward,status,is_demo,author_name,created_at,province,city,district,town,identity,deadline,max_qty,joined,con_dition,pickup_date,avail_date,unit,qty_desc,meta,images';
-var ANN_COLS = 'id,level,title,body,source,is_demo,created_at,region_id';
 var PAGE = 20;
 var POLL_MS = 30000;
 var MAX = { title:100, detail:2000, village:100, expected_time:100, reward:100, contact:100, author_name:40 };
 var OPEN_ST = ['待接单','待解答','招募中','招聘中','出售中','待认领'];
 
-/* 村委会电话：上线前请替换为真实号码 */
+/* 便民服务电话：上线前请替换为真实号码 */
 var VILLAGE_CONTACTS = [
-  { name:'镇便民服务中心', tel:'0000-00000000', note:'工作日 08:30-12:00 / 14:30-17:30' },
-  { name:'镇派出所（户籍）', tel:'0000-00000000', note:'户籍、身份证、居住证' },
-  { name:'镇卫生院', tel:'0000-00000000', note:'门诊预约、疫苗接种' },
+  { name:'便民服务中心', tel:'0000-00000000', note:'工作日 08:30-12:00 / 14:30-17:30' },
+  { name:'派出所（户籍）', tel:'0000-00000000', note:'户籍、身份证、居住证' },
+  { name:'社区卫生服务中心', tel:'0000-00000000', note:'门诊预约、疫苗接种' },
   { name:'供电所报修', tel:'95598', note:'停电、电表故障' }
 ];
 
@@ -2909,89 +2981,28 @@ var ICONS = {
 var SERVICES = [
   {id:'express',  name:'快递代取',   color:'#ff8a3d', grp:'life'},
   {id:'errand',   name:'跑腿代办',   color:'#3a8dff', grp:'life'},
-  {id:'produce',  name:'农产品直卖', color:'#d98a1f', grp:'farm'},
+  {id:'produce',  name:'闲置好物',   color:'#d98a1f', grp:'life'},
   {id:'carpool',  name:'便民拼车',   color:'#2f6fd6', grp:'life'},
   {id:'buy',      name:'代买代购',   color:'#f2a900', grp:'life'},
   {id:'job',      name:'零工招聘',   color:'#5c6bc0', grp:'work'},
-  {id:'group',    name:'预订接龙',   color:'#2f7d5d', grp:'life'},
+  {id:'group',    name:'拼团接龙',   color:'#2f7d5d', grp:'life'},
   {id:'second',   name:'二手闲置',   color:'#16a3a3', grp:'life'},
   {id:'repair',   name:'家政维修',   color:'#0097a7', grp:'life'},
   {id:'lost',     name:'失物招领',   color:'#e2557b', grp:'life'},
-  {id:'agri',     name:'农技互助',   color:'#4caf50', grp:'farm'},
+  {id:'agri',     name:'经验求助',   color:'#4caf50', grp:'life'},
   {id:'neighbor', name:'邻里互助',   color:'#ff7043', grp:'life'},
   {id:'health',   name:'就医陪诊',   color:'#e53935', grp:'life'},
-  {id:'machine',  name:'农机租赁',   color:'#6d8b2c', grp:'farm'},
+  {id:'machine',  name:'工具租借',   color:'#6d8b2c', grp:'life'},
   {id:'print',    name:'打印复印',   color:'#8a63e8', grp:'life'},
-  /* ===== 助农 ===== */
-  {id:'farmhelp', name:'助农帮销',   color:'#2e7d32', grp:'farm'},
-  {id:'subsidy',  name:'惠农补贴',   color:'#00695c', grp:'farm'},
+  /* ===== 咨询办事 ===== */
+  {id:'farmhelp', name:'代卖 / 转让', color:'#2e7d32', grp:'life'},
+  {id:'subsidy',  name:'政策咨询',   color:'#00695c', grp:'life'},
   /* ===== 便民 ===== */
   {id:'coupon',   name:'优惠券领取', color:'#d81b60', grp:'life'},
-  {id:'govservice',name:'政务代办',  color:'#1565c0', grp:'life'},
-  {id:'study',    name:'助学辅导',   color:'#6a1b9a', grp:'study'},
+  {id:'govservice',name:'办事指南',  color:'#1565c0', grp:'life'},
+  {id:'study',    name:'家教辅导',   color:'#6a1b9a', grp:'study'},
   {id:'aiwrite',  name:'AI查重润色', color:'#4527a0', grp:'study'}
 ];
-/* ============ 小工具箱 ============
-   这些不是"发布型"分类 —— 它们是打开就能用的功能，
-   用户点进去直接得到结果，不用先发布一条信息等人联系。
-   跟邻里互助（发布型）分开，避免用户在发布框里找不到这些。 */
-var TOOLS = [
-  {
-    id: 'tool_ai', name: '查重润色', desc: '理顺去重缩短',
-    icon: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z',
-    go: '#/tool/ai'
-  },
-  {
-    id: 'tool_calc', name: '算账帮手', desc: '分摊算总价',
-    icon: 'M5 3h14v18H5zM8 7h8M8 12h8M8 17h8',
-    go: '#/tool/calc'
-  },
-  {
-    /* 优惠券不再放小工具箱：站长收益的入口统一走「福利入口」板块，
-       本机存券那个入口和它重复，村民看到两个「优惠券」会搞混。 */
-    id: 'tool_convert', name: '单位换算', desc: '斤两米亩换算',
-    icon: 'M4 8h16M4 12h16M4 16h10M18 14l3 3-3 3',
-    go: '#/tool/convert'
-  },
-  {
-    id: 'tool_check', name: '条款自查', desc: '签前先看坑',
-    icon: 'M9 12l2 2 4-4M5 3h14v18H5z',
-    go: '#/tool/check'
-  },
-  {
-    id: 'tool_idphoto', name: '证件照', desc: '一寸二寸裁好',
-    icon: 'M4 5h16v14H4zM12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM7 19c1-2.5 2.8-3.6 5-3.6s4 1.1 5 3.6',
-    go: '#/tool/idphoto'
-  },
-  {
-    id: 'tool_compress', name: '图片压缩', desc: '几MB压到几百K',
-    icon: 'M4 16l4-5 3 3 3-4 4 6M5 4h14v16H5z',
-    go: '#/tool/compress'
-  },
-  {
-    id: 'tool_days', name: '算天数', desc: '还有多少天',
-    icon: 'M5 5h14v15H5zM8 3v4M16 3v4M5 10h14',
-    go: '#/tool/days'
-  },
-  {
-    id: 'tool_power', name: '电费估算', desc: '一个月多少钱',
-    icon: 'M13 3L5 14h5l-1 7 8-11h-5z',
-    go: '#/tool/power'
-  },
-  {
-    id: 'tool_pesticide', name: '农药配比', desc: '兑多少水',
-    icon: 'M9 3h6v4H9zM7 7h10v13H7zM12 11v5M9.5 13.5h5',
-    go: '#/tool/pesticide'
-  },
-  {
-    id: 'tool_qr', name: '二维码', desc: '文字变二维码',
-    icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',
-    go: '#/tool/qr'
-  },
-
-];
-var toolMap = {};
-(function(){ for (var i=0;i<TOOLS.length;i++) toolMap[TOOLS[i].id] = TOOLS[i]; })();
 var svcMap = {};
 (function(){ for (var i=0;i<SERVICES.length;i++) svcMap[SERVICES[i].id]=SERVICES[i]; })();
 function svcName(id){ return svcMap[id] ? svcMap[id].name : id; }
@@ -3006,7 +3017,7 @@ var CAT_TOOL_ONLY = ['coupon','aiwrite'];
 var CAT_GROUPS = [
   { id:'g_life', name:'日常生活', cats:['express','errand','carpool','buy','second','repair','print','neighbor','lost'] },
   { id:'g_work', name:'找活做事', cats:['job','group','health'] },
-  { id:'g_farm', name:'农业产销', cats:['produce','agri','machine','farmhelp'] },
+  { id:'g_goods', name:'闲置与转让', cats:['produce','farmhelp','machine','agri'] },
   { id:'g_ask',  name:'咨询办事', cats:['subsidy','govservice','study'] }
 ];
 /* 没被任何组收下的分类，自动进「其他」，一个都不许丢。
@@ -3031,7 +3042,7 @@ function catGroups(){
 var CAT_EXTRA = {
   express:   ['pkgCount','pkgSize','pickupPoint'],   /* 快递代取：几件 / 大小 / 哪个驿站 */
   errand:    ['deadline','thingBuy'],                /* 跑腿代办：什么时候要 / 代办内容 */
-  produce:   ['unit','qtyDesc','availDate','pickup'], /* 农产品：单位 / 规格 / 什么时候有 / 可取货 */
+  produce:   ['unit','qtyDesc','availDate','pickup'], /* 闲置：单位 / 规格 / 什么时候有 / 可取货 */
   carpool:   ['deadline','seats'],                   /* 拼车：出发时间 / 空位 */
   buy:       ['deadline','thingBuy'],                /* 代买代购：什么时候要 / 买什么 */
   job:       ['deadline','salary','peopleNeed'],     /* 零工：上工时间 / 工钱 / 要几个人 */
@@ -3039,10 +3050,10 @@ var CAT_EXTRA = {
   second:    ['conDition','pickup'],                 /* 二手：成色 / 取货 */
   repair:    ['deadline','thingBuy'],                /* 维修：啥时候要 / 修什么 */
   lost:      ['lostWhat','lostWhen'],                /* 失物招领：丢的啥 / 什么时候 */
-  agri:      ['deadline','thingBuy'],                /* 农技：啥时候要 / 什么问题 */
+  agri:      ['deadline','thingBuy'],                /* 经验求助：啥时候要 / 什么问题 */
   neighbor:  ['deadline','thingBuy'],
   health:    ['deadline','peopleNeed'],
-  machine:   ['pickup','unit','deadline'],           /* 农机：租期 / 按啥算 / 从哪天 */
+  machine:   ['pickup','unit','deadline'],           /* 工具租借：租期 / 按啥算 / 从哪天 */
   print:     ['deadline','qtyDesc'],
   farmhelp:  ['unit','qtyDesc','pickup'],
   subsidy:   ['deadline','thingBuy'],
@@ -3055,82 +3066,82 @@ var CAT_EXTRA = {
 var CAT_UI = {
   express: {
     hint:'要人帮你去驿站拿包裹，写清几件、哪个驿站、什么时候方便。',
-    tph:'例如：代取快递 - 镇菜鸟驿站 2 件',
+    tph:'例如：代取快递 - 小区菜鸟驿站 2 件',
     dph:'几个包裹、在哪个驿站（菜鸟 / 邮政 / 中通）、取件码给不给、送到哪、几号前要。',
     presets:[
-      {t:'代取快递 - 镇菜鸟驿站',d:'我在镇上的菜鸟驿站有 2 个包裹，取件码我私发。麻烦帮我取一下送到李家村3组，今天 18:00 前都行，酬谢 5 元。'},
-      {t:'代取邮政包裹（有点重）',d:'邮政有个纸箱大概 10 斤，我一个人搬不动。麻烦顺路的帮我带到家门口，放在院里就行。'},
-      {t:'帮忙寄个件',d:'有个小包裹要寄到县城，我已经打包好了，麻烦帮忙带到镇上快递点寄出，运费我先转给你。'}
+      {t:'代取快递 - 小区菜鸟驿站',d:'我在小区门口的菜鸟驿站有 2 个包裹，取件码我私发。麻烦帮我取一下送到 3 栋 2 单元，今天 18:00 前都行，酬谢 5 元。'},
+      {t:'代取邮政包裹（有点重）',d:'邮政有个纸箱大概 10 斤，我一个人搬不动。麻烦顺路的帮我带到家门口，放门口就行。'},
+      {t:'帮忙寄个件',d:'有个小包裹要寄到外地，我已经打包好了，麻烦帮忙带到楼下快递点寄出，运费我先转给你。'}
     ]
   },
   errand: {
     hint:'跑腿买东西、送东西、排队办事，说清楚做什么、送到哪。',
-    tph:'例如：帮忙到镇上买两袋米',
+    tph:'例如：帮忙到楼下超市买两袋米',
     dph:'买什么 / 送什么、去哪办、送到哪个位置、什么时候要、大概多少钱。',
     presets:[
-      {t:'帮忙到镇上买两袋米',d:'家里米吃完了，帮我到镇上粮油店买两袋 10 斤的，送到王家院，钱我先转给你。'},
-      {t:'帮我去邮局寄个材料',d:'一份纸质材料要寄到县里，已经封好了。麻烦帮忙跑一趟邮局，挂号信就行。'},
-      {t:'帮老人去卫生院取药',d:'我妈的药該取了，方子在桌上。麻烦帮忙去镇卫生院取一下送回家，她一个人在家不方便。'}
+      {t:'帮忙到楼下超市买两袋米',d:'家里米吃完了，帮我到楼下超市买两袋 10 斤的，送到 5 栋 601，钱我先转给你。'},
+      {t:'帮我去邮局寄个材料',d:'一份纸质材料要寄出去，已经封好了。麻烦帮忙跑一趟邮局，挂号信就行。'},
+      {t:'帮老人去社区卫生中心取药',d:'我妈的药该取了，方子在桌上。麻烦帮忙去社区卫生服务中心取一下送回家，她一个人在家不方便。'}
     ]
   },
   produce: {
-    hint:'自家种的、养的拿出来卖，写清多少、什么价、怎么取。',
-    tph:'例如：自家红心红薯 200 斤',
-    dph:'什么农产品、多少斤、什么价、什么时候能取、能不能送。',
+    hint:'家里用不上的东西、自家多做的东西拿出来卖，写清多少、什么价、怎么取。',
+    tph:'例如：九成新书架 60 元转让',
+    dph:'什么东西、多少 / 多大、什么价、什么时候能取、能不能送。',
     presets:[
-      {t:'自家红心红薯 200 斤',d:'今年红薯收得多，沙地种的，甜。1.5 元一斤，200 斤左右，可以来地里现挖，也能送到镇上。'},
-      {t:'散养土鸡蛋 每天 30 个',d:'自家散养鸡下的蛋，每天能捡 30 个左右，1.2 元一个，攒够一筐就送。'},
-      {t:'新米上市 5 亩',d:'今年的新米，5 亩田的量，2.8 元一斤，可以碾好装袋，县城 50 斤以上送货。'}
+      {t:'九成新书架 60 元转让',d:'搬家用不上了，实木书架 1.2 米宽，九成新，60 元，可以上门自取。'},
+      {t:'多做的卤味 成本价分',d:'周末卤了一大锅牛肉和鸡爪，做多了吃不完，成本价分给邻居，楼下自取。'},
+      {t:'自家种的绿植分盆',d:'阳台上的绿萝和多肉爆盆了，分了些小盆，5 元一盆，楼下自取。'}
     ]
   },
   carpool: {
     hint:'顺路带人或者想搭车，写清从哪到哪、什么时候走、几个空位。',
-    tph:'例如：明早 7 点 村里 → 县城',
+    tph:'例如：明早 7 点 小区 → 科技园',
     dph:'从哪出发、到哪、几点走、几个空位、油钱怎么算、能不能带东西。',
     presets:[
-      {t:'明早 7 点 村里 → 县城',d:'明早 7 点从村委会门口出发去县城汽车站，车上还有 3 个空位，油钱一人 10 元，可以顺带小件。'},
-      {t:'周五下午 县城 → 村里',d:'周五下午 5 点从县城办完事回村，空 2 个位子，顺路的捎上。'},
-      {t:'想搭个车去镇上赶集',d:'周六早上想去镇上赶集，一个人，有没有顺路的车带一下，油钱我出。'}
+      {t:'明早 7 点 小区 → 科技园',d:'明早 7 点从小区东门出发去科技园地铁站，车上有 3 个空位，油钱一人 10 元，可以顺带小件。'},
+      {t:'周五下午 市区 → 老家',d:'周五下午 5 点从市区回老家，空 2 个位子，顺路的捎上。'},
+      {t:'想搭车去高铁站',d:'周六早上想去高铁站赶车，一个人，有没有顺路的车带一下，油钱我出。'}
     ]
   },
   buy: {
     hint:'要人帮你带买东西，说清买什么牌子、多少、预算。',
-    tph:'例如：帮忙带一桶 5L 菜籽油',
+    tph:'例如：帮忙带一桶 5L 食用油',
     dph:'买什么（牌子 / 规格）、买多少、预算多少、送到哪。',
     presets:[
-      {t:'帮忙带一桶 5L 菜籽油',d:'要一桶 5L 的菜籽油，什么牌子都行，镇上超市大概 60 元左右，送到家门口。'},
-      {t:'帮带两盒降压药',d:'常吃的那种降压药，镇上药店有，带两盒，钱先给你。处方单我拍照发你。'},
-      {t:'帮忙带包化肥',d:'复合肥一包 50 斤，镇上农资店有卖，帮忙带回来，我自己搬。'}
+      {t:'帮忙带一桶 5L 食用油',d:'要一桶 5L 的食用油，什么牌子都行，超市大概 60 元左右，送到家门口。'},
+      {t:'帮带两盒常用药',d:'常吃的那种药，楼下药店有，带两盒，钱先给你。药盒照片我发你。'},
+      {t:'帮忙带一箱矿泉水',d:'一箱 24 瓶的矿泉水，超市有卖，帮忙带回来，我下来搬。'}
     ]
   },
   job: {
     hint:'招人干活或者想找活干，写清干什么、多少钱、要几个人。',
-    tph:'例如：招 3 个人帮忙收玉米',
+    tph:'例如：招 2 个人帮忙搬办公室',
     dph:'干什么活、什么时候、在哪里、一天多少钱、管不管饭、要几个人。',
     presets:[
-      {t:'招 3 个人帮忙收玉米',d:'家里 8 亩玉米要收，招 3 个人，一天 150 元，管中饭，明早 6 点地头集合。'},
-      {t:'果园套袋 长期零工',d:'苹果套袋，能干一星期的优先，一天 160 元，早上 7 点到下午 5 点，中午管饭。'},
+      {t:'招 2 个人帮忙搬办公室',d:'公司搬办公室，招 2 个人帮忙搬桌椅和箱子，一天 200 元，管中饭，明早 9 点楼下集合。'},
+      {t:'周末展会兼职 发传单',d:'展会发传单，能干两天的优先，一天 160 元，早上 8 点到下午 5 点，中午管饭。'},
       {t:'我想找个零活干',d:'本人 45 岁，身体好，会开三轮、会砌墙，谁家要人干活喊我，工钱好说。'}
     ]
   },
   group: {
     hint:'凑人数一起买更便宜，写清买什么、什么价、什么时候截止。',
-    tph:'例如：团购化肥 满 20 袋送货',
+    tph:'例如：拼团水果 满 20 箱送货',
     dph:'团什么、什么价、几份起送、什么时候截止、在哪取货。',
     presets:[
-      {t:'团购化肥 满 20 袋送货',d:'复合肥 100 元一袋，凑够 20 袋商家送货到村口，想买的接龙，周五截止。'},
-      {t:'一起订年货 猪肉',d:'镇上肉铺现杀土猪，22 元一斤，凑够 100 斤就杀，过年前一周取，需要的接龙。'},
-      {t:'合买一车煤',d:'一车煤 10 吨，几家分，一家 2 吨起，送到家门口卸，价钱按车算。'}
+      {t:'拼团水果 满 20 箱送货',d:'一箱 10 斤苹果 50 元，凑够 20 箱商家送货到小区门口，想买的接龙，周五截止。'},
+      {t:'一起订年货 礼盒',d:'批发公司年货礼盒，80 元一盒，凑够 30 盒包送，过年前一周取，需要的接龙。'},
+      {t:'合买一箱纸 分着用',d:'一箱抽纸 24 包 60 元，两家分，一家 30 元，送到小区门口，价钱按箱算。'}
     ]
   },
   second: {
     hint:'家里用不上的东西转给别人，写清成色、价钱、能不能看货。',
-    tph:'例如：八成新电动三轮车 转让',
+    tph:'例如：八成新自行车 转让',
     dph:'什么东西、用了多久、几成新、有什么毛病、多少钱、能不能上门看。',
     presets:[
-      {t:'八成新电动三轮车 转让',d:'买了两年，电瓶去年换的新的，能跑 40 公里，车厢有点划痕不影响用。1800 元，可以来试骑。'},
+      {t:'八成新自行车 200 元转让',d:'买了两年，刹车刚换的，胎压足，车架有点划痕不影响骑。200 元，可以下楼试骑。'},
       {t:'闲置儿童自行车',d:'孩子长大了骑不了，7 成新，刹车好用，80 元，来家里看。'},
-      {t:'转让一台旧洗衣机',d:'半自动的，用了三年，洗得干净就是脱水有点响。150 元，自己来拉。'}
+      {t:'转让一台旧洗衣机',d:'半自动的，用了三年，洗得干净就是脱水有点响。150 元，自己来搬。'}
     ]
   },
   repair: {
@@ -3139,28 +3150,28 @@ var CAT_UI = {
     dph:'哪里坏了、什么牌子的、什么现象、什么时候方便上门、大概预算。',
     presets:[
       {t:'家里水管漏水 求师傅',d:'厨房水槽下面接头渗水，地上老是湿的，我自己弄不好。师傅什么时候方便上门看看。'},
-      {t:'洗衣机不脱水了',d:'洗衣机按了脱水不转，衣服拿出来还是湿的。镇上有没有会上门修的师傅。'},
-      {t:'屋顶瓦片被风掀了',d:'刮大风掀了几片瓦，下雨漏水。想找个会爬屋顶的师傅补一下，安全第一。'}
+      {t:'洗衣机不脱水了',d:'洗衣机按了脱水不转，衣服拿出来还是湿的。有没有会上门修的师傅。'},
+      {t:'空调不制冷 求检修',d:'空调开着不制冷，还一直响。想找个师傅上门检查一下，安全第一。'}
     ]
   },
   lost: {
     hint:'丢了东西或者捡到东西，写清什么、在哪、什么时候。',
-    tph:'例如：在镇上丢了张社保卡',
+    tph:'例如：在小区丢了张门禁卡',
     dph:'丢的 / 捡的是什么、什么样子、大概在哪丢的、什么时候、怎么联系你。',
     presets:[
-      {t:'在镇上丢了张社保卡',d:'今天上午在镇卫生院到菜市场那段路丢的，卡上是我的名字。捡到的麻烦联系我，重谢。'},
-      {t:'捡到一串钥匙',d:'在村口小卖部门口捡到一串钥匙，有四五把，挂了个红绳。失主来认一下。'},
+      {t:'在小区丢了张门禁卡',d:'今天上午在小区门口到菜市场那段路丢的，卡上有我的名字。捡到的麻烦联系我，重谢。'},
+      {t:'捡到一串钥匙',d:'在小区门口便利店旁捡到一串钥匙，有四五把，挂了个红绳。失主来认一下。'},
       {t:'丢了只黄狗 找了好几天',d:'土黄狗，脖子上有蓝项圈，叫它「大黄」有反应。走丢好几天了，见到的喊我一声。'}
     ]
   },
   agri: {
-    hint:'种地养殖遇到问题，写清什么作物、什么症状、什么时候发现的。',
-    tph:'例如：玉米叶子发黄 是缺肥吗',
-    dph:'什么作物 / 牲畜、多大了、什么症状、用了什么药、什么时候开始的。',
+    hint:'生活里的小经验、小窍门，问一问、答一答，写清你想问什么。',
+    tph:'例如：厨房水垢怎么清理最省事',
+    dph:'你遇到什么情况、试过什么办法、想问清楚什么。',
     presets:[
-      {t:'玉米叶子发黄 是缺肥吗',d:'玉米长到一人高了，下面叶子开始发黄，从叶尖开始。浇过水也施过肥，不知道是不是缺啥。'},
-      {t:'猪不吃食 有点发烧',d:'两头猪这两天不吃食，摸耳朵有点烫，别的没什么。有没有懂行的帮忙看看。'},
-      {t:'果树落果严重',d:'苹果树这段时间老掉果，掉的都是小的。不知道是旱的还是病害。'}
+      {t:'厨房水垢怎么清理最省事',d:'水壶和灶台的水垢挺厚的，用了柠檬酸没太大效果，有没有更省事的办法？'},
+      {t:'冰箱异味怎么去',d:'冰箱里东西多，味道有点重，放了活性炭也不顶用。有没有好办法？'},
+      {t:'阳台上种什么菜好活',d:'朝南阳台，日照还行，想种点好活的小菜，有经验的朋友给个建议。'}
     ]
   },
   neighbor: {
@@ -3170,77 +3181,77 @@ var CAT_UI = {
     presets:[
       {t:'帮忙搭把手抬个柜子',d:'新买了个衣柜，一个人抬不上楼，想找两个人搭把手，十分钟的事，管烟管水。'},
       {t:'老人一个人在家 帮忙看看',d:'我妈一个人在家，这两天电话打不通。麻烦附近的邻居帮忙去敲个门看看情况。'},
-      {t:'借个梯子用一下',d:'想借个人字梯修下屋檐灯，用完马上还，谢谢。'}
+      {t:'借个梯子用一下',d:'想借个人字梯换下灯泡，用完马上还，谢谢。'}
     ]
   },
   health: {
     hint:'看病需要人陪、需要搭车，写清去哪家医院、什么时候。',
-    tph:'例如：陪老人去县医院复查',
+    tph:'例如：陪老人去医院复查',
     dph:'去哪家医院、看什么科、什么时候去、需要陪多久、能不能搭车。',
     presets:[
-      {t:'陪老人去县医院复查',d:'我爸 70 多岁，行动不太方便，周三上午要去县医院复查，想找个人陪着跑一趟，酬谢 100 元。'},
-      {t:'求搭车去市里化疗',d:'每周四要去市里做化疗，来回不方便，有没有顺路的车，油钱和误工费我都出。'},
-      {t:'帮忙排队挂个专家号',d:'县医院专家号一早就要排，我在外打工回不去，想找人帮忙排队挂个号。'}
+      {t:'陪老人去医院复查',d:'我爸 70 多岁，行动不太方便，周三上午要去医院复查，想找个人陪着跑一趟，酬谢 100 元。'},
+      {t:'求搭车去市里复查',d:'每周四要去市里做复查，来回不方便，有没有顺路的车，油钱和误工费我都出。'},
+      {t:'帮忙排队挂个专家号',d:'医院专家号一早就要排，我在外地上班回不去，想找人帮忙排队挂个号。'}
     ]
   },
   machine: {
-    hint:'拖拉机、收割机、旋耕机出租或者想租，写清机型和租期。',
-    tph:'例如：旋耕机出租 按亩算',
-    dph:'什么机器、多少马力、按亩还是按天、什么时候能用、机手带不带。',
+    hint:'电钻、梯子、投影仪、烤箱这类工具设备出租或者想租，写清什么和租期。',
+    tph:'例如：电钻出租 按天算',
+    dph:'什么设备、几成新、按天还是按次、什么时候能用、怎么取。',
     presets:[
-      {t:'旋耕机出租 按亩算',d:'自家旋耕机闲着，50 马力，带机手，60 元一亩，周边村都能去。'},
-      {t:'想租台收割机收稻子',d:'5 亩水稻要收，想租台小型收割机，按亩算钱，这周末有空的最好。'},
-      {t:'拖拉机带斗 帮拉一趟',d:'要拉一车砖到村东头，想租个带斗的拖拉机跑一趟，价钱好说。'}
+      {t:'电钻出租 按天算',d:'家里电钻闲着，冲击钻带钻头，一天 20 元，小区内能送到。'},
+      {t:'想租台投影仪用一晚',d:'周末朋友聚会想用投影仪，租一晚上看电影，按次算钱，这周六最好。'},
+      {t:'借个梯子搬家',d:'明天搬家想借个人字梯，用完就还，住 3 栋。'}
     ]
   },
   print: {
     hint:'打印复印、做材料，写清打印什么、多少份、什么时候要。',
-    tph:'例如：打印 20 份证明材料',
-    dph:'打印什么、多少页多少份、黑白还是彩色、什么时候要、能不能送到村里。',
+    tph:'例如：打印 20 份材料',
+    dph:'打印什么、多少页多少份、黑白还是彩色、什么时候要、能不能送上门。',
     presets:[
-      {t:'打印 20 份证明材料',d:'一份两页的材料，要打印 20 份，黑白就行，明天上午要，能不能帮忙送到村委会。'},
-      {t:'复印身份证和户口本',d:'身份证正反面和户口本首页，各复印两份，办补贴要用。'},
-      {t:'帮忙做个简单的表格',d:'想做个登记表用于村里活动签到，简单排一下版打印 5 份。'}
+      {t:'打印 20 份材料',d:'一份两页的材料，要打印 20 份，黑白就行，明天上午要，能不能帮忙送到楼下。'},
+      {t:'复印身份证和户口本',d:'身份证正反面和户口本首页，各复印两份，办手续要用。'},
+      {t:'帮忙做个简单的表格',d:'想做个登记表用于活动签到，简单排一下版打印 5 份。'}
     ]
   },
   farmhelp: {
-    hint:'农产品卖不动，想找销路、找人搭把手。写清什么东西、多少、现在什么价。',
-    tph:'例如：家里 3000 斤白菜卖不动',
-    dph:'什么农产品、多少斤、现在什么价、有没有人收、希望怎么帮（找车、找收家、上网卖）。',
+    hint:'东西卖不动、想找销路、找人搭把手。写清什么东西、多少、现在什么价。',
+    tph:'例如：多进的一批货 想转出去',
+    dph:'什么东西、多少 / 多大、现在什么价、有没有人要、希望怎么帮（找客源、送到店、上网卖）。',
     presets:[
-      {t:'家里 3000 斤白菜卖不动',d:'白菜大丰收但没车来收，地里还有 3000 斤，0.3 元一斤都行，有渠道的帮忙牵个线。'},
-      {t:'土鸡卖不出去 30 只',d:'散养土鸡 30 只，养了 8 个月，25 元一斤，附近要的可以来抓，也能送。'},
-      {t:'想找电商帮忙卖水果',d:'黄桃熟了 2 万斤，本地卖不完，想找会做网店 / 直播的帮忙卖，可以给提成。'}
+      {t:'多进的一批货 想转出去',d:'店里进多了一批日用品，还压着 30 箱，进价 20 元一箱，有渠道的帮忙牵个线。'},
+      {t:'工作室做的小物件 想找人代卖',d:'手工做的小挂件 30 个，做工不错，想找会做网店 / 直播的帮忙卖，可以给提成。'},
+      {t:'自家做的小吃 想找客源',d:'家里做卤味，味道不错，想多卖点，有渠道的帮忙介绍附近的小店。'}
     ]
   },
   subsidy: {
-    hint:'惠农补贴怎么申请、什么时候截止，写清什么补贴。',
-    tph:'例如：种粮补贴怎么申请',
-    dph:'什么补贴、你是什么情况、卡在哪一步、想问清楚什么。',
+    hint:'政策、补贴、手续怎么申请、什么时候截止，写清办什么。',
+    tph:'例如：租房补贴怎么申请',
+    dph:'什么政策、你是什么情况、卡在哪一步、想问清楚什么。',
     presets:[
-      {t:'种粮补贴怎么申请',d:'今年种了 15 亩水稻，听说有补贴，不知道去哪申请、要带什么材料、什么时候截止。'},
-      {t:'农机购置补贴能补多少',d:'想买台小型旋耕机，听说有农机补贴，不知道补多少、怎么办手续。'},
-      {t:'低保材料交上去了没消息',d:'上个月交了低保申请材料，到现在没消息，想问下找谁查进度。'}
+      {t:'租房补贴怎么申请',d:'今年刚毕业在市里上班，听说有租房补贴，不知道去哪申请、要带什么材料、什么时候截止。'},
+      {t:'灵活就业社保能补多少',d:'自己是灵活就业，听说有社保补贴，不知道补多少、怎么办手续。'},
+      {t:'申请材料交上去了没消息',d:'上个月交了申请材料，到现在没消息，想问下找谁查进度。'}
     ]
   },
   coupon: {
     hint:'哪家有优惠、有券可以领，写清店名、什么券、什么时候能用。',
-    tph:'例如：镇上超市满 100 减 20',
+    tph:'例如：楼下超市满 100 减 20',
     dph:'哪家店、什么优惠、怎么领、什么时候到期、有没有门槛。',
     presets:[
-      {t:'镇上超市满 100 减 20',d:'镇中心那家超市这个月有活动，满 100 减 20，扫码就能领，月底到期，有需要的自己去。'},
-      {t:'农资店化肥打折',d:'镇上农资店化肥这周打折，一袋便宜 8 块，需要的抓紧。'},
-      {t:'药店会员日 8 折',d:'镇卫生院对面药店每周三会员日 8 折，常买药的可以凑这天去。'}
+      {t:'楼下超市满 100 减 20',d:'小区门口那家超市这个月有活动，满 100 减 20，扫码就能领，月底到期，有需要的自己去。'},
+      {t:'奶茶店第二杯半价',d:'商场二楼那家奶茶店这周第二杯半价，到店说活动名就行，月底结束。'},
+      {t:'药店会员日 8 折',d:'小区对面药店每周三会员日 8 折，常买药的可以凑这天去。'}
     ]
   },
   govservice: {
     hint:'办证、盖章、报销跑手续，写清办什么、卡在哪。',
-    tph:'例如：想办老年优待证 要什么材料',
+    tph:'例如：想办居住证 要什么材料',
     dph:'要办什么、你的情况、已经准备了什么、卡在哪一步。',
     presets:[
-      {t:'想办老年优待证 要什么材料',d:'我爸 68 岁，想办老年优待证，不知道去哪办、要带什么、多久能下来。'},
+      {t:'想办居住证 要什么材料',d:'刚租房住下，想办居住证，不知道去哪办、要带什么、多久能下来。'},
       {t:'医保报销跑了好几趟',d:'住院的发票交了两回都说少材料，想问问到底要哪些，别再白跑。'},
-      {t:'宅基地手续怎么办',d:'老房子想翻建，听说要先办手续，不知道找哪个部门、流程是什么。'}
+      {t:'营业执照变更怎么办',d:'小店换了地址，想办营业执照变更，不知道找哪个部门、流程是什么。'}
     ]
   },
   study: {
@@ -3248,7 +3259,7 @@ var CAT_UI = {
     tph:'例如：找初一数学辅导 一周两次',
     dph:'几年级、哪一科、现在什么水平、什么时候上课、多少钱一次。',
     presets:[
-      {t:'找初一数学辅导 一周两次',d:'孩子初一，数学跟不上，想找镇上会辅导的，一周两次，一次 60 元，周末也行。'},
+      {t:'找初一数学辅导 一周两次',d:'孩子初一，数学跟不上，想找本地会辅导的老师，一周两次，一次 60 元，周末也行。'},
       {t:'找个人教老人用智能手机',d:'我妈想学用微信和视频通话，谁能抽空教一下，包顿饭。'},
       {t:'想找个伴一起学电脑',d:'自己在学做表格，一个人学不下去，想找个伴一起，互相盯着点。'}
     ]
@@ -3265,20 +3276,20 @@ var CAT_LBL = {
   express:   ['要取什么','取件信息 / 送到哪'],
   errand:    ['要办什么事','买什么 / 送到哪 / 什么时候'],
   carpool:   ['从哪到哪','什么时候走 / 几个空位 / 能不能捎东西'],
-  produce:   ['卖什么农产品','什么规格 / 多少斤 / 怎么卖'],
+  produce:   ['转让什么','什么规格 / 多少 / 怎么给'],
   job:       ['招什么工','干什么活 / 什么时候上工 / 工钱怎么算'],
   buy:       ['要买什么','买多少 / 送到哪 / 什么时候要'],
   group:     ['团什么','团什么 / 多少份 / 什么时候截止'],
   second:    ['卖什么闲置','成色 / 价格 / 怎么取货'],
   repair:    ['修什么','什么坏了 / 什么时候能上门'],
   lost:      ['丢了 / 捡到什么','什么东西 / 在哪 / 什么时候'],
-  agri:      ['庄稼出了什么问题','什么作物 / 什么症状 / 什么时候发现的'],
+  agri:      ['想请教什么问题','什么情况 / 试过什么办法'],
   neighbor:  ['想请邻居帮什么','帮什么忙 / 什么时候要'],
   health:    ['问什么健康问题','谁不舒服 / 什么症状 / 多久了'],
-  machine:   ['租 / 借什么农机','什么机器 / 用几天 / 从哪天开始'],
+  machine:   ['租 / 借什么工具','什么设备 / 用几天 / 从哪天开始'],
   print:     ['要打印什么','打多少份 / 什么时候要'],
-  farmhelp:  ['卖什么 / 多少','多少斤 / 什么价 / 希望怎么帮'],
-  subsidy:   ['问什么补贴','什么补贴 / 在哪办 / 卡在哪一步'],
+  farmhelp:  ['转让什么 / 多少','多少 / 什么价 / 希望怎么帮'],
+  subsidy:   ['问什么政策','什么政策 / 在哪办 / 卡在哪一步'],
   coupon:    ['转让什么券','什么券 / 有效期到几号 / 怎么给你'],
   govservice:['要办什么手续','办什么证 / 在哪办 / 卡在哪一步'],
   study:     ['找什么辅导','几年级 / 哪一科 / 什么时候上课'],
@@ -3293,14 +3304,14 @@ var XFIELDS = {
   maxQty:     {label:'限量多少份',        ph:'如：30（满员自动结束）',               max:6,  mode:'numeric'},
   unit:       {label:'怎么算',            ph:'如：按斤 / 按份 / 每袋 10 斤',          max:20},
   qtyDesc:    {label:'规格 / 数量',       ph:'如：25 斤一袋 / 10 个装',              max:40},
-  /* 农产品「什么时候有 / 能取」：买家第一句就问这个，
+  /* 「什么时候有 / 能取」：买家第一句就问这个，
      没有这栏每条都得打电话问，撮合效率大打折扣。 */
   availDate:  {label:'什么时候有 / 能取', ph:'如：现在就有 / 下周三起 / 每天都能摘',   max:30},
   conDition:  {label:'成色',              ph:'如：九成新 / 用了半年',                max:20},
   pickup:     {label:'什么时候能取货',    ph:'如：今晚 19:00 后 / 明天全天',         max:40},
   pkgCount:   {label:'几件包裹',          ph:'如：2 件',                            max:20},
   pkgSize:    {label:'大概多大 / 多重',   ph:'如：一个纸箱，10 斤左右',              max:40},
-  pickupPoint:{label:'哪个驿站',          ph:'如：镇菜鸟驿站 / 邮政所',              max:40},
+  pickupPoint:{label:'哪个驿站',          ph:'如：小区菜鸟驿站 / 邮政所',            max:40},
   thingBuy:   {label:'具体办什么',        ph:'如：买两袋米 + 一桶油',                max:60},
   seats:      {label:'还有几个空位',      ph:'如：3 个',                            max:6,  mode:'numeric'},
   salary:     {label:'工钱怎么算',        ph:'如：150 元/天，管午饭',                max:40},
@@ -3315,13 +3326,13 @@ var XCOL = {
   availDate:'avail_date'
 };
 /* 按类型改写共用字段的名字和提示。
-   XFIELDS 里的占位符是农产品/买东西的口径（「25 斤一袋」），
+   XFIELDS 里的占位符是二手/闲置/买东西的口径（「25 斤一袋」），
    直接套到优惠券、打印、辅导上就串味了 —— 每个类型说自己的话。 */
 var CAT_FIELD_UI = {
   express: {
     pkgCount:  {label:'几个包裹',        ph:'如：2 个'},
     pkgSize:   {label:'大概多大 / 多重', ph:'如：一个纸箱，10 斤左右'},
-    pickupPoint:{label:'在哪个驿站',     ph:'如：镇菜鸟驿站 / 邮政所'}
+    pickupPoint:{label:'在哪个驿站',     ph:'如：小区菜鸟驿站 / 邮政所'}
   },
   errand: {
     deadline:  {label:'什么时候要办',    ph:'如：今天下午 / 明天上午'},
@@ -3335,9 +3346,9 @@ var CAT_FIELD_UI = {
     unit:      {label:'按什么卖',        ph:'如：按斤 1.5 元 / 按筐'},
     qtyDesc:   {label:'多少 / 什么规格', ph:'如：200 斤 / 25 斤一袋'},
     /* 「现在有没有」是买家第一个问题。没有这栏，每条都得打电话问，
-       撮合效率大打折扣 —— 这是助农场景最该补的一个字段。 */
+       撮合效率大打折扣 —— 这是二手交易最该补的一个字段。 */
     availDate: {label:'什么时候有 / 能取', ph:'如：现在就有 / 下周三起 / 每天都能摘'},
-    pickup:    {label:'怎么取货',        ph:'如：来地里挖 / 送到镇上'}
+    pickup:    {label:'怎么取货',        ph:'如：上门自取 / 送到楼下'}
   },
   buy: {
     deadline:  {label:'什么时候要',      ph:'如：今天傍晚 / 明天中午前'},
@@ -3380,7 +3391,7 @@ var CAT_FIELD_UI = {
   },
   machine: {
     deadline:  {label:'从哪天开始用',    ph:'如：这周末开始 / 下周一'},
-    unit:      {label:'怎么算钱',        ph:'如：按亩 60 元 / 按天 300 元'},
+    unit:      {label:'怎么算钱',        ph:'如：按天 60 元 / 按次 200 元'},
     pickup:    {label:'用几天',          ph:'如：用 2 天 / 用一个上午'}
   },
   print: {
@@ -3390,7 +3401,7 @@ var CAT_FIELD_UI = {
   farmhelp: {
     unit:      {label:'按什么卖',        ph:'如：按斤 0.3 元 / 按只'},
     qtyDesc:   {label:'有多少',          ph:'如：3000 斤 / 30 只'},
-    pickup:    {label:'怎么给买家',      ph:'如：来地里拉 / 能送到镇上'}
+    pickup:    {label:'怎么给买家',      ph:'如：上门自取 / 能送上门'}
   },
   subsidy: {
     deadline:  {label:'什么时候截止',    ph:'如：听说这个月底截止'},
@@ -3428,8 +3439,8 @@ var AI_MODES = [
   {id:'polish', name:'润色 + 排版'}
 ];
 
-/* ================= 地区（省 / 市 / 区县 / 乡镇） ================= */
-/* 内置常用省市；用户也可以手动输入任意地区，不局限在一个乡镇。 */
+/* ================= 地区（省 / 市 / 区县 / 街道） ================= */
+/* 内置常用省市；用户也可以手动输入任意地区。 */
 var PROVINCES = [
   '北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽',
   '福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南',
@@ -3466,21 +3477,28 @@ var CITIES = {
   '海南':['海口','三亚','三沙','儋州'],
   '广东 ':['广州','深圳']
 };
-/* 城乡身份 */
+/* 你的身份（多种人群，不分城乡） */
 var IDENTITIES = [
-  {id:'rural', name:'农村 / 乡镇',  desc:'村里、乡镇上的邻里互助'},
-  {id:'urban', name:'城镇 / 社区',  desc:'县城、市区、社区里的服务'},
-  {id:'both',  name:'城乡都行',     desc:'两边都能接、都能提供'}
+  {id:'resident', name:'社区居民',  desc:'小区、街道里的邻里互助'},
+  {id:'student',  name:'学生',      desc:'校园、自习室的东西和活'},
+  {id:'worker',   name:'上班族',    desc:'通勤拼车、跑腿、代买代办'},
+  {id:'parent',   name:'宝妈 / 家长', desc:'带娃、家教、闲置玩具衣物'},
+  {id:'freelance',name:'自由职业 / 店主', desc:'接活、门店、出租出借'},
+  {id:'both',     name:'都行 / 不限', desc:'什么人群的单都能接'}
 ];
 
-var FALLBACK_ANN = [
-  {id:-1, level:'top',  title:'【示例】便民服务车下乡安排', body:'每月 12 日、22 日前往李家村、王家庄办理社保、身份证等业务，请携带身份证原件。', source:'示例镇人民政府', is_demo:true, created_at:null},
-  {id:-2, level:'norm', title:'【示例】城乡居民医保缴费开始', body:'缴费期至 12 月 31 日，可在村委会便民服务点或手机上办理，逾期影响报销。', source:'示例镇便民服务中心', is_demo:true, created_at:null}
-];
+/* 身份 id → 显示名（旧数据里 rural/urban 也兼容显示） */
+function identName(id){
+  for (var i = 0; i < IDENTITIES.length; i++) if (IDENTITIES[i].id === id) return IDENTITIES[i].name;
+  if (id === 'rural') return '社区居民';
+  if (id === 'urban') return '上班族';
+  return '不限';
+}
+
 var FALLBACK_POSTS = [
-  {id:-101, category:'express', title:'代取快递 - 镇菜鸟驿站', detail:'有两个包裹在镇口菜鸟驿站，取件码 8-2-1234 / 8-3-5678，送到李家村3组，今天18:00前最好。', village:'李家村3组', reward:'酬谢 3元', status:'待接单', is_demo:true, author_name:'李阿姨', created_at:null},
-  {id:-102, category:'carpool', title:'便民拼车 - 明天去县城赶集', detail:'明早 6:30 从王家庄村口出发，车上还有 2 个空位，可捎带蔬菜，下午 3 点返回。', village:'王家庄', reward:'AA 10元/人', status:'待接单', is_demo:true, author_name:'王师傅', created_at:null},
-  {id:-103, category:'produce', title:'自家新收玉米出售', detail:'自家地里新收黄玉米约 800 斤，晒干无霉变，可整批可零卖，村里自提。', village:'张家塆', reward:'1.2元/斤', status:'出售中', is_demo:true, author_name:'张大哥', created_at:null}
+  {id:-101, category:'express', title:'代取快递 - 小区菜鸟驿站', detail:'有两个包裹在小区门口菜鸟驿站，取件码 8-2-1234 / 8-3-5678，送到 3 栋 2 单元，今天 18:00 前最好。', village:'阳光小区 3 栋', reward:'酬谢 3元', status:'待接单', is_demo:true, author_name:'李阿姨', created_at:null},
+  {id:-102, category:'carpool', title:'便民拼车 - 明天去高铁站', detail:'明早 6:30 从小区东门出发，车上还有 2 个空位，可捎带小件，下午 3 点返回。', village:'阳光小区', reward:'AA 10元/人', status:'待接单', is_demo:true, author_name:'王师傅', created_at:null},
+  {id:-103, category:'produce', title:'九成新书架 60 元转让', detail:'搬家用不上了，实木书架 1.2 米宽，九成新，60 元，小区内可上门自取。', village:'学府路 12 号', reward:'60元', status:'出售中', is_demo:true, author_name:'张同学', created_at:null}
 ];
 
 /* ================= 本地存储 ================= */
@@ -3655,7 +3673,6 @@ var state = {
   expanded: false,
   chipAll: false,
   pending: null,
-  anns: [],
   meSeg: 'pub',
   openMgmt: null,      // 「我发布的」里当前展开管理面板的那一条
   editFromDetail: null, // 正在从详情页进编辑：期间不要导航走
@@ -3687,6 +3704,7 @@ function toast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   $('#live').textContent = msg;
 }
+window.toast = toast;
 function relTime(iso){
   if (!iso) return '';
   var t = new Date(iso).getTime();
@@ -3728,7 +3746,7 @@ function errOf(status, body){
 var REQ_TIMEOUT = 12000;
 /* 图片上传要走更长的超时。
    12 秒是给"读一条列表"设计的：弱网下超过 12 秒基本等于连不上，
-   早失败早让用户重试。但农村 4G 传一张 200KB 的图完全可能超过 12 秒，
+   早失败早让用户重试。但移动网络传一张 200KB 的图完全可能超过 12 秒，
    一超时就是"发布失败"，用户重试又从头来一遍，越试越恼火。
    所以上传单独给 45 秒，别的请求仍然是 12 秒。 */
 var UPLOAD_TIMEOUT = 45000;
@@ -3795,9 +3813,9 @@ function rpc(name, payload){
 
 /* ================= 图片上传 =================
    为什么必须前端压缩：
-   现在农村用 4G 的人不少，一张手机原图 4~8MB很正常。
+   手机拍的原图 4~8MB 很正常。
    现有 fetch 超时只有 12 秒（现在上传单独放宽到 45 秒），
-   而 Storage 免费额度只有 1GB —— 传 100 张原图就把全村人的额度吃完了。
+   而 Storage 免费额度只有 1GB —— 传 100 张原图就把全站的额度吃完了。
    压到长边 1280px / 质量 0.8 之后，一张图基本在 100~300KB，
    肉眼在手机上几乎看不出差别，但流量和额度都省一个数量级。 */
 var IMG_MAX = 3;             // 最多 3 张
@@ -3968,12 +3986,12 @@ function setEditImages(post){
 /* ================= 敏感词本地拦截 =================
    策略（分两档，理由写在报告里）：
      硬拦 —— 明确没有任何正当用途的：色情引流、博彩。
-             误伤概率接近 0，村委会/派出所不会在互助帖里发这些。
+             误伤概率接近 0，正常的互助帖里不会发这些。
      软提示 —— 可能有用但也可能被滥用：办证、代开发票、高薪日结、微信兼职等。
-             "办身份证""代开发票咨询"在乡镇是真实存在的正当需求，
+             "办身份证""代开发票咨询"在本地服务里是真实存在的正当需求，
              直接拦会把正常用户挡在门外；只提示，让用户自己判断。
    手机号 11 位以上也只提示不拦：
-     二手交易、农产品直卖本来就要留电话，拦了等于把主要功能堵死。
+     二手交易、闲置转让本来就要留电话，拦了等于把主要功能堵死。
    整个检查在本地做，文字不上传、不落盘。 */
 var HARD_WORDS = [
   { re: /色情/, tip: '内容涉及色情，平台不能发布' },
@@ -4007,7 +4025,7 @@ function scanSensitive(text){
    留一个申诉的口子，比把用户堵死更不容易挨骂。
    注意：只扫标题和正文（公开可见的部分）。
    联系方式框不在其中 —— 那个框本来就只有接单方才看得到，
-   在那儿提示"手机号全村可见"是吓唬人。 */
+   在那儿提示"手机号全站可见"是吓唬人。 */
 function renderSensitiveWarn(title, desc){
   var box = $('#imgWarn');
   if (!box) return;
@@ -4022,7 +4040,7 @@ function renderSensitiveWarn(title, desc){
       '<span style="color:var(--sub)">只是提醒，不是拦截 —— 你确认没问题可以照常发布。</span>';
   }
   if (r.phone) {
-    h += '<br><span style="color:var(--sub)">文里有一串 11 位手机号。平台不拦，但留在这里的信息全村可见，接电话的人可能不只一个。</span>';
+    h += '<br><span style="color:var(--sub)">文里有一串 11 位手机号。平台不拦，但留在这里的信息全站可见，接电话的人可能不只一个。</span>';
   }
   h += '</div>';
   box.innerHTML = h;
@@ -4031,268 +4049,6 @@ function renderSensitiveWarn(title, desc){
 /* ================= 小工具箱 =================
    这些工具是"打开就能用"的：用户点进去直接得到结果，
    不需要先发布一条信息、再等别人来联系。 */
-function renderToolGrid(){
-  var g = $('#toolGrid');
-  if (!g) return;
-  g.innerHTML = TOOLS.map(function(t){
-    return '<button type="button" class="tool-card" data-tool="' + attr(t.id) + '">' +
-      '<span class="tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-        pathOf(t.icon) + '</svg></span>' +
-      '<span class="tool-txt"><b>' + esc(t.name) + '</b>' +
-        '<span class="tool-desc">' + esc(t.desc) + '</span></span>' +
-      '<span class="tool-arrow" aria-hidden="true">›</span>' +
-    '</button>';
-  }).join('');
-}
-/* 把 SVG 路径字符串转成 svg 内容 */
-function pathOf(d){
-  return d.split('|').map(function(p){ return '<path d="' + attr(p) + '"/>'; }).join('');
-}
-
-/* ---------- 工具：查重润色 ---------- */
-function openToolAi(){
-  showTool('ai', '查重润色', '把写好的话理顺、去重复、缩短。全部在手机上算，原文不会传出去。',
-    '<div class="tool-form">' +
-      '<div class="mode-row" id="toolAiModes">' +
-        '<button type="button" class="mchip on" data-tm="tidy">理顺</button>' +
-        '<button type="button" class="mchip" data-tm="dedupe">去重</button>' +
-        '<button type="button" class="mchip" data-tm="trim">缩短</button>' +
-        '<button type="button" class="mchip" data-tm="polish">润色</button>' +
-      '</div>' +
-      '<label class="tool-lbl" for="toolAiInput">把你写好的话粘进来</label>' +
-      '<textarea id="toolAiInput" class="tool-text" rows="8" placeholder="例如：那个 我家 白菜，今年种得多，三千斤，卖不出去，想找车拉走…"></textarea>' +
-      '<div class="tool-acts">' +
-        '<button type="button" class="primary" id="toolAiGo">整理一下</button>' +
-        '<button type="button" class="ghost" id="toolAiCopy" hidden>复制结果</button>' +
-      '</div>' +
-      '<div class="tool-out" id="toolAiOut" hidden></div>' +
-      '<p class="tool-note" id="toolAiHint">四个方式的用处不同：理顺＝改标点空格；去重＝同一件事只留一遍；缩短＝只留要紧的；润色＝重新断句分行。</p>' +
-    '</div>');
-  var mode = 'tidy', result = '';
-  $('#toolAiModes').addEventListener('click', function(e){
-    var b = e.target.closest('[data-tm]');
-    if (!b) return;
-    mode = b.getAttribute('data-tm');
-    this.querySelectorAll('.mchip').forEach(function(x){ x.classList.toggle('on', x === b); });
-  });
-  $('#toolAiGo').addEventListener('click', function(){
-    var src = $('#toolAiInput').value;
-    if (!src.trim()) { $('#toolAiHint').textContent = '先把文字粘进来。'; $('#toolAiInput').focus(); return; }
-    try {
-      result = mode === 'dedupe' ? aiDedupe(src) : mode === 'trim' ? aiTrim(src) : mode === 'polish' ? aiPolish(src) : aiTidy(src);
-    } catch (err) { result = aiTidy(src); }
-    if (!result.trim()) result = aiTidy(src);
-    var out = $('#toolAiOut');
-    out.textContent = result;
-    out.hidden = false;
-    $('#toolAiCopy').hidden = false;
-    $('#toolAiHint').textContent = '好了。点「复制结果」拿走，也可以再换个方式试一次。';
-  });
-  $('#toolAiCopy').addEventListener('click', function(){
-    var out = $('#toolAiOut');
-    copyText(out.textContent);
-  });
-}
-
-/* ---------- 工具：算账帮手 ---------- */
-function openToolCalc(){
-  showTool('calc', '算账帮手', '分摊、抹零、算总价 —— 填几个数，结果直接出来。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="calcTotal">一共多少钱</label>' +
-      '<input id="calcTotal" class="tool-input" type="number" inputmode="decimal" placeholder="例如：168" step="0.01">' +
-      '<label class="tool-lbl" for="calcPeople">分给几个人</label>' +
-      '<input id="calcPeople" class="tool-input" type="number" inputmode="numeric" placeholder="例如：7" min="1">' +
-      '<label class="tool-lbl" for="calcMode">怎么算</label>' +
-      '<select id="calcMode" class="tool-input">' +
-        '<option value="round">抹零头，谁都不多担（余数归发起的人）</option>' +
-        '<option value="equal">平分（差额补到第一个人头上）</option>' +
-        '<option value="keep">按原价各付各的，不合账</option>' +
-      '</select>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="calcGo">算一下</button></div>' +
-      '<div class="tool-out" id="calcOut" hidden></div>' +
-      '<p class="tool-note">村里一起凑钱买东西、AA 饭钱都能用。算出来的结果可以直接复制发到群里。</p>' +
-    '</div>');
-  $('#calcGo').addEventListener('click', function(){
-    var total = parseFloat($('#calcTotal').value);
-    var people = parseInt($('#calcPeople').value, 10);
-    var mode = $('#calcMode').value;
-    var out = $('#calcOut');
-    if (!(total >= 0) || !people || people < 1) {
-      out.hidden = false;
-      out.innerHTML = '<b>把「一共多少钱」和「几个人」填上</b>';
-      return;
-    }
-    var html = '';
-    if (mode === 'keep') {
-      html = '<b>原价各付各的</b><br>一共 ' + money(total) + ' 元，谁买谁付，不用合账。';
-    } else {
-      var base = Math.floor(total * 100) / 100;
-      var each = Math.floor(base / people * 100) / 100;
-      var diff = Math.round((base - each * people) * 100) / 100;
-      html = '<b>每人 ' + money(each) + ' 元</b>';
-      if (mode === 'equal' && diff > 0) {
-        html += '<br>差 ' + money(diff) + ' 元，由第 1 个人多付。';
-      } else if (mode === 'round' && diff > 0) {
-        html += '<br>合计 ' + money(each * people) + ' 元，零头 ' + money(diff) + ' 元由发起的人承担。';
-      }
-      html += '<br><span class="tool-dim">共 ' + people + ' 人分 ' + money(total) + ' 元</span>';
-    }
-    out.hidden = false;
-    out.innerHTML = html;
-  });
-}
-
-/* ---------- 工具：单位换算 ---------- */
-var CONVERT = [
-  { g:'重量', u:['斤','公斤','克','吨'], f:[0.5,1,0.001,1000] },
-  { g:'长度', u:['米','公里','尺','寸','里'], f:[1,1000,0.3333,0.0333,500] },
-  { g:'面积', u:['亩','平方米','公顷','顷'], f:[1,666.7,10000,100] },
-  { g:'体积', u:['升','毫升','方','担'], f:[1,0.001,1,50] }
-];
-function openToolConvert(){
-  var groups = CONVERT.map(function(g, gi){
-    return '<div class="cv-group"><div class="cv-gname">' + esc(g.g) + '</div>' +
-      '<div class="cv-row">' +
-        '<input class="tool-input cv-num" type="number" inputmode="decimal" placeholder="数量" step="any" data-g="' + gi + '">' +
-        '<select class="tool-input cv-from" data-g="' + gi + '">' + g.u.map(function(u,i){ return '<option value="' + i + '">' + esc(u) + '</option>'; }).join('') + '</select>' +
-        '<span class="cv-eq">=</span>' +
-        '<input class="tool-input cv-num" type="number" inputmode="decimal" placeholder="结果" step="any" data-g="' + gi + '" readonly>' +
-        '<select class="tool-input cv-to" data-g="' + gi + '">' + g.u.map(function(u,i){ return '<option value="' + i + '">' + esc(u) + '</option>'; }).join('') + '</select>' +
-      '</div></div>';
-  }).join('');
-  showTool('convert', '单位换算', '斤两、米亩、亩产、度电 —— 换一下心里就有数了。',
-    '<div class="tool-form">' + groups +
-    '<div class="tool-acts"><button type="button" class="ghost" id="convGo">换一遍</button></div>' +
-    '<p class="tool-note">种地、卖粮、算工钱常要用。1 亩 ≈ 666.7 平方米，1 担 = 50 公斤。</p>' +
-    '</div>');
-
-  function recalc(){
-    CONVERT.forEach(function(g, gi){
-      var numEl = document.querySelector('.cv-num[data-g="' + gi + '"]:not([readonly])');
-      var outEl = document.querySelector('.cv-num[data-g="' + gi + '"][readonly]');
-      var fromEl = document.querySelector('.cv-from[data-g="' + gi + '"]');
-      var toEl = document.querySelector('.cv-to[data-g="' + gi + '"]');
-      if (!numEl || !outEl) return;
-      var v = parseFloat(numEl.value);
-      if (!isFinite(v)) { outEl.value = ''; return; }
-      var base = v * g.f[Number(fromEl.value)];
-      outEl.value = Math.round(base / g.f[Number(toEl.value)] * 10000) / 10000;
-    });
-  }
-  document.querySelectorAll('#toolBody .cv-num, #toolBody .cv-from, #toolBody .cv-to').forEach(function(el){
-    el.addEventListener('input', recalc);
-    el.addEventListener('change', recalc);
-  });
-  $('#convGo').addEventListener('click', recalc);
-}
-
-/* ---------- 工具：优惠券 ---------- */
-function openToolCoupon(){
-  showTool('coupon', '优惠券', '把手里有的券记下来、算算能省多少。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="cpName">券的名字</label>' +
-      '<input id="cpName" class="tool-input" placeholder="例如：镇上超市满 100 减 20">' +
-      '<label class="tool-lbl" for="cpCond">满多少可以用</label>' +
-      '<input id="cpCond" class="tool-input" type="number" inputmode="decimal" placeholder="例如：100">' +
-      '<label class="tool-lbl" for="cpOff">减多少</label>' +
-      '<input id="cpOff" class="tool-input" type="number" inputmode="decimal" placeholder="例如：20">' +
-      '<label class="tool-lbl" for="cpUntil">有效期到几号</label>' +
-      '<input id="cpUntil" class="tool-input" placeholder="例如：12 月 31 号">' +
-      '<div class="tool-acts">' +
-        '<button type="button" class="primary" id="cpAdd">存进我的券夹</button>' +
-        '<button type="button" class="ghost" id="cpClear">清空券夹</button>' +
-      '</div>' +
-      '<div class="tool-out" id="cpList" style="text-align:left"></div>' +
-      '<p class="tool-note">券夹存在这台设备上（浏览器本地），不上传。买之前先看看哪张能用。</p>' +
-    '</div>');
-  var KEY = 'xz_coupons';
-  function load(){
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
-  }
-  function save(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
-  function paint(){
-    var list = load();
-    var box = $('#cpList');
-    if (!list.length) { box.innerHTML = '<b>券夹还是空的</b><br>把上面的券填了存进来，下次买之前翻一下。'; return; }
-    box.innerHTML = '<b>我的券夹（' + list.length + ' 张）</b>' + list.map(function(c, i){
-      return '<div class="cp-item">' +
-        '<div class="cp-t"><b>' + esc(c.name || '未命名券') + '</b>' +
-          '<span class="cp-off">减 ' + money(c.off) + ' 元</span></div>' +
-        '<div class="cp-d">满 ' + money(c.cond) + ' 元可用' + (c.until ? ' · 到期 ' + esc(c.until) : '') + '</div>' +
-        '<button type="button" class="cp-del" data-cpdel="' + i + '" aria-label="删除这张券">×</button>' +
-      '</div>';
-    }).join('');
-  }
-  $('#cpAdd').addEventListener('click', function(){
-    var name = $('#cpName').value.trim();
-    var cond = parseFloat($('#cpCond').value) || 0;
-    var off = parseFloat($('#cpOff').value) || 0;
-    if (!name) { $('#cpName').focus(); return; }
-    var list = load();
-    list.unshift({ name: name, cond: cond, off: off, until: $('#cpUntil').value.trim() });
-    save(list);
-    $('#cpName').value = ''; $('#cpCond').value = ''; $('#cpOff').value = ''; $('#cpUntil').value = '';
-    paint();
-    toast('已存进券夹');
-  });
-  $('#cpClear').addEventListener('click', function(){
-    save([]); paint(); toast('券夹已清空');
-  });
-  $('#toolBody').addEventListener('click', function(e){
-    var b = e.target.closest('[data-cpdel]');
-    if (!b) return;
-    var list = load();
-    list.splice(Number(b.getAttribute('data-cpdel')), 1);
-    save(list); paint();
-  });
-  paint();
-}
-
-/* ---------- 工具：条款自查 ---------- */
-var CHECK_ITEMS = [
-  { id:'who',  q:'有没有写清楚是谁、叫什么、住哪', bad:'只写"张某某"或没留联系方式 —— 出问题找不着人', tip:'写全名 + 村组 + 电话，能加微信更好' },
-  { id:'what', q:'东西是什么、数量多少、什么样', bad:'只写"旧家具" —— 到时候谁都说不清是哪几件', tip:'写数量、规格、新旧程度、颜色品牌' },
-  { id:'money',q:'价钱多少、怎么付、什么时候付', bad:'"价格面议" —— 最容易出纠纷', tip:'写死一个数，或写清怎么算、什么时候结' },
-  { id:'time', q:'什么时候给货、什么时候交钱', bad:'没写时间 —— 拖到最后谁也催不动', tip:'写日期，最好连"最晚什么时候"也写上' },
-  { id:'risk', q:'坏了、少了、少了钱，算谁的', bad:'没写 —— 出问题只能吵架', tip:'写清验收标准和赔付方式' },
-  { id:'proof',q:'有没有留字据、凭证、聊天记录', bad:'全靠口头 —— 出了事没法说理', tip:'哪怕是张手写条子、微信截图也行' },
-  { id:'clause',q:'有没有写"最终解释权归甲方"这种话', bad:'这类条款在纠纷时基本没用，还容易让人反感', tip:'双方对等，写清责任比写霸王条款管用' }
-];
-function openToolCheck(){
-  showTool('check', '条款自查', '借条、租约、买卖、搭伙 —— 签之前先过一遍这几条。',
-    '<div class="tool-form" id="ckList">' +
-      CHECK_ITEMS.map(function(it){
-        return '<label class="ck-row" for="ck_' + it.id + '">' +
-          '<input type="checkbox" id="ck_' + it.id + '" data-ck="' + it.id + '">' +
-          '<span class="ck-txt"><b>' + esc(it.q) + '</b>' +
-            '<span class="ck-bad">常见问题：' + esc(it.bad) + '</span>' +
-            '<span class="ck-tip">建议：' + esc(it.tip) + '</span></span>' +
-        '</label>';
-      }).join('') +
-      '<div class="tool-acts"><button type="button" class="primary" id="ckGo">看看结果</button></div>' +
-      '<div class="tool-out" id="ckOut" hidden></div>' +
-      '<p class="tool-note">这是自查提醒，不是法律意见。真有纠纷，建议请村委或司法所看一眼。</p>' +
-    '</div>');
-  $('#ckGo').addEventListener('click', function(){
-    var miss = [];
-    CHECK_ITEMS.forEach(function(it){
-      var el = document.querySelector('#ck_' + it.id);
-      if (!el || !el.checked) miss.push(it);
-    });
-    var out = $('#ckOut');
-    out.hidden = false;
-    if (!miss.length) {
-      /* 条数不能写死：清单从 6 条加到 7 条之后，这里还写「六条」就错了。
-         直接用 CHECK_ITEMS.length，以后加减条目不用改文案。 */
-      out.innerHTML = '<b>这 ' + CHECK_ITEMS.length + ' 条都写了，这张单子基本靠谱</b><br>记得双方各留一份，签字或按手印。';
-    } else {
-      out.innerHTML = '<b>还有 ' + miss.length + ' 条没写清楚</b><ul class="ck-miss">' +
-        miss.map(function(it){ return '<li>' + esc(it.q) + '<br><span class="ck-dim">' + esc(it.bad) + '</span></li>'; }).join('') +
-        '</ul>';
-    }
-  });
-}
-
 /* ================= QR 码生成 =================
    用打包进来的 qrcode 库（MIT 许可，约 24KB，纯前端）。
    为什么不用自研：我写过一版，矩阵结构看着像二维码，实测 7 个样本一个都扫不出来。
@@ -4312,407 +4068,8 @@ function qrDataUrl(text, px){
   return cv.toDataURL('image/png');
 }
 
-/* ---------- 工具：证件照尺寸 ---------- */
-var ID_PHOTO_SIZES = [
-  { id: 'one', name: '一寸', w: 295, h: 413, mm: '25×35mm' },
-  { id: 'two', name: '二寸', w: 413, h: 579, mm: '35×49mm' },
-  { id: 'small', name: '小一寸', w: 260, h: 378, mm: '22×32mm' },
-  { id: 'big', name: '大一寸', w: 390, h: 567, mm: '33×48mm' },
-  { id: 'idcard', name: '身份证', w: 358, h: 441, mm: '26×32mm' },
-  { id: 'social', name: '社保卡', w: 358, h: 441, mm: '26×32mm' },
-  { id: 'exam', name: '考试报名', w: 480, h: 640, mm: '常用 480×640' },
-  { id: 'visa', name: '护照签证', w: 390, h: 567, mm: '33×48mm' }
-];
-function openToolIdPhoto(){
-  var opts = ID_PHOTO_SIZES.map(function(s){
-    return '<option value="' + s.id + '">' + s.name + '（' + s.mm + '）</option>';
-  }).join('');
-  showTool('idphoto', '证件照尺寸', '选尺寸 → 传照片 → 自动裁好，直接下载。不上传服务器。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="idpSize">要哪种尺寸</label>' +
-      '<select id="idpSize" class="tool-input">' + opts + '</select>' +
-      '<label class="tool-lbl" for="idpFile">选一张照片</label>' +
-      '<input id="idpFile" class="tool-input" type="file" accept="image/*">' +
-      '<div class="tool-out" id="idpOut" hidden></div>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="idpGo" disabled>裁成证件照</button></div>' +
-      '<p class="tool-note">照片只在你自己的手机/电脑上处理，不会传到任何服务器。' +
-      '裁完点下载，拿去打印或上传报名系统都行。</p>' +
-    '</div>');
+/* 旧「小工具箱」已按用户要求移除，相关能力（识别、图片、二维码等）统一并入「万能工具箱」（#/toolbox，见 toolbox.js）。 */
 
-  var fileEl = $('#idpFile'), goBtn = $('#idpGo');
-  fileEl.addEventListener('change', function(){
-    goBtn.disabled = !fileEl.files || !fileEl.files.length;
-    $('#idpOut').hidden = true;
-  });
-  goBtn.addEventListener('click', function(){
-    var f = fileEl.files && fileEl.files[0];
-    if (!f) { toast('先选一张照片'); return; }
-    var size = null;
-    ID_PHOTO_SIZES.forEach(function(s){ if (s.id === $('#idpSize').value) size = s; });
-    if (!size) return;
-    goBtn.disabled = true; goBtn.textContent = '处理中…';
-    var img = new Image();
-    var url = URL.createObjectURL(f);
-    img.onload = function(){
-      try {
-        /* 按目标宽高比居中裁切：证件照不能拉伸变形，
-           必须按比例裁，多出来的部分切掉。 */
-        var targetRatio = size.w / size.h;
-        var srcRatio = img.width / img.height;
-        var sx = 0, sy = 0, sw = img.width, sh = img.height;
-        if (srcRatio > targetRatio) {
-          sw = Math.round(img.height * targetRatio);
-          sx = Math.round((img.width - sw) / 2);
-        } else if (srcRatio < targetRatio) {
-          sh = Math.round(img.width / targetRatio);
-          sy = Math.round((img.height - sh) / 2);
-        }
-        var cv = document.createElement('canvas');
-        cv.width = size.w; cv.height = size.h;
-        var cx = cv.getContext('2d');
-        cx.fillStyle = '#ffffff';
-        cx.fillRect(0, 0, size.w, size.h);
-        cx.drawImage(img, sx, sy, sw, sh, 0, 0, size.w, size.h);
-        var dataUrl = cv.toDataURL('image/jpeg', 0.92);
-        var out = $('#idpOut');
-        out.hidden = false;
-        out.innerHTML = '<b>' + size.name + ' · ' + size.w + '×' + size.h + ' 像素</b>' +
-          '<img src="' + dataUrl + '" alt="裁好的证件照" style="display:block;width:140px;height:auto;' +
-          'border:1px solid var(--line);border-radius:8px;margin:10px 0">' +
-          '<a class="primary" download="证件照_' + size.name + '.jpg" href="' + dataUrl + '" ' +
-          'style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;' +
-          'height:44px;padding:0 20px;border-radius:22px">下载这张</a>';
-        toast('裁好了，点「下载这张」');
-      } catch (e) {
-        toast('这张图处理不了，换一张试试');
-      }
-      URL.revokeObjectURL(url);
-      goBtn.disabled = false; goBtn.textContent = '重新裁一次';
-    };
-    img.onerror = function(){
-      URL.revokeObjectURL(url);
-      goBtn.disabled = false; goBtn.textContent = '裁成证件照';
-      toast('图片打不开，换一张试试');
-    };
-    img.src = url;
-  });
-}
-
-/* ---------- 工具：图片压缩 ---------- */
-function openToolCompress(){
-  showTool('compress', '图片压缩', '把几 MB 的照片压到几百 KB，报名、上传、发微信都不卡。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="cmpFile">选照片（可多选）</label>' +
-      '<input id="cmpFile" class="tool-input" type="file" accept="image/*" multiple>' +
-      '<label class="tool-lbl" for="cmpQuality">压缩强度</label>' +
-      '<select id="cmpQuality" class="tool-input">' +
-        '<option value="0.85">轻一点（画质好，体积中等）</option>' +
-        '<option value="0.7" selected>适中（推荐，肉眼看不出差别）</option>' +
-        '<option value="0.5">狠一点（体积最小，适合只看内容）</option>' +
-      '</select>' +
-      '<div class="tool-out" id="cmpOut" hidden></div>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="cmpGo" disabled>开始压缩</button></div>' +
-      '<p class="tool-note">全部在你自己的设备上处理，不上传。压完逐个点下载。</p>' +
-    '</div>');
-
-  var fileEl = $('#cmpFile'), goBtn = $('#cmpGo');
-  fileEl.addEventListener('change', function(){
-    goBtn.disabled = !fileEl.files || !fileEl.files.length;
-    $('#cmpOut').hidden = true;
-  });
-  goBtn.addEventListener('click', function(){
-    var files = fileEl.files;
-    if (!files || !files.length) { toast('先选照片'); return; }
-    var q = parseFloat($('#cmpQuality').value) || 0.7;
-    goBtn.disabled = true; goBtn.textContent = '压缩中…';
-    var list = [];
-    for (var i = 0; i < files.length; i++) list.push(files[i]);
-    var results = [], done = 0;
-
-    function kb(n){ return (n / 1024).toFixed(0) + ' KB'; }
-    function finish(){
-      var out = $('#cmpOut');
-      out.hidden = false;
-      var h = '<b>压好了 ' + results.length + ' 张</b>';
-      results.forEach(function(r){
-        h += '<div style="display:flex;align-items:center;gap:10px;margin:10px 0;padding:8px;' +
-             'border:1px solid var(--line);border-radius:10px">' +
-          '<img src="' + r.url + '" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:6px">' +
-          '<span style="flex:1;min-width:0;font-size:var(--fs-sm)">' +
-            '<b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.name) + '</b>' +
-            kb(r.before) + ' → <b style="color:var(--green-dark)">' + kb(r.after) + '</b>' +
-            '（省 ' + r.save + '%）</span>' +
-          '<a class="primary" download="压缩_' + esc(r.name).replace(/\.[^.]+$/, '') + '.jpg" href="' + r.url + '" ' +
-          'style="text-decoration:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;' +
-          'border-radius:17px;font-size:var(--fs-sm)">下载</a></div>';
-      });
-      out.innerHTML = h;
-      goBtn.disabled = false; goBtn.textContent = '重新压一次';
-      toast('压好了');
-    }
-    list.forEach(function(f){
-      var img = new Image();
-      var u = URL.createObjectURL(f);
-      img.onload = function(){
-        try {
-          /* 长边限制 1600：再大在手机上也没意义，只会让体积翻倍 */
-          var maxLong = 1600;
-          var w = img.width, h2 = img.height;
-          if (Math.max(w, h2) > maxLong) {
-            var r2 = maxLong / Math.max(w, h2);
-            w = Math.round(w * r2); h2 = Math.round(h2 * r2);
-          }
-          var cv = document.createElement('canvas');
-          cv.width = w; cv.height = h2;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h2);
-          var dataUrl = cv.toDataURL('image/jpeg', q);
-          /* dataURL 长度 ≈ base64 字节数，换算回原始字节 */
-          var after = Math.round((dataUrl.length - 23) * 3 / 4);
-          results.push({
-            name: f.name, before: f.size, after: after, url: dataUrl,
-            save: f.size > 0 ? Math.max(0, Math.round((1 - after / f.size) * 100)) : 0
-          });
-        } catch (e) {}
-        URL.revokeObjectURL(u);
-        done++;
-        if (done === list.length) finish();
-      };
-      img.onerror = function(){
-        URL.revokeObjectURL(u);
-        done++;
-        if (done === list.length) finish();
-      };
-      img.src = u;
-    });
-  });
-}
-
-/* ---------- 工具：日期天数 ---------- */
-function openToolDays(){
-  var today = new Date();
-  var iso = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-  showTool('days', '算天数', '还有多少天？过了多少天？一算就清楚。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="dayFrom">从哪天</label>' +
-      '<input id="dayFrom" class="tool-input" type="date" value="' + iso(today) + '">' +
-      '<label class="tool-lbl" for="dayTo">到哪天</label>' +
-      '<input id="dayTo" class="tool-input" type="date" value="' + iso(today) + '">' +
-      '<div class="tool-out" id="dayOut" hidden></div>' +
-      '<p class="tool-note">算考试倒计时、社保缴费期、庄稼生长期、合同到期都行。' +
-      '按自然日算，含头含尾会另外标出来。</p>' +
-    '</div>');
-
-  function calc(){
-    var a = $('#dayFrom').value, b = $('#dayTo').value;
-    var out = $('#dayOut');
-    if (!a || !b) { out.hidden = true; return; }
-    var d1 = new Date(a + 'T00:00:00'), d2 = new Date(b + 'T00:00:00');
-    if (isNaN(d1) || isNaN(d2)) { out.hidden = true; return; }
-    var diff = Math.round((d2 - d1) / 86400000);
-    var abs = Math.abs(diff);
-    var h = '';
-    if (diff === 0) {
-      h = '<b>同一天</b>';
-    } else if (diff > 0) {
-      h = '<b>还有 ' + abs + ' 天</b><br><span class="tool-dim">从 ' + a + ' 到 ' + b + '，中间隔 ' + abs + ' 天</span>';
-    } else {
-      h = '<b>已经过去 ' + abs + ' 天</b><br><span class="tool-dim">' + a + ' 到 ' + b + '，共 ' + abs + ' 天</span>';
-    }
-    /* 含头含尾：办事窗口、请假天数常按这个口径 */
-    var inclusive = abs + 1;
-    h += '<br><span class="tool-dim">含头含尾算 ' + inclusive + ' 天</span>';
-    /* 折算周数：排班、住院、工期常用 */
-    if (abs >= 7) {
-      var wk = Math.floor(abs / 7), rd = abs % 7;
-      h += '<br><span class="tool-dim">约 ' + wk + ' 周' + (rd ? ' ' + rd + ' 天' : '') + '</span>';
-    }
-    out.hidden = false;
-    out.innerHTML = h;
-  }
-  $('#dayFrom').addEventListener('change', calc);
-  $('#dayTo').addEventListener('change', calc);
-  calc();
-}
-
-/* ---------- 工具：电费估算 ---------- */
-function openToolPower(){
-  showTool('power', '电费估算', '家里这些电器一个月大概多少电费，算清楚才知道该省哪个。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="pwPrice">电价（元/度）</label>' +
-      '<input id="pwPrice" class="tool-input" type="number" inputmode="decimal" step="0.01" value="0.56" placeholder="居民电价一般 0.5~0.6">' +
-      '<label class="tool-lbl">常用电器（填每天大概用几小时）</label>' +
-      '<div id="pwList"></div>' +
-      '<button type="button" class="ghost" id="pwAdd" style="margin-top:8px">+ 加一个电器</button>' +
-      '<div class="tool-out" id="pwOut" hidden></div>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="pwGo">算一个月</button></div>' +
-      '<p class="tool-note">功率在电器铭牌上（瓦数 W）。不知道就按常见值估：' +
-      '空调 1000W、电饭锅 800W、冰箱 100W（全天开约 8 小时）、热水器 2000W。</p>' +
-    '</div>');
-
-  /* 默认预置几种最常见的：农村家庭几乎都有 */
-  var PRESET = [
-    { n: '照明（几盏灯）', w: 60, h: 5 },
-    { n: '冰箱', w: 100, h: 8 },
-    { n: '电饭锅', w: 800, h: 1 },
-    { n: '电视', w: 120, h: 4 }
-  ];
-  var rows = PRESET.slice();
-
-  function renderRows(){
-    var box = $('#pwList');
-    box.innerHTML = rows.map(function(r, i){
-      return '<div class="pw-row" style="display:flex;gap:6px;margin-bottom:6px;align-items:center">' +
-        '<input class="tool-input pw-n" data-i="' + i + '" value="' + attr(r.n) + '" placeholder="电器名" style="flex:1.4;min-width:0">' +
-        '<input class="tool-input pw-w" data-i="' + i + '" type="number" inputmode="numeric" value="' + r.w + '" placeholder="瓦" style="flex:0 0 74px">' +
-        '<input class="tool-input pw-h" data-i="' + i + '" type="number" inputmode="decimal" value="' + r.h + '" placeholder="小时" style="flex:0 0 66px">' +
-        (rows.length > 1 ? '<button type="button" class="pw-del" data-i="' + i + '" aria-label="删除这行" style="flex:0 0 auto;background:none;border:0;color:var(--sub);font-size:18px;cursor:pointer;padding:0 4px">×</button>' : '') +
-        '</div>';
-    }).join('');
-  }
-  renderRows();
-
-  $('#pwAdd').addEventListener('click', function(){
-    rows.push({ n: '', w: 0, h: 1 });
-    renderRows();
-  });
-  $('#pwList').addEventListener('click', function(e){
-    var d = e.target.closest('.pw-del');
-    if (!d) return;
-    rows.splice(Number(d.getAttribute('data-i')), 1);
-    renderRows();
-  });
-  /* 输入即改内存值，避免重画丢焦点 */
-  $('#pwList').addEventListener('input', function(e){
-    var el = e.target, i = Number(el.getAttribute('data-i'));
-    if (!rows[i]) return;
-    if (el.classList.contains('pw-n')) rows[i].n = el.value;
-    if (el.classList.contains('pw-w')) rows[i].w = parseFloat(el.value) || 0;
-    if (el.classList.contains('pw-h')) rows[i].h = parseFloat(el.value) || 0;
-  });
-
-  $('#pwGo').addEventListener('click', function(){
-    var price = parseFloat($('#pwPrice').value);
-    if (!(price > 0)) { toast('先填电价'); return; }
-    var totalKwh = 0, detail = [];
-    rows.forEach(function(r){
-      if (!(r.w > 0) || !(r.h > 0)) return;
-      /* 度 = 瓦 × 小时 / 1000，按 30 天算 */
-      var kwh = r.w * r.h * 30 / 1000;
-      totalKwh += kwh;
-      detail.push({ n: r.n || '未命名', kwh: kwh, cost: kwh * price });
-    });
-    var out = $('#pwOut');
-    out.hidden = false;
-    if (!detail.length) { out.innerHTML = '<b>还没有能算的电器</b><br>填上瓦数和每天小时数'; return; }
-    detail.sort(function(a, b){ return b.cost - a.cost; });
-    var totalCost = totalKwh * price;
-    var h = '<b>一个月约 ' + money(totalCost) + ' 元</b><br>' +
-            '<span class="tool-dim">共 ' + totalKwh.toFixed(1) + ' 度 × ' + price + ' 元/度</span>';
-    h += '<div style="margin-top:10px">';
-    detail.forEach(function(d){
-      var pct = totalCost > 0 ? Math.round(d.cost / totalCost * 100) : 0;
-      h += '<div style="display:flex;justify-content:space-between;font-size:var(--fs-sm);padding:3px 0">' +
-        '<span>' + esc(d.n) + '</span>' +
-        '<span><b>' + money(d.cost) + ' 元</b> <span class="tool-dim">(' + pct + '%)</span></span></div>';
-    });
-    h += '</div>';
-    /* 给出最该省的那一个：只报总数对用户没用 */
-    if (detail.length > 1 && totalCost > 0) {
-      var top = detail[0];
-      h += '<p class="tool-note" style="margin-top:10px">最费电的是「' + esc(top.n) + '」，占 ' +
-           Math.round(top.cost / totalCost * 100) + '%。想省电费先从它下手。</p>';
-    }
-    out.innerHTML = h;
-  });
-}
-
-/* ---------- 工具：农药配比 ---------- */
-function openToolPesticide(){
-  showTool('pesticide', '农药配比', '稀释倍数算不准会绝产。填三个数，告诉你兑多少水、打几桶。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="pcDose">药量（毫升 或 克）</label>' +
-      '<input id="pcDose" class="tool-input" type="number" inputmode="decimal" step="any" placeholder="例如：10">' +
-      '<label class="tool-lbl" for="pcRatio">稀释倍数</label>' +
-      '<input id="pcRatio" class="tool-input" type="number" inputmode="numeric" placeholder="例如：1500（药瓶上写的）">' +
-      '<label class="tool-lbl" for="pcTank">喷雾器容量（升，可不填）</label>' +
-      '<input id="pcTank" class="tool-input" type="number" inputmode="decimal" step="any" placeholder="例如：15（常见背负式）">' +
-      '<div class="tool-out" id="pcOut" hidden></div>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="pcGo">算一下</button></div>' +
-      '<p class="tool-note">公式：加水量（升）= 药量（毫升或克）× 稀释倍数 ÷ 1000。' +
-      '⚠️ 按药瓶标签说明为准，这个只是帮你算数，不能代替标签。配药时戴口罩手套，别在风口配。</p>' +
-    '</div>');
-
-  $('#pcGo').addEventListener('click', function(){
-    var dose = parseFloat($('#pcDose').value);
-    var ratio = parseFloat($('#pcRatio').value);
-    var tank = parseFloat($('#pcTank').value);
-    var out = $('#pcOut');
-    out.hidden = false;
-    if (!(dose > 0) || !(ratio > 0)) {
-      out.innerHTML = '<b>把「药量」和「稀释倍数」填上</b>';
-      return;
-    }
-    var waterL = dose * ratio / 1000;
-    var h = '<b>兑水 ' + (waterL >= 1 ? waterL.toFixed(1) + ' 升' : (waterL * 1000).toFixed(0) + ' 毫升') + '</b>';
-    h += '<br><span class="tool-dim">' + dose + ' × ' + ratio + ' ÷ 1000</span>';
-    if (tank > 0) {
-      var tanks = waterL / tank;
-      h += '<br><b>大约 ' + (tanks >= 1 ? Math.ceil(tanks) + ' 桶' : '不到 1 桶') + '</b>';
-      h += '<br><span class="tool-dim">按 ' + tank + ' 升一桶算，需要 ' + tanks.toFixed(2) + ' 桶</span>';
-      /* 反算：一桶该放多少药，这才是实际打药时要的数字 */
-      var perTank = tank * 1000 / ratio;
-      h += '<br><br><b>一桶（' + tank + ' 升）放药 ' +
-           (perTank >= 1 ? perTank.toFixed(1) + ' 毫升/克' : perTank.toFixed(2) + ' 毫升/克') + '</b>';
-    }
-    out.innerHTML = h;
-  });
-}
-
-/* ---------- 工具：二维码 ---------- */
-function openToolQr(){
-  showTool('qr', '二维码', '把一段文字或网址变成二维码，截图就能用。不联网。',
-    '<div class="tool-form">' +
-      '<label class="tool-lbl" for="qrText">要变成二维码的内容</label>' +
-      '<textarea id="qrText" class="tool-input" rows="3" maxlength="300" ' +
-        'placeholder="例如：加我微信 abc123，或者一个网址"></textarea>' +
-      '<div class="tool-out" id="qrOut" hidden style="text-align:center"></div>' +
-      '<div class="tool-acts"><button type="button" class="primary" id="qrGo">生成二维码</button></div>' +
-      '<p class="tool-note">在你手机上直接算出来，不上传、不联网。长按图片或点下载保存。</p>' +
-    '</div>');
-
-  $('#qrGo').addEventListener('click', function(){
-    var text = ($('#qrText').value || '').trim();
-    var out = $('#qrOut');
-    if (!text) { toast('先写点内容'); return; }
-    try {
-      var dataUrl = qrDataUrl(text, 320);
-      out.hidden = false;
-      out.innerHTML = '<img src="' + dataUrl + '" alt="二维码" style="width:220px;height:220px;' +
-        'border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px">' +
-        '<div style="margin-top:10px"><a class="primary" download="二维码.png" href="' + dataUrl + '" ' +
-        'style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;' +
-        'height:44px;padding:0 22px;border-radius:22px">下载图片</a></div>';
-      toast('生成好了');
-    } catch (e) {
-      toast('这段内容太长了，短一点试试');
-    }
-  });
-}
-
-/* ---------- 工具分发 ---------- */
-function openToolById(id){
-  if (id === 'tool_ai') return openToolAi();
-  if (id === 'tool_calc') return openToolCalc();
-  if (id === 'tool_coupon') return openToolCoupon();
-  if (id === 'tool_convert') return openToolConvert();
-  if (id === 'tool_check') return openToolCheck();
-  if (id === 'tool_idphoto') return openToolIdPhoto();
-  if (id === 'tool_compress') return openToolCompress();
-  if (id === 'tool_days') return openToolDays();
-  if (id === 'tool_power') return openToolPower();
-  if (id === 'tool_pesticide') return openToolPesticide();
-  if (id === 'tool_qr') return openToolQr();
-}
 /* ---------- 定钱：记下这笔 ---------- */
 (function(){
   var btn = $('#payOk');
@@ -4965,8 +4322,8 @@ function openPayList(postId){
 }
 
 /* ================= 片区（地区隔离）+ 打赏 =================
-   片区是"我是谁"的第一维度：示例中学、李家村、示例镇，各有各的服务和公告。
-   片区类型（校园/城镇/村庄）是属性，不是"校园版/普通版"那种模式开关 ——
+   片区是"我是谁"的第一维度：示例中学、阳光小区、学府路片区，各有各的服务。
+   片区类型（校园/城区/社区）是属性，不是"校园版/普通版"那种模式开关 ——
    开关会让人切一下就忘了自己在看哪儿，片区则是固定的"我在这儿"。
 
    打赏：钱直接打给对方，平台只记账。这不是平台在收钱，
@@ -4983,7 +4340,7 @@ state.region = null;            // 当前片区对象
 state.tipItems = [];
 state.myTips = [];
 state.promos = [];          // 福利入口的条目（站长贴的推广位，只读）
-state.geo = null;             // 定位/手填的完整地址（省市区镇），只存本机
+state.geo = null;             // 定位/手填的完整地址（省市区街道），只存本机
 state.locating = false;       // 正在定位（只影响按钮转圈）
 state.locAutoTried = false;     // 本次访问是否已经自动定位过
 
@@ -4993,17 +4350,17 @@ function regionById(id){
 }
 function regionKindLabel(k){
   if (k === 'campus') return '校园';
-  if (k === 'village') return '村庄';
-  return '城镇';
+  if (k === 'village') return '社区';
+  return '城区';
 }
 function regionKindIcon(k){
   if (k === 'campus') return '🏫';
-  if (k === 'village') return '🌾';
+  if (k === 'village') return '🏠';
   return '🏘️';
 }
 
 /* ---------- 加载片区列表 ---------- */
-/* 村委会电话：从 app_settings 读，存到本机缓存。
+/* 便民服务电话：从 app_settings 读，存到本机缓存。
    为什么缓存到 localStorage：
    app_settings 的读取走的是普通的 REST 接口，慢的时候首页要多等一个请求；
    而这个号码一年也换不了几次，缓存在本机没问题，
@@ -5024,9 +4381,6 @@ function loadRegions(){
   return rpc('rpc_regions', {}).then(function(r){    if (!r || !r.ok) { renderRegionBar(); renderRegionChips(); return []; }
     state.regions = r.regions || [];
     if (state.view === 'home') renderHub();
-    /* 公告可能比片区先到（两个是并行请求）。片区到了要重画一次，
-       否则公告分组会显示成「全站通用」。 */
-    if (state.anns && state.anns.length) { renderAnnouncements(); renderAnnRegionBar(); }
     var saved = kvGet(REGION_KEY, null);
     if (saved && regionById(saved)) {
       setRegion(saved, true);
@@ -5054,7 +4408,6 @@ function setRegion(id, silent){
   renderRegionBar();
   renderRegionChips();
   loadList({});
-  loadAnnouncements();
   /* 打赏项也按片区隔离：切换片区后不能继续沿用上一个片区的选项。 */
   loadPublicTipItems(state.regionId);
   reloadSections();   /* 片区变了，福利入口要换成这个片区的内容 */
@@ -5064,14 +4417,14 @@ function setRegion(id, silent){
 }
 
 /* ---------- 顶部片区条：让用户随时知道自己在哪、可以换 ---------- */
-/* 定位结果的完整地址：省 / 市 / 区县 / 乡镇街道。
-   只显示「省+市」等于没说 —— 同一个市里隔几十公里的两个县，
-   赶集、快递代取、找师傅全都对不上。所以能拿到几级就显示几级。
+/* 定位结果的完整地址：省 / 市 / 区县 / 街道。
+   只显示「省+市」等于没说 —— 同一个市里隔几十公里的两个区，
+   快递代取、找师傅全都对不上。所以能拿到几级就显示几级。
    直辖市的省和市同名（北京市 北京市），要去重。 */
-/* 地址显示：**乡镇在最前**，然后县区、市、省。
-   村里的场景是「我在石桥镇」，没人说「我在河南省」——
+/* 地址显示：**街道在最前**，然后区县、市、省。
+   场景是「我在学府路街道」，没人说「我在河南省」——
    所以最重要的放最前，省市区作为补充跟在后面。
-   只有乡镇也能显示（用户可能懒得填省市区）。 */
+   只有街道也能显示（用户可能懒得填省市区）。 */
 function geoLine(g){
   if (!g) return '';
   var parts = [], seen = {};
@@ -5108,7 +4461,7 @@ function reverseGeo(lat, lng){
         for (var i = 0; i < adm.length; i++) if (adm[i].adminLevel === n) return adm[i].name || '';
         return '';
       }
-      /* adminLevel: 4=省 5=地级市 6=区县 8=乡镇街道。
+      /* adminLevel: 4=省 5=地级市 6=区县 8=街道。
          各地层级会缺（有的省直接管县），所以按 level 取，不按下标。 */
       var g = {
         prov: lv(4) || j.principalSubdivision || '',
@@ -5169,19 +4522,18 @@ function renderRegionBar(){
   h += '</div>';
   el.innerHTML = h;
 }
-/* 手动填/改地址：定位不准（村里的点被落到镇上）、或用户不给定位权限时，
-   必须能自己把地址写对。按「省/市/县/镇」分开填，比一个长文本框好填 ——
-   老人清楚自己是哪个县哪个镇，不清楚自己是什么经纬度。 */
+/* 手动填/改地址：定位不准、或用户不给定位权限时，
+   必须能自己把地址写对。按「省/市/区/街道」分开填，比一个长文本框好填。 */
 function openGeoEdit(){
   var g = state.geo || {};
-  /* 乡镇是第一位的：村里人互相找，说的是「我在石桥镇」「我在关林街道」，
+  /* 街道 / 片区是第一位的：大家互相找，说的是「我在学府路街道」「我在关林街道」，
      没人会说「我在北纬 34 度」。所以这个字段必填，省市区反而次要。 */
   var f = '<div class="tool-form">' +
-    '<label class="lbl" for="geoTown">你在哪个镇 / 乡 / 街道 <b style="color:var(--err-tx)">*</b></label>' +
-    '<input class="inp" id="geoTown" maxlength="20" placeholder="例如：石桥镇 / 关林街道" value="' + attr(g.town || '') + '" autofocus>' +
-    '<p class="tool-note" style="margin:6px 0 14px">写清楚镇就够了，村里人找你说的就是这个。</p>' +
+    '<label class="lbl" for="geoTown">你在哪个街道 / 片区 <b style="color:var(--err-tx)">*</b></label>' +
+    '<input class="inp" id="geoTown" maxlength="20" placeholder="例如：学府路街道 / 关林街道" value="' + attr(g.town || '') + '" autofocus>' +
+    '<p class="tool-note" style="margin:6px 0 14px">写到街道或片区就够了，别人找你说的就是这个。</p>' +
 
-    '<label class="lbl" for="geoDist">县 / 区 <span style="color:var(--sub);font-weight:400">（可不填）</span></label>' +
+    '<label class="lbl" for="geoDist">区 / 县 <span style="color:var(--sub);font-weight:400">（可不填）</span></label>' +
     '<input class="inp" id="geoDist" maxlength="20" placeholder="例如：宝丰县" value="' + attr(g.dist || '') + '">' +
     '<label class="lbl" for="geoCity">市 / 州 <span style="color:var(--sub);font-weight:400">（可不填）</span></label>' +
     '<input class="inp" id="geoCity" maxlength="20" placeholder="例如：平顶山市" value="' + attr(g.city || '') + '">' +
@@ -5191,13 +4543,13 @@ function openGeoEdit(){
     '<button type="button" class="primary" id="geoOk" style="margin-top:16px">保存我的位置</button>' +
     '<p class="tool-note">只存在你自己的手机上，不上传、不公开，别人看不到。</p>' +
     '</div>';
-  showTool('geo', '我的位置', '精确到镇就够了，其余可不填。', f);
+  showTool('geo', '我的位置', '精确到街道就够了，其余可不填。', f);
   setTimeout(function(){ var t = $('#geoTown'); if (t) t.focus(); }, 80);
 
   $('#geoOk').addEventListener('click', function(){
     var town = ($('#geoTown').value || '').trim();
     if (!town) {
-      toast('先填一下你在哪个镇');
+      toast('先填一下你在哪个街道');
       var t = $('#geoTown');
       if (t) { t.classList.add('bad'); t.focus(); }
       return;
@@ -5245,18 +4597,18 @@ function openRegionPicker(){
       groups.campus.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
   }
   if (groups.town.length) {
-    html += '<div class="rg-group"><div class="rg-h">🏘️ 城镇</div>' +
+    html += '<div class="rg-group"><div class="rg-h">🏘️ 城区</div>' +
       groups.town.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
   }
   if (groups.village.length) {
-    html += '<div class="rg-group"><div class="rg-h">🌾 村庄</div>' +
+    html += '<div class="rg-group"><div class="rg-h">🏠 社区</div>' +
       groups.village.map(function(r){ return regionCardHtml(r); }).join('') + '</div>';
   }
   html += '<button type="button" class="rg-all" id="rgAll">看全站的信息</button>';
 
-  showTool('region', '选择你所在的片区', '选好了就只看这个片区的服务，公告也是这个片区的。',
+  showTool('region', '选择你所在的片区', '选好了就只看这个片区的服务。',
     '<div class="tool-form">' + html +
-    '<p class="tool-note">不确定？先选「看全站」，等有人告诉你具体在哪个村，再回来改。</p>' +
+    '<p class="tool-note">不确定？先选「看全站」，等知道具体在哪个片区，再回来改。</p>' +
     '</div>');
 
   $('#toolBody').addEventListener('click', function(e){
@@ -5313,9 +4665,9 @@ function tryLocate(opts){
       if (hit) setRegion(hit.id);         /* setRegion 里会 renderRegionBar */
 
       renderRegionBar();
-      /* 关键：实测这个免费接口大多数乡镇拿不到（6 个测试点只有 2 个有乡镇名），
-         所以「自动定位到乡镇」不可靠。拿不到乡镇就引导用户补 —— 乡镇才是
-         村里人真正用来互相找的坐标。 */
+      /* 关键：实测这个免费接口大多数街道 / 片区拿不到，
+         所以自动定位到街道不可靠。拿不到就引导用户补 —— 街道才是
+         大家真正用来互相找的坐标。 */
       var needTown = !(state.geo && state.geo.town);
       if (usedAuto && needTown) {
         if (!opts.auto) openGeoEdit();    /* 用户主动点的定位：直接给补填入口 */
@@ -5402,11 +4754,11 @@ function tipBoxHtml(p){
   if (!items.length) return '';
   var h = '<div class="tipbox" id="tipBox">';
   /* 标题统一叫「打赏」：站内「我的」页那栏叫「打赏记录」，
-     这里却叫「表示支持」，同一个功能两个名字，村民会以为是两回事。 */
+     这里却叫「表示支持」，同一个功能两个名字，用户会以为是两回事。 */
   h += '<div class="tipbox-h"><b>打赏</b><span class="tipbox-tip">钱直接给对方，平台只记个账</span></div>';
   if (!isParty) {
     /* 后端 rpc_create_tip 只允许发布方和接单方互赏（NOT_PARTY 直接拒）。
-       之前这里按钮照常能点、弹窗照常能开，村民填完最后一步才被告知
+       之前这里按钮照常能点、弹窗照常能开，用户填完最后一步才被告知
        「你不是当事人」——白忙一场最伤信任。所以路人直接看不到按钮，
        只看到一句说明，并且告诉他怎么才能赏。 */
     h += '<p class="tool-note" style="margin:2px 0 0">打赏只在发布的人和接单的人之间进行。' +
@@ -5579,15 +4931,14 @@ function bindDevTip(){
 }
 
 /* ================= 首页板块注册表 =================
-   首页 = 按顺序渲染这些板块。以后加新板块（助农专区、乡村互助、
-   本地商家……）就在这里加一条，同时在首页 HTML 里给一个空容器
+   首页 = 按顺序渲染这些板块。以后加新板块（本地商家等）就在这里加一条，同时在首页 HTML 里给一个空容器
    （<section id="sectionXxx" class="sec" hidden></section>），
    不要往别的渲染函数里塞代码 —— 那样每加一个板块都要改一次大函数。
 
    每条：
      id      唯一标识（埋点 / 调试用）
      title   板块标题文案
-     sub     一句话副标题，告诉村民这块是干嘛的
+     sub     一句话副标题，告诉用户这块是干嘛的
      el      挂载容器的选择器
      load()  拉数据，放进 state，返回 Promise（可省）
      render(el, sec) 把 state 里的数据画进 el
@@ -5632,7 +4983,7 @@ function reloadSections(){
 
 /* ================= 板块：福利入口 =================
    这是站长的收益板块：站长去美团联盟 / 淘宝联盟 / 多多进宝领了带返利的券，
-   贴到这里给村民领。村民只能看、复制、点 —— 所以这张卡上没有任何
+   贴到这里给用户领。用户只能看、复制、点 —— 所以这张卡上没有任何
    「我来加一条」的入口，增删改只走后台（要管理密码）。
    公开读走 promo_items 的 anon SELECT：RLS 只放行启用中且未过期的行，
    所以前端只要再判一次过期（防时钟差）就够了。 */
@@ -5805,7 +5156,7 @@ function renderPromos(el, sec){
   el.innerHTML = h;
 }
 /* 埋点：fire-and-forget。这些数字只是给站长看的效果统计，
-   上报失败绝不能拦住村民领券后面的操作，所以 .catch 吞掉，也不 await。 */
+   上报失败绝不能拦住用户领券后面的操作，所以 .catch 吞掉，也不 await。 */
 function promoTrack(id, action){
   if (!id) return;
   try { rpc('rpc_promo_event', { p_promo_id: Number(id), p_action: action }).catch(function(){}); }
@@ -5839,7 +5190,7 @@ function promoCopy(id){
   if (!p || !p.copy_text) { toast('这条还没填口令'); return; }
   promoTrack(p.id, 'copy');
   /* toast 带上是哪个 App：写死「对应App」等于没说——
-     村民手里同时有美团、拼多多、加油App，贴错地方会以为口令是假的。
+     用户手里同时有美团、拼多多、加油App，贴错地方会以为口令是假的。
      取标签（外卖/加油），没有标签取标题前几个字。 */
   var where = p.tag ? ('去' + p.tag + ' App') : '打开对应App';
   promoCopyText(p.copy_text, '口令已复制，' + where + '粘贴就行');
@@ -5963,7 +5314,7 @@ function renderChips(){
 }
 
 /* ================= 渲染：列表 ================= */
-/* 地区文字：省市区县乡镇 + 详细地点 */
+/* 地区文字：省市区县街道 + 详细地点 */
 function regionText(p){
   var parts = [p.province, p.city, p.district, p.town].filter(Boolean);
   var r = parts.join(' ');
@@ -6024,7 +5375,7 @@ function postCard(p){
   if (p.is_demo) badges += '<span class="tagx">示例</span>';
   if (mine) badges += '<span class="tagx mine">' + (mine.role === 'owner' ? '我发布的' : '我接的单') + '</span>';
   var t = relTime(p.created_at);
-  /* 有照片的排在正文前面：二手、农产品这类信息，没图基本成交不了，
+  /* 有照片的排在正文前面：二手、闲置这类信息，没图基本成交不了，
      但列表是三栏布局，图只是"这条有照片"的信号，不能喧宾夺主 ——
      所以只给一条 76px 的窄条，最多露 3 张。 */
   var pics = imgList(p);
@@ -6046,7 +5397,7 @@ function postCard(p){
     '</div>' +
     '<div class="meta">' + (t ? '<span>' + esc(t) + '</span>' : '') +
       '<span>⌖ ' + esc(regionText(p)) + '</span>' +
-      (p.identity && p.identity !== 'both' ? '<span class="tagx">' + esc(p.identity === 'rural' ? '乡村' : '城镇') + '</span>' : '') +
+      (p.identity && p.identity !== 'both' ? '<span class="tagx">' + esc(identName(p.identity)) + '</span>' : '') +
       badges + '</div>' +
     picHtml +
     '<div class="body">' + esc(p.detail || '') + '</div>' +
@@ -6071,7 +5422,7 @@ function renderList(){
     box.className = 'list';
     box.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
       '<b>' + (state.q ? '没有找到"' + esc(state.q) + '"相关内容' : '这个分类暂时还没有人发布') + '</b>' +
-      (state.q ? '换个词试试，或直接发布一条需求' : '点击右下角"+"发布第一条，全村都能看到') + '</div>';
+      (state.q ? '换个词试试，或直接发布一条需求' : '点击右下角"+"发布第一条，全站都能看到') + '</div>';
     $('#listFoot').innerHTML = '';
     $('#listCnt').textContent = '';
     return;
@@ -6080,7 +5431,7 @@ function renderList(){
   box.innerHTML = state.items.map(postCard).join('');
   var more = state.loaded < state.total;
   /* 选了片区要在标题上说清楚「含未分片区的」——
-     现在示例数据大多没归片区，选完数量不变，村民会以为点坏了。 */
+     现在示例数据大多没归片区，选完数量不变，用户会以为点坏了。 */
   var rgNote = state.regionId && state.region ? (' · ' + state.region.name + '（含未分片区的）') : '';
   $('#listCnt').textContent = (state.total > state.items.length ? ('共 ' + state.total + ' 条') : (state.total + ' 条')) + rgNote;
   $('#listFoot').innerHTML = more
@@ -6249,109 +5600,6 @@ function loadMyJoins(){
 }
 var joinById = {};
 
-function loadAnnouncements(){
-  /* 公告也按片区隔离：学校的公告只给学校的人看。
-     没选片区就显示全部（带片区标记）。 */
-  var annUrl = '/rest/v1/announcements?select=' + ANN_COLS + '&order=created_at.desc&limit=20';
-  if (state.regionId) annUrl += '&or=(region_id.eq.' + state.regionId + ',region_id.is.null)';
-  return api(annUrl, {})
-    .then(function(r){
-      state.anns = (r.data && r.data.length) ? r.data : FALLBACK_ANN;
-      renderAnnouncements();
-      renderTicker();
-      renderBoard();
-      if (state.view === 'home') renderHub();   /* 大厅公告卡上的「最新一条」要跟着换 */
-    })
-    .catch(function(){
-      state.anns = FALLBACK_ANN;
-      renderAnnouncements();
-      renderTicker();
-      if (state.view === 'home') renderHub();
-    });
-}
-/* 公告按片区分组。
-   之前是一个大列表，谁都能看到。加了片区之后：
-   学校的公告只给学校的人看，镇上的公告只给镇上的人看，
-   没归片区的公告全站都能看到（老数据不能丢）。
-   分组显示跟服务宫格一个思路 —— 一栏一栏的，看得清哪条是哪儿的。 */
-/* 公告页顶部的片区条 —— 让人知道这些公告是哪个片区的 */
-function renderAnnRegionBar(){
-  var el = $('#annRegionBar');
-  if (!el) return;
-  var r = state.region;
-  el.innerHTML = '<button type="button" class="region-btn" id="annRegionPick">' +
-    '<span class="region-ico">' + (r ? regionKindIcon(r.kind) : '📢') + '</span>' +
-    '<span class="region-txt"><b>' + (r ? esc(r.name) : '全部片区的公告') + '</b>' +
-      '<span class="region-sub">' + (r ? '这里只显示这个片区的' : '点这里选片区，只看你那儿的通知') + '</span></span>' +
-    '<span class="region-arrow">›</span></button>';
-}
-function renderAnnouncements(){
-  var box = $('#annList');
-  if (!box) return;
-  if (!state.anns.length) {
-    box.innerHTML = '<div class="empty" style="padding:28px 0"><b>还没有公告</b><br>村务通知、活动通知会出现在这里</div>';
-    return;
-  }
-  var byRegion = {}, order = [];
-  state.anns.forEach(function(a){
-    var key = a.region_id ? ('r' + a.region_id) : 'r0';
-    if (!byRegion[key]) { byRegion[key] = []; order.push(key); }
-  /* 当前片区的组排最前（用户最先看到自己那片的事），
-     其余片区的组排在后面并折叠 —— 一屏能看完哪儿有什么事。 */
-  if (state.regionId) {
-    var mineKey = 'r' + state.regionId;
-    var mi = order.indexOf(mineKey);
-    if (mi > 0) { order.splice(mi, 1); order.unshift(mineKey); }
-  }
-    byRegion[key].push(a);
-  });
-  var html = '';
-  order.forEach(function(key){
-    var rid = key === 'r0' ? null : Number(key.slice(1));
-    var r = rid ? regionById(rid) : null;
-    var name = r ? r.name : '全站通用';
-    var ico = r ? regionKindIcon(r.kind) : '📢';
-    /* 当前片区不属于这个分组时收起来 —— 不是不显示，是折叠 */
-    /* 没选片区：全展开。选了：自己那片 + 全站通用展开，别的片区折叠。 */
-    var collapsed = !!(state.regionId && rid && String(rid) !== String(state.regionId));
-    html += '<section class="ann-grp' + (collapsed ? ' collapsed' : '') + '">' +
-      '<div class="ann-grp-h"><span class="ann-grp-ico">' + ico + '</span>' +
-        '<b>' + esc(name) + '</b>' +
-        '<span class="ann-grp-n">' + byRegion[key].length + ' 条</span>' +
-        (collapsed ? '<span class="ann-grp-fold">展开</span>' : '') +
-      '</div>' +
-      '<div class="ann-grp-body">' +
-      byRegion[key].map(function(a){
-        var lv = a.level === 'top' ? '置顶' : (a.level === 'info' ? '活动' : '通知');
-        var cls = a.level === 'top' ? 'lv-top' : (a.level === 'info' ? 'lv-info' : 'lv-norm');
-        return '<article class="ann"><div class="row"><span class="lv ' + cls + '">' + esc(lv) + '</span>' +
-          '<h3>' + esc(a.title) + (a.is_demo ? ' <span class="tagx">示例</span>' : '') + '</h3></div>' +
-          '<p>' + esc(a.body || '') + '</p>' +
-          '<div class="time">' + esc(a.source || '') + (a.created_at ? ' · ' + esc(relTime(a.created_at)) : '') + '</div></article>';
-      }).join('') +
-      '</div></section>';
-  });
-  box.innerHTML = html;
-}
-var tickerIdx = 0, tickerTimer = null;
-function renderTicker(){
-  /* ticker 在互助页里，页面藏着时元素还在但没必要跑定时器 */
-  if (!$('#tickerMsg')) return;
-  var real = state.anns.filter(function(a){ return !a.is_demo; });
-  var pool = real.length ? real : state.anns;
-  if (!pool.length) { $('#tickerMsg').textContent = '暂无公告'; return; }
-  clearInterval(tickerTimer);
-  var i = 0;
-  function paint(){
-    var a = pool[i % pool.length];
-    $('#tickerMsg').textContent = a.title;
-    $('#ticker').setAttribute('data-ann', a.id);
-    i++;
-  }
-  paint();
-  tickerTimer = setInterval(paint, 5000);
-}
-
 /* ================= 详情 ================= */
 function findPost(id){
   for (var i=0;i<state.items.length;i++) if (String(state.items[i].id) === String(id)) return state.items[i];
@@ -6469,7 +5717,7 @@ function showDetail(p){
   } else if (p.status === '待接单') {
     contactHtml = '<div class="locked">🔒 接单成功后才能查看联系方式，公开列表里不会泄露手机号。</div>';
   } else {
-    contactHtml = '<div class="locked">🔒 这条已被接单，联系方式只发给接单的那位乡亲。</div>';
+    contactHtml = '<div class="locked">🔒 这条已被接单，联系方式只发给接单的那位邻居。</div>';
   }
 
   var flow = '';
@@ -6499,15 +5747,15 @@ function showDetail(p){
   $('#detailTitle').textContent = svcName(p.category);
   $('#detailBody').innerHTML =
     '<div class="publisher">' +
-      '<div class="avatar">' + esc((p.author_name || '村').slice(0,1)) + '</div>' +
-      '<div style="min-width:0"><div style="font-weight:700">' + esc(p.author_name || '村民') +
+      '<div class="avatar">' + esc((p.author_name || '邻').slice(0,1)) + '</div>' +
+      '<div style="min-width:0"><div style="font-weight:700">' + esc(p.author_name || '邻居') +
         (p.is_demo ? ' <span class="tagx">示例</span>' : '') + '</div>' +
         '<div style="font-size:var(--fs-sm);color:var(--sub)">' + esc(relTime(p.created_at) || '—') + ' · ' + esc(svcName(p.category)) + '</div></div>' +
       '<span class="status ' + statusCls(p.status) + '" style="margin-left:auto">' + esc(p.status) + '</span>' +
     '</div>' +
     '<h3 style="margin:14px 0 0;font-size:1.15rem;line-height:1.4">' + esc(p.title) + '</h3>' +
     '<div class="detail-meta"><span>⌖ ' + esc(regionText(p)) + '</span>' +
-      (p.identity && p.identity !== 'both' ? '<span>' + esc(p.identity === 'rural' ? '乡村服务' : '城镇服务') + '</span>' : '') +
+      (p.identity && p.identity !== 'both' ? '<span>' + esc(identName(p.identity)) + '</span>' : '') +
       (p.reward ? '<span>💰 ' + esc(p.reward) + '</span>' : '') +
       (p.expected_time ? '<span>🕐 ' + esc(p.expected_time) + '</span>' : '') +
       xMetaHtml(p) + metaHtml(p) + '</div>' +
@@ -6770,7 +6018,7 @@ var AI_LEAD   = /^(那个|这个|就是|然后|还有|另外|嗯|呃|额)[，、
 var AI_TIME   = /(今天|明天|后天|大后天|昨天|前天|今早|明早|今晚|上午|中午|下午|傍晚|晚上|这周|下周|本周|周末|月底|月初|年底|\d{1,2}\s*月\s*\d{1,2}\s*[号日]|\d{1,2}\s*[号日]|星期[一二三四五六日天]|礼拜[一二三四五六日天]|随时|尽快|越快越好|不着急)/;
 var AI_PRICE  = /(\d+(?:\.\d+)?|[一二两三四五六七八九十百千万半]+)\s*(元|块|毛|角)/;
 var AI_QTY    = /(\d+(?:\.\d+)?|[一二两三四五六七八九十百千万半]+)\s*(斤|公斤|千克|吨|袋|箱|筐|个|只|份|件|亩|公里|里|天|小时|人|张|页|瓶|桶|包|台|辆|头|棵|盘|盒|米|趟)/;
-var AI_PLACE  = /(村|镇|乡|县|路口|街上|门口|驿站|超市|市场|学校|医院|卫生院|村委会|车站|桥头|广场|地里|山上|果园|大棚|组)/;
+var AI_PLACE  = /(小区|区|县|路口|街上|门口|驿站|超市|市场|学校|医院|卫生服务中心|社区|车站|桥头|广场|公园|楼下|果园|大棚|组)/;
 /* 动作词：有动作的句子多半是要紧信息 */
 var AI_ACTION = /(收|买|卖|找|帮|送|运|摘|要|需要|能|可以|不行|没有|不收|太|多|贵|便宜|价|钱|搭手|捎|带|给|匀|换|存|出|留|拿|放)/;
 /* 正常词，不能当成口误拆掉 */
@@ -7011,7 +6259,7 @@ function aiTitle(s){
   return t.replace(/[，、；：\s的了个和与把在]+$/, '');
 }
 /* 截断到 n 个字，但不能切在数字中间、不能把量词甩掉。
-   「镇上快递驿站有 3 个包裹」截到 10 字会变成「镇上快递驿站有 3」——
+   「小区快递驿站有 3 个包裹」截到 10 字会变成「小区快递驿站有 3」——
    数字被孤立在那里，读起来像坏掉了。 */
 function aiCut(t, n){
   t = String(t || '');
@@ -7120,7 +6368,7 @@ function renderPubGrid(){
   renderCatForm();
 }
 /* 旧版：把 SERVICES 全列出来（含工具型） */
-/* ---------- 城乡身份 ---------- */
+/* ---------- 你的身份 ---------- */
 function fillRegionSelectIfAny(){ try { fillRegionSelect(); } catch (e) {} }
 /* 归属片区下拉：默认是用户当前所在片区，但可以改，也可以选全站通用。
    片区决定了这条信息出现在谁的首页里 —— 地区隔离的最后一环。
@@ -7317,9 +6565,9 @@ function submitPublish(){
     expected_time: $('#fTime').value.trim(),
     reward: reward,
     contact: contact,
-    author_name: name || '村民'
+    author_name: name || '邻居'
   };
-  // 地区 + 城乡身份（不局限单一乡镇，全国可用）
+  // 地区 + 身份
   var prov = $('#fProv') ? $('#fProv').value.trim() : '';
   var city = $('#fCity') ? $('#fCity').value.trim() : '';
   var dist = $('#fDistrict') ? $('#fDistrict').value.trim() : '';
@@ -7327,7 +6575,7 @@ function submitPublish(){
   if (prov) { payload.province = prov; payload.city = city; payload.district = dist; payload.town = town; }
   payload.identity = state.identity || 'both';
 
-  // 分类型扩展字段（接龙/农产品/二手/农机等）：只收集当前分类真正显示的项
+  // 分类型扩展字段（接龙/闲置/二手/工具等）：只收集当前分类真正显示的项
   var extra = CAT_EXTRA[state.pubCat] || [];
   function xv(id){ var el = $(id); return el ? el.value.trim() : ''; }
   var maxQtyRaw = xv('#fMaxQty');
@@ -7460,7 +6708,7 @@ function submitPublish(){
       p_expected_time: payload.expected_time || '',
       p_reward: payload.reward || '',
       p_contact: payload.contact || '',
-      p_author_name: payload.author_name || '村民',
+      p_author_name: payload.author_name || '邻居',
       p_province: payload.province || '',
       p_city: payload.city || '',
       p_district: payload.district || '',
@@ -7520,7 +6768,7 @@ function submitPublish(){
       go('#/home');
       setFilter(res.created[0].category);
     }
-    toast(wasEdit ? '修改已保存' : '发布成功，全村都能看到');
+    toast(wasEdit ? '修改已保存' : '发布成功，全站都能看到');
     state.editId = null;
     // 发布成功后展示管理码：换设备或清了数据后，凭它仍可删除/下架这条信息
     if (!wasEdit && res && res.created && res.created[0]) {
@@ -7765,7 +7013,7 @@ function renderChat(msgs){
   var box = $('#chatBody');
   if (!box) return;
   if (!msgs.length) {
-    box.innerHTML = '<div class="msg-empty" style="width:100%">还没有消息，先打个招呼吧。<br>比如"你好，东西在村口菜鸟驿站"。</div>';
+    box.innerHTML = '<div class="msg-empty" style="width:100%">还没有消息，先打个招呼吧。<br>比如"你好，东西在小区菜鸟驿站"。</div>';
     return;
   }
   box.innerHTML = msgs.map(function(m){
@@ -7963,7 +7211,7 @@ function updateMe(){
   $('#meBadge').textContent = badge;
   var nm = kvGet('xz_name', '');
   $('#meName').textContent = nm || '未设置称呼';
-  $('#meAvatar').textContent = (nm || '村').slice(0,1);
+  $('#meAvatar').textContent = (nm || '邻').slice(0,1);
   // 关键修复：同步失败必须说出来，不能显示 0 条让用户以为数据丢了
   if (state.mineErr) {
     $('#meHint').innerHTML = '<span style="color:#b42318">⚠️ 你的发布/接单记录暂时没同步下来（网络问题），下面显示的可能不全</span>';
@@ -8188,7 +7436,7 @@ function doDelete(id, btn){
   var lbl = btn ? (btn.getAttribute('data-label') || '') : '';
   var isWithdraw = lbl.indexOf('撤下') >= 0;
   var msg = isWithdraw
-    ? '撤下就是把这条信息删掉，村里人就看不到它了。\n撤下后找不回来，如果还想留着就别撤。'
+    ? '撤下就是把这条信息删掉，别人就看不到它了。\n撤下后找不回来，如果还想留着就别撤。'
     : '确定要删除这条信息吗？删除后无法恢复，别人也就看不到了。';
   askConfirm(msg, isWithdraw ? '撤下' : '删除').then(function(yes){
     if (!yes) { if (btn) btn.disabled = false; return; }
@@ -8197,7 +7445,7 @@ function doDelete(id, btn){
         closeDlg($('#dlgDetail'));
         state.openMgmt = null;
         return Promise.all([loadList({}), loadMine()]).then(function(){
-          toast(isWithdraw ? '已撤下，村里人看不到了（这条已删掉）' : '已删除');
+          toast(isWithdraw ? '已撤下，别人看不到了（这条已删掉）' : '已删除');
         });
       }
       toast('只有发布方能删除这条');
@@ -8284,7 +7532,7 @@ function doOwnerOpen(id){
 }
 function copyLink(id){
   var url = location.origin + location.pathname + '#/post/' + encodeURIComponent(id);
-  var done = function(){ toast('链接已复制，发到村群里吧'); };
+  var done = function(){ toast('链接已复制，发到群里吧'); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url, done); });
   } else fallbackCopy(url, done);
@@ -8299,7 +7547,7 @@ function refreshVillageList(){
   var seen = {}, arr = [];
   state.items.concat(state.mine).forEach(function(p){
     var v = (p.village || '').trim();
-    if (v && v !== '未填写村组' && !seen[v]) { seen[v] = 1; arr.push(v); }
+    if (v && v !== '未填写地点' && !seen[v]) { seen[v] = 1; arr.push(v); }
   });
   $('#villageList').innerHTML = arr.slice(0,30).map(function(v){ return '<option value="' + attr(v) + '"></option>'; }).join('');
 }
@@ -8318,10 +7566,12 @@ function parseHash(){
   if (h === '#/publish') return { view: 'mutual', publish: true };
   if (h === '#/mutual') return { view: 'mutual' };
   if (h === '#/promo') return { view: 'promo' };
+  if (h === '#/toolbox') return { view: 'tools' };
   if (h === '#/tools') return { view: 'tools' };
+  if ((m = h.match(/^#\/tool\/([a-zA-Z0-9_-]+)$/))) return { view: 'tools', toolId: decodeURIComponent(m[1]) };
   if (h === '#/mysite') return { view: 'mysite' };
   if (h === '#/messages') return { view: 'messages' };
-  if (h === '#/circle') return { view: 'circle' };
+  if (h === '#/circle') return { view: 'mutual' };
   if (h === '#/circles') return { view: 'mutual', mseg: 'circles' };
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/llmproxy') return { view: 'llmproxy' };
@@ -8340,10 +7590,10 @@ function parseHash(){
   return { view: 'home' };
 }
 /* 板块大厅注册表：首页只放入口卡，点进去才是内容页。
-   以后加新板块（助农、本地商家……）＝这里加一条 + 一个 #v-xxx 容器，
+   以后加新板块（本地商家……）＝这里加一条 + 一个 #v-xxx 容器，
    首页布局不用动。stat() 返回卡片右侧的实时数字。 */
 var HUB_SECTIONS = [
-  /* 分组一：AI 与工具 —— 这个站的主轴是通用在线工具，助农只是生活服务组里的一个板块 */
+  /* 分组一：AI 与工具 —— 这个站的主轴是通用在线工具 */
   { id:'llmproxy', group:'AI 与工具', title:'AI 中转站', sub:'大模型 API · Token 计费',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h4M11 16.5h4"/></svg>',
     go:'#/llmproxy', stat:function(){ return '在线'; } },
@@ -8358,14 +7608,14 @@ var HUB_SECTIONS = [
   { id:'hiking', group:'生活服务', title:'登山计划', sub:'登山路线 · 小分队 · 步数排行',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg>',
     go:'#/hiking', stat:function(){ return '路线+分队'; } },
-  { id:'tools', group:'AI 与工具', title:'小工具箱', sub:'润色 · 算账 · 换算 · 二维码',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h9M19 17h1"/><circle cx="16" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/><path d="M4 12h16"/></svg>',
-    go:'#/tools', stat:function(){ return TOOLS.length+'个工具'; } },
-  /* 分组二：生活服务 —— 助农互助、福利、圈子都在这组，不再占据首页视觉中心 */
+  { id:'toolbox', group:'AI 与工具', title:'万能工具箱', sub:'25 个在线工具 · 本机算 · 不上传',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>',
+    go:'#/toolbox', stat:function(){ return '25个工具'; } },
+  /* 分组二：生活服务 —— 邻里互助、福利、圈子都在这组 */
   { id:'promo', group:'生活服务', title:'福利入口', sub:'省钱券 · 寄件 · 外卖红包',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4zM12 8s1.5-4 3.5-4a2 2 0 0 1 0 4z"/></svg>',
     go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length; return n ? n+'张券' : ''; } },
-  { id:'mutual', group:'生活服务', title:'邻里互助', sub:'圈子 · 跑腿 · 拼车 · 闲置 · 助农',
+  { id:'mutual', group:'生活服务', title:'邻里互助', sub:'二手闲置 · 跑腿 · 拼车 · 本地信息',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 15.7 4.5 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 2.2c0 5.3-7.5 10.1-7.5 10.1z"/></svg>',
     go:'#/mutual', stat:function(){ var n=(state.items||[]).length; var c=(state.regions&&state.regions.length)||((circleState&&circleState.list&&circleState.list.length)||0); return n ? (n+'条在帮' + (c ? ' · '+c+'个圈' : '')) : (c ? c+'个圈' : ''); } },
   /* 我的门面：只有站长放进去内容时才显示这张卡 */
@@ -8414,7 +7664,7 @@ function renderMysite(){
 }
 
 /* 每张板块卡下面挂一行「里面有什么」的实证 ——
-   只写「代取快递 · 跑腿捎带」是店招，村民不知道里头到底有没有活人。
+   只写「代取快递 · 跑腿捎带」是店招，用户不知道里头到底有没有活人。
    有内容就摘一条真实最新的出来，一眼看到「有人在这儿办事」。 */
 function hubPeek(id){
   try {
@@ -8443,17 +7693,14 @@ function hubPeek(id){
       if (!cs.length) return '';
       return cs[0].name || '';
     }
-    if (id === 'tools') {
-      /* 工具名本身就是内容：列出来比「4个工具」有用，
-         村民一眼看到「查重润色」才知道这里能干什么。 */
-      var ts = (typeof TOOLS !== 'undefined' ? TOOLS : []) || [];
-      return ts.length ? ts.map(function(t){ return t.name; }).join(' · ') : '';
+    if (id === 'toolbox') {
+      return '配液 · 统计 · 图片 · PDF · 二维码 · 倒计时';
     }
   } catch (e) {}
   return '';
 }
 /* ================= 圈子系统 =================
-   圈子 = 一个地点的互助空间（乡镇 / 村 / 校园）。
+   圈子 = 一个地点的互助空间（社区 / 城区 / 校园）。
    - 列表：REST 直查 regions 表（原来用 rpc_regions_public，浏览器里会被拦）
    - 附近的圈：本地列表 + 前端算距离（原来用 rpc_regions_nearby，同样被拦）
    - 建圈：REST 插入 regions 表（原来用 rpc_create_region，同样被拦）
@@ -8471,21 +7718,21 @@ function openCircleCreate(){
     '<div class="tool-form">' +
       '<label class="tool-lbl" for="ccKind">圈子类型</label>' +
       '<div class="modes" id="ccKind">' +
-        '<div class="mode-row"><button type="button" class="chip' + (isCampus ? '' : ' on') + '" data-ck="town" role="radio" aria-checked="' + (isCampus ? 'false' : 'true') + '">乡镇 / 村</button></div>' +
+        '<div class="mode-row"><button type="button" class="chip' + (isCampus ? '' : ' on') + '" data-ck="town" role="radio" aria-checked="' + (isCampus ? 'false' : 'true') + '">社区 / 城区</button></div>' +
         '<div class="mode-row"><button type="button" class="chip' + (isCampus ? ' on' : '') + '" data-ck="campus" role="radio" aria-checked="' + (isCampus ? 'true' : 'false') + '">校园</button></div>' +
       '</div>' +
       '<label class="tool-lbl" for="ccName">圈子名称</label>' +
       '<input id="ccName" class="tool-input" maxlength="30" placeholder="' +
-        (isCampus ? '如：县第一中学校园圈' : '如：石桥镇互助圈') + '">' +
-      '<label class="tool-lbl" for="ccAddr">所在乡镇 / 村（选填）</label>' +
+        (isCampus ? '如：第一中学校园圈' : '如：学府路互助圈') + '">' +
+      '<label class="tool-lbl" for="ccAddr">所在社区 / 城区（选填）</label>' +
       '<input id="ccAddr" class="tool-input" maxlength="40" placeholder="' +
-        (isCampus ? '如：城东校区' : '如：石桥镇李村') + '">' +
+        (isCampus ? '如：城东校区' : '如：学府路片区') + '">' +
       '<p class="tool-note">如果这个地方已经有圈子了，我们会直接把你带过去，不会重复建。</p>' +
       '<div class="tool-acts">' +
         '<button type="button" class="primary" id="ccOk">创建并进入</button>' +
       '</div>' +
     '</div>';
-  showTool('circleCreate', '创建圈子', '给乡镇、村或校园建一个互助空间', body);
+  showTool('circleCreate', '创建圈子', '给社区、城区或校园建一个互助空间', body);
 
   var kind = isCampus ? 'campus' : 'town';
   Array.prototype.slice.call(document.querySelectorAll('#ccKind [data-ck]')).forEach(function(b){
@@ -8495,7 +7742,7 @@ function openCircleCreate(){
         var on = (x.getAttribute('data-ck') === kind);
         x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false');
       });
-      $('#ccName').setAttribute('placeholder', kind === 'campus' ? '如：县第一中学校园圈' : '如：石桥镇互助圈');
+      $('#ccName').setAttribute('placeholder', kind === 'campus' ? '如：第一中学校园圈' : '如：学府路互助圈');
     });
   });
 
@@ -8530,7 +7777,7 @@ function openCirclePost(kind){
     '<div class="tool-form">' +
       '<label class="tool-lbl" for="cpTitle">' + (isSkill ? '你会做什么' : '你需要什么') + '</label>' +
       '<input id="cpTitle" class="tool-input" maxlength="100" placeholder="' +
-        (isSkill ? '如：会修水管、能开车、懂手机维修' : '如：帮取快递、代买农资、陪老人去医院') + '">' +
+        (isSkill ? '如：会修水管、能开车、懂手机维修' : '如：帮取快递、代买日用品、陪老人去医院') + '">' +
       '<label class="tool-lbl" for="cpDetail">详细说明</label>' +
       '<textarea id="cpDetail" class="tool-input" maxlength="2000" rows="4" placeholder="' +
         (isSkill ? '写清楚你擅长什么、在哪、什么时候方便' : '写清楚是什么事、什么时候、在哪、需要几个人') + '"></textarea>' +
@@ -8538,7 +7785,7 @@ function openCirclePost(kind){
         ? '<label class="tool-lbl" for="cpTags">擅长标签（逗号分隔）</label>' +
           '<input id="cpTags" class="tool-input" maxlength="100" placeholder="如：修水电,开车,手机维修">'
         : '<label class="tool-lbl" for="cpReward">酬谢（选填）</label>' +
-          '<input id="cpReward" class="tool-input" maxlength="30" placeholder="如：20元 / 一箱农资">') +
+          '<input id="cpReward" class="tool-input" maxlength="30" placeholder="如：20元 / 一杯奶茶">') +
       '<label class="tool-lbl" for="cpContact">联系方式</label>' +
       '<input id="cpContact" class="tool-input" maxlength="100" placeholder="微信 / 电话 / 当面约">' +
       '<div class="tool-acts"><button type="button" class="primary" id="cpOk">' + (isSkill ? '发布技能' : '发布需求') + '</button></div>' +
@@ -8562,7 +7809,7 @@ function openCirclePost(kind){
       p_expected_time: '',
       p_reward: isSkill ? '' : (($('#cpReward') && $('#cpReward').value) || '').trim(),
       p_contact: contact,
-      p_author_name: (state.profile && state.profile.name) || '热心村民',
+      p_author_name: (state.profile && state.profile.name) || '热心邻居',
       p_province: c.province || '',
       p_city: c.city || '',
       p_district: c.district || '',
@@ -8708,7 +7955,6 @@ async function loadCircleDetail(cid){
       '<div class="cd-stats"><span>👥 成员 ' + (c.member_count||0) + '</span><span>📝 需求 ' + (c.post_count||0) + '</span>' +
         '<span class="cd-dist">' + (c.distance_km != null ? ('📍 ' + c.distance_km + ' km') : '') + '</span></div>';
     await loadCirclePosts(cid);
-    loadCircleAnns(cid);
   }catch(e){ toast('打不开这个圈子'); setView('circles'); }
 }
 
@@ -8718,28 +7964,6 @@ async function loadCirclePosts(cid){
     circleState.posts = Array.isArray(r.data) ? r.data : [];
     renderCirclePosts();
   }catch(e){ circleState.posts = []; renderCirclePosts(); }
-}
-
-/* 圈里的公告：公告表本来就带 region_id，指的就是这个地点。
-   村务公告不是网站主轴，跟着圈子走更合理 —— 谁关心哪个地方，就看哪个圈。 */
-async function loadCircleAnns(cid){
-  var wrap = $('#cdAnns'), box = $('#cdAnnsList');
-  if (!wrap || !box) return;
-  try{
-    var r = await api('/rest/v1/announcements?select=' + ANN_COLS + '&region_id=eq.' + cid + '&order=created_at.desc&limit=10');
-    var list = (r && Array.isArray(r.data)) ? r.data : [];
-    if (!list.length){ wrap.hidden = true; return; }
-    wrap.hidden = false;
-    box.innerHTML = list.map(function(a){
-      var lv = a.level === 'top' ? 'top' : (a.level === 'info' ? 'info' : 'norm');
-      var lvTx = lv === 'top' ? '置顶' : (lv === 'info' ? '活动' : '通知');
-      return '<div class="cd-ann">' +
-        '<div class="cd-ann-h"><span class="cd-ann-lv" data-lv="' + lv + '">' + lvTx + '</span>' +
-        '<span>' + esc(a.title || '') + '</span></div>' +
-        (a.body ? '<p class="cd-ann-b">' + esc(a.body) + '</p>' : '') +
-      '</div>';
-    }).join('');
-  }catch(e){ wrap.hidden = true; }
 }
 
 function renderCirclePosts(){
@@ -8765,7 +7989,7 @@ function renderCirclePosts(){
       (p.detail ? '<p class="cd-post-d">' + esc(p.detail) + '</p>' : '') +
       '<div class="cd-post-ft">' +
         (tags ? '<span class="cd-tags">' + tags + '</span>' : '') +
-        '<span class="cd-post-who">' + esc(p.author_name || '热心村民') + ' · ' + esc(p.village || '') + '</span>' +
+        '<span class="cd-post-who">' + esc(p.author_name || '热心邻居') + ' · ' + esc(p.village || '') + '</span>' +
       '</div>' +
     '</article>';
   }).join('');
@@ -8789,7 +8013,7 @@ async function findOrCreateCircle(addr){
       return { circle: near[0], created: false };
     }
   }
-  /* 没有近的圈：看看同镇/同村有没有（不靠坐标的老圈子） */
+  /* 没有近的圈：看看同城/同片区有没有（不靠坐标的老圈子） */
   if (addr && addr.town){
     for (var j=0;j<all.length;j++){
       if (all[j].township === addr.town || all[j].village === addr.village) {
@@ -8841,53 +8065,29 @@ async function createCircleFor(addr, kind){
   return { id: created.id, name: name, kind: kind || 'town' };
 }
 
-/* ================= 公告栏（首页右栏） =================
-   复用首页已经拉到的公告和互助数据，不额外发请求。
-   左边是入口，右边是「村里现在有什么事」，回来的人一眼看到更新。 */
+/* 首页右栏「最新互助」：复用已经拉到的互助数据，不额外发请求。 */
 function renderBoard(){
-  var annBox = document.getElementById('boardAnns');
   var itemBox = document.getElementById('boardItems');
-  if (!annBox && !itemBox) return;
-
-  if (annBox) {
-    var anns = (state.anns || []).filter(function(a){ return !a.is_demo; });
-    if (!anns.length) anns = (state.anns || []).slice(0, 4);
-    if (!anns.length) {
-      annBox.innerHTML = '<p class="board-empty">暂时没有新公告</p>';
-    } else {
-      var ah = '';
-      for (var i = 0; i < Math.min(anns.length, 5); i++) {
-        var a = anns[i];
-        ah += '<a class="board-item" href="#/circle">' +
-          '<b>' + esc(a.title || '') + '</b>' +
-          '<span class="board-meta"><span class="board-stamp">' + esc(a.level || '公告') + '</span>' +
-          esc(relTime(a.created_at)) + '</span></a>';
-      }
-      annBox.innerHTML = ah;
-    }
+  if (!itemBox) return;
+  var items = (state.items || []).slice(0, 5);
+  if (!items.length) {
+    itemBox.innerHTML = '<p class="board-empty">暂时没有互助信息</p>';
+    return;
   }
-
-  if (itemBox) {
-    var items = (state.items || []).slice(0, 5);
-    if (!items.length) {
-      itemBox.innerHTML = '<p class="board-empty">暂时没有互助信息</p>';
-    } else {
-      var ih = '';
-      for (var j = 0; j < items.length; j++) {
-        var it = items[j];
-        ih += '<a class="board-item" href="#/mutual">' +
-          '<b>' + esc(it.title || '') + '</b>' +
-          '<span class="board-meta">' + esc(it.author_name || '热心村民') + ' · ' + esc(relTime(it.created_at)) + '</span></a>';
-      }
-      itemBox.innerHTML = ih;
-    }
+  var ih = '';
+  for (var j = 0; j < items.length; j++) {
+    var it = items[j];
+    ih += '<a class="board-item" href="#/mutual">' +
+      '<b>' + esc(it.title || '') + '</b>' +
+      '<span class="board-meta">' + esc(it.author_name || '热心邻居') + ' · ' + esc(relTime(it.created_at)) + '</span></a>';
   }
+  itemBox.innerHTML = ih;
 }
 
 function renderHub(){
   var hub = $('#hub'); if (!hub) return;
   /* 按 group 分组渲染：组标题 + 卡片网格。AI 与工具在前，生活服务在后，
-     首页是通用工具门户，助农互助只是生活服务组里的一张卡 */
+     首页是通用工具门户，邻里互助只是生活服务组里的一张卡 */
   var order = [], gmap = {};
   for (var i=0;i<HUB_SECTIONS.length;i++){
     var s = HUB_SECTIONS[i];
@@ -8921,7 +8121,7 @@ function renderHub(){
 }
 function setView(v, r){
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
   if (v === 'exam') {
     var ef = $('#examFrame');
@@ -8932,25 +8132,43 @@ function setView(v, r){
       postRelayKeyToExam();
     }
   }
-  /* 大厅里的子页（福利/工具）高亮「首页」tab；互助与圈子已合并成一个板块，高亮「邻里互助」 */
-  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : ((v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : v);
+  /* 大厅里的子页（福利/中转/备考/门面）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
+  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circle:'村务公告', circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'小工具箱', llmproxy:'模型中转', exam:'AI 备考', mysite:'我的门面', circles:'圈子广场', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'模型中转', exam:'AI 备考', mysite:'我的门面', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
-  if (v !== 'mutual') { clearInterval(tickerTimer); } else renderTicker();
-  if (v === 'circle') renderAnnRegionBar();
   if (v === 'home') renderHub();
   if (v === 'promo') renderSections();
   if (v === 'mysite') renderMysite();
   var rv = r || null;
+  if (v === 'tools') tbEnter(rv);
   if (v === 'disc') discEnter(rv);
   if (v === 'hiking') hkEnter(rv);
 }
+/* 万能工具箱进入：无 toolId → 入口宫格；有 toolId → 单个工具页 */
+function tbEnter(r){
+  var root = $('#toolboxRoot');
+  if (!root || !window.__tbMount) return;
+  if (window.__tbCleanup) window.__tbCleanup();
+  var id = r && r.toolId;
+  if (id) {
+    window.__tbMount(id, root);
+    try { document.title = ((window.__tbInfo && window.__tbInfo[id] && window.__tbInfo[id].name) || '万能工具箱') + ' · 小K的小匣子'; } catch (e) {}
+  } else {
+    window.__tbHome(root);
+  }
+  window.scrollTo(0, 0);
+}
+/* toolbox.js 比主脚本晚加载：它加载完后会调这个，把当前工具页补画出来 */
+window.__tbRedraw = function(){
+  var r = parseHash();
+  if (r.view === 'tools') tbEnter(r);
+};
 function onRoute(){
   var r = parseHash();
   setView(r.view, r);
@@ -8973,6 +8191,8 @@ function onRoute(){
     discRoute(r);
   } else if (r.view === 'hiking') {
     hkRoute(r);
+  } else if (r.view === 'tools' && r.toolId) {
+    tbEnter(r);
   }
 }
 
@@ -9028,7 +8248,6 @@ document.addEventListener('click', function(e){
   if (!t.closest) return;
 
   var el;
-  if ((el = t.closest('[data-tool]'))) { openToolById(el.getAttribute('data-tool')); return; }
   if ((el = t.closest('#btnLocate'))) { tryLocate(); return; }
   if ((el = t.closest('#circleCreateBtn'))) { openCircleCreate(); return; }
   if ((el = t.closest('#cdPostNeed'))) { openCirclePost('need'); return; }
@@ -9071,7 +8290,6 @@ document.addEventListener('click', function(e){
   if ((el = t.closest('[data-promoopen]'))) { promoOpen(el.getAttribute('data-promoopen'), el.getAttribute('data-promourl')); return; }
   if ((el = t.closest('[data-tip]'))) { openTipDialog(state.detailId, el.getAttribute('data-tip')); return; }
   if ((el = t.closest('[data-act="pay-reveal"]'))) { revealPay(el.getAttribute('data-id'), el); return; }
-  if ((el = t.closest('[data-act="board-ann"]'))) { go('#/circle'); return; }
   if ((el = t.closest('[data-act="board-items"]'))) { go('#/mutual'); return; }
   if ((el = t.closest('[data-act="pay-new"]'))) { openPayDialog(el.getAttribute('data-id'), el.getAttribute('data-code'), el.getAttribute('data-amt')); return; }
   if ((el = t.closest('[data-act="pay-list"]'))) { openPayList(el.getAttribute('data-id')); return; }
@@ -9164,7 +8382,7 @@ document.addEventListener('click', function(e){
    但 #dlgCheck 还在（有人可能从别处进来），这里绑到新的工具上。 */
 (function(){
   var old = $('#btnCheckText');
-  if (old) old.addEventListener('click', function(){ openToolAi(); });
+  if (old) old.addEventListener('click', function(){ go('#/toolbox'); });
 })();
 (function(){ var e=$('#chkRun'); if(e) e.addEventListener('click', runCheck); })();
 (function(){ var e=$('#chkClear'); if(e) e.addEventListener('click', function(){ $('#chkInput').value=''; $('#chkResult').innerHTML=''; $('#chkCount').textContent=''; }); })();
@@ -9188,12 +8406,11 @@ document.addEventListener('click', function(e){
   var bk = t.closest('[data-go]');
   if (bk) { go(bk.getAttribute('data-go')); return; }
 });
-/* 看过一次就记住：每次都重新弹一遍黄色提示，村民会烦，
+/* 看过一次就记住：每次都重新弹一遍黄色提示，用户会烦，
    而且天天弹同一条免责等于没弹。大字模式等设置也存本机，同理。 */
 $('#btnRule').addEventListener('click', function(){ openDlg($('#dlgRule')); });
 $('#miRule').addEventListener('click', function(){ openDlg($('#dlgRule')); });
 $('#btnRefresh').addEventListener('click', function(){ refreshAll(true); });
-$('#ticker').addEventListener('click', function(){ go('#/circle'); });
 $('#fab').addEventListener('click', function(){ openPublish(state.filter !== 'all' ? state.filter : null, null); });
 
 $('#pubSubmit').addEventListener('click', function(e){ e.preventDefault(); submitPublish(); });
@@ -9272,7 +8489,7 @@ $('#mgCopy').addEventListener('click', function(){
   });
   bindDevTip();
 $('#miVillage').addEventListener('click', function(){
-  $('#ctH').textContent = '联系村委会 / 便民服务中心';
+  $('#ctH').textContent = '便民服务电话';
   $('#ctList').innerHTML = VILLAGE_CONTACTS.map(function(c){
     return '<div class="mi" style="cursor:default"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>' +
       '<span style="flex:1;min-width:0"><b>' + esc(c.name) + '</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">' + esc(c.note) + '</span></span>' +
@@ -9280,7 +8497,7 @@ $('#miVillage').addEventListener('click', function(){
   }).join('');
   openDlg($('#dlgContact'));
 });
-/* 发现虚假信息怎么办：把村委会电话放在最显眼的位置。
+/* 发现虚假信息怎么办：把便民服务电话放在最显眼的位置。
    号码从 app_settings.committee_contact 读，读不到就用页面里的占位号码。 */
 $('#miFake').addEventListener('click', function(){
   var box = $('#fkContact');
@@ -9289,11 +8506,11 @@ $('#miFake').addEventListener('click', function(){
   if (tel && tel !== '待补充') {
     var digits = String(tel).replace(/[^0-9+]/g, '');
     h = '<div class="mi" style="cursor:default"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>' +
-      '<span style="flex:1;min-width:0"><b>村委会</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">涉及钱和身份证的事，找他们核实</span></span>' +
+      '<span style="flex:1;min-width:0"><b>便民服务电话</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">涉及钱和身份证的事，找他们核实</span></span>' +
       (digits ? '<a href="tel:' + attr(digits) + '" class="status st-doing" style="text-decoration:none">' + esc(tel) + '</a>' : '') +
       '</div>';
   } else {
-    h = '<div class="warnbox"><b>村委会电话还没填。</b>本站管理员需要在后台把号码填进 app_settings 的 committee_contact，填好后这里就会显示可直接拨打的号码。</div>';
+    h = '<div class="warnbox"><b>便民服务电话还没填。</b>本站管理员需要在后台把号码填进 app_settings 的 committee_contact，填好后这里就会显示可直接拨打的号码。</div>';
   }
   if (box) box.innerHTML = h;
   openDlg($('#dlgFake'));
@@ -9489,7 +8706,7 @@ $('#miClear').addEventListener('click', function(){
       .catch(function(e){ toast(e.msg || '处理失败'); });
   }
   /* 编辑：先按 id 把这条的完整内容取回来。
-     rpc_admin_list 只返回摘要字段（标题/分类/村名/状态/时间），
+     rpc_admin_list 只返回摘要字段（标题/分类/地点/状态/时间），
      正文、联系方式、报酬这些要单独取 —— 编辑表单要能改到它们。 */
   /* 注意：contact 已经在数据库层禁止匿名直读（直查带 contact 的查询会 401），
      所以编辑要用 rpc_admin_get_post 取，不能直接 select posts。 */
@@ -9596,7 +8813,7 @@ $('#miClear').addEventListener('click', function(){
       contact: $('#adEContact').value.trim(),
       reward: $('#adEReward').value.trim(),
       expected_time: $('#adETime').value.trim(),
-      author_name: $('#adEName').value.trim() || '村民'
+      author_name: $('#adEName').value.trim() || '邻居'
     };
     rpc('rpc_admin_edit_post', { p_post_id: Number(editing.id), p_password: pass, p_patch: patch })
       .then(function(r){
@@ -9710,7 +8927,7 @@ $('#miClear').addEventListener('click', function(){
     });
   });
   /* ================= 后台板块注册表 =================
-     跟首页 SECTIONS 一个思路：以后后台要加新管理块（福利、助农、
+     跟首页 SECTIONS 一个思路：以后后台要加新管理块（福利、推广、
      本地商家…），在这里加一条 + 在 #adPanel 里加一个空容器就行，
      别再往 openAdmin / load 这些函数里堆代码。
      每条：id 标识；el 容器选择器；load() 拉数据（返回 Promise）；
@@ -9735,7 +8952,7 @@ $('#miClear').addEventListener('click', function(){
   }
 
   /* ---------- 板块：福利管理 ----------
-     这里管的是站长的收益位：贴返利券，村民只能复制 / 点击。
+     这里管的是站长的收益位：贴返利券，用户只能复制 / 点击。
      列表走 rpc_admin_list_promo（要密码）—— 因为 anon SELECT 被 RLS 挡住，
      只看得到启用且未过期的行，停用/过期的必须在管理端才看得见、才改得回来。 */
   var promoItems = [], promoStats = null, promoEditing = null, promoLoadErr = '';
@@ -9745,9 +8962,9 @@ $('#miClear').addEventListener('click', function(){
 
   /* 每种类型的填写提示：选了会员卡还提示「口令和链接至少填一个」，站长会以为自己填错了 */
   var PROMO_KIND_HINT = {
-    coupon: '口令和链接至少填一个，不然村民没法领。到期之后这条会自动从首页消失。',
-    link: '填个链接就行，村民点一下就跳过去。到期之后会自动隐藏。',
-    miniapp: '填复制口令，村民粘到微信就能打开。到期之后会自动隐藏。',
+    coupon: '口令和链接至少填一个，不然用户没法领。到期之后这条会自动从首页消失。',
+    link: '填个链接就行，用户点一下就跳过去。到期之后会自动隐藏。',
+    miniapp: '填复制口令，用户粘到微信就能打开。到期之后会自动隐藏。',
     voucher: '面额填「金额」，使用条件填「标签」，例如标签写「满100可用」。',
     vip: '会员名填「标题」，权益写「说明」，有开通链接就填「链接」。'
   };
@@ -9841,15 +9058,15 @@ $('#miClear').addEventListener('click', function(){
         kindOpt('coupon', '第三方优惠券（美团/淘宝这类，要口令或链接）') +
         kindOpt('link', '跳转链接（点一下就打开）') +
         kindOpt('miniapp', '小程序（复制口令到微信打开）') +
-        kindOpt('voucher', '站内优惠券（本站发的券票，村民直接领）') +
+        kindOpt('voucher', '站内优惠券（本站发的券票，用户直接领）') +
         kindOpt('vip', '会员卡（开通会员 / 权益卡）') +
       '</select>' +
       '<div class="lbl"><label for="adPTitle">标题（必填，最多 60 字）</label></div>' +
       '<input class="inp" id="adPTitle" maxlength="60" placeholder="例如：美团外卖 满25减18" value="' + (p ? attr(p.title) : '') + '">' +
-      '<div class="lbl"><label for="adPBody">说明（可选，村民看到的第二行）</label></div>' +
+      '<div class="lbl"><label for="adPBody">说明（可选，用户看到的第二行）</label></div>' +
       '<textarea class="inp" id="adPBody" maxlength="120" placeholder="例如：每天能领一次，领完当天下单直接用">' + (p ? esc(p.body || '') : '') + '</textarea>' +
       '<div class="adm-two">' +
-        '<div><div class="lbl"><label for="adPCopy">口令文案（复制给村民的内容）</label></div>' +
+        '<div><div class="lbl"><label for="adPCopy">口令文案（复制给用户的内容）</label></div>' +
         '<input class="inp" id="adPCopy" maxlength="200" placeholder="粘贴到美团就能打开的那串字" value="' + (p ? attr(p.copy_text || '') : '') + '"></div>' +
         '<div><div class="lbl"><label for="adPAmt">金额（元，不填就显示标签）</label></div>' +
         '<input class="inp" id="adPAmt" type="number" inputmode="decimal" step="0.01" min="0" max="10000" placeholder="例如：18" value="' + (p && p.amount_cents != null ? (p.amount_cents / 100).toFixed(2) : '') + '"></div>' +
@@ -9868,7 +9085,7 @@ $('#miClear').addEventListener('click', function(){
         '<div><div class="lbl"><label for="adPSort">排序（小的排前面）</label></div>' +
         '<input class="inp" id="adPSort" type="number" inputmode="numeric" min="0" max="9999" placeholder="100" value="' + (p ? (p.sort_order != null ? p.sort_order : 100) : 100) + '"></div>' +
       '</div>' +
-      '<label class="adsec-chk"><input type="checkbox" id="adPActive"' + (!p || p.is_active ? ' checked' : '') + '> 启用（勾掉=村民看不到）</label>' +
+      '<label class="adsec-chk"><input type="checkbox" id="adPActive"' + (!p || p.is_active ? ' checked' : '') + '> 启用（勾掉=用户看不到）</label>' +
       '<p class="adsec-hint" id="adPromoKindHint">' + esc(kindHint) + '</p>' +
       '<p class="adsec-err" id="adPromoErr" role="alert"></p>' +
       '<div class="adsec-acts">' +
@@ -9887,7 +9104,7 @@ $('#miClear').addEventListener('click', function(){
       '<button type="button" class="adm-btn" id="adPromoNew">新增</button></div>' +
       '<p class="adsec-stat">活跃 <b>' + act + '</b> 条 · 7天复制 <b>' + cc + '</b> · 7天点击 <b>' + co + '</b></p>' +
       '<p class="adm-hint">这是站长的收益位：去美团联盟 / 淘宝联盟 / 多多进宝领了带返利的券再贴上来。' +
-      '村民只能看、复制、点，改不了也删不了。</p>';
+      '用户只能看、复制、点，改不了也删不了。</p>';
     if (promoLoadErr && !promoFormOpen()) {
       h += '<p class="adsec-err" style="display:block">' + esc(promoLoadErr) + '</p>';
     }
@@ -9959,7 +9176,7 @@ $('#miClear').addEventListener('click', function(){
     /* 第三方券才要口令或链接；站内券要面额；会员卡两样都不强制 */
     if (kind === 'voucher' && !(v.p_amount_cents > 0)) { promoErr('站内券要填面额（金额）'); return; }
     if (kind !== 'voucher' && kind !== 'vip' && !v.p_copy_text && !v.p_link_url) {
-      promoErr('口令和链接至少填一个，不然村民没法领'); return;
+      promoErr('口令和链接至少填一个，不然用户没法领'); return;
     }
     if (v.p_link_url && v.p_link_url.indexOf('http://') !== 0 && v.p_link_url.indexOf('https://') !== 0) { promoErr('链接要 http:// 或 https:// 开头'); return; }
     var btn = $('#adPSave');
@@ -10158,7 +9375,7 @@ $('#miClear').addEventListener('click', function(){
       tipItems.forEach(function(x){ if (String(x.id) === String(did)) dt = x; });
       askConfirm('确定删除打赏项「' + (dt ? dt.title : '#' + did) + '」' +
         (dt ? ('（' + (dt.amount_cents / 100).toFixed(2) + ' 元）') : '') +
-        ' 吗？\n删了村民在详情页就看不到这个选项了。', '删除').then(function(yes){
+        ' 吗？\n删了用户在详情页就看不到这个选项了。', '删除').then(function(yes){
         if (!yes) return;
         tipEditing = did;
         saveTip(true);
@@ -10207,9 +9424,9 @@ $('#miClear').addEventListener('click', function(){
     var SEC_WORDS = [
       { go:'#/llmproxy', w:['中转','模型','api','大模型','token','key'] },
       { go:'#/exam', w:['备考','刷题','真题','组卷','考公','考研','试卷','错题'] },
-      { go:'#/tools', w:['工具','润色','查重','算账','换算','证件照','压缩','二维码','电费','农药','天数','单位'] },
+      { go:'#/toolbox', w:['工具','万能工具箱','配液','统计','量表','图片','压缩','证件照','PDF','二维码','倒计时','换算','密码','抽签','头像框','上岸符'] },
       { go:'#/promo', w:['福利','券','优惠','红包','寄件','省钱'] },
-      { go:'#/circles', w:['圈子','乡镇','学校','校园'] },
+      { go:'#/circles', w:['圈子','社区','学校','校园'] },
       { go:'#/mysite', w:['门面','公众号','小程序'] }
     ];
     hf.addEventListener('submit', function(e){
@@ -10286,7 +9503,7 @@ function refreshAll(manual){
     if (b) { b.classList.remove('spin'); b.disabled = false; }
   }
   // spinner 跟随真实请求结束，不再固定 700ms 空转
-  return Promise.all([loadList({}), loadMine(), loadAnnouncements(), loadThreads()])
+  return Promise.all([loadList({}), loadMine(), loadThreads()])
     .then(function(){ if (manual) toast('已刷新'); })
     .finally(stop);
 }
@@ -10305,6 +9522,9 @@ window.addEventListener('hashchange', onRoute);
 window.__xzAi = {
   tidy: aiTidy, dedupe: aiDedupe, trim: aiTrim, polish: aiPolish, title: aiTitle
 };
+/* 测试钩子：二维码生成。工具箱和站内旧调用都走这里，
+   用的还是页面里打包的 QRCodeLib（不联网）。 */
+window.__xzQr = qrDataUrl;
 /* 测试钩子：敏感词检查和图片状态。
    scanSensitive 是纯函数，暴露出来没有风险；
    __xzImgState 只返回尺寸，不返回图片内容。 */
@@ -11159,7 +10379,6 @@ document.addEventListener('input', function(e){
   if (g && geoLine(g)) state.geo = g;
 })();
 initRegionSelects();
-renderToolGrid();
 initMergedCircles();
 loadRegions().then(maybeAutoLocate);   /* 片区列表到手才认得出「定位到的坐标属于哪个片区」 */
 loadPublicTipItems();
@@ -11180,7 +10399,6 @@ counter('#fDesc','#cDesc',MAX.detail);
 refreshVillageList();
 onRoute();
 loadList({}).then(function(){ loadMine().then(refreshVillageList); renderList(); });
-loadAnnouncements();
 loadThreads();
 /* 从小程序迁移的两个板块：首页大厅卡片的实时数字与预览需要提前拉数据 */
 discLoadList();
@@ -11190,5 +10408,6 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 
 })();
 </script>
+<script src="toolbox.js"></script>
 </body>
 </html>
