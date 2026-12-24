@@ -3,6 +3,7 @@ main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
 
 # 静态资源：仓库根目录（index.html / relay/ / ai-proxy-panel.html …）
+# 部署走 worker/deploy.sh，它会把暂存目录传给 --assets，避免把 .git 上传成公开文件
 [assets]
 directory = "."
 binding = "ASSETS"
