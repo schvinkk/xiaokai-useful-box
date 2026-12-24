@@ -6,7 +6,12 @@
   var CFG = window.SITE_CONFIG || { BASE: window.location.origin, PREFIX: "/ai" };
   var API = CFG.BASE + CFG.PREFIX;
 
-  var $ = function (id) { return document.getElementById(id); };
+  var ROOT = document.getElementById("llmproxyRoot");
+  var $ = function (id) {
+    if (ROOT) { var el = ROOT.querySelector('[id="' + id + '"]'); if (el) return el; }
+    return document.getElementById(id);
+  };
+  var $all = function (sel) { return ROOT ? Array.prototype.slice.call(ROOT.querySelectorAll(sel)) : Array.prototype.slice.call(document.querySelectorAll(sel)); };
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -117,7 +122,8 @@
 
   /* ---------- 主题（默认跟随系统，手动点过才写 data-theme） ---------- */
   function isDark() {
-    var attr = document.documentElement.getAttribute("data-theme");
+    var host = ROOT || document.documentElement;
+    var attr = host.getAttribute("data-theme");
     if (attr === "dark") return true;
     if (attr === "light") return false;
     try { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { return false; }
@@ -128,7 +134,7 @@
   }
   function toggleTheme() {
     var next = isDark() ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    (ROOT || document.documentElement).setAttribute("data-theme", next);
     try { localStorage.setItem("xkb_theme", next); } catch (e) {}
     applyTheme();
   }
@@ -146,10 +152,10 @@
     if (!VIEW_META[name]) name = "overview";
     if (name !== "overview" && name !== "docs" && !S.key) name = "overview";
     S.view = name;
-    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+    $all(".view").forEach(function (v) { v.classList.remove("active"); });
     var el = $("view-" + name);
     if (el) el.classList.add("active");
-    document.querySelectorAll("#nav button[data-view]").forEach(function (b) {
+    $all("#nav button[data-view]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-view") === name);
     });
     var meta = VIEW_META[name];
@@ -177,8 +183,9 @@
   function loggedIn() { return !!S.key; }
 
   function applyAuthUI() {
-    document.body.classList.toggle("logged-in", loggedIn());
-    document.body.classList.toggle("logged-out", !loggedIn());
+    var host = ROOT || document.body;
+    host.classList.toggle("logged-in", loggedIn());
+    host.classList.toggle("logged-out", !loggedIn());
     if ($("userName")) $("userName").textContent = S.user || "未登录";
     if ($("userAvatar")) $("userAvatar").textContent = (S.user || "?").slice(0, 1).toUpperCase();
     if ($("welcomeName")) $("welcomeName").textContent = S.user || "";
@@ -210,6 +217,7 @@
       else localStorage.removeItem("xz_acct");
     } catch (e) {}
     applyAuthUI();
+    try { if (typeof window.__xzAcctChanged === "function") window.__xzAcctChanged(); } catch (e) {}
   }
 
   function doLogin(e) {
@@ -759,7 +767,8 @@
     bind("authTabLogin", "click", function () { switchAuth("login"); });
     bind("authTabRegister", "click", function () { switchAuth("register"); });
 
-    document.addEventListener("click", function (e) {
+    (ROOT || document).addEventListener("click", function (e) {
+      if (ROOT && !ROOT.contains(e.target)) return;
       var navBtn = e.target.closest("#nav button[data-view]");
       if (navBtn) { showView(navBtn.getAttribute("data-view")); return; }
       var goto = e.target.closest("[data-goto]");
@@ -791,23 +800,8 @@
     if ($("authSub")) $("authSub").textContent = isReg ? "注册成功自动登录，立刻可用" : "登录后创建 API Key，即可接入客户端";
   }
 
-  /* ---------- 嵌入模式：向父页上报自身高度，iframe 随内容自适应，消除小窗口感 ---------- */
-  function reportHeight() {
-    if (window.parent === window) return;
-    try {
-      var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-      window.parent.postMessage({ type: "xkb-frame-height", h: h }, "*");
-    } catch (e) {}
-  }
-  if (window.ResizeObserver) { try { new ResizeObserver(reportHeight).observe(document.body); } catch (e) {} }
-  window.addEventListener("resize", reportHeight);
-  window.addEventListener("load", reportHeight);
-  setTimeout(reportHeight, 300);
-  setTimeout(reportHeight, 1200);
 
   /* ---------- 启动 ---------- */
-  /* 原生态嵌入：父页带 ?embed=1 时隐藏自带品牌条，让页面像主站的一部分 */
-  if (/[?&]embed=1/.test(window.location.search)) { try { document.body.classList.add("embed-mode"); } catch (e) {} }
   bindAll();
   applyAuthUI();
   loadHealth();
@@ -819,6 +813,21 @@
     loadBalance();
     loadKeys();
   }
-  var hash = (location.hash || "").replace("#", "");
-  if (VIEW_META[hash]) showView(hash);
+
+
+  /* ===== 与主站账号态同步：主站登录/退出后调用 window.__llmproxySync() ===== */
+  window.__llmproxySync = function () {
+    var k = store.raw("proxy_key") || "";
+    var u = store.raw("proxy_user") || "";
+    if (k !== S.key || u !== S.user) {
+      S.key = k; S.user = u;
+      applyAuthUI();
+      if (k) { loadBalance(); loadKeys(); loadModels(true); } else { S.balance = 0; updateBalanceUI(); }
+    }
+  };
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === "xz_acct" || ev.key === "proxy_key" || ev.key === "proxy_user") window.__llmproxySync();
+  });
+  try { window.__llmproxySync(); } catch (e) {}
+
 })();

@@ -888,6 +888,26 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .follow-qr-item span{ font-size:var(--fs-xs); color:var(--sub); }
 .follow-qr-item img{ width:100%; max-width:180px; height:auto; border-radius:var(--r-sm); display:block; margin-top:var(--s2); }
 
+/* ---------- 13.6b 首页「我的账号」 + 关注扫码卡片 ---------- */
+.acctbox, .followbox{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:var(--s5); box-shadow:var(--sh-1);
+}
+.acctbox .board-h, .followbox .board-h{ margin-bottom:var(--s3); }
+.acctbox .acct-line{ display:flex; align-items:center; gap:var(--s3); margin-bottom:var(--s3); }
+.acct-av{
+  width:40px; height:40px; border-radius:var(--r-full); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(140deg,var(--green-dark),var(--green)); color:#fff; font-weight:900;
+}
+.acct-tx{ min-width:0; }
+.acct-tx b{ display:block; font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.acct-tx small{ display:block; font-size:var(--fs-xs); color:var(--sub); }
+.acct-note{ margin:0 0 var(--s3); font-size:var(--fs-sm); color:var(--sub); line-height:1.65; }
+.acct-acts{ display:flex; gap:var(--s2); flex-wrap:wrap; }
+.acct-acts .pbtn{ flex:1; min-width:96px; justify-content:center; }
+.followbox .follow-qr{ margin-bottom:0; }
+
 /* ---------- 13.5 从小程序迁移的两个板块：体验广场 / 登山计划 ----------
    复用站内已有的 .chip / .btn / .empty / .list 卡片语言，只补两板块专属的样式。 */
 .disc-grid{ display:grid; gap:var(--s3); grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -2057,14 +2077,6 @@ html{ overscroll-behavior-y: contain; }
 }
 .board-more:hover{ border-color:var(--green-ring); color:var(--green-dark); background:var(--green-soft); }
 
-/* ============ 嵌入板块（AI 中转站 / AI 备考）的统一外框 ============
-   两页都是 iframe：给它们和站内卡片一样的圆角、细边和底色，
-   让 iframe 里的界面（已按主站设计系统改造）跟整站连成一体。 */
-.embed-frame{
-  width:100%; border:0; display:block; background:transparent;
-  border-radius:var(--r-lg);
-  overflow:hidden;
-}
 /* ============ 万能工具箱（v7，2026-12） ============
    25 个工具从微信小程序 packageTools 移植到网页，全部在浏览器本机算。
    样式前缀 tb-，避免和站内旧样式撞名。 */
@@ -2168,6 +2180,1501 @@ html{ overscroll-behavior-y: contain; }
 .tb-empty{ padding:28px 0; text-align:center; color:var(--sub); }
 .tb-foot-note{ margin-top:var(--s4); }
 </style>
+<style id="llmproxy-css">
+/* AI 中转站门户样式
+   配色与主站（index.html 的设计系统）一致：青绿主色 + 暖橙强调，
+   浅色为基准，跟随系统暗色（prefers-color-scheme），不再单独写死暗色主题。 */
+#llmproxyRoot {
+  --llm-bg: #f7f8f5;
+  --llm-bg-soft: #edf4f3;
+  --llm-panel: #ffffff;
+  --llm-panel-2: #fbfcfa;
+  --llm-border: #e7ece8;
+  --llm-border-soft: #edf1ed;
+  --llm-text: #22301f;
+  --llm-text-2: #4a5a4d;
+  --llm-text-3: #6b7a70;
+  --llm-accent: #0d9488;
+  --llm-accent-2: #14b8a6;
+  --llm-accent-soft: rgba(13, 148, 136, .10);
+  --llm-grad: linear-gradient(135deg, #0f766e, #14b8a6);
+  --llm-ok: #0f9d8a;
+  --llm-err: #b8402f;
+  --llm-warn: #9a6b10;
+  --llm-code-bg: #f3f7f4;
+  --llm-code-head: #e8efea;
+  --llm-hover: rgba(13, 148, 136, .08);
+  --llm-shadow: 0 1px 2px rgba(34, 48, 31, .04), 0 2px 8px rgba(34, 48, 31, .04);
+}
+#llmproxyRoot[data-theme="dark"] {
+    --llm-bg: #111713;
+    --llm-bg-soft: #14201e;
+    --llm-panel: #1b231d;
+    --llm-panel-2: #212a23;
+    --llm-border: #26302a;
+    --llm-border-soft: #1f2922;
+    --llm-text: #e9f0e9;
+    --llm-text-2: #c0cdc2;
+    --llm-text-3: #a3b3a6;
+    --llm-accent: #2dd4bf;
+    --llm-accent-2: #5eead4;
+    --llm-accent-soft: rgba(45, 212, 191, .12);
+    --llm-grad: linear-gradient(135deg, #2dd4bf, #5eead4);
+    --llm-ok: #2dd4bf;
+    --llm-err: #f5a0a0;
+    --llm-warn: #f0cf85;
+    --llm-code-bg: #14201e;
+    --llm-code-head: #1b231d;
+    --llm-hover: rgba(255, 255, 255, .06);
+    --llm-shadow: 0 4px 12px rgba(0, 0, 0, .38);
+  }
+@media (prefers-color-scheme: dark) {
+#llmproxyRoot:not([data-theme="light"]) {
+    --llm-bg: #111713;
+    --llm-bg-soft: #14201e;
+    --llm-panel: #1b231d;
+    --llm-panel-2: #212a23;
+    --llm-border: #26302a;
+    --llm-border-soft: #1f2922;
+    --llm-text: #e9f0e9;
+    --llm-text-2: #c0cdc2;
+    --llm-text-3: #a3b3a6;
+    --llm-accent: #2dd4bf;
+    --llm-accent-2: #5eead4;
+    --llm-accent-soft: rgba(45, 212, 191, .12);
+    --llm-grad: linear-gradient(135deg, #2dd4bf, #5eead4);
+    --llm-ok: #2dd4bf;
+    --llm-err: #f5a0a0;
+    --llm-warn: #f0cf85;
+    --llm-code-bg: #14201e;
+    --llm-code-head: #1b231d;
+    --llm-hover: rgba(255, 255, 255, .06);
+    --llm-shadow: 0 4px 12px rgba(0, 0, 0, .38);
+  }
+
+}
+#llmproxyRoot *,
+#llmproxyRoot *::before,
+#llmproxyRoot *::after { box-sizing: border-box; }
+/* 作者样式的 display 会覆盖 hidden 属性的默认 display:none，必须显式兜底 */
+#llmproxyRoot [hidden] { display:none !important; }
+#llmproxyRoot {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+#llmproxyRoot {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--llm-text);
+  background:
+    radial-gradient(60vw 40vh at 12% -6%, rgba(13, 148, 136, .10), transparent 60%),
+    radial-gradient(50vw 36vh at 92% 4%, rgba(255, 138, 61, .08), transparent 62%),
+    var(--llm-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+#llmproxyRoot button,
+#llmproxyRoot input,
+#llmproxyRoot select,
+#llmproxyRoot textarea { font: inherit; }
+#llmproxyRoot button { cursor: pointer; }
+#llmproxyRoot a {
+  color: var(--llm-accent);
+  text-decoration: none;
+}
+#llmproxyRoot a:hover { text-decoration: underline; }
+#llmproxyRoot ::selection { background: var(--llm-accent-soft); }
+#llmproxyRoot .skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 10px;
+  z-index: 10;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--llm-panel);
+  border: 1px solid var(--llm-border);
+  color: var(--llm-text);
+}
+#llmproxyRoot .skip-link:focus { left: 16px; }
+#llmproxyRoot .app {
+  display: flex;
+  min-height: 100vh;
+}
+#llmproxyRoot .rail {
+  position: sticky;
+  top: 0;
+  width: 264px;
+  height: 100vh;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--llm-border-soft);
+  background: color-mix(in srgb, var(--llm-bg-soft) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+#llmproxyRoot .rail-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 74px;
+  padding: 18px 18px 14px;
+}
+#llmproxyRoot .logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--llm-grad);
+  font-size: 18px;
+  box-shadow: 0 4px 16px rgba(13, 148, 136, .3);
+}
+#llmproxyRoot .brand {
+  min-width: 0;
+}
+#llmproxyRoot .brand b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  line-height: 1.25;
+}
+#llmproxyRoot .brand span {
+  display: block;
+  color: var(--llm-text-3);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#llmproxyRoot .nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 12px 12px;
+}
+#llmproxyRoot .nav button,
+#llmproxyRoot .nav a {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 11px;
+  color: var(--llm-text-2);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-align: left;
+  transition: color .14s, background .14s;
+}
+#llmproxyRoot .nav button:hover,
+#llmproxyRoot .nav a:hover {
+  color: var(--llm-text);
+  background: var(--llm-hover);
+  text-decoration: none;
+}
+#llmproxyRoot .nav button.active {
+  color: var(--llm-text);
+  background: var(--llm-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--llm-accent) 28%, transparent);
+}
+#llmproxyRoot .nav .ni {
+  width: 20px;
+  text-align: center;
+  font-size: 15px;
+}
+#llmproxyRoot .rail-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--llm-border-soft);
+}
+#llmproxyRoot .status-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--llm-border);
+  border-radius: 12px;
+  background: var(--llm-panel);
+  color: var(--llm-text-2);
+  font-size: 12px;
+}
+#llmproxyRoot .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--llm-text-3);
+}
+#llmproxyRoot .dot.ok {
+  background: var(--llm-ok);
+  box-shadow: 0 0 8px rgba(52, 211, 153, .55);
+}
+#llmproxyRoot .dot.err { background: var(--llm-err); }
+#llmproxyRoot .main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#llmproxyRoot .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--llm-border-soft);
+  background: color-mix(in srgb, var(--llm-bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+#llmproxyRoot .top-title {
+  min-width: 0;
+}
+#llmproxyRoot .top-title b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+#llmproxyRoot .top-title span {
+  display: block;
+  color: var(--llm-text-3);
+  font-size: 12px;
+}
+#llmproxyRoot .top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#llmproxyRoot .balance-pill,
+#llmproxyRoot .user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--llm-border);
+  border-radius: 999px;
+  background: var(--llm-panel);
+  color: var(--llm-text-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#llmproxyRoot .balance-pill b { color: var(--llm-ok); }
+#llmproxyRoot .view {
+  display: none;
+  min-height: 0;
+}
+#llmproxyRoot .view.active { display: block; }
+#llmproxyRoot .page {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 26px 24px 48px;
+}
+#llmproxyRoot .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+  gap: 22px;
+  align-items: start;
+}
+#llmproxyRoot .hero-copy {
+  padding: 34px 34px 30px;
+  border: 1px solid var(--llm-border);
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--llm-accent) 9%, transparent), transparent 42%),
+    var(--llm-panel);
+  box-shadow: var(--llm-shadow);
+}
+#llmproxyRoot .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid var(--llm-border);
+  border-radius: 999px;
+  background: var(--llm-panel-2);
+  color: var(--llm-text-2);
+  font-size: 12px;
+  font-weight: 750;
+}
+#llmproxyRoot h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(30px, 4.4vw, 45px);
+  line-height: 1.14;
+  letter-spacing: -.8px;
+  font-weight: 900;
+}
+#llmproxyRoot .grad-text {
+  background: var(--llm-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#llmproxyRoot .lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--llm-text-2);
+  font-size: 16px;
+}
+#llmproxyRoot .hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 24px 0 0;
+}
+#llmproxyRoot .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+#llmproxyRoot .stat {
+  padding: 15px;
+  border: 1px solid var(--llm-border-soft);
+  border-radius: 16px;
+  background: var(--llm-panel-2);
+}
+#llmproxyRoot .stat b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -.5px;
+}
+#llmproxyRoot .stat small {
+  display: block;
+  margin-top: 5px;
+  color: var(--llm-text-3);
+  font-size: 12px;
+}
+#llmproxyRoot .auth-card {
+  position: sticky;
+  top: 90px;
+  padding: 26px;
+  border: 1px solid var(--llm-border);
+  border-radius: 24px;
+  background: var(--llm-panel);
+  box-shadow: var(--llm-shadow);
+}
+#llmproxyRoot .auth-card h2,
+#llmproxyRoot .section-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 850;
+}
+#llmproxyRoot .auth-sub,
+#llmproxyRoot .section-sub {
+  margin: 7px 0 20px;
+  color: var(--llm-text-3);
+  font-size: 13px;
+  line-height: 1.65;
+}
+#llmproxyRoot .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 13px;
+  background: var(--llm-bg-soft);
+  margin-bottom: 18px;
+}
+#llmproxyRoot .tabs button {
+  padding: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--llm-text-2);
+  font-size: 13.5px;
+  font-weight: 750;
+}
+#llmproxyRoot .tabs button.on {
+  color: var(--llm-text);
+  background: var(--llm-panel);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+#llmproxyRoot .form {
+  display: grid;
+  gap: 12px;
+}
+#llmproxyRoot .field {
+  display: grid;
+  gap: 7px;
+}
+#llmproxyRoot .field label {
+  color: var(--llm-text-2);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+#llmproxyRoot .input,
+#llmproxyRoot textarea,
+#llmproxyRoot select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--llm-border);
+  border-radius: 11px;
+  background: var(--llm-bg-soft);
+  color: var(--llm-text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+#llmproxyRoot .input:focus,
+#llmproxyRoot textarea:focus,
+#llmproxyRoot select:focus {
+  border-color: var(--llm-accent);
+  box-shadow: 0 0 0 3px var(--llm-accent-soft);
+}
+#llmproxyRoot textarea {
+  resize: vertical;
+  min-height: 116px;
+}
+#llmproxyRoot .terms {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: var(--llm-text-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+#llmproxyRoot .terms input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  accent-color: var(--llm-accent);
+}
+#llmproxyRoot .btn {
+  min-height: 44px;
+  padding: 11px 17px;
+  border: 1px solid var(--llm-border);
+  border-radius: 12px;
+  background: var(--llm-panel-2);
+  color: var(--llm-text);
+  font-size: 14px;
+  font-weight: 750;
+  transition: transform .14s, border-color .14s, filter .14s, background .14s;
+}
+#llmproxyRoot .btn:hover {
+  border-color: var(--llm-accent);
+  transform: translateY(-1px);
+}
+#llmproxyRoot .btn.primary {
+  border: 0;
+  background: var(--llm-grad);
+  color: #fff;
+  box-shadow: 0 5px 18px rgba(13, 148, 136, .28);
+}
+#llmproxyRoot .btn.primary:hover { filter: brightness(1.08); }
+#llmproxyRoot .btn.ghost { background: transparent; }
+#llmproxyRoot .btn.danger {
+  border-color: rgba(248, 113, 113, .36);
+  color: var(--llm-err);
+}
+#llmproxyRoot .btn.danger:hover { background: rgba(248, 113, 113, .1); }
+#llmproxyRoot .btn.sm {
+  min-height: 34px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+#llmproxyRoot .btn:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  transform: none;
+}
+#llmproxyRoot .btn-row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#llmproxyRoot .msg {
+  min-height: 19px;
+  color: var(--llm-text-2);
+  font-size: 12.8px;
+  line-height: 1.6;
+}
+#llmproxyRoot .msg.ok { color: var(--llm-ok); }
+#llmproxyRoot .msg.err { color: var(--llm-err); }
+#llmproxyRoot .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+#llmproxyRoot .card {
+  padding: 20px;
+  border: 1px solid var(--llm-border-soft);
+  border-radius: 18px;
+  background: var(--llm-panel);
+}
+#llmproxyRoot .card h3 {
+  margin: 0 0 9px;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+#llmproxyRoot .card p {
+  margin: 0;
+  color: var(--llm-text-2);
+  font-size: 13.2px;
+}
+#llmproxyRoot .section {
+  margin-top: 28px;
+}
+#llmproxyRoot .section-head {
+  margin-bottom: 14px;
+}
+#llmproxyRoot .features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#llmproxyRoot .feature {
+  padding: 18px;
+  border: 1px solid var(--llm-border-soft);
+  border-radius: 17px;
+  background: var(--llm-panel);
+}
+#llmproxyRoot .feature .fi {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  background: var(--llm-accent-soft);
+  color: var(--llm-accent);
+  font-size: 18px;
+}
+#llmproxyRoot .feature b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+}
+#llmproxyRoot .feature span {
+  display: block;
+  color: var(--llm-text-3);
+  font-size: 12.8px;
+  line-height: 1.62;
+}
+#llmproxyRoot .keybox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--llm-border);
+  border-radius: 13px;
+  background: var(--llm-code-bg);
+  color: var(--llm-text);
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 12.8px;
+  line-height: 1.65;
+  word-break: break-all;
+}
+#llmproxyRoot .keybox .kk {
+  flex: 1;
+  min-width: 0;
+}
+#llmproxyRoot .tbl-wrap {
+  overflow: hidden;
+  border: 1px solid var(--llm-border-soft);
+  border-radius: 16px;
+  background: var(--llm-panel);
+}
+#llmproxyRoot .tbl-scroll { overflow-x: auto; }
+#llmproxyRoot table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#llmproxyRoot .tbl th,
+#llmproxyRoot .tbl td {
+  padding: 12px 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--llm-border-soft);
+  vertical-align: middle;
+}
+#llmproxyRoot .tbl th {
+  color: var(--llm-text-3);
+  background: var(--llm-panel-2);
+  font-size: 11.8px;
+  font-weight: 800;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#llmproxyRoot .tbl tbody tr:hover { background: var(--llm-hover); }
+#llmproxyRoot .tbl tbody tr:last-child td { border-bottom: 0; }
+#llmproxyRoot .mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.3px;
+}
+#llmproxyRoot .tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+#llmproxyRoot .tag.on {
+  background: rgba(52, 211, 153, .13);
+  color: var(--llm-ok);
+}
+#llmproxyRoot .tag.off {
+  background: rgba(248, 113, 113, .12);
+  color: var(--llm-err);
+}
+#llmproxyRoot .empty {
+  padding: 38px 20px;
+  border: 1px dashed var(--llm-border);
+  border-radius: 16px;
+  background: var(--llm-panel-2);
+  color: var(--llm-text-3);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.85;
+}
+#llmproxyRoot .empty b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--llm-text-2);
+  font-size: 14.5px;
+}
+#llmproxyRoot .chat-card {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--llm-border);
+  border-radius: 20px;
+  background: var(--llm-panel);
+  box-shadow: var(--llm-shadow);
+}
+#llmproxyRoot .chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--llm-border-soft);
+  background: var(--llm-panel-2);
+}
+#llmproxyRoot .chat-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+#llmproxyRoot .chat-head span {
+  color: var(--llm-text-3);
+  font-size: 12px;
+}
+#llmproxyRoot .chat-head-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+#llmproxyRoot .chat-body {
+  height: min(520px, calc(100vh - 330px));
+  min-height: 330px;
+  overflow-y: auto;
+  padding: 20px;
+}
+#llmproxyRoot .chat-msg {
+  display: flex;
+  gap: 11px;
+  margin-bottom: 18px;
+  animation: rise .24s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+#llmproxyRoot .chat-msg.user { justify-content: flex-end; }
+#llmproxyRoot .avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background: var(--llm-grad);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+#llmproxyRoot .bubble {
+  max-width: min(680px, 84%);
+  padding: 12px 15px;
+  border: 1px solid var(--llm-border-soft);
+  border-radius: 16px;
+  background: var(--llm-panel-2);
+  color: var(--llm-text);
+  font-size: 14.2px;
+  line-height: 1.72;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#llmproxyRoot .chat-msg.user .bubble {
+  border-radius: 16px 16px 4px 16px;
+  background: color-mix(in srgb, var(--llm-accent) 15%, var(--llm-panel));
+}
+#llmproxyRoot .chat-msg.error .bubble {
+  border-color: rgba(248, 113, 113, .35);
+  background: rgba(248, 113, 113, .09);
+  color: var(--llm-err);
+}
+#llmproxyRoot .chat-meta {
+  margin-top: 7px;
+  color: var(--llm-text-3);
+  font-size: 11.2px;
+}
+#llmproxyRoot .typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px 0;
+}
+#llmproxyRoot .typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--llm-text-3);
+  animation: bounce 1.15s infinite ease-in-out;
+}
+#llmproxyRoot .typing i:nth-child(2) { animation-delay: .16s; }
+#llmproxyRoot .typing i:nth-child(3) { animation-delay: .32s; }
+@keyframes bounce {
+  0%, 60%, 100% {
+    opacity: .35;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}
+#llmproxyRoot .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--llm-accent);
+  vertical-align: -2px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+#llmproxyRoot .composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  border-top: 1px solid var(--llm-border-soft);
+  background: var(--llm-panel-2);
+}
+#llmproxyRoot .composer-main {
+  display: grid;
+  gap: 9px;
+}
+#llmproxyRoot .composer-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+#llmproxyRoot .composer textarea {
+  min-height: 58px;
+  max-height: 190px;
+  background: var(--llm-panel);
+}
+#llmproxyRoot .hint {
+  color: var(--llm-text-3);
+  font-size: 11.8px;
+  line-height: 1.55;
+}
+#llmproxyRoot .code {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--llm-border);
+  border-radius: 13px;
+  background: var(--llm-code-bg);
+  color: var(--llm-text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.72;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#llmproxyRoot .inline-code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--llm-accent-soft);
+  color: var(--llm-accent);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.4px;
+}
+#llmproxyRoot .toast-wrap {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 999;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#llmproxyRoot .toast {
+  max-width: 86vw;
+  padding: 10px 17px;
+  border: 1px solid var(--llm-border);
+  border-radius: 999px;
+  background: var(--llm-panel);
+  color: var(--llm-text);
+  box-shadow: var(--llm-shadow);
+  font-size: 13px;
+  font-weight: 700;
+  animation: toastIn .18s ease-out;
+}
+#llmproxyRoot .toast.ok {
+  border-color: rgba(52, 211, 153, .38);
+  color: var(--llm-ok);
+}
+#llmproxyRoot .toast.err {
+  border-color: rgba(248, 113, 113, .38);
+  color: var(--llm-err);
+}
+#llmproxyRoot .toast.out { animation: toastOut .22s ease-in forwards; }
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+#llmproxyRoot .site-foot {
+  padding: 22px 24px 30px;
+  border-top: 1px solid var(--llm-border-soft);
+  color: var(--llm-text-3);
+  font-size: 12px;
+  text-align: center;
+}
+#llmproxyRoot .site-foot a { color: var(--llm-text-2); }
+#llmproxyRoot .only-logged-out { display: block; }
+#llmproxyRoot .logged-in .only-logged-out { display: none; }
+#llmproxyRoot .logged-out .only-logged-in { display: none; }
+#llmproxyRoot .embed-app { min-height: 100vh; }
+#llmproxyRoot .embed-app .page {
+  width: 100%;
+  padding: 16px;
+}
+#llmproxyRoot .hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--llm-border);
+  border-radius: 11px;
+  background: var(--llm-panel);
+  color: var(--llm-text);
+  font-size: 17px;
+}
+@media (max-width: 980px) {
+#llmproxyRoot .rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    transform: translateX(-104%);
+    transition: transform .22s ease;
+    box-shadow: none;
+  }
+#llmproxyRoot .rail.open {
+    transform: translateX(0);
+    box-shadow: 22px 0 56px rgba(0, 0, 0, .32);
+  }
+#llmproxyRoot .main { width: 100%; }
+#llmproxyRoot .hamburger { display: inline-flex; }
+#llmproxyRoot .hero,
+#llmproxyRoot .grid-2,
+#llmproxyRoot .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+#llmproxyRoot .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+#llmproxyRoot .stat {
+    padding: 12px 10px;
+    border-radius: 13px;
+  }
+#llmproxyRoot .stat b { font-size: 18px; }
+#llmproxyRoot .stat small { font-size: 10.8px; }
+#llmproxyRoot .auth-card {
+    position: static;
+  }
+#llmproxyRoot .hero-copy {
+    padding: 24px;
+  }
+#llmproxyRoot .page { padding: 18px 15px 34px; }
+#llmproxyRoot .topbar {
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 15px;
+  }
+#llmproxyRoot .top-right { width: 100%; }
+#llmproxyRoot #consoleLink { display: none; }
+#llmproxyRoot .chat-body {
+    height: min(430px, calc(100vh - 305px));
+  }
+
+}
+#llmproxyRoot .scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  background: rgba(0, 0, 0, .48);
+}
+#llmproxyRoot .scrim.show { display: block; }
+@media (prefers-reduced-motion: reduce) {
+#llmproxyRoot * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
+
+/* 面板自身的嵌入样式（作用域化） */
+/* 嵌入主站时的样式：套用主站的设计语言（青绿主色、分段胶囊导航、卡片圆角、浅色为基准） */
+#llmproxyRoot.llm-root { font-size: 14px; }
+#llmproxyRoot .embed-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px 8px; border-bottom: 1px solid var(--llm-border-soft);
+  background: var(--llm-bg);
+  position: sticky; top: 0; z-index: 20;
+}
+#llmproxyRoot .embed-head .seg {
+  display: flex; gap: 4px; flex: 1 1 auto; min-width: 0;
+  background: var(--llm-bg-soft); border-radius: 999px; padding: 4px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+#llmproxyRoot .embed-head .seg::-webkit-scrollbar { display: none; }
+#llmproxyRoot .embed-head .embed-nav { display: flex; gap: 4px; flex: 1 1 auto; }
+#llmproxyRoot .embed-nav button {
+  flex: 1 1 auto; padding: 8px 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--llm-text-2);
+  font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: all .14s;
+}
+#llmproxyRoot .embed-nav button:hover { color: var(--llm-text); }
+#llmproxyRoot .embed-nav button.active {
+  background: var(--llm-panel); color: var(--llm-accent); font-weight: 800;
+  box-shadow: 0 1px 2px rgba(34, 48, 31, .06), 0 2px 6px rgba(34, 48, 31, .05);
+}
+#llmproxyRoot .embed-head .embed-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#llmproxyRoot .embed-head .status-chip { padding: 5px 10px; font-size: 11.5px; border-radius: 999px; }
+#llmproxyRoot .embed-head .balance-pill { padding: 5px 11px; font-size: 12px; border-radius: 999px; }
+#llmproxyRoot .embed-head .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 999px; }
+#llmproxyRoot .embed-page { padding: 14px 14px 26px; }
+#llmproxyRoot .hero { grid-template-columns: minmax(0, 1fr); }
+#llmproxyRoot .hero-copy { padding: 20px; border-radius: 20px; }
+#llmproxyRoot h1 { font-size: clamp(22px, 5vw, 30px); }
+#llmproxyRoot .chat-body { height: min(420px, calc(100vh - 300px)); }
+
+</style>
+<style id="exam-css">
+/* ExamBoost AI — 移动端优先样式
+   设计目标：手机竖屏单手操作、导航不重叠、暗色自适应、卡片层次清晰 */
+#examRoot {
+  --ex-p: #0d9488;
+  --ex-p2: #14b8a6;
+  --ex-p-soft: #e0f5f1;
+  --ex-p-ink: #0f766e;
+  --ex-bg: #f7f8f5;
+  --ex-card: #ffffff;
+  --ex-bd: #e7ece8;
+  --ex-tx: #22301f;
+  --ex-mu: #6b7a70;
+  --ex-ok: #0f9d8a;
+  --ex-ok-bg: #e0f5f1;
+  --ex-err: #b8402f;
+  --ex-err-bg: #fdecea;
+  --ex-warn: #9a6b10;
+  --ex-warn-bg: #fff6e3;
+  --ex-r: 16px;
+  --ex-r-sm: 11px;
+  --ex-sh: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 20px rgba(15, 23, 42, .05);
+  --ex-sh-lg: 0 8px 32px rgba(15, 23, 42, .10);
+  --ex-nav-h: 58px;
+  --ex-tab-h: 46px;
+}
+@media (prefers-color-scheme: dark) {
+#examRoot {
+    --ex-bg: #111713; --ex-card: #1b231d; --ex-bd: #26302a; --ex-tx: #e9f0e9; --ex-mu: #a3b3a6;
+    --ex-p-soft: #0f2a27; --ex-p-ink: #5eead4; --ex-p: #2dd4bf; --ex-p2: #5eead4;
+    --ex-ok-bg: #0f2a27; --ex-err-bg: #33191a; --ex-warn-bg: #2c2414;
+    --ex-sh: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 20px rgba(0, 0, 0, .3);
+    --ex-sh-lg: 0 8px 32px rgba(0, 0, 0, .5);
+  }
+
+}
+#examRoot * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+#examRoot { scroll-behavior: smooth; }
+#examRoot {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--ex-bg);
+  color: var(--ex-tx);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+/* ---------- 顶栏 ---------- */
+#examRoot .topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: linear-gradient(135deg, var(--ex-p), var(--ex-p2));
+  color: #fff;
+  padding: 12px 16px 10px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  box-shadow: var(--ex-sh);
+}
+#examRoot .topbar .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#examRoot .topbar h1 { font-size: 16.5px; font-weight: 700; letter-spacing: .2px; }
+#examRoot .topbar .sub { font-size: 11.5px; opacity: .85; margin-top: 2px; }
+#examRoot .ai-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 999px; padding: 4px 11px; font-size: 11.5px; white-space: nowrap;
+  cursor: pointer; max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
+}
+#examRoot .ai-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7b7; flex: 0 0 7px; }
+#examRoot .ai-chip.off .dot { background: #fca5a5; }
+/* ---------- 二级标签 ---------- */
+#examRoot .tabs {
+  display: flex; gap: 6px; padding: 9px 12px; background: var(--ex-card);
+  border-bottom: 1px solid var(--ex-bd); overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; position: sticky; z-index: 25;
+}
+#examRoot .tabs::-webkit-scrollbar { display: none; }
+#examRoot .tabs button {
+  flex: 0 0 auto; padding: 7px 14px; border: 1.5px solid transparent; background: none;
+  font-size: 13px; color: var(--ex-mu); cursor: pointer; border-radius: 999px;
+  font-family: inherit; white-space: nowrap; transition: .15s;
+}
+#examRoot .tabs button.on { background: var(--ex-p); color: #fff; font-weight: 600; }
+#examRoot .tabs button:not(.on):active { background: var(--ex-bg); }
+/* ---------- 主内容 ---------- */
+#examRoot main { max-width: 860px; margin: 0 auto; padding: 14px 13px calc(var(--ex-nav-h) + 26px + env(safe-area-inset-bottom)); }
+/* 原生态嵌入（?embed=1）：隐藏自带顶栏（主站板块已有标题），缩小上下留白 */
+#examRoot.embed-mode .topbar { display: none; }
+#examRoot.embed-mode main { padding-top: 6px; }
+#examRoot .view { display: none; }
+#examRoot .view.on { display: block; animation: fade .18s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+/* ---------- 底部导航 ---------- */
+#examRoot .botnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; background: var(--ex-card); border-top: 1px solid var(--ex-bd);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2px 14px rgba(15, 23, 42, .07);
+}
+#examRoot .botnav button {
+  flex: 1; min-width: 0; padding: 8px 2px 7px; border: none; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10.5px; color: var(--ex-mu); cursor: pointer; font-family: inherit; transition: .15s;
+}
+#examRoot .botnav button .ic { font-size: 19px; line-height: 1.1; }
+#examRoot .botnav button.on { color: var(--ex-p); font-weight: 650; }
+#examRoot .botnav button.on .ic { transform: scale(1.08); }
+#examRoot .botnav .badge {
+  position: absolute; top: 4px; margin-left: 22px; background: var(--ex-err); color: #fff;
+  font-size: 9px; padding: 1px 5px; border-radius: 999px; font-weight: 700; min-width: 15px;
+}
+/* ---------- 卡片 ---------- */
+#examRoot .card {
+  background: var(--ex-card); border: 1px solid var(--ex-bd); border-radius: var(--ex-r);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--ex-sh);
+}
+#examRoot .card.tight { padding: 13px; }
+#examRoot .card h3 { font-size: 14.5px; font-weight: 650; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+#examRoot .card h3 .sp { flex: 1; }
+#examRoot .card p { font-size: 13px; color: var(--ex-mu); line-height: 1.65; }
+#examRoot .card.hero {
+  background: linear-gradient(135deg, var(--ex-p), var(--ex-p2)); color: #fff; border: none;
+}
+#examRoot .card.hero p { color: rgba(255, 255, 255, .88); }
+/* ---------- 统计 ---------- */
+#examRoot .grid { display: grid; gap: 10px; }
+#examRoot .grid.c2 { grid-template-columns: repeat(2, 1fr); }
+#examRoot .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+#examRoot .grid.c4 { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+#examRoot .stat {
+  background: var(--ex-card); border: 1px solid var(--ex-bd); border-radius: var(--ex-r);
+  padding: 13px 8px; text-align: center; box-shadow: var(--ex-sh);
+}
+#examRoot .stat .n { font-size: 21px; font-weight: 750; color: var(--ex-p); line-height: 1.15; font-variant-numeric: tabular-nums; }
+#examRoot .stat .n.ok { color: var(--ex-ok); }
+#examRoot .stat .n.err { color: var(--ex-err); }
+#examRoot .stat .n.warn { color: var(--ex-warn); }
+#examRoot .stat .l { font-size: 11.5px; color: var(--ex-mu); margin-top: 3px; }
+/* ---------- 标签 ---------- */
+#examRoot .tag {
+  display: inline-flex; align-items: center; gap: 3px; background: var(--ex-p-soft); color: var(--ex-p-ink);
+  border-radius: 999px; padding: 2.5px 9px; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+}
+#examRoot .tag.ok { background: var(--ex-ok-bg); color: var(--ex-ok); }
+#examRoot .tag.err { background: var(--ex-err-bg); color: var(--ex-err); }
+#examRoot .tag.warn { background: var(--ex-warn-bg); color: var(--ex-warn); }
+#examRoot .tag.plain { background: var(--ex-bg); color: var(--ex-mu); }
+/* ---------- 按钮 ---------- */
+#examRoot .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--ex-p); color: #fff; border: none; border-radius: var(--ex-r-sm);
+  padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: .15s; text-decoration: none;
+}
+#examRoot .btn:hover:not(:disabled) { filter: brightness(1.06); }
+#examRoot .btn:active:not(:disabled) { transform: scale(.98); }
+#examRoot .btn:disabled { opacity: .45; cursor: not-allowed; }
+#examRoot .btn.sec { background: var(--ex-card); color: var(--ex-p); border: 1.5px solid var(--ex-p); }
+#examRoot .btn.ghost { background: var(--ex-bg); color: var(--ex-tx); border: 1px solid var(--ex-bd); }
+#examRoot .btn.err { background: var(--ex-err); color: #fff; }
+#examRoot .btn.ok { background: var(--ex-ok); color: #fff; }
+#examRoot .btn.sm { padding: 7px 13px; font-size: 12.5px; border-radius: 9px; }
+#examRoot .btn.xs { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+#examRoot .btn.full { width: 100%; }
+#examRoot .btn.lg { padding: 14px 22px; font-size: 15px; }
+#examRoot .row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+#examRoot .row.nowrap { flex-wrap: nowrap; }
+#examRoot .sp { flex: 1; }
+/* ---------- 表单 ---------- */
+#examRoot label { display: block; font-size: 12px; color: var(--ex-mu); margin-bottom: 5px; font-weight: 500; }
+#examRoot input,
+#examRoot select,
+#examRoot textarea {
+  width: 100%; padding: 11px 12px; border: 1.5px solid var(--ex-bd); border-radius: var(--ex-r-sm);
+  font-size: 14px; font-family: inherit; background: var(--ex-card); color: var(--ex-tx); margin-bottom: 11px;
+}
+#examRoot input:focus,
+#examRoot select:focus,
+#examRoot textarea:focus { outline: none; border-color: var(--ex-p); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
+#examRoot textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+#examRoot select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+#examRoot .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 9px; cursor: pointer; }
+#examRoot .check input { width: auto; margin: 0; }
+/* ---------- 题目 ---------- */
+#examRoot .q-text { font-size: 15.5px; line-height: 1.8; margin: 12px 0 15px; white-space: pre-wrap; word-break: break-word; }
+#examRoot .opts { display: flex; flex-direction: column; gap: 9px; }
+#examRoot .opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+  background: var(--ex-card); border: 1.5px solid var(--ex-bd); border-radius: var(--ex-r-sm);
+  padding: 12px 13px; font-size: 14.5px; cursor: pointer; font-family: inherit; color: var(--ex-tx); transition: .14s;
+}
+#examRoot .opt:hover:not(:disabled) { border-color: var(--ex-p); background: var(--ex-p-soft); }
+#examRoot .opt:disabled { cursor: default; }
+#examRoot .opt .lt {
+  flex: 0 0 24px; height: 24px; border-radius: 7px; background: var(--ex-bg);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ex-mu); margin-top: 1px;
+}
+#examRoot .opt .tx { flex: 1; word-break: break-word; }
+#examRoot .opt.sel { border-color: var(--ex-p); background: var(--ex-p-soft); }
+#examRoot .opt.sel .lt { background: var(--ex-p); color: #fff; }
+#examRoot .opt.right { border-color: var(--ex-ok); background: var(--ex-ok-bg); }
+#examRoot .opt.right .lt { background: var(--ex-ok); color: #fff; }
+#examRoot .opt.wrong { border-color: var(--ex-err); background: var(--ex-err-bg); }
+#examRoot .opt.wrong .lt { background: var(--ex-err); color: #fff; }
+#examRoot .expl { border-radius: var(--ex-r-sm); padding: 13px; font-size: 13.5px; line-height: 1.75; margin-top: 13px; white-space: pre-wrap; word-break: break-word; }
+#examRoot .expl.ok { background: var(--ex-ok-bg); border: 1px solid rgba(5, 150, 105, .25); }
+#examRoot .expl.err { background: var(--ex-err-bg); border: 1px solid rgba(220, 38, 38, .25); }
+#examRoot .expl .h { font-weight: 650; margin-bottom: 6px; }
+/* ---------- 列表项 ---------- */
+#examRoot .item { border: 1px solid var(--ex-bd); border-radius: 13px; padding: 13px; margin-bottom: 10px; background: var(--ex-card); }
+#examRoot .item .q { font-size: 13.5px; line-height: 1.7; word-break: break-word; }
+#examRoot .item .meta { font-size: 11.5px; color: var(--ex-mu); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#examRoot .item .acts { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+#examRoot .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ex-bd); font-size: 13.5px; }
+#examRoot .kv:last-child { border-bottom: none; }
+#examRoot .kv b { font-weight: 650; }
+/* ---------- 进度 ---------- */
+#examRoot .prog { height: 6px; background: var(--ex-bd); border-radius: 999px; overflow: hidden; }
+#examRoot .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--ex-p), var(--ex-p2)); border-radius: 999px; transition: width .3s; }
+#examRoot .bar-line { display: flex; align-items: center; gap: 9px; font-size: 12.5px; margin-bottom: 7px; }
+#examRoot .bar-line .track { flex: 1; height: 7px; background: var(--ex-bd); border-radius: 999px; overflow: hidden; }
+#examRoot .bar-line .track i { display: block; height: 100%; border-radius: 999px; background: var(--ex-p); }
+#examRoot .bar-line .num { flex: 0 0 46px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ex-mu); }
+/* ---------- 空状态 / 提示 ---------- */
+#examRoot .empty { text-align: center; color: var(--ex-mu); padding: 34px 16px; font-size: 13.5px; }
+#examRoot .empty .big { font-size: 34px; margin-bottom: 9px; opacity: .55; }
+#examRoot .note { font-size: 12px; color: var(--ex-mu); line-height: 1.65; }
+#examRoot .alert { border-radius: var(--ex-r-sm); padding: 12px 13px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
+#examRoot .alert.info { background: var(--ex-p-soft); color: var(--ex-p-ink); border: 1px solid rgba(79, 70, 229, .2); }
+#examRoot .alert.ok { background: var(--ex-ok-bg); color: var(--ex-ok); border: 1px solid rgba(5, 150, 105, .25); }
+#examRoot .alert.err { background: var(--ex-err-bg); color: var(--ex-err); border: 1px solid rgba(220, 38, 38, .25); }
+#examRoot .alert.warn { background: var(--ex-warn-bg); color: var(--ex-warn); border: 1px solid rgba(217, 119, 6, .25); }
+@media (prefers-color-scheme: dark) {
+#examRoot .alert.info { color: var(--ex-p-ink); }
+#examRoot .alert.ok { color: #6ee7b7; }
+#examRoot .alert.err { color: #fca5a5; }
+#examRoot .alert.warn { color: #fcd34d; }
+
+}
+/* ---------- 对话 ---------- */
+#examRoot .chat { max-height: 58vh; overflow-y: auto; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+#examRoot .msg { display: flex; gap: 9px; margin-bottom: 12px; }
+#examRoot .msg.me { flex-direction: row-reverse; }
+#examRoot .msg .av { flex: 0 0 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: var(--ex-bg); }
+#examRoot .msg.me .av { background: var(--ex-p); }
+#examRoot .msg .bub { max-width: 82%; padding: 10px 13px; border-radius: 13px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; background: var(--ex-card); border: 1px solid var(--ex-bd); }
+#examRoot .msg.me .bub { background: var(--ex-p); color: #fff; border-color: var(--ex-p); }
+#examRoot .msg .bub.err { background: var(--ex-err-bg); color: var(--ex-err); border-color: rgba(220, 38, 38, .3); }
+@media (prefers-color-scheme: dark) {
+#examRoot .msg .bub.err { color: #fca5a5; }
+
+}
+#examRoot .quick { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 9px; scrollbar-width: none; }
+#examRoot .quick::-webkit-scrollbar { display: none; }
+#examRoot .quick button { flex: 0 0 auto; padding: 6px 12px; border: 1px solid var(--ex-bd); background: var(--ex-card); color: var(--ex-mu); border-radius: 999px; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+#examRoot .quick button:active { border-color: var(--ex-p); color: var(--ex-p); }
+/* ---------- 骨架 / 加载 ---------- */
+#examRoot .skel { background: linear-gradient(90deg, var(--ex-bd) 25%, var(--ex-bg) 50%, var(--ex-bd) 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 8px; height: 15px; margin-bottom: 9px; }
+@keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+#examRoot .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: rot .7s linear infinite; }
+#examRoot .spin.dark { border-color: var(--ex-bd); border-top-color: var(--ex-p); }
+@keyframes rot { to { transform: rotate(360deg); } }
+/* ---------- Toast ---------- */
+#examRoot #toast {
+  position: fixed; left: 50%; bottom: calc(var(--ex-nav-h) + 22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px); background: var(--ex-tx); color: var(--ex-card);
+  padding: 11px 20px; border-radius: 999px; font-size: 13px; opacity: 0; transition: .22s;
+  z-index: 99; pointer-events: none; max-width: 86vw; text-align: center; box-shadow: var(--ex-sh-lg);
+}
+#examRoot #toast.on { opacity: 1; transform: translateX(-50%); }
+/* ---------- 弹层 ---------- */
+#examRoot .mask { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+#examRoot .mask.on { display: flex; }
+#examRoot .sheet { background: var(--ex-card); border-radius: 20px 20px 0 0; width: 100%; max-width: 860px; max-height: 86vh; overflow-y: auto; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); animation: up .22s ease; }
+@keyframes up { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+#examRoot .sheet h3 { font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+#examRoot .sheet .grip { width: 38px; height: 4px; border-radius: 999px; background: var(--ex-bd); margin: -8px auto 14px; }
+/* ---------- 工具类 ---------- */
+#examRoot .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+#examRoot .center { text-align: center; }
+#examRoot .mt0 { margin-top: 0; }
+#examRoot .mb0 { margin-bottom: 0; }
+#examRoot .mt8 { margin-top: 8px; }
+#examRoot .mt14 { margin-top: 14px; }
+#examRoot .hide { display: none !important; }
+#examRoot .scroll-x { overflow-x: auto; scrollbar-width: none; }
+#examRoot .scroll-x::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) {
+#examRoot .grid.c2w { grid-template-columns: repeat(2, 1fr); }
+#examRoot .botnav { max-width: 860px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+
+}
+/* ================= v2 重构新增 ================= */
+/* 修复原 .tabs：position:sticky 缺 top 导致滚动时错位（已弃用该栏，保留修正避免隐患） */
+#examRoot .tabs { top: 60px; }
+#examRoot .mt16 { margin-top: 16px; }
+#examRoot .mb8 { margin-bottom: 8px; }
+/* —— 首启身份引导 —— */
+#examRoot .onboard {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--ex-bg); display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+}
+#examRoot .ob-card { width: 100%; max-width: 520px; }
+#examRoot .ob-head { text-align: center; padding: 12px 0 20px; }
+#examRoot .ob-logo { font-size: 46px; }
+#examRoot .ob-head h1 { font-size: 22px; margin: 8px 0 6px; }
+#examRoot .ob-head .note { line-height: 1.7; }
+#examRoot .ob-step h3 { font-size: 15px; margin: 4px 0 12px; }
+#examRoot .ob-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#examRoot .ob-choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  text-align: left; padding: 13px 14px; border: 1.5px solid var(--ex-bd);
+  border-radius: var(--ex-r-sm); background: var(--ex-card); color: var(--ex-tx);
+  cursor: pointer; font-family: inherit; transition: .15s;
+}
+#examRoot .ob-choice b { font-size: 14px; }
+#examRoot .ob-choice .ob-ic { font-size: 22px; line-height: 1.2; }
+#examRoot .ob-choice .note { font-size: 11px; }
+#examRoot .ob-choice.sel { border-color: var(--ex-p); background: var(--ex-p-soft); box-shadow: 0 0 0 2px var(--ex-p-soft); }
+#examRoot .ob-choices { display: flex; flex-direction: column; gap: 10px; }
+#examRoot .ob-choices .ob-choice { flex-direction: row; align-items: center; font-size: 13.5px; }
+#examRoot .ob-actions { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
+#examRoot .ob-actions .sp { flex: 1; }
+/* —— 首页个性化卡片 —— */
+#examRoot .hero-card { background: linear-gradient(135deg, var(--ex-p-soft), var(--ex-card)); }
+#examRoot .hero-avatar {
+  flex: 0 0 46px; height: 46px; border-radius: 14px;
+  background: var(--ex-p); color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+#examRoot #heroTitle { font-size: 15.5px; }
+/* —— 两大亮点常驻入口 —— */
+#examRoot .hl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+#examRoot .hl-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  padding: 14px; border: 1.5px solid var(--ex-bd); border-radius: var(--ex-r);
+  background: linear-gradient(135deg, var(--ex-p-soft), var(--ex-card)); color: var(--ex-tx);
+  cursor: pointer; text-align: left; font-family: inherit; transition: .15s;
+}
+#examRoot .hl-card:active { transform: scale(.98); border-color: var(--ex-p); }
+#examRoot .hl-card .hl-ic { font-size: 26px; }
+#examRoot .hl-card b { font-size: 15px; }
+#examRoot .hl-card .note { font-size: 11px; line-height: 1.5; }
+/* —— 「练」页内次级导航（唯一二级导航，不与底部重复） —— */
+#examRoot .subnav {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; margin: 0 -13px 12px; padding: 4px 13px;
+  position: sticky; top: 58px; z-index: 20; background: var(--ex-bg);
+}
+#examRoot .subnav::-webkit-scrollbar { display: none; }
+#examRoot .subnav button {
+  flex: 0 0 auto; padding: 6px 13px; border: 1px solid var(--ex-bd); border-radius: 999px;
+  background: var(--ex-card); color: var(--ex-mu); font-size: 12.5px; cursor: pointer; font-family: inherit;
+}
+#examRoot .subnav button.on { background: var(--ex-p); color: #fff; border-color: var(--ex-p); font-weight: 600; }
+/* —— 溯源题目卡 —— */
+#examRoot .gen-q { padding: 11px 0; border-bottom: 1px solid var(--ex-bd); }
+#examRoot .gen-q:last-child { border-bottom: none; }
+#examRoot .gen-q b { font-size: 14px; }
+#examRoot input[type="file"] {
+  width: 100%; padding: 9px; border: 1.5px dashed var(--ex-bd); border-radius: var(--ex-r-sm);
+  background: var(--ex-bg); color: var(--ex-tx); font-size: 12px;
+}
+#examRoot .err { color: var(--ex-err); }
+/* ==========================================================================
+   原生态嵌入（主站 iframe 里 ?embed=1）：跟主站设计系统对齐
+   - 配色换成主站的青绿主色 + 暖橙强调，浅色为基准、跟随系统暗色
+   - 底部导航（.botnav）在嵌入时被 JS 移到 <main> 前，改成横向分段胶囊条
+   - 顶栏隐藏（主站已有页头），卡片/按钮圆角与主站一致
+   ========================================================================== */
+#examRoot.embed-mode {
+  --ex-p: #0d9488;
+  --ex-p2: #14b8a6;
+  --ex-p-soft: #e0f5f1;
+  --ex-p-ink: #0f766e;
+  --ex-bg: #f7f8f5;
+  --ex-card: #ffffff;
+  --ex-bd: #e7ece8;
+  --ex-tx: #22301f;
+  --ex-mu: #6b7a70;
+  --ex-ok: #0f9d8a;
+  --ex-ok-bg: #e0f5f1;
+  --ex-err: #b8402f;
+  --ex-err-bg: #fdecea;
+  --ex-warn: #9a6b10;
+  --ex-warn-bg: #fff6e3;
+  --ex-r: 18px;
+  --ex-r-sm: 14px;
+  --ex-sh: 0 1px 2px rgba(34, 48, 31, .04), 0 2px 8px rgba(34, 48, 31, .04);
+  --ex-sh-lg: 0 8px 24px rgba(34, 48, 31, .10);
+}
+@media (prefers-color-scheme: dark) {
+#examRoot.embed-mode {
+    --ex-bg: #111713; --ex-card: #1b231d; --ex-bd: #26302a; --ex-tx: #e9f0e9; --ex-mu: #a3b3a6;
+    --ex-p: #2dd4bf; --ex-p2: #5eead4; --ex-p-soft: #0f2a27; --ex-p-ink: #5eead4;
+    --ex-ok: #2dd4bf; --ex-ok-bg: #0f2a27;
+    --ex-err: #f5a0a0; --ex-err-bg: #33191a;
+    --ex-warn: #f0cf85; --ex-warn-bg: #2c2414;
+    --ex-sh: 0 1px 2px rgba(0, 0, 0, .3); --ex-sh-lg: 0 10px 30px rgba(0, 0, 0, .5);
+  }
+
+}
+/* 顶栏已在 embed 隐藏；底部导航改为顶部横向胶囊条（由 app.js 挪到 main 前面） */
+#examRoot.embed-mode .botnav {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; gap: 2px; padding: 6px 10px 6px;
+  background: var(--ex-bg); border-bottom: 1px solid var(--ex-bd);
+  box-shadow: none; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#examRoot.embed-mode .botnav::-webkit-scrollbar { display: none; }
+#examRoot.embed-mode .botnav button {
+  flex: 0 0 auto; flex-direction: row; gap: 5px;
+  padding: 7px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; color: var(--ex-mu);
+  white-space: nowrap;
+}
+#examRoot.embed-mode .botnav button .ic { font-size: 15px; }
+#examRoot.embed-mode .botnav button.on {
+  background: var(--ex-card); color: var(--ex-p);
+  box-shadow: 0 1px 2px rgba(34, 48, 31, .06), 0 2px 6px rgba(34, 48, 31, .05);
+}
+#examRoot.embed-mode main { padding: 10px 12px 26px; }
+#examRoot.embed-mode .subnav { top: 45px; margin: 0 -12px 12px; padding: 4px 12px; background: var(--ex-bg); }
+#examRoot.embed-mode .btn { border-radius: 999px; }
+#examRoot.embed-mode .btn.sm,
+#examRoot.embed-mode .btn.xs { border-radius: 999px; }
+#examRoot.embed-mode .btn.ghost { background: var(--ex-card); border-color: var(--ex-bd); }
+#examRoot.embed-mode .card { border-radius: var(--ex-r); box-shadow: var(--ex-sh); }
+#examRoot.embed-mode input:focus,
+#examRoot.embed-mode select:focus,
+#examRoot.embed-mode textarea:focus {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, .14);
+}
+#examRoot.embed-mode .hl-card,
+#examRoot.embed-mode .hero-card {
+  background: linear-gradient(135deg, var(--ex-p-soft), var(--ex-card));
+}
+#examRoot.embed-mode .hl-card { border-color: transparent; }
+#examRoot.embed-mode .hl-card:active { border-color: var(--ex-p); }
+
+
+/* ===== 内联到主站后的覆盖：底部导航改顶部胶囊条，容器宽度跟随主站，dark 用主站变量 ===== */
+#examRoot .botnav{
+  position: sticky; top: 0; z-index: 30;
+  left: auto; right: auto; bottom: auto; transform: none; max-width: none; border-radius: 0;
+  display: flex; gap: 2px; padding: 6px 10px; background: var(--bg);
+  border-top: 0; border-bottom: 1px solid var(--line);
+  box-shadow: none; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#examRoot .botnav::-webkit-scrollbar{ display: none; }
+#examRoot .botnav button{
+  flex: 0 0 auto; flex-direction: row; gap: 5px;
+  padding: 7px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap;
+}
+#examRoot .botnav button .ic{ font-size: 15px; }
+#examRoot .botnav button.on{
+  background: var(--card); color: var(--green-dark); font-weight: 800;
+  box-shadow: var(--sh-1);
+}
+#examRoot main{ max-width: none; padding: 10px 0 4px; }
+#examRoot .subnav{ position: static; margin: 0 0 12px; padding: 0; background: transparent; }
+#examRoot .tabs{ position: static; }
+#examRoot .onboard{ z-index: 130; }
+#examRoot .mask{ z-index: 120; }
+#examRoot #ex-toast{ z-index: 140; }
+
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -2233,8 +3740,27 @@ html{ overscroll-behavior-y: contain; }
         </form>
         <nav id="hub" aria-label="功能板块"></nav>
       </div>
-      <!-- 侧栏：最新互助。首页只摆入口和正在发生的事。 -->
-      <aside class="home-side" aria-label="最新互助">
+      <!-- 侧栏：我的账号 + 公众号/小程序二维码。首页直接就能登录、扫码。 -->
+      <aside class="home-side" aria-label="账号与关注">
+        <section class="acctbox" id="homeAcct">
+          <h3 class="board-h"><i class="board-dot"></i>我的账号</h3>
+          <div id="homeAcctBody"></div>
+        </section>
+        <section class="followbox" id="homeFollow">
+          <h3 class="board-h"><i class="board-dot"></i>关注 &amp; 扫码</h3>
+          <div class="follow-qr">
+            <a class="follow-qr-item" href="qr/mp.jpg" target="_blank" rel="noopener">
+              <b>公众号</b>
+              <span>小K的小匣子</span>
+              <img src="qr/mp.jpg" alt="公众号 小K的小匣子 二维码" loading="lazy" width="430" height="430">
+            </a>
+            <a class="follow-qr-item" href="qr/miniapp.jpg" target="_blank" rel="noopener">
+              <b>小程序</b>
+              <span>小K的上岸笔记</span>
+              <img src="qr/miniapp.jpg" alt="小程序 小K的上岸笔记 码" loading="lazy" width="430" height="430">
+            </a>
+          </div>
+        </section>
         <section class="board">
           <h3 class="board-h"><i class="board-dot"></i>最新互助</h3>
           <div id="boardItems" class="board-list"></div>
@@ -2353,37 +3879,575 @@ html{ overscroll-behavior-y: contain; }
       <section id="sectionPromo" class="sec sec-promo" aria-label="福利入口"></section>
     </section>
 
-    <!-- ================= 我的门面（站长的公众号/小店/闲鱼等） ================= -->
-    <section class="view" id="v-mysite" hidden>
-      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">我的门面</h2></div>
-      <p class="page-sub">站长的公众号、小程序和小店，扫码就能关注或打开。</p>
-      <div class="follow-qr">
-        <div class="follow-qr-item">
-          <b>公众号</b>
-          <span>小K的小匣子</span>
-          <img src="qr/mp.jpg" alt="公众号 小K的小匣子 二维码" loading="lazy" width="430" height="430">
-        </div>
-        <div class="follow-qr-item">
-          <b>小程序</b>
-          <span>小K的上岸笔记</span>
-          <img src="qr/miniapp.jpg" alt="小程序 小K的上岸笔记 码" loading="lazy" width="430" height="430">
-        </div>
-      </div>
-      <div id="mysiteList"></div>
-    </section>
-
     <!-- ================= 小工具箱（独立板块页） ================= -->
     <section class="view" id="v-llmproxy" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 中转站</h2></div>
       <p class="page-sub">一个地址接入全部模型：注册、签到领额度，创建 API Key 接入 OpenAI / Anthropic 客户端。</p>
-      <!-- 融合式嵌入：无卡片框，面板通过 postMessage 上报高度，iframe 随内容自适应，去掉小窗口感 -->
-      <iframe id="llmFrame" class="embed-frame" src="ai-proxy-panel.html?embed=1" title="AI 中转站" style="min-height:860px"></iframe>
+      <!-- 中转站直接内联在主站页面里（不再是 iframe），样式/变量以 #llmproxyRoot 为作用域 -->
+      <div id="llmproxyRoot" class="llm-root">
+<div class="embed-head">
+    <div class="seg" id="embedSeg">
+      <nav class="embed-nav" id="nav" aria-label="导航">
+        <button type="button" data-view="overview" class="active">总览</button>
+        <button type="button" data-view="chat" class="only-logged-in">对话</button>
+        <button type="button" data-view="keys" class="only-logged-in">API Key</button>
+        <button type="button" data-view="usage" class="only-logged-in">用量</button>
+        <button type="button" data-view="docs">文档</button>
+      </nav>
+    </div>
+    <div class="embed-acts">
+      <div class="status-chip">
+        <span class="dot" id="statusDot"></span><span id="statusText">检测中…</span>
+      </div>
+      <div class="balance-pill only-logged-in">余额 <b id="balanceInfo">0.00</b>&nbsp;元</div>
+      <button type="button" class="btn sm only-logged-in" id="signinBtn">签到</button>
+      <button type="button" class="btn sm ghost only-logged-in" id="logoutBtn">退出</button>
+      <button type="button" class="btn sm ghost" id="themeBtn">🌙</button>
+    </div>
+  </div>
+
+  
+<main id="content">
+
+    <section class="view active" id="view-overview">
+      <div class="page embed-page">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 style="margin-top:6px">一个地址，接入<span class="grad-text">全部模型</span></h1>
+            <p class="lede" style="font-size:14px">OpenAI 兼容接口 · 按 Token 计费 · 每日签到领额度</p>
+            <div class="hero-actions" style="margin-top:16px">
+              <button type="button" class="btn primary" id="heroRegister">注册领额度</button>
+              <button type="button" class="btn ghost only-logged-out" id="heroLogin">登录</button>
+              <button type="button" class="btn primary only-logged-in" id="heroChat">进入对话</button>
+            </div>
+          </div>
+
+          <div class="auth-card only-logged-out" style="position:static">
+            <h2 id="authTitle">登录</h2>
+            <p class="auth-sub" id="authSub">登录后创建 API Key，即可接入客户端</p>
+            <div class="tabs" role="tablist">
+              <button type="button" id="authTabLogin" class="on" role="tab">登录</button>
+              <button type="button" id="authTabRegister" role="tab">注册</button>
+            </div>
+            <form class="form" id="loginForm" autocomplete="on">
+              <div class="field">
+                <label for="lgUser">用户名</label>
+                <input class="input" id="lgUser" type="text" placeholder="用户名" autocomplete="username" required>
+              </div>
+              <div class="field">
+                <label for="lgPass">密码</label>
+                <input class="input" id="lgPass" type="password" placeholder="密码" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn primary" id="loginBtn">登 录</button>
+              <div class="msg" id="lgMsg" role="status"></div>
+            </form>
+            <form class="form" id="registerForm" hidden autocomplete="on">
+              <div class="field">
+                <label for="rgUser">用户名</label>
+                <input class="input" id="rgUser" type="text" placeholder="3-32 位" autocomplete="username" required>
+              </div>
+              <div class="field">
+                <label for="rgEmail">邮箱</label>
+                <input class="input" id="rgEmail" type="email" placeholder="邮箱" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="rgPass">密码</label>
+                <input class="input" id="rgPass" type="password" placeholder="至少 6 位" autocomplete="new-password" required>
+              </div>
+              <label class="terms">
+                <input type="checkbox" id="rgTerms" required>
+                <span id="termsText">我已阅读并同意：仅供学习参考与个人测试，禁止盈利性、商业性或转售使用</span>
+              </label>
+              <button type="submit" class="btn primary" id="registerBtn">注册并领取额度</button>
+              <div class="msg" id="rgMsg" role="status"></div>
+            </form>
+          </div>
+
+          <div class="card only-logged-in" id="welcomeCard">
+            <h2 style="margin:0 0 8px;font-size:18px">欢迎回来，<span id="welcomeName"></span></h2>
+            <p style="margin:0 0 14px">余额 <b id="welcomeBalance" style="color:var(--ok)">0.00 元</b> · <span id="welcomeKeys">…</span></p>
+            <div class="btn-row">
+              <button type="button" class="btn primary" data-goto="chat">💬 对话</button>
+              <button type="button" class="btn" data-goto="keys">🔑 Key</button>
+              <button type="button" class="btn" data-goto="usage">📊 用量</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-chat">
+      <div class="page embed-page">
+        <div class="chat-card">
+          <div class="chat-head">
+            <div><h3>在线对话</h3><span>流式输出 · 记录只存本机</span></div>
+            <div class="chat-head-actions"><button type="button" class="btn sm ghost" id="chatClear">清空</button></div>
+          </div>
+          <div class="chat-body" id="llmChatBody" role="log" aria-live="polite"></div>
+          <div class="composer">
+            <div class="composer-main">
+              <div class="composer-controls">
+                <select id="chatModel" aria-label="模型"></select>
+                <select id="chatEffort" aria-label="思考强度">
+                  <option value="">思考：默认</option>
+                  <option value="minimal">minimal</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                </select>
+              </div>
+              <textarea id="llmChatInput" rows="1" placeholder="输入消息…（Enter 发送）"></textarea>
+              <div class="hint" id="chatHint">未登录，登录后即可对话</div>
+            </div>
+            <button type="button" class="btn primary" id="chatSend" style="min-width:76px;height:44px">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-keys">
+      <div class="page embed-page">
+        <div class="card">
+          <h3>当前使用的 Key</h3>
+          <div class="keybox" style="margin-top:8px"><span class="kk" id="curKey">尚未登录</span><button type="button" class="btn sm" id="copyKey">复制</button></div>
+        </div>
+        <div class="card section">
+          <h3>新建 Key</h3>
+          <div class="btn-row" style="margin-bottom:10px">
+            <input class="input" id="newKeyName" placeholder="名称（可选）" style="max-width:220px">
+            <input class="input" id="newKeyDays" type="number" min="1" placeholder="有效天数（可选）" style="max-width:160px">
+            <button type="button" class="btn primary" id="newKeyBtn">新建</button>
+          </div>
+          <div id="newKeyBox"></div>
+        </div>
+        <div class="card">
+          <h3>我的全部 Key</h3>
+          <div class="tbl-wrap" style="margin-top:10px">
+            <div class="tbl-scroll">
+              <table class="tbl">
+                <thead><tr><th>前缀</th><th>名称</th><th>状态</th><th>创建</th><th></th></tr></thead>
+                <tbody id="keyRows"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="keyEmpty" hidden><b>还没有 Key</b>上面点「新建」</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-usage">
+      <div class="page embed-page">
+        <div class="stats" id="usageStats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+        <div class="card section">
+          <h3>调用明细（最近 50 条）</h3>
+          <div class="tbl-wrap" style="margin-top:10px">
+            <div class="tbl-scroll">
+              <table class="tbl">
+                <thead><tr><th>时间</th><th>模型</th><th>上游</th><th>输入</th><th>输出</th><th>花费（元）</th></tr></thead>
+                <tbody id="usageRows"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="usageEmpty" hidden><b>还没有调用记录</b>去「对话」聊两句</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-docs">
+      <div class="page embed-page">
+        <div class="card">
+          <h3>接口地址</h3>
+          <div class="keybox" style="margin-top:8px"><span class="kk" id="docsBase">…</span><button type="button" class="btn sm" id="copyBase">复制</button></div>
+          <p style="margin-top:10px">Header：<span class="inline-code">Authorization: Bearer sk_proxy_你的Key</span></p>
+        </div>
+        <div class="card section">
+          <h3>curl 示例</h3>
+          <pre class="code" id="docsCurl">…</pre>
+        </div>
+        <div class="card section">
+          <h3>Python（OpenAI SDK）</h3>
+          <pre class="code" id="docsPython">…</pre>
+        </div>
+        <div class="card section">
+          <h3>客户端配置</h3>
+          <pre class="code" id="clientSnippet">…</pre>
+        </div>
+        <div class="card section">
+          <h3>计费与额度</h3>
+          <p id="docsPricing" style="line-height:1.9">…</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+      </div>
     </section>
     <section class="view" id="v-exam" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 备考</h2></div>
       <p class="page-sub">考公考编 · 考研 · 四六级 · K12 免费刷题：错题本、AI 讲题、组卷打印。每个人的学习数据各自独立，互不影响。</p>
-      <iframe id="examFrame" class="embed-frame" src="" title="AI 备考" style="height:calc(100dvh - 250px);min-height:620px"></iframe>
-      <p class="page-sub" style="margin-top:10px">打不开说明备考服务还在部署中，过段时间再来。</p>
+      <!-- AI 备考前端直接内联在主站页面里（不是 iframe）；接口仍由 exam.xiaokai-useful-box.us.ci 提供 -->
+      <div id="examRoot" class="ex-root">
+<div id="onboard" class="onboard" style="display:none">
+  <div class="ob-card">
+    <div class="ob-head">
+      <div class="ob-logo">📚</div>
+      <h1>先认识一下你</h1>
+      <p class="note">30 秒告诉我你的情况，我再给你合适的内容。<br>不会一上来就让你刷题。</p>
+    </div>
+    <div class="ob-step" id="obStep1">
+      <h3>1️⃣ 你是哪一类学习者？</h3>
+      <div class="ob-grid" id="obStages"></div>
+    </div>
+    <div class="ob-step" id="obStep2" style="display:none">
+      <h3>2️⃣ 你要考什么 / 学什么？</h3>
+      <div class="ob-grid" id="obGoals"></div>
+      <input id="obGoalCustom" class="mt8" placeholder="没找到？自己写，如：职称英语">
+    </div>
+    <div class="ob-step" id="obStep3" style="display:none">
+      <h3>3️⃣ 你的专业 / 方向（可选）</h3>
+      <input id="obMajor" placeholder="如：会计、计算机、临床医学、法学…">
+      <h3 class="mt16">4️⃣ 你手上有复习资料吗？</h3>
+      <div class="ob-choices">
+        <button class="ob-choice" data-mat="yes">📄 有，我想传进来让它帮我出题</button>
+        <button class="ob-choice" data-mat="no">🔍 没有，帮我找带出处的资料</button>
+      </div>
+      <h3 class="mt16">目标考试日期（可选）</h3>
+      <input type="date" id="obDate">
+    </div>
+    <div class="ob-actions">
+      <button class="btn ghost" id="obBack" style="display:none">上一步</button>
+      <button class="btn ghost" id="obSkip">跳过，直接用</button>
+      <span class="sp"></span>
+      <button class="btn" id="obNext">下一步</button>
+    </div>
+  </div>
+</div>
+
+
+<nav class="botnav">
+  <button class="on" data-v="home"><span class="ic">🏠</span>首页</button>
+  <button data-v="gen"><span class="ic">📥</span>学</button>
+  <button data-v="practice"><span class="ic">✏️</span>练</button>
+  <button data-v="sources"><span class="ic">🔍</span>搜题</button>
+  <button data-v="paper"><span class="ic">📝</span>试卷</button>
+  <button data-v="market"><span class="ic">🧩</span>插件</button>
+  <button data-v="settings"><span class="ic">👤</span>我的</button>
+</nav>
+<main>
+  <!-- ============ 首页 ============ -->
+  <section class="view on" id="ex-v-home">
+    <div class="card hero-card" id="profileHero">
+      <div class="row nowrap">
+        <div class="hero-avatar" id="heroAvatar">🎯</div>
+        <div style="flex:1">
+          <h3 id="heroTitle">开始你的备考</h3>
+          <p class="note" id="heroGreeting">先花 30 秒告诉我你的情况。</p>
+        </div>
+        <button class="btn xs ghost" id="btnEditProfile">修改</button>
+      </div>
+    </div>
+    <!-- 两大亮点：显眼常驻 -->
+    <div class="hl-grid">
+      <button class="hl-card" id="hlFind">
+        <span class="hl-ic">🌐</span>
+        <b>找资料</b>
+        <span class="note">官方平台直达 + 全网检索，外链都实测过能不能开</span>
+      </button>
+      <button class="hl-card" id="hlBank">
+        <span class="hl-ic">📦</span>
+        <b>做题库</b>
+        <span class="note">传你的资料 → 出题带原文出处 → 打包成离线刷题网页</span>
+      </button>
+    </div>
+    <div class="card" id="recommendCard">
+      <h3>👉 你现在该做什么</h3>
+      <div id="recommendActions"></div>
+    </div>
+    <div class="grid c4" id="homeStats"></div>
+    <div class="card">
+      <h3>🎯 今日建议<span class="sp"></span><button class="btn xs ghost" id="btnRefreshAdvice">换一换</button></h3>
+      <div id="adviceList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 刷题 ============ -->
+  <section class="view" id="ex-v-practice">
+    <div class="subnav" id="practiceSubnav">
+      <button class="on" data-v="practice">✏️ 刷题</button>
+      <button data-v="exam">📝 模考</button>
+      <button data-v="mistakes">📕 错题</button>
+      <button data-v="review">⏰ 复习</button>
+      <button data-v="plan">📅 计划</button>
+      <button data-v="ai">🤖 AI助手</button>
+      <button data-v="grade">✅ 批改</button>
+      <button data-v="report">📊 报告</button>
+    </div>
+    <div class="card tight" id="practiceFilter">
+      <h3>⚙️ 选题条件</h3>
+      <div class="grid c2">
+        <div><label>学段/考试</label><select id="fStage"><option value="">全部</option></select></div>
+        <div><label>科目</label><select id="fSubject"><option value="">全部</option></select></div>
+        <div><label>题型</label><select id="fType"><option value="">全部</option></select></div>
+        <div><label>难度</label><select id="fDiff"><option value="0">全部</option><option value="1">★ 基础</option><option value="2">★★ 提高</option><option value="3">★★★ 冲刺</option></select></div>
+      </div>
+      <label>知识点 / 关键词（可选）</label>
+      <input id="fKeyword" placeholder="如：容斥、马原、公文">
+      <div class="row">
+        <span class="note">共 <b id="poolCount">0</b> 题可选</span><span class="sp"></span>
+        <button class="btn sm ghost" id="btnPoolRefresh">刷新统计</button>
+      </div>
+    </div>
+
+    <div class="card tight">
+      <div class="row nowrap" style="overflow-x:auto">
+        <button class="btn sm" id="btnPick1">抽 1 题</button>
+        <button class="btn sm sec" id="btnPick5">抽 5 题</button>
+        <button class="btn sm sec" id="btnPick10">抽 10 题</button>
+        <button class="btn sm ghost" id="btnWeak">只刷薄弱</button>
+        <button class="btn sm ghost" id="btnMistakeMode">错题重刷</button>
+      </div>
+    </div>
+
+    <div id="practiceArea">
+      <div class="card">
+        <div class="empty"><div class="big">✏️</div>选好条件，点上面「抽 1 题」开始</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 模考 ============ -->
+  <section class="view" id="ex-v-exam">
+    <div class="card">
+      <h3>📝 模拟考试</h3>
+      <p>整卷计时作答，交卷后统一判分并生成解析。适合冲刺阶段练节奏。</p>
+      <label>题量</label>
+      <select id="examCount"><option>10</option><option selected>20</option><option>30</option><option>50</option></select>
+      <div class="row">
+        <button class="btn" id="btnExamStart">开始模考</button>
+        <button class="btn ghost" id="btnExamOffline">生成离线试卷包</button>
+      </div>
+      <p class="note mt8">「离线试卷包」会下载一个单 HTML 文件，双击即可刷题，进度存在浏览器里，可以发给同学一起用。</p>
+    </div>
+    <div id="examArea"></div>
+  </section>
+
+  <!-- ============ 错题本 ============ -->
+  <section class="view" id="ex-v-mistakes">
+    <div class="card tight">
+      <div class="row">
+        <div class="seg" id="mkFilter" style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn xs" data-f="">全部</button>
+          <button class="btn xs sec" data-f="待复习">未消灭</button>
+          <button class="btn xs sec" data-f="已消灭">已消灭</button>
+        </div>
+        <span class="sp"></span>
+        <button class="btn xs ghost" id="btnMkRefresh">刷新</button>
+      </div>
+    </div>
+    <div id="mistakeList"></div>
+  </section>
+
+  <!-- ============ 复习 ============ -->
+  <section class="view" id="ex-v-review">
+    <div class="card tight">
+      <h3>⏰ 间隔复习（SM-2）</h3>
+      <p>答错的题自动进入复习队列，按记忆曲线到期提醒。自评记忆效果，间隔随之调整。</p>
+      <div class="row mt8">
+        <span class="tag plain">队列 <b id="rvTotal">0</b></span>
+        <span class="tag warn">今日到期 <b id="rvDue">0</b></span>
+      </div>
+    </div>
+    <div id="reviewList"></div>
+  </section>
+
+  <!-- ============ 计划 ============ -->
+  <section class="view" id="ex-v-plan">
+    <div class="card">
+      <h3>📅 生成学习计划</h3>
+      <label>考试日期</label>
+      <input type="date" id="planDate">
+      <label>每日可用时间（小时）</label>
+      <input type="number" id="planHours" value="3" min="0.5" max="16" step="0.5">
+      <label>目标考试 / 科目</label>
+      <input type="text" id="planSubject" value="公务员考试" placeholder="如：考研数学、教资科目一">
+      <button class="btn full" id="btnPlanGen">生成三阶段计划</button>
+    </div>
+    <div id="planArea"></div>
+  </section>
+
+  <!-- ============ AI 助手 ============ -->
+  <section class="view" id="ex-v-ai">
+    <div class="card tight">
+      <div class="quick" id="aiQuick"></div>
+    </div>
+    <div class="card">
+      <h3>🤖 AI 助手<span class="sp"></span><span class="tag plain" id="aiUsedTag">—</span></h3>
+      <div class="chat" id="chatBox">
+        <div class="msg"><div class="av">🤖</div><div class="bub">我是 ExamBoost 备考导师。可以让我：讲题、出练习、拆解资料、写申论提纲、梳理时政。
+
+直接说需求就行，例如「帮我出 5 道行测资料分析题」。</div></div>
+      </div>
+      <div class="row nowrap">
+        <input id="ex-chatInput" placeholder="问备考问题…" style="margin:0;flex:1">
+        <button class="btn" id="btnChatSend" style="flex:0 0 auto">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 学 ============ -->
+  <section class="view" id="ex-v-gen">
+    <div class="card">
+      <h3>📥 导入你的资料</h3>
+      <p class="note">支持粘贴文本，或上传 PDF / Word / 图片。导入后可对照原文校对，AI 出题会逐句标出处。</p>
+      <label>资料名称</label>
+      <input id="matName" placeholder="如：行测常识笔记、XX考纲">
+      <label class="mt8">上传文件（PDF / Word / TXT / 图片）</label>
+      <input type="file" id="matFile" accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.webp">
+      <div class="note mt8" id="matFileStatus">选择文件后会自动提取文字（图片需 OCR）。也可直接在下面粘贴。</div>
+      <label class="mt8">资料内容（可粘贴 / 上传后在此校对修改）</label>
+      <textarea id="matText" rows="7" placeholder="把考纲、笔记、真题解析粘贴到这里；或上传文件后，在这里核对提取的文字是否正确…"></textarea>
+      <div class="row mt8">
+        <button class="btn" id="btnMatImport">✅ 校对并导入</button>
+        <span class="tag plain" id="matPassageCount">—</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📚 我已导入的资料</h3>
+      <div id="matList"></div>
+    </div>
+    <div class="card">
+      <h3>🤖 按我的资料出题（逐句溯源）</h3>
+      <div class="row">
+        <div style="flex:1"><label>选择资料</label><select id="genMatId"></select></div>
+        <div style="width:90px"><label>题量</label><input type="number" id="genCount" value="5" min="1" max="20"></div>
+      </div>
+      <label class="mt8">科目</label>
+      <input id="genSubject" placeholder="如：行测、考研政治">
+      <div class="row mt8"><button class="btn" id="btnMatGen">🤖 生成（带出处）</button></div>
+      <div id="genResult" class="mt8"></div>
+    </div>
+  </section>
+
+  <!-- ============ 资料中枢 ============ -->
+  <section class="view" id="ex-v-sources">
+    <div class="card hero-card">
+      <h3>🌐 资料中枢</h3>
+      <p class="note">官方考试平台直达（下面的列表都逐个测过能不能打开），加全网检索。注意：内置题库是模拟练习题，不是真题；只有你自己传资料生成的题才有原文出处。</p>
+    </div>
+    <div class="card">
+      <h3>⭐ 为你推荐（按你的目标）</h3>
+      <div id="hubRecommended"></div>
+    </div>
+    <div class="card">
+      <h3>🔍 找资料（带出处）</h3>
+      <div class="row nowrap">
+        <input id="hubKw" placeholder="如：行测 真题 考纲" style="margin:0;flex:1">
+        <button class="btn" id="btnHubSearch" style="flex:0 0 auto">搜索</button>
+      </div>
+      <div class="note mt8" id="hubSearchNote">输入关键词后，选择下面的渠道打开真实搜索结果。</div>
+      <div id="hubSearchLinks" class="mt8"></div>
+    </div>
+    <div class="card">
+      <h3>🏛️ 官方考试平台</h3>
+      <div id="hubOfficial"></div>
+    </div>
+    <div class="card">
+      <h3>🔖 我收藏的资料</h3>
+      <div class="row">
+        <input id="panFavTitle" placeholder="资料名称" style="flex:1;min-width:120px">
+        <input id="panFavUrl" placeholder="链接" style="flex:2;min-width:150px">
+        <button class="btn sm sec" id="btnPanFav">收藏</button>
+      </div>
+      <div id="panFavList" class="mt8"></div>
+    </div>
+  </section>
+
+  <!-- ============ 我的 ============ -->
+  <section class="view" id="ex-v-settings">
+    <div class="card">
+      <h3>🤖 模型接入</h3>
+      <p id="llmAutoText">ExamBoost 会自动按「本机免费模型 → 匿名免费池」顺序探测，通常无需配置。</p>
+      <div id="providerList" class="mt8"></div>
+      <button class="btn sm ghost mt8" id="btnRescan">重新扫描可用模型</button>
+      <details class="mt8">
+        <summary class="note" style="cursor:pointer">手动填写自定义服务（OpenAI 兼容）</summary>
+        <div class="mt8">
+          <label>Base URL</label>
+          <input id="llmUrl" placeholder="http://127.0.0.1:18900/v1">
+          <label>模型 ID</label>
+          <input id="llmModel" placeholder="deepseek-v4.1-flash">
+          <label>API Key（本机服务可留空）</label>
+          <input id="llmKey" type="password" placeholder="留空不修改">
+          <div class="row">
+            <button class="btn sm" id="btnLlmSave">保存</button>
+            <button class="btn sm sec" id="btnLlmTest">测试连接</button>
+          </div>
+          <div id="llmResult" class="mt8"></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>📱 扫码添加大模型</h3>
+      <p class="note">扫平台二维码→打开注册/Key 页面→复制 Key 回来填；或扫别人分享的配置码一键导入；或生成自己的配置码跨设备同步。</p>
+      <div id="qrPlatforms" class="grid c2 mt8"></div>
+      <div class="row mt8" style="flex-wrap:wrap;gap:6px">
+        <button class="btn sm" id="btnQrMine">🔗 生成我的配置二维码</button>
+        <button class="btn sm sec" id="btnQrScan">📷 扫码/传图导入配置</button>
+        <input type="file" id="qrScanFile" accept="image/*" capture="environment" style="display:none"/>
+      </div>
+      <div id="qrMineBox" class="mt8"></div>
+      <div id="qrScanBox" class="mt8"></div>
+      <p class="note mt8">⚠️ 配置码含 API Key，只扫给信任的设备；扫码功能需联网加载二维码库。</p>
+    </div>
+
+    <div class="card">
+      <h3>📥 我的题库<span class="sp"></span><span class="tag plain" id="myBankCount">0</span></h3>
+      <p class="note">导入或 AI 生成的题目会存在这里，可在刷题时按「来源=我的题目」筛选。</p>
+      <div class="row mt8">
+        <button class="btn sm ghost" id="btnMyBankView">查看列表</button>
+        <button class="btn sm ghost" id="btnMyBankClear">清空我的题目</button>
+      </div>
+      <div id="myBankList" class="mt8"></div>
+    </div>
+
+    <div class="card">
+      <h3>💾 数据</h3>
+      <p class="note">所有学习数据只存在本机 <span class="mono">data/</span> 目录，不上传。</p>
+      <div class="row mt8">
+        <a class="btn sm sec" href="/api/export">备份下载</a>
+        <button class="btn sm ghost" id="btnAbout">关于本项目</button>
+        <button class="btn sm err" id="btnReset">清空学习数据</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 批改 ============ -->
+  <section class="view" id="ex-v-grade"></section>
+
+  <!-- ============ 学情报告 ============ -->
+  <section class="view" id="ex-v-report"></section>
+
+  <!-- ============ K12 搜题 ============ -->
+  <section class="view" id="ex-v-k12search"></section>
+
+  <!-- ============ K12 知识图谱 ============ -->
+  <section class="view" id="ex-v-k12graph"></section>
+
+  <!-- ============ 试卷工坊 ============ -->
+  <section class="view" id="ex-v-paper"></section>
+
+  <!-- ============ 插件市场 ============ -->
+  <section class="view" id="ex-v-market"></section>
+</main>
+<div id="ex-toast"></div>
+<div class="mask" id="ex-mask" onclick="if(event.target===this)window.__examCloseSheet()">
+  <div class="sheet" id="ex-sheet"></div>
+</div>
+
+
+      </div>
     </section>
     <section class="view" id="v-tools" hidden>
       <div id="toolboxRoot"></div>
@@ -2468,7 +4532,6 @@ html{ overscroll-behavior-y: contain; }
       <h2 class="page-h" style="font-size:var(--fs-base)">其他</h2>
       <button type="button" class="mi" id="miRule"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg></span>平台说明与免责声明<span class="arr">›</span></button>
       <button type="button" class="mi" id="miCode"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7h5v5M20 7l-9 9-5 1 1-5 9-9"/><circle cx="7" cy="17" r="2"/></svg></span>凭管理码找回 / 删除我发布的信息<span class="arr">›</span></button>
-      <button type="button" class="mi" id="miVillage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>便民服务电话<span class="arr">›</span></button>
       <!-- 发现虚假信息怎么办：成本最低但最能免责的一条。
            平台不做交易、不核实真假，得给用户一条"出事了找谁"的明确出路。 -->
       <button type="button" class="mi" id="miFake"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.1"/></svg></span>发现虚假信息怎么办<span class="arr">›</span></button>
@@ -2682,12 +4745,11 @@ html{ overscroll-behavior-y: contain; }
   </div>
 </dialog>
 
-<!-- ================= 便民服务 ================= -->
+<!-- ================= 我的信息（凭管理码） ================= -->
 <dialog class="dlg" id="dlgContact" aria-labelledby="ctH">
   <div class="sheet">
-    <div class="sh-hd"><h3 id="ctH">便民服务电话</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+    <div class="sh-hd"><h3 id="ctH">我的信息</h3><button type="button" class="x" data-close aria-label="关闭">×</button></div>
     <div class="sh-bd">
-      <p class="hint">下面是占位号码，请替换为你所在片区 / 城市的真实电话后再对外发布。</p>
       <div id="ctList"></div>
     </div>
   </div>
@@ -2704,7 +4766,6 @@ html{ overscroll-behavior-y: contain; }
         <p><b>第二步：别转。</b>不要把可疑内容转发到群里，也别按里面的要求打钱、扫码、给身份证。</p>
         <p><b>第三步：找官方核实。</b>涉及钱和身份证的，直接找社区居委会、派出所或官方客服核实。</p>
       </div>
-      <div id="fkContact" style="margin-top:12px"></div>
       <button type="button" class="primary outline" data-close>我知道了</button>
     </div>
   </div>
@@ -2947,8 +5008,6 @@ html{ overscroll-behavior-y: contain; }
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
 /* AI 备考板块（dsh-examboost-ai）的线上地址：部署好前 iframe 打不开属正常 */
-var EXAM_URL = 'https://exam.xiaokai-useful-box.us.ci/';
-var EXAM_ORIGIN = 'https://exam.xiaokai-useful-box.us.ci';
 /* 数据源，按顺序试，第一个通的就算数：
    1) 直连 Supabase —— 平时走这条。Supabase 的接口本来就挂在 Cloudflare 的 CDN 上，
       直连和走中转速度实测一样（400-2700ms），而且不占 Cloudflare 的每日额度。
@@ -2970,13 +5029,7 @@ var POLL_MS = 30000;
 var MAX = { title:100, detail:2000, village:100, expected_time:100, reward:100, contact:100, author_name:40 };
 var OPEN_ST = ['待接单','待解答','招募中','招聘中','出售中','待认领'];
 
-/* 便民服务电话：上线前请替换为真实号码 */
-var VILLAGE_CONTACTS = [
-  { name:'便民服务中心', tel:'0000-00000000', note:'工作日 08:30-12:00 / 14:30-17:30' },
-  { name:'派出所（户籍）', tel:'0000-00000000', note:'户籍、身份证、居住证' },
-  { name:'社区卫生服务中心', tel:'0000-00000000', note:'门诊预约、疫苗接种' },
-  { name:'供电所报修', tel:'95598', note:'停电、电表故障' }
-];
+
 
 /* ================= 图标 ================= */
 function S(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
@@ -3576,31 +5629,48 @@ function acctSwitch(mode){
   if (ok) ok.textContent = mode === 'register' ? '注册并登录' : '登录';
   var m = document.getElementById('acctMsg'); if (m) m.textContent = '';
 }
-/* 把中转站账号 Key 推给备考 iframe（跨域用 postMessage），
-   备考应用收到后 AI 请求带 X-Relay-Key，走用户站内余额，失败自动降级免费通道 */
+/* 把账号 Key 同步给内联的备考应用（AI 请求带 X-Relay-Key，走用户站内余额，失败自动降级免费通道） */
 function postRelayKeyToExam(){
-  var f = document.getElementById('examFrame');
-  if (!f || !f.contentWindow) return;
-  var a = acct();
-  /* targetOrigin 必须是备考站确切域名：用 '*' 等于把账户凭证广播给该 iframe 当时所在的任何来源 */
-  try { f.contentWindow.postMessage({ type: 'xkb-relay-key', key: a ? a.key : '' }, EXAM_ORIGIN); } catch(e){}
+  try { if (typeof window.__examRelaySync === 'function') window.__examRelaySync(); } catch(e){}
 }
 function renderAcct(){
   var a = acct();
   /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
   var n = document.getElementById('meName'), h = document.getElementById('meHint'),
       b = document.getElementById('btnName'), av = document.getElementById('meAvatar');
-  if (!n) return;
+  if (n) {
+    if (a && a.username) {
+      n.textContent = a.username;
+      if (av) av.textContent = a.username.slice(0, 1).toUpperCase();
+      if (h && h.textContent.indexOf('没同步下来') < 0) h.textContent = '已登录 · 发布跟着账号跨设备同步';
+      if (b) b.textContent = '退出登录';
+    } else {
+      if (b) b.textContent = '登录 / 注册';
+      /* 未登录：名字/头像/提示回落到本机称呼逻辑（updateMe 已设好） */
+    }
+  }
+  renderHomeAcct(a);
+}
+/* 首页「我的账号」卡片：未登录给一键登录/注册，登录后显示账号 + 退出 */
+function renderHomeAcct(a){
+  var box = document.getElementById('homeAcctBody');
+  if (!box) return;
   if (a && a.username) {
-    n.textContent = a.username;
-    if (av) av.textContent = a.username.slice(0, 1).toUpperCase();
-    if (h && h.textContent.indexOf('没同步下来') < 0) h.textContent = '已登录 · 发布跟着账号跨设备同步';
-    if (b) b.textContent = '退出登录';
+    box.innerHTML = '<div class="acct-line"><span class="acct-av">' + String(a.username).slice(0,1).toUpperCase() + '</span>' +
+      '<span class="acct-tx"><b>' + String(a.username).replace(/[&<>"\']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }) + '</b><small>已登录 · 中转站 / AI 备考 同一账号</small></span></div>' +
+      '<div class="acct-acts"><button type="button" class="pbtn solid" data-home-acct="logout">退出登录</button></div>';
   } else {
-    if (b) b.textContent = '登录 / 注册';
-    /* 未登录：名字/头像/提示回落到本机称呼逻辑（updateMe 已设好） */
+    box.innerHTML = '<p class="acct-note">注册一个账号，AI 中转站、AI 备考和站内发布用同一个账号，换设备也能接着用。</p>' +
+      '<div class="acct-acts"><button type="button" class="pbtn solid" data-home-acct="register">注册账号</button>' +
+      '<button type="button" class="pbtn" data-home-acct="login">登录</button></div>';
   }
 }
+
+/* 主站与内联的中转站面板互通：中转站登录/退出 → 刷新主站账号态 */
+window.__xzAcctChanged = function(){
+  try { renderAcct(); } catch(e){}
+  try { loadMine && loadMine().catch(function(){}); } catch(e){}
+};
 function acctSubmit(){
   var msg = document.getElementById('acctMsg');
   var u = (document.getElementById('acUser').value || '').trim();
@@ -3624,6 +5694,7 @@ function acctSubmit(){
         try { localStorage.setItem('proxy_key', r.data.api_key); localStorage.setItem('proxy_user', r.data.username); } catch(e){}
         closeDlg(document.getElementById('dlgAcct'));
         renderAcct();
+        try { if (window.__llmproxySync) window.__llmproxySync(); } catch(e){}
         postRelayKeyToExam();
         loadMine().catch(function(){});
         toast(acctMode === 'register' ? '注册成功，已登录' : '登录成功');
@@ -3640,16 +5711,6 @@ function acctSubmit(){
   });
 }
 (function bindAcct(){
-  /* 嵌入面板高度自适应：中转控制台通过 postMessage 上报自身高度 */
-  window.addEventListener('message', function(e){
-    // 只认自家 iframe（中转站同源、备考站白名单），别人塞消息一律忽略
-    if (e.origin !== location.origin && e.origin !== EXAM_ORIGIN) return;
-    var d = e.data || {};
-    if (d && d.type === 'xkb-frame-height' && d.h > 200) {
-      var f = document.getElementById('llmFrame');
-      if (f) { f.style.height = Math.min(d.h + 24, 4000) + 'px'; f.style.minHeight = '0'; }
-    }
-  });
   var seg = document.getElementById('acctSeg');
   if (seg) seg.addEventListener('click', function(e){
     var b = e.target.closest('button[data-amode]');
@@ -4386,22 +6447,6 @@ function regionKindIcon(k){
 }
 
 /* ---------- 加载片区列表 ---------- */
-/* 便民服务电话：从 app_settings 读，存到本机缓存。
-   为什么缓存到 localStorage：
-   app_settings 的读取走的是普通的 REST 接口，慢的时候首页要多等一个请求；
-   而这个号码一年也换不了几次，缓存在本机没问题，
-   换手机时重新拉一次就行。 */
-function loadCommitteeContact(){
-  return api('/rest/v1/app_settings?select=value&key=eq.committee_contact', {})
-    .then(function(r){
-      var rows = r.data || [];
-      if (rows.length && rows[0] && rows[0].value) {
-        kvSet('xz_committee', String(rows[0].value));
-      }
-      return rows.length ? rows[0].value : '';
-    })
-    .catch(function(){ return ''; });
-}
 
 function loadRegions(){
   return rpc('rpc_regions', {}).then(function(r){    if (!r || !r.ok) { renderRegionBar(); renderRegionChips(); return []; }
@@ -7533,7 +9578,6 @@ function parseHash(){
   if (h === '#/toolbox') return { view: 'tools' };
   if (h === '#/tools') return { view: 'tools' };
   if ((m = h.match(/^#\/tool\/([a-zA-Z0-9_-]+)$/))) return { view: 'tools', toolId: decodeURIComponent(m[1]) };
-  if (h === '#/mysite') return { view: 'mysite' };
   if (h === '#/messages') return { view: 'messages' };
   if (h === '#/circle') return { view: 'mutual' };
   if (h === '#/circles') return { view: 'mutual', mseg: 'circles' };
@@ -7561,7 +9605,7 @@ var HUB_SECTIONS = [
   { id:'llmproxy', group:'AI 与工具', title:'AI 中转站', sub:'大模型 API · Token 计费',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h4M11 16.5h4"/></svg>',
     go:'#/llmproxy', stat:function(){ return '在线'; } },
-  /* AI 备考：独立项目库 dsh-examboost-ai，Render 托管，网址在 EXAM_URL */
+  /* AI 备考：前端已内联，接口由 exam.xiaokai-useful-box.us.ci 提供 */
   { id:'exam', group:'AI 与工具', title:'AI 备考', sub:'真题刷题 · 组卷 · AI 讲题',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a2 2 0 0 1 2-2h12v20H7a2 2 0 0 1-2-2z"/><path d="M9 2v20"/><path d="M13 7h3M13 11h3"/></svg>',
     go:'#/exam', stat:function(){ return '28143题'; } },
@@ -7572,9 +9616,6 @@ var HUB_SECTIONS = [
   { id:'hiking', group:'生活服务', title:'登山计划', sub:'登山路线 · 小分队 · 步数排行',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg>',
     go:'#/hiking', stat:function(){ return '路线+分队'; } },
-  { id:'toolbox', group:'AI 与工具', title:'万能工具箱', sub:'25 个在线工具 · 本机算 · 不上传',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>',
-    go:'#/toolbox', stat:function(){ return '25个工具'; } },
   /* 分组二：生活服务 —— 邻里互助、福利、圈子都在这组 */
   { id:'promo', group:'生活服务', title:'福利入口', sub:'省钱券 · 寄件 · 外卖红包',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4zM12 8s1.5-4 3.5-4a2 2 0 0 1 0 4z"/></svg>',
@@ -7582,51 +9623,7 @@ var HUB_SECTIONS = [
   { id:'mutual', group:'生活服务', title:'邻里互助', sub:'二手闲置 · 跑腿 · 拼车 · 本地信息',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 15.7 4.5 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 2.2c0 5.3-7.5 10.1-7.5 10.1z"/></svg>',
     go:'#/mutual', stat:function(){ var n=(state.items||[]).length; var c=(state.regions&&state.regions.length)||((circleState&&circleState.list&&circleState.list.length)||0); return n ? (n+'条在帮' + (c ? ' · '+c+'个圈' : '')) : (c ? c+'个圈' : ''); } },
-  /* 我的门面：固定放公众号 / 小程序二维码，另外可再挂站长自己的入口 */
-  { id:'mysite', group:'生活服务', title:'我的门面', sub:'公众号 · 小程序 · 小店',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M9 20v-6h6v6"/></svg>',
-    go:'#/mysite',
-    showIf: function(){ return true; },
-    stat: function(){ var n = mysiteItems().length; return n ? (n+'个入口') : '公众号 · 小程序'; } }
 ];
-/* 我的门面的条目：从 promo_items 里按 kind='mysite' 筛出来。
-   和福利入口共用一张表 = 共用后台管理界面、RLS、埋点统计，
-   站长以后自己就能加，不用改代码。 */
-function mysiteItems(){
-  return (state.promos || []).filter(function(p){
-    return p.kind === 'mysite' && promoUsable(p);
-  });
-}
-function renderMysite(){
-  var box = $('#mysiteList');
-  if (!box) return;
-  var items = mysiteItems();
-  if (!items.length) {
-    box.innerHTML = '<div class="empty" style="padding:24px 0"><b>还没有其他入口</b><br>' +
-      '站长还没放小店或其他入口进来</div>';
-    return;
-  }
-  var h = '';
-  items.forEach(function(p){
-    /* 小程序链接在浏览器里点不开，必须复制去微信。
-       所以这类给「复制」，普通网址给「打开」。 */
-    var isMini = (p.kind === 'mysite' && /^#小程序:/.test(p.link_url || ''));
-    var url = p.link_url || '';
-    var action = isMini
-      ? '<button type="button" class="ms-go copy" data-promocopy="' + attr(p.id) + '">复制去微信</button>'
-      : (url ? '<a class="ms-go" href="' + attr(url) + '" target="_blank" rel="noopener noreferrer">打开</a>' : '');
-    h += '<div class="ms-card">' +
-      '<span class="ms-ic" aria-hidden="true">' + esc(p.tag || '🔗') + '</span>' +
-      '<span class="ms-tx"><b>' + esc(p.title || '') + '</b>' +
-        (p.body ? '<small>' + esc(p.body) + '</small>' : '') +
-        (isMini ? '<small class="ms-how">复制后打开微信，粘到聊天框发送，点开就能用</small>' : '') +
-      '</span>' +
-      action +
-      '</div>';
-  });
-  box.innerHTML = h;
-}
-
 /* 每张板块卡下面挂一行「里面有什么」的实证 ——
    只写「代取快递 · 跑腿捎带」是店招，用户不知道里头到底有没有活人。
    有内容就摘一条真实最新的出来，一眼看到「有人在这儿办事」。 */
@@ -8085,30 +10082,20 @@ function renderHub(){
 }
 function setView(v, r){
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','exam','mysite','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
-  /* 备考 iframe 懒加载：首次进板块才拉，不在首页白吃流量 */
-  if (v === 'exam') {
-    var ef = $('#examFrame');
-    if (ef && !ef.getAttribute('src')) ef.src = EXAM_URL + '?embed=1';
-    /* 把中转站账号 Key 推给备考应用：AI 讲题走站内余额 */
-    if (ef) {
-      if (!ef.__relayHooked) { ef.__relayHooked = 1; ef.addEventListener('load', postRelayKeyToExam); }
-      postRelayKeyToExam();
-    }
-  }
-  /* 大厅里的子页（福利/中转/备考/门面）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
-  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : v));
+  ['home','mutual','promo','tools','llmproxy','exam','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  if (v === 'exam') postRelayKeyToExam();
+  /* 大厅里的子页（福利/中转/备考）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
+  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mysite:'我的门面', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'promo') renderSections();
-  if (v === 'mysite') renderMysite();
   var rv = r || null;
   if (v === 'tools') tbEnter(rv);
   if (v === 'disc') discEnter(rv);
@@ -8212,6 +10199,24 @@ document.addEventListener('click', function(e){
   if (!t.closest) return;
 
   var el;
+  /* 首页「我的账号」卡片：注册 / 登录 / 退出 */
+  if ((el = t.closest('[data-home-acct]'))) {
+    var act = el.getAttribute('data-home-acct');
+    if (act === 'logout') {
+      if (!confirm('退出账号？发布的内容仍在，重新登录即可继续管理。')) return;
+      localStorage.removeItem('xz_acct');
+      try { localStorage.removeItem('proxy_key'); localStorage.removeItem('proxy_user'); } catch(e){}
+      renderAcct();
+      try { if (window.__llmproxySync) window.__llmproxySync(); } catch(e){}
+      postRelayKeyToExam();
+      loadMine().catch(function(){});
+      toast('已退出登录');
+      return;
+    }
+    acctSwitch(act === 'register' ? 'register' : 'login');
+    openDlg($('#dlgAcct'));
+    return;
+  }
   if ((el = t.closest('#btnLocate'))) { tryLocate(); return; }
   if ((el = t.closest('#circleCreateBtn'))) { openCircleCreate(); return; }
   if ((el = t.closest('#cdPostNeed'))) { openCirclePost('need'); return; }
@@ -8421,6 +10426,7 @@ $('#btnName').addEventListener('click', function(){
     localStorage.removeItem('xz_acct');
     try { localStorage.removeItem('proxy_key'); localStorage.removeItem('proxy_user'); } catch(e){}
     renderAcct();
+    try { if (window.__llmproxySync) window.__llmproxySync(); } catch(e){}
     postRelayKeyToExam();
     loadMine().catch(function(){});
     toast('已退出登录');
@@ -8451,31 +10457,8 @@ $('#mgCopy').addEventListener('click', function(){
     /* 独立页面，不是弹窗 —— 内容长，弹窗在手机上滚起来很难受 */
     location.href = './privacy.html';
   });
-$('#miVillage').addEventListener('click', function(){
-  $('#ctH').textContent = '便民服务电话';
-  $('#ctList').innerHTML = VILLAGE_CONTACTS.map(function(c){
-    return '<div class="mi" style="cursor:default"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>' +
-      '<span style="flex:1;min-width:0"><b>' + esc(c.name) + '</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">' + esc(c.note) + '</span></span>' +
-      '<a href="tel:' + attr(c.tel.replace(/[^0-9+]/g,'')) + '" class="status st-doing" style="text-decoration:none">' + esc(c.tel) + '</a></div>';
-  }).join('');
-  openDlg($('#dlgContact'));
-});
-/* 发现虚假信息怎么办：把便民服务电话放在最显眼的位置。
-   号码从 app_settings.committee_contact 读，读不到就用页面里的占位号码。 */
+
 $('#miFake').addEventListener('click', function(){
-  var box = $('#fkContact');
-  var tel = kvGet('xz_committee', '');
-  var h = '';
-  if (tel && tel !== '待补充') {
-    var digits = String(tel).replace(/[^0-9+]/g, '');
-    h = '<div class="mi" style="cursor:default"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>' +
-      '<span style="flex:1;min-width:0"><b>便民服务电话</b><br><span style="font-size:var(--fs-sm);color:var(--sub)">涉及钱和身份证的事，找他们核实</span></span>' +
-      (digits ? '<a href="tel:' + attr(digits) + '" class="status st-doing" style="text-decoration:none">' + esc(tel) + '</a>' : '') +
-      '</div>';
-  } else {
-    h = '<div class="warnbox"><b>便民服务电话还没填。</b>本站管理员需要在后台把号码填进 app_settings 的 committee_contact，填好后这里就会显示可直接拨打的号码。</div>';
-  }
-  if (box) box.innerHTML = h;
   openDlg($('#dlgFake'));
 });
 $('#miClear').addEventListener('click', function(){
@@ -9389,8 +11372,7 @@ $('#miClear').addEventListener('click', function(){
       { go:'#/exam', w:['备考','刷题','真题','组卷','考公','考研','试卷','错题'] },
       { go:'#/toolbox', w:['工具','万能工具箱','配液','统计','量表','图片','压缩','证件照','PDF','二维码','倒计时','换算','密码','抽签','头像框','上岸符'] },
       { go:'#/promo', w:['福利','券','优惠','红包','寄件','省钱'] },
-      { go:'#/circles', w:['圈子','社区','学校','校园'] },
-      { go:'#/mysite', w:['门面','公众号','小程序'] }
+      { go:'#/circles', w:['圈子','社区','学校','校园'] }
     ];
     hf.addEventListener('submit', function(e){
       e.preventDefault();
@@ -10349,7 +12331,6 @@ loadMyTips();
 /* 首页板块：一次拉完所有注册板块的数据再渲染。片区还没回来时先按全站拉，
    loadRegions() 里若命中已存片区会走 setRegion → reloadSections 自动校正。 */
 reloadSections();
-loadCommitteeContact();
 renderGrid();
 renderChips();
 renderList();
@@ -10372,5 +12353,7 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 })();
 </script>
 <script src="toolbox.js"></script>
+<script src="llmproxy.js"></script>
+<script src="exam.js"></script>
 </body>
 </html>
