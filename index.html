@@ -2057,6 +2057,14 @@ html{ overscroll-behavior-y: contain; }
 }
 .board-more:hover{ border-color:var(--green-ring); color:var(--green-dark); background:var(--green-soft); }
 
+/* ============ 嵌入板块（AI 中转站 / AI 备考）的统一外框 ============
+   两页都是 iframe：给它们和站内卡片一样的圆角、细边和底色，
+   让 iframe 里的界面（已按主站设计系统改造）跟整站连成一体。 */
+.embed-frame{
+  width:100%; border:0; display:block; background:transparent;
+  border-radius:var(--r-lg);
+  overflow:hidden;
+}
 /* ============ 万能工具箱（v7，2026-12） ============
    25 个工具从微信小程序 packageTools 移植到网页，全部在浏览器本机算。
    样式前缀 tb-，避免和站内旧样式撞名。 */
@@ -2366,15 +2374,15 @@ html{ overscroll-behavior-y: contain; }
 
     <!-- ================= 小工具箱（独立板块页） ================= -->
     <section class="view" id="v-llmproxy" hidden>
-      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">模型中转</h2></div>
-      <p class="page-sub">用你已有的账号登录，创建 API Key，即可把本站大模型接入 OpenAI / Anthropic 客户端。</p>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 中转站</h2></div>
+      <p class="page-sub">一个地址接入全部模型：注册、签到领额度，创建 API Key 接入 OpenAI / Anthropic 客户端。</p>
       <!-- 融合式嵌入：无卡片框，面板通过 postMessage 上报高度，iframe 随内容自适应，去掉小窗口感 -->
-      <iframe id="llmFrame" src="ai-proxy-panel.html?embed=1" title="模型中转" style="width:100%;min-height:860px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
+      <iframe id="llmFrame" class="embed-frame" src="ai-proxy-panel.html?embed=1" title="AI 中转站" style="min-height:860px"></iframe>
     </section>
     <section class="view" id="v-exam" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 备考</h2></div>
       <p class="page-sub">考公考编 · 考研 · 四六级 · K12 免费刷题：错题本、AI 讲题、组卷打印。每个人的学习数据各自独立，互不影响。</p>
-      <iframe id="examFrame" src="" title="AI 备考" style="width:100%;height:calc(100vh - 230px);min-height:620px;border:0;display:block;background:transparent;border-radius:var(--r-lg)"></iframe>
+      <iframe id="examFrame" class="embed-frame" src="" title="AI 备考" style="height:calc(100dvh - 250px);min-height:620px"></iframe>
       <p class="page-sub" style="margin-top:10px">打不开说明备考服务还在部署中，过段时间再来。</p>
     </section>
     <section class="view" id="v-tools" hidden>
@@ -8096,7 +8104,7 @@ function setView(v, r){
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'模型中转', exam:'AI 备考', mysite:'我的门面', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mysite:'我的门面', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'promo') renderSections();

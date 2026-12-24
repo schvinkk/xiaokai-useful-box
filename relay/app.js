@@ -115,15 +115,19 @@
     });
   }
 
-  /* ---------- 主题 ---------- */
+  /* ---------- 主题（默认跟随系统，手动点过才写 data-theme） ---------- */
+  function isDark() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark") return true;
+    if (attr === "light") return false;
+    try { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { return false; }
+  }
   function applyTheme() {
-    var dark = document.documentElement.getAttribute("data-theme") !== "light";
     var btn = $("themeBtn");
-    if (btn) btn.textContent = dark ? "☀️" : "🌙";
+    if (btn) btn.textContent = isDark() ? "☀️" : "🌙";
   }
   function toggleTheme() {
-    var dark = document.documentElement.getAttribute("data-theme") !== "light";
-    var next = dark ? "light" : "dark";
+    var next = isDark() ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("xkb_theme", next); } catch (e) {}
     applyTheme();
