@@ -12,6 +12,8 @@ const ALLOWED_ORIGINS = [
   "https://xiaokai-useful-box.us.ci",
   "https://schvinkk.github.io",
   "http://localhost:8788",
+  "http://localhost:8971",
+  "http://127.0.0.1:8971",
   "http://127.0.0.1:8788",
 ];
 
