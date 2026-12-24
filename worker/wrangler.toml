@@ -1,0 +1,18 @@
+name = "xiaokai-useful-box"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+
+# 静态资源：仓库根目录（index.html / relay/ / ai-proxy-panel.html …）
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "none"
+
+# 每 IP 每分钟请求数上限
+[[durable_objects.bindings]]
+name = "RATE"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
