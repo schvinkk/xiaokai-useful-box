@@ -867,28 +867,26 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .devcard-tx b{ font-size:var(--fs-lg); font-weight:800; color:var(--text); }
 .devcard-tx small{ font-size:var(--fs-xs); color:var(--sub); line-height:1.4; }
 .devcard-tip{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; margin:0 0 var(--s3); position:relative; }
-.devcard-amts{ display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s3); position:relative; }
-.devcard-amt{
-  padding:var(--s2) var(--s3); border-radius:var(--r-full); min-height:42px;
-  font-size:var(--fs-sm); font-weight:800;
-  background:var(--card); border:1.5px solid var(--line); color:var(--text-2);
-  transition:all var(--t1) var(--e2);
+.devpay{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); position:relative; }
+.devpay-item{
+  display:flex; flex-direction:column; align-items:center; gap:var(--s2);
+  padding:var(--s3); background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
 }
-.devcard-amt:hover{ border-color:var(--accent); color:var(--accent-dark); transform:translateY(-2px); }
-.devcard-amt.on{
-  background:linear-gradient(135deg,var(--accent-dark),var(--accent)); color:#fff;
-  border-color:transparent; box-shadow:var(--sh-accent);
-}
-.devcard-btn{
-  width:100%; background:linear-gradient(135deg,var(--accent-dark),var(--accent)); color:#fff;
-  border-radius:var(--r-full); min-height:48px; font-size:var(--fs-md); font-weight:800;
-  box-shadow:var(--sh-accent); position:relative;
-  transition:transform var(--t1) var(--e2), box-shadow var(--t1);
-}
-.devcard-btn:hover{ transform:translateY(-2px); box-shadow:0 10px 28px rgba(255,138,61,.42); }
-.devcard-btn:active{ transform:scale(.97); }
+.devpay-name{ font-size:var(--fs-sm); font-weight:800; color:var(--text-2); }
+.devpay-item img{ width:100%; max-width:200px; height:auto; border-radius:var(--r-sm); display:block; }
 .devcard-hint{ font-size:var(--fs-xs); color:var(--sub); margin:var(--s3) 0 0; text-align:center; position:relative; }
 .devcard-hint b{ color:var(--accent-dark); font-weight:800; }
+
+/* ---------- 13.6 关注二维码（公众号 / 小程序） ---------- */
+.follow-qr{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-bottom:var(--s5); }
+.follow-qr-item{
+  display:flex; flex-direction:column; align-items:center; gap:var(--s1);
+  padding:var(--s4) var(--s3); background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--sh-1);
+}
+.follow-qr-item b{ font-size:var(--fs-md); font-weight:800; color:var(--text); }
+.follow-qr-item span{ font-size:var(--fs-xs); color:var(--sub); }
+.follow-qr-item img{ width:100%; max-width:180px; height:auto; border-radius:var(--r-sm); display:block; margin-top:var(--s2); }
 
 /* ---------- 13.5 从小程序迁移的两个板块：体验广场 / 登山计划 ----------
    复用站内已有的 .chip / .btn / .empty / .list 卡片语言，只补两板块专属的样式。 */
@@ -2350,7 +2348,19 @@ html{ overscroll-behavior-y: contain; }
     <!-- ================= 我的门面（站长的公众号/小店/闲鱼等） ================= -->
     <section class="view" id="v-mysite" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">我的门面</h2></div>
-      <p class="page-sub">站长自己的公众号、小程序和小店，想关注或找货可以点这里。</p>
+      <p class="page-sub">站长的公众号、小程序和小店，扫码就能关注或打开。</p>
+      <div class="follow-qr">
+        <div class="follow-qr-item">
+          <b>公众号</b>
+          <span>小K的小匣子</span>
+          <img src="qr/mp.jpg" alt="公众号 小K的小匣子 二维码" loading="lazy" width="430" height="430">
+        </div>
+        <div class="follow-qr-item">
+          <b>小程序</b>
+          <span>小K的上岸笔记</span>
+          <img src="qr/miniapp.jpg" alt="小程序 小K的上岸笔记 码" loading="lazy" width="430" height="430">
+        </div>
+      </div>
       <div id="mysiteList"></div>
     </section>
 
@@ -2417,10 +2427,18 @@ html{ overscroll-behavior-y: contain; }
             <small>这站点是个人搭的，作者就是站长本人</small>
           </span>
         </div>
-        <p class="devcard-tip">用得上的话，请作者喝杯茶 ☕。钱直接给作者，平台不代收、不抽成。</p>
-        <div class="devcard-amts" id="devAmts" role="radiogroup" aria-label="选择打赏金额"></div>
-        <button type="button" class="btn devcard-btn" id="devTipBtn">请作者喝茶</button>
-        <p class="devcard-hint" id="devTipHint">已打赏 <b id="devTipTotal">0</b> 元 · <span id="devTipCount">0</span> 次</p>
+        <p class="devcard-tip">用得上的话，可以自愿打赏请作者喝杯茶 ☕。长按二维码识别，钱直接到作者手里，平台不代收、不抽成。</p>
+        <div class="devpay">
+          <div class="devpay-item">
+            <b class="devpay-name">微信</b>
+            <img src="qr/wechat.png" alt="微信收款二维码" loading="lazy" width="480" height="480">
+          </div>
+          <div class="devpay-item">
+            <b class="devpay-name">支付宝</b>
+            <img src="qr/alipay.png" alt="支付宝收款二维码" loading="lazy" width="480" height="480">
+          </div>
+        </div>
+        <p class="devcard-hint">自愿打赏 · 金额随意 · 感谢每一份支持</p>
       </div>
 
       <button type="button" class="mi" id="miPrivacy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>隐私说明与用户协议<span class="arr">›</span></button>
@@ -4866,68 +4884,6 @@ function renderMyTips(){
     }).join('');
   }
   el.innerHTML = html;
-  renderDevCard();
-}
-
-/* ================= 支持开发者（打赏给站长本人） =================
-   这个站点是个人搭的，站长就是开发者。用户可以在这里请作者喝茶。
-   金额和次数只存在本机 localStorage —— 平台不代收钱、不写数据库，
-   真正转账还是走微信/支付宝，这里只负责记录「我说过这句话」。
-   后续要真收款的话，只需加一个 rpc_create_dev_tip，前端改一行调用。 */
-var DEV_TIP_AMTS = [1, 5, 10, 20, 50];
-var DEV_TIP_KEY = 'xk_dev_tip';
-
-function devTipState(){
-  var raw = null;
-  try { raw = localStorage.getItem(DEV_TIP_KEY); } catch(e){}
-  var v = { amount: 0, total: 0, count: 0 };
-  if (!raw) return v;
-  try {
-    var o = JSON.parse(raw);
-    v.amount = Number(o.amount) || 0;
-    v.total = Number(o.total) || 0;
-    v.count = Number(o.count) || 0;
-  } catch(e){}
-  return v;
-}
-function devTipSave(v){
-  try { localStorage.setItem(DEV_TIP_KEY, JSON.stringify(v)); } catch(e){}
-}
-function renderDevCard(){
-  var box = $('#devCard');
-  if (!box) return;
-  var st = devTipState();
-  var amts = $('#devAmts');
-  if (!amts) return;
-  amts.innerHTML = DEV_TIP_AMTS.map(function(a){
-    return '<button type="button" class="devcard-amt' + (st.amount === a ? ' on' : '') +
-      '" data-amt="' + a + '" role="radio" aria-checked="' + (st.amount === a) + '">' +
-      a + ' 元</button>';
-  }).join('');
-  Array.prototype.slice.call(document.querySelectorAll('#devAmts .devcard-amt')).forEach(function(b){
-    b.addEventListener('click', function(){
-      var st2 = devTipState();
-      st2.amount = Number(b.getAttribute('data-amt')) || 0;
-      devTipSave(st2);
-      renderDevCard();
-    });
-  });
-  var t = $('#devTipTotal'), c = $('#devTipCount');
-  if (t) t.textContent = money(st.total);
-  if (c) c.textContent = st.count;
-}
-function bindDevTip(){
-  var btn = $('#devTipBtn');
-  if (!btn) return;
-  btn.addEventListener('click', function(){
-    var st = devTipState();
-    if (!st.amount) { toast('先选一个金额'); return; }
-    st.total += st.amount;
-    st.count += 1;
-    devTipSave(st);
-    renderDevCard();
-    toast('谢谢你的 ' + money(st.amount) + ' 元支持！请通过微信/支付宝直接转给作者');
-  });
 }
 
 /* ================= 首页板块注册表 =================
@@ -7618,12 +7574,12 @@ var HUB_SECTIONS = [
   { id:'mutual', group:'生活服务', title:'邻里互助', sub:'二手闲置 · 跑腿 · 拼车 · 本地信息',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 15.7 4.5 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 2.2c0 5.3-7.5 10.1-7.5 10.1z"/></svg>',
     go:'#/mutual', stat:function(){ var n=(state.items||[]).length; var c=(state.regions&&state.regions.length)||((circleState&&circleState.list&&circleState.list.length)||0); return n ? (n+'条在帮' + (c ? ' · '+c+'个圈' : '')) : (c ? c+'个圈' : ''); } },
-  /* 我的门面：只有站长放进去内容时才显示这张卡 */
+  /* 我的门面：固定放公众号 / 小程序二维码，另外可再挂站长自己的入口 */
   { id:'mysite', group:'生活服务', title:'我的门面', sub:'公众号 · 小程序 · 小店',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M9 20v-6h6v6"/></svg>',
     go:'#/mysite',
-    showIf: function(){ return mysiteItems().length > 0; },
-    stat: function(){ var n = mysiteItems().length; return n ? n+'个入口' : ''; } }
+    showIf: function(){ return true; },
+    stat: function(){ var n = mysiteItems().length; return n ? (n+'个入口') : '公众号 · 小程序'; } }
 ];
 /* 我的门面的条目：从 promo_items 里按 kind='mysite' 筛出来。
    和福利入口共用一张表 = 共用后台管理界面、RLS、埋点统计，
@@ -7638,8 +7594,8 @@ function renderMysite(){
   if (!box) return;
   var items = mysiteItems();
   if (!items.length) {
-    box.innerHTML = '<div class="empty" style="padding:32px 0"><b>还没有内容</b><br>' +
-      '站长还没放公众号、小程序或小店进来</div>';
+    box.innerHTML = '<div class="empty" style="padding:24px 0"><b>还没有其他入口</b><br>' +
+      '站长还没放小店或其他入口进来</div>';
     return;
   }
   var h = '';
@@ -8487,7 +8443,6 @@ $('#mgCopy').addEventListener('click', function(){
     /* 独立页面，不是弹窗 —— 内容长，弹窗在手机上滚起来很难受 */
     location.href = './privacy.html';
   });
-  bindDevTip();
 $('#miVillage').addEventListener('click', function(){
   $('#ctH').textContent = '便民服务电话';
   $('#ctList').innerHTML = VILLAGE_CONTACTS.map(function(c){
