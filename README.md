@@ -65,3 +65,13 @@
 使用前请完整阅读 [LICENSE](./LICENSE)。本 README 中的说明仅用于帮助理解，若与 LICENSE 条款存在差异，以 LICENSE 的英文正式条款为准。
 
 如需申请源码再分发、商业分发、品牌使用或其他超出许可证范围的授权，请事先联系版权持有人并取得明确书面许可。
+
+## 发版
+
+主站有两份部署面，内容必须一起更新，否则两个域名长得不一样：
+
+1. `git push origin main` —— GitHub Pages（`schvinkk.github.io/xiaokai-useful-box/`）自动部署；
+2. `bash worker/deploy.sh` —— 更新 Cloudflare Worker（主域名 `xiaokai-useful-box.us.ci`），
+   需要环境变量 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`；它会把静态资源暂存后用 `--assets` 发布，不会把 `.git` 上传成公开文件。
+
+第 2 步需要带 `Workers Scripts:Edit` 权限的 Cloudflare API Token。
