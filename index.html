@@ -1925,7 +1925,7 @@ html{ overscroll-behavior-y: contain; }
     <nav class="topnav" aria-label="主导航">
       <a href="#/home" data-nav="home">首页</a>
       <a href="#/messages" data-nav="messages">消息</a>
-      <a href="#/circles" data-nav="circles">圈子</a>
+      <a href="#/mutual" data-nav="mutual">邻里互助</a>
       <a href="#/me" data-nav="me">我的</a>
     </nav>
     <div class="bar-act">
@@ -2057,7 +2057,7 @@ html{ overscroll-behavior-y: contain; }
     <!-- ================= 邻里互助 ================= -->
     <section class="view" id="v-mutual" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">邻里互助</h2></div>
-      <p class="page-sub">村里的需求都在这儿：代取快递、跑腿捎带、拼车、闲置、零工。发布不用注册，留个称呼就行。</p>
+      <p class="page-sub">这附近的需求都在这儿：代取快递、跑腿捎带、拼车、闲置、零工。发布不用注册，留个称呼就行。</p>
       <!-- 告示与片区定位从首页下沉到互助板块内部：首页是通用门户，不再整站乡村主题 -->
       <div class="notice" id="notice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex:0 0 auto"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/></svg>
@@ -2251,8 +2251,8 @@ html{ overscroll-behavior-y: contain; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>消息
     <span class="bdg" id="msgBadge" hidden></span>
   </a>
-  <a class="tab" href="#/circles" data-tab="circles">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>圈子
+  <a class="tab" href="#/mutual" data-tab="mutual">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>邻里互助
   </a>
   <a class="tab" href="#/me" data-tab="me" style="position:relative">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的
@@ -8738,8 +8738,8 @@ function setView(v){
       postRelayKeyToExam();
     }
   }
-  /* 大厅里的子页（互助/福利/工具）高亮「首页」tab；互助里切到圈子 tab 时高亮「圈子」 */
-  var tabKey = (v==='mutual' && state.mseg === 'circles') ? 'circles' : ((v==='mutual'||v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite'||v==='circle-detail') ? 'home' : v);
+  /* 大厅里的子页（福利/工具）高亮「首页」tab；互助与圈子已合并成一个板块，高亮「邻里互助」 */
+  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : ((v==='promo'||v==='tools'||v==='llmproxy'||v==='exam'||v==='mysite') ? 'home' : v);
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
@@ -8786,9 +8786,9 @@ function activateMutualSeg(which){
   var p = $('#mutualPosts'), c = $('#mutualCircles');
   if (p) p.hidden = (which !== 'posts');
   if (c) c.hidden = (which !== 'circles');
-  /* 底栏高亮跟随：圈子 tab 亮「圈子」，互助需求亮「首页」 */
+  /* 底栏高亮跟随：互助和圈子是同一个板块，两个 tab 都亮「邻里互助」 */
   if (state.view === 'mutual') {
-    var tk = which === 'circles' ? 'circles' : 'home';
+    var tk = 'mutual';
     var tabs = document.querySelectorAll('.tabbar .tab');
     for (var ti=0;ti<tabs.length;ti++) tabs[ti].classList.toggle('on', tabs[ti].getAttribute('data-tab') === tk);
     var navs = document.querySelectorAll('.topnav a');
