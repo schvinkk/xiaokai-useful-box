@@ -143,6 +143,36 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
+const EXAMBOOST_DATA_PREFIX = "/examboost-data";
+
+// Authenticated ExamBoost data API. Unlike the generic /api PostgREST proxy,
+// this route preserves the caller's Supabase JWT so Auth + RLS identify the user.
+async function proxyExamBoostData(request, env, publicUrl) {
+  const target = SB_URL + "/functions/v1/examboost-data" + publicUrl.search;
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  headers.delete("host");
+  headers.set("apikey", env.SB_PUBLISHABLE || SB_PUBLISHABLE);
+  // Intentionally preserve Authorization: Bearer <user access token>.
+  try {
+    const upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+      redirect: "manual",
+    });
+    const out = new Headers(upstream.headers);
+    for (const [k, v] of Object.entries(corsHeaders(request))) out.set(k, v);
+    out.set("Cache-Control", "no-store");
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+  } catch {
+    return new Response(JSON.stringify({ error: "EXAMBOOST_UPSTREAM", message: "ExamBoost 数据服务暂时无法连接" }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+}
+
 const MEDIAFORGE_PREFIX = "/mediaforge";
 
 async function proxyMediaForge(request, env, publicUrl) {
@@ -228,6 +258,16 @@ export default {
       return json({ ok: true, ts: Date.now(), name: "xiaokai-useful-box" }, cors);
     }
 
+
+    if (path === EXAMBOOST_DATA_PREFIX || path === EXAMBOOST_DATA_PREFIX + "/") {
+      return new Response("Use ?dataset=<dataset> on this endpoint.", {
+        status: 400,
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...cors },
+      });
+    }
+    if (path === EXAMBOOST_DATA_PREFIX + "/data") {
+      return proxyExamBoostData(request, env, url);
+    }
 
     if (path === MEDIAFORGE_PREFIX) {
       return Response.redirect(new URL(MEDIAFORGE_PREFIX + "/", url.origin), 308);
