@@ -917,50 +917,8 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .acct-acts .pbtn{ flex:1; min-width:96px; justify-content:center; }
 .followbox .follow-qr{ margin-bottom:0; }
 
-/* ---------- 13.5 从小程序迁移的两个板块：体验广场 / 登山计划 ----------
+/* ---------- 13.5 从小程序迁移的板块：登山计划 ----------
    复用站内已有的 .chip / .btn / .empty / .list 卡片语言，只补两板块专属的样式。 */
-.disc-grid{ display:grid; gap:var(--s3); grid-template-columns:repeat(2,minmax(0,1fr)); }
-@media (min-width:600px){ .disc-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.disc-quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--s2); margin-bottom:var(--s4); }
-.disc-quick .dq{ display:flex; flex-direction:column; align-items:center; gap:var(--s1);
-  padding:var(--s3) var(--s2); border-radius:var(--r-lg); background:var(--card);
-  border:1px solid var(--line); cursor:pointer; transition:all var(--t1); min-height:72px; }
-.disc-quick .dq:hover{ border-color:var(--green-ring); background:var(--green-soft); transform:translateY(-2px); }
-.disc-quick .dq .ic{ font-size:22px; line-height:1; }
-.disc-quick .dq b{ font-size:var(--fs-xs); font-weight:700; color:var(--text-2); }
-.disc-banner{ border-radius:var(--r-xl); padding:var(--s5); margin-bottom:var(--s4);
-  background:linear-gradient(120deg,#ff8a3d,#ff6a3d); color:#fff; box-shadow:0 10px 30px rgba(255,106,61,.25);
-  position:relative; overflow:hidden; }
-.disc-banner b{ font-size:var(--fs-2xl); font-weight:900; display:block; }
-.disc-banner small{ opacity:.92; font-size:var(--fs-sm); }
-.disc-card{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
-  padding:var(--s4); box-shadow:var(--sh-1); cursor:pointer;
-  transition:transform var(--t2) var(--e2), box-shadow var(--t2), border-color var(--t2);
-}
-.disc-card:hover{ transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--green-ring); }
-.disc-card .dc-head{ display:flex; align-items:center; gap:var(--s2); }
-.disc-card .dc-av{ width:42px; height:42px; border-radius:var(--r-sm); flex:0 0 auto;
-  display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--bg-tint); }
-.disc-card .dc-name{ font-size:var(--fs-md); font-weight:800; min-width:0;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.disc-card .dc-meta{ display:flex; flex-wrap:wrap; gap:var(--s1); align-items:center;
-  font-size:var(--fs-xs); color:var(--sub); margin-top:var(--s1); }
-.disc-card .dc-tag{ font-size:var(--fs-xs); font-weight:700; padding:1px var(--s2);
-  border-radius:var(--r-xs); background:var(--bg-tint); color:var(--text-2); white-space:nowrap; }
-.disc-card .dc-tag.hot{ background:var(--accent-soft); color:var(--accent-dark); }
-.disc-card .dc-intro{ font-size:var(--fs-sm); color:var(--text-2); line-height:1.55;
-  margin-top:var(--s2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.disc-card .dc-foot{ display:flex; justify-content:space-between; align-items:center;
-  margin-top:var(--s3); font-size:var(--fs-xs); color:var(--sub); }
-.disc-card .dc-go{ background:var(--green); color:#fff; font-weight:800; font-size:var(--fs-xs);
-  padding:var(--s1) var(--s4); border-radius:var(--r-full); min-height:34px; display:inline-flex; align-items:center; }
-.disc-card .dc-go.off{ background:var(--line); color:var(--sub); }
-.disc-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin:var(--s4) 0; }
-.disc-stats .ds{ background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
-  padding:var(--s3); text-align:center; }
-.disc-stats .ds b{ display:block; font-size:var(--fs-xl); font-weight:900; color:var(--green-dark); }
-.disc-stats .ds small{ font-size:var(--fs-xs); color:var(--sub); }
 .kcoin-hero{ background:linear-gradient(120deg,var(--green-dark),var(--green)); color:#fff;
   border-radius:var(--r-xl); padding:var(--s5); margin-bottom:var(--s4); box-shadow:var(--sh-brand); }
 .kcoin-hero .kh-num{ font-size:var(--fs-3xl); font-weight:900; letter-spacing:.5px; }
@@ -1057,9 +1015,9 @@ ul,ol{ margin:0; padding:0; list-style:none; }
   padding:var(--s4); margin-bottom:var(--s4); }
 .steps-box .st-num{ font-size:var(--fs-3xl); font-weight:900; color:var(--green-dark); }
 .steps-box .st-row{ display:flex; align-items:center; justify-content:space-between; margin-top:var(--s2); }
-.disc-note{ font-size:var(--fs-xs); color:var(--sub-2); text-align:center; margin-top:var(--s4); line-height:1.7; }
-.disc-toolbar{ display:flex; gap:var(--s2); flex-wrap:wrap; align-items:center; margin-bottom:var(--s3); }
-.disc-toolbar .grow{ flex:1; }
+ .hk-note{ font-size:var(--fs-xs); color:var(--sub-2); text-align:center; margin-top:var(--s4); line-height:1.7; }
+ .hk-toolbar{ display:flex; gap:var(--s2); flex-wrap:wrap; align-items:center; margin-bottom:var(--s3); }
+.hk-toolbar .grow{ flex:1; }
 .mini-input{ border:1.5px solid var(--line); border-radius:var(--r-md); padding:var(--s2) var(--s3);
   font-size:var(--fs-sm); min-height:44px; background:var(--card); color:var(--text); }
 .mini-input:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(13,148,136,.14); }
@@ -4541,16 +4499,6 @@ html{ overscroll-behavior-y: contain; }
     </section>
     <section class="view" id="v-tools" hidden>
       <div id="toolboxRoot"></div>
-    </section>
-
-    <!-- ================= 体验广场（从小程序迁移） =================
-         功能与小程序一致：广场（推荐/最近上架/曝光榜 + 分类筛选 + 搜索）、
-         项目详情与体验结算、收录向导、我的（余额/签到/项目管理）、
-         体验记录、K币明细、排行榜、任务玩法与规则。 -->
-    <section class="view" id="v-disc" hidden>
-      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">体验广场</h2></div>
-      <p class="page-sub">发现好用的工具网站，收录后让更多人看见。体验别人的赚 K币，被体验的扣 K币，互帮互流。</p>
-      <div id="discBody"></div>
     </section>
 
     <!-- ================= 登山计划（从小程序迁移） =================
@@ -9742,13 +9690,6 @@ function parseHash(){
   if (h === '#/llmproxy') return { view: 'llmproxy' };
   if (h === '#/exam') return { view: 'exam' };
   if (h === '#/mediaforge') return { view: 'mediaforge' };
-  if ((m = h.match(/^#\/disc(\/(\d+))?$/))) return { view: 'disc', discTab: m[2] ? 'detail' : 'square', discId: m[2] ? Number(m[2]) : null };
-  if (h === '#/disc-submit') return { view: 'disc', discTab: 'submit' };
-  if (h === '#/disc-mine') return { view: 'disc', discTab: 'mine' };
-  if (h === '#/disc-records') return { view: 'disc', discTab: 'records' };
-  if (h === '#/disc-points') return { view: 'disc', discTab: 'points' };
-  if (h === '#/disc-rank') return { view: 'disc', discTab: 'rank' };
-  if (h === '#/disc-tasks') return { view: 'disc', discTab: 'tasks' };
   if ((m = h.match(/^#\/hiking(\/(\d+))?$/))) return { view: 'hiking', hkTab: m[2] ? 'route' : 'home', hkRouteId: m[2] ? decodeURIComponent(m[2]) : null };
   if (h === '#/hiking-squad') return { view: 'hiking', hkTab: 'squad', hkSquadId: null, hkSquadFromHash: true };
   if ((m = h.match(/^#\/hiking-squad\/(\d+)$/))) return { view: 'hiking', hkTab: 'squad', hkSquadId: Number(m[1]) };
@@ -9771,10 +9712,8 @@ var HUB_SECTIONS = [
   { id:'mediaforge', group:'AI 与工具', title:'DSH MediaForge', sub:'热点研究 · 账号画像 · AI 创作 · 多平台排版',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7h8M8 10.5h8M8 14h5"/><path d="M16.5 3v4l1.5-1 1.5 1V3"/></svg>',
     go:'#/mediaforge', stat:function(){ return '内测接入'; } },
-  /* 体验广场 / 登山计划：从小程序迁移过来的两个板块，数据在 Supabase */
-  { id:'disc', group:'AI 与工具', title:'体验广场', sub:'收录网站 · 互体验 · 赚 K币',
+  /* 登山计划：从小程序迁移过来的板块，数据在 Supabase */
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>',
-    go:'#/disc', stat:function(){ return discState.list.length ? (discState.list.length+'个项目') : '逛一逛'; } },
   { id:'hiking', group:'生活服务', title:'登山计划', sub:'登山路线 · 小分队 · 步数排行',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg>',
     go:'#/hiking', stat:function(){ return '路线+分队'; } },
@@ -9791,11 +9730,6 @@ var HUB_SECTIONS = [
    有内容就摘一条真实最新的出来，一眼看到「有人在这儿办事」。 */
 function hubPeek(id){
   try {
-    if (id === 'disc') {
-      var dp = (discState.list || []).filter(function(p){ return !p.mine; });
-      if (!dp.length) dp = discState.list || [];
-      return dp.length ? (dp[0].name || '') : '';
-    }
     if (id === 'hiking') {
       return (hkState.routes && hkState.routes.length) ? hkState.routes[0].name : '';
     }
@@ -10273,13 +10207,14 @@ function initMediaForgeSection(){
 function setView(v, r){
   var prev = state.view;
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','exam','mediaforge','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 备考前端 107KB：进板块才挂脚本、才 boot。
      以前它跟着页面一起跑，还顺手把 body 锁成 overflow:hidden，整站跟着滚不动。 */
   if (v === 'exam') {
     postRelayKeyToExam();
     loadScriptOnce('exam.js', function () { if (window.__examBoot) window.__examBoot(); postRelayKeyToExam(); });
   }
+
+  ['home','mutual','promo','tools','llmproxy','exam','mediaforge','messages','chat','circle-detail','me','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 大厅里的子页（福利/中转/备考）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
   var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mediaforge') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
@@ -10288,8 +10223,9 @@ function setView(v, r){
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mediaforge:'DSH MediaForge', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
-  document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mediaforge:'DSH MediaForge', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), hiking:'登山计划' };
+
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), hiking:'登山计划' };  document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'mediaforge') initMediaForgeSection();
   if (v === 'promo') renderSections();
@@ -10297,7 +10233,6 @@ function setView(v, r){
   if (prev !== v) window.scrollTo(0, 0);
   var rv = r || null;
   if (v === 'tools') tbEnter(rv);
-  if (v === 'disc') discEnter(rv);
   if (v === 'hiking') hkEnter(rv);
 }
 /* 大脚本按需加载：工具箱 195KB、备考 107KB，首屏不背这两份。
@@ -10352,8 +10287,6 @@ function onRoute(){
     activateMutualSeg('circles');
   } else if (r.view === 'circle-detail') {
     openCircle(r.circleId);
-  } else if (r.view === 'disc') {
-    discRoute(r);
   } else if (r.view === 'hiking') {
     hkRoute(r);
   } else if (r.view === 'tools' && r.toolId) {
@@ -11694,50 +11627,11 @@ window.__xzImgState = function(){
   });
 };
 /* ============================================================
-   从微信小程序迁移的两个板块：体验广场 + 登山计划
+   从小程序迁移的板块：登山计划
    ------------------------------------------------------------
-   数据全部走 Supabase RPC（rpc_disc_* / rpc_hk_*），身份与全站一致：
-   登录账号用 acctId()，匿名用设备 TOKEN。K币口径：4 分 = 1 K币。
-   体验结算 = 服务端计时：进入详情页拿凭证 → 打开对方网站 → 返回时结算，
-   停留 10/30/60 秒分别 +1/1.5/2 K币，含广告项目满 8 秒 +5 K币。
+   数据走 Supabase RPC（rpc_hk_*），身份与全站一致：
+   登录账号用 acctId()，匿名用设备 TOKEN。
    ============================================================ */
-var DISC_CATS = [
-  { key:'tool_eff', name:'实用效率', emoji:'⚡' },
-  { key:'indie_gem', name:'独立开发', emoji:'💎' },
-  { key:'daily_life', name:'日常生活', emoji:'🏠' },
-  { key:'fun_relax', name:'趣味解压', emoji:'🎈' },
-  { key:'study_prep', name:'学习备考', emoji:'📚' },
-  { key:'tech_exp', name:'前沿技术', emoji:'🔬' },
-  { key:'design_creative', name:'创意灵感', emoji:'🎨' },
-  { key:'minimal_open', name:'极简神器', emoji:'✨' }
-];
-var DISC_INTROS = {
-  tool_eff: '提升效率的实用小工具，点开即用，值得体验',
-  indie_gem: '独立开发者的作品，小而美，体验一下',
-  daily_life: '日常生活场景的小帮手，方便好用',
-  fun_relax: '轻松解压的趣味小站，值得一试',
-  study_prep: '学习与备考路上的实用工具，值得一试',
-  tech_exp: '探索前沿技术的新奇应用，体验一把',
-  design_creative: '创意设计类应用，给你灵感，体验一下',
-  minimal_open: '极简好用的神器级工具，点开试试'
-};
-var DISC_LOG_TYPES = {
-  explore:       { title:'体验项目',     ic:'🧭', bg:'#e8f5e9' },
-  return_bonus:  { title:'回访加成',     ic:'🔄', bg:'#fff1e8' },
-  visited:       { title:'被体验扣除',   ic:'📥', bg:'#fff3e0' },
-  penalty:       { title:'无效体验扣罚', ic:'⚠️', bg:'#ffebee' },
-  checkin:       { title:'每日签到',     ic:'📅', bg:'#f3e5f5' },
-  invite:        { title:'邀请有礼',     ic:'🤝', bg:'#e0f7fa' },
-  reg:           { title:'注册赠送',     ic:'🎁', bg:'#e8eaf6' }
-};
-var discState = {
-  tab:'square', list:[], cat:'全部', kw:'', sort:'rec',
-  me:null, myLikes:{}, pendingId:null, pendingProj:null,
-  records:null, recordsDir:'out', points:null, rank:null, rankType:'contrib',
-  sq:{ category:'tool_eff', hasAd:false, cap:3, kcap:30, link:'', name:'', intro:'', introTouched:false, editId:null },
-  loading:false
-};
-try { discState.myLikes = kvGet('disc_my_likes', {}) || {}; } catch(e){}
 
 var HK_DIFFS = [
   { key:'入门', cat:'入门级', stars:'★☆☆☆☆' },
@@ -11748,26 +11642,9 @@ var hkState = { routes:[], cats:['全部'], cat:'全部', kw:'', squads:[], squa
   squad:null, rank:[], myRoutes:[], route:null, steps:null, loading:false };
 try { hkState.myRoutes = kvGet('hiking_my_routes', []) || []; } catch(e){}
 
-function discCat(key){
-  for (var i=0;i<DISC_CATS.length;i++) if (DISC_CATS[i].key === key) return DISC_CATS[i];
-  return { key:key, name:'其他', emoji:'📦' };
-}
-function avColor(name){
-  var CS = ['#6D4C41','#0F9B6E','#E65100','#7B5CFF','#C0392B','#0E8FA3','#B8860B','#D63384'];
-  var h = 0; name = String(name || '?');
-  for (var i=0;i<name.length;i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-  return CS[Math.abs(h) % CS.length];
-}
-function fmtK(score){ return String(Math.round((score || 0) / 4 * 10) / 10); }
-function fmtTime(ms){
-  if (!ms) return '';
-  var d = new Date(ms), m = d.getMonth()+1, day = d.getDate();
-  return (m<10?'0'+m:m) + '-' + (day<10?'0'+day:day) + ' ' +
-    (d.getHours()<10?'0':'') + d.getHours() + ':' + (d.getMinutes()<10?'0':'') + d.getMinutes();
-}
-function discIdentity(){ return { p_token: TOKEN, p_user_id: acctId() || 0 }; }
-function discApi(name, payload){
-  var body = Object.assign({}, payload || {}, discIdentity());
+function hkIdentity(){ return { p_token: TOKEN, p_user_id: acctId() || 0 }; }
+function hkApiImpl(name, payload){
+  var body = Object.assign({}, payload || {}, hkIdentity());
   return rpc(name, body).then(function(r){
     if (!r || r.ok === false) {
       var e = new Error((r && r.msg) || '操作失败，请稍后再试'); e.code = r && r.code; throw e;
@@ -11775,7 +11652,7 @@ function discApi(name, payload){
     return r;
   });
 }
-function hkApi(name, payload){ return discApi(name, payload); }
+function hkApi(name, payload){ return hkApiImpl(name, payload); }
 /* 路线是公共只读接口，不带身份参数：多传参数会令 PostgREST 找不到匹配函数 */
 function hkRoutesApi(){
   return rpc('rpc_hk_routes', {}).then(function(r){
@@ -11783,499 +11660,6 @@ function hkRoutesApi(){
     return r;
   });
 }
-
-/* ---------- 板块入口（setView 调用） ---------- */
-function discEnter(r){
-  if (!discState.list.length) discLoadList();
-  discRoute(r);
-}
-function discRoute(r){
-  var tab = (r && r.discTab) || 'square';
-  if (tab === 'detail' && r.discId) { discOpenDetail(r.discId); return; }
-  discState.tab = tab;
-  if (tab === 'mine') discLoadMine();
-  if (tab === 'records') discLoadRecords();
-  if (tab === 'points') discLoadPoints();
-  if (tab === 'rank') discLoadRank();
-  discRender();
-}
-
-/* ---------- 广场列表 ---------- */
-function discLoadList(){
-  discApi('rpc_disc_list', { p_tab:'rec' }).then(function(r){
-    discState.list = r.list || [];
-    if (discState.tab === 'square') discRender();
-  }).catch(function(){});
-}
-function discApplyFilter(){
-  var kw = (discState.kw || '').trim().toLowerCase();
-  return (discState.list || []).filter(function(p){
-    if (discState.cat !== '全部' && discCat(p.category).name !== discState.cat) return false;
-    if (kw && (p.name || '').toLowerCase().indexOf(kw) < 0 && (p.intro || '').toLowerCase().indexOf(kw) < 0) return false;
-    return true;
-  });
-}
-
-/* ---------- 渲染：按 discState.tab 分发 ---------- */
-function discRender(){
-  var box = $('#discBody'); if (!box) return;
-  if (discState.tab === 'square') return discRenderSquare(box);
-  if (discState.tab === 'mine') return discRenderMine(box);
-  if (discState.tab === 'records') return discRenderRecords(box);
-  if (discState.tab === 'points') return discRenderPoints(box);
-  if (discState.tab === 'rank') return discRenderRank(box);
-  if (discState.tab === 'tasks') return discRenderTasks(box);
-  if (discState.tab === 'submit') return discRenderSubmit(box);
-}
-
-function discRenderSquare(box){
-  var quick = '<div class="disc-quick">' +
-    '<div class="dq" data-dq="rank"><span class="ic">🏆</span><b>排行榜</b></div>' +
-    '<div class="dq" data-dq="records"><span class="ic">⟳</span><b>体验记录</b></div>' +
-    '<div class="dq" data-dq="tasks"><span class="ic">🎯</span><b>任务玩法</b></div>' +
-    '<div class="dq" data-dq="mine"><span class="ic">👤</span><b>我的</b></div></div>';
-  var sortTabs = ['rec|推荐','new|最近上架','exp|曝光榜'].map(function(s){
-    var p = s.split('|');
-    return '<button type="button" class="chip ' + (discState.sort === p[0] ? 'on' : '') + '" data-dsort="' + p[0] + '">' + p[1] + '</button>';
-  }).join('');
-  var cats = ['全部'].concat(DISC_CATS.map(function(c){ return c.name; })).map(function(c){
-    return '<button type="button" class="chip ' + (discState.cat === c ? 'on' : '') + '" data-dcat="' + attr(c) + '">' + esc(c) + '</button>';
-  }).join('');
-  var list = discApplyFilter();
-  if (discState.sort === 'new') list.sort(function(a,b){ return b.createdAt - a.createdAt; });
-  else if (discState.sort === 'exp') list.sort(function(a,b){ return b.visitCount - a.visitCount; });
-  else list.sort(function(a,b){ return b.heat - a.heat; });
-  var items = list.map(function(p){
-    var c = discCat(p.category);
-    var liked = !!discState.myLikes[p.id];
-    return '<div class="disc-card" data-disc-open="' + p.id + '">' +
-      '<div class="dc-head"><div class="dc-av" style="background:' + avColor(p.name) + '">' + c.emoji + '</div>' +
-      '<div style="min-width:0"><div class="dc-name">' + esc(p.name) + '</div>' +
-      '<div class="dc-meta"><span class="dc-tag">' + esc(c.name) + '</span>' +
-      (p.hasAd ? '<span class="dc-tag">含广告</span>' : '') +
-      '<span class="dc-tag hot">热度 ' + p.heat + '</span>' +
-      (p.mine ? '<span class="dc-tag hot">我的</span>' : '') + '</div></div></div>' +
-      '<div class="dc-intro">' + esc(p.intro || '暂无简介') + '</div>' +
-      '<div class="dc-foot"><span>被体验 ' + p.visitCount + ' · 点赞 ' + p.likeCount +
-        (p.returnRate >= 0 ? ' · 回访 ' + p.returnRate + '%' : '') + '</span>' +
-      '<span class="dc-go' + (p.mine ? ' off' : '') + '">' + (p.mine ? '查看' : '去体验') + '</span></div></div>';
-  }).join('');
-  box.innerHTML =
-    '<div class="disc-banner"><b>🧭 体验广场</b><small>发现好用的工具网站，收录后让更多人看见</small></div>' + quick +
-    '<div class="disc-toolbar"><div class="seg-tabs" style="margin-bottom:0">' + sortTabs + '</div><div class="grow"></div>' +
-    '<input class="mini-input" id="discKw" type="search" placeholder="搜索项目名称…" value="' + attr(discState.kw) + '" style="max-width:220px"></div>' +
-    '<div class="chips">' + cats + '</div>' +
-    (list.length ? '<div class="disc-grid">' + items + '</div>' :
-      '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><p>' +
-      (discState.list.length ? '没有符合条件的项目' : '广场还没有项目') + '</p><small>' +
-      (discState.list.length ? '换个分类或关键词试试' : '点下方「收录我的网站」，让更多人发现体验') + '</small></div>') +
-    '<div class="disc-toolbar" style="margin-top:var(--s5)"><div class="grow"></div>' +
-    '<button type="button" class="btn primary" data-act="disc-submit">＋ 收录我的网站</button></div>' +
-    '<p class="disc-note">本广场为网站推荐与体验发现功能，请合规使用 · 体验别人的赚 K币，被体验的扣 K币</p>';
-}
-
-/* ---------- 项目详情 + 体验结算 ---------- */
-function discOpenDetail(id){
-  var box = $('#discBody');
-  var p = (discState.list || []).filter(function(x){ return String(x.id) === String(id); })[0];
-  if (!p) {
-    discApi('rpc_disc_list', { p_tab:'rec' }).then(function(r){
-      discState.list = r.list || [];
-      var p2 = (discState.list || []).filter(function(x){ return String(x.id) === String(id); })[0];
-      if (p2) discRenderDetail(box, p2); else { toast('项目不存在或已下架'); go('#/disc'); }
-    }).catch(function(){ toast('加载失败，请稍后再试'); go('#/disc'); });
-    if (box) box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
-    return;
-  }
-  discRenderDetail(box, p);
-}
-function discRenderDetail(box, p){
-  discState.pendingProj = p;
-  var c = discCat(p.category);
-  var liked = !!discState.myLikes[p.id];
-  var isMine = !!p.mine;
-  var body =
-    '<div class="disc-banner"><b>' + c.emoji + ' ' + esc(p.name) + '</b>' +
-    '<small>' + esc(c.name) + ' · ' + (p.hasAd ? '含广告' : '无广告') + ' · 热度 ' + p.heat + '</small></div>' +
-    '<div class="rule-card"><h4>项目简介</h4><p style="margin:0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.7">' + esc(p.intro || '暂无简介') + '</p></div>' +
-    '<div class="detail-grid">' +
-    '<div class="ds"><b>' + p.heat + '</b><small>热度</small></div>' +
-    '<div class="ds"><b>' + p.visitCount + '</b><small>被体验</small></div>' +
-    '<div class="ds"><b>' + p.likeCount + '</b><small>被点赞</small></div>' +
-    '<div class="ds"><b>' + p.dailyCap + '次</b><small>每人每天可体验</small></div>' +
-    '<div class="ds"><b>' + p.avgStay + 's</b><small>平均停留</small></div>' +
-    '<div class="ds"><b>' + (p.returnRate >= 0 ? p.returnRate + '%' : '--') + '</b><small>回访率</small></div></div>' +
-    '<div class="rule-card"><h4>怎么体验</h4><ul>' +
-    '<li>点下方按钮，在新标签页打开该网站</li>' +
-    (p.hasAd ? '<li>停留满 8 秒即得 +5 K币（含广告项目）</li>' :
-      '<li>停留 10 / 30 / 60 秒分别 +1 / +1.5 / +2 K币</li>') +
-    '<li>回到本页，自动结算体验 K币</li>' +
-    '<li>每人每天最多可体验 ' + p.dailyCap + ' 次·发布者每日曝光预算 ' + p.dailyKCap + ' K币（用满当日暂停，次日恢复）</li></ul></div>' +
-    '<div class="btnrow" style="margin-top:var(--s4)">' +
-    '<button type="button" class="btn ghost" data-disc-like="' + p.id + '">' + (liked ? '♥ 已赞 ' : '♡ 点赞 ') + p.likeCount + '</button>' +
-    '<button type="button" class="btn primary" data-disc-go="' + p.id + '">' + (isMine ? '打开我的网站' : '去体验' + (p.hasAd ? '·8秒+5K币' : '')) + '</button></div>' +
-    (isMine ? '<p class="disc-note">你收录的项目·自己看不计分，去「我的」可管理</p>' :
-      '<p class="disc-note">打开后停留达标，回到本页自动结算 · ' +
-      '每被有效体验 1 次发布者消耗 ' + (p.hasAd ? 5 : 1) + ' K币</p>') +
-    '<p class="disc-note"><a href="#/disc">‹ 回广场</a></p>';
-  box.innerHTML = body;
-}
-function discStartVisit(id){
-  var p = discState.pendingProj;
-  if (!p || String(p.id) !== String(id)) p = (discState.list || []).filter(function(x){ return String(x.id) === String(id); })[0];
-  if (!p) return;
-  if (p.mine) { window.open(p.link, '_blank', 'noopener'); return; }
-  discApi('rpc_disc_start', { p_project_id: p.id }).then(function(r){
-    discState.pendingId = r.pendingId;
-    discState.pendingOpenAt = Date.now();
-    window.open(p.link, '_blank', 'noopener');
-    toast('已在新标签页打开，停留达标后回本页自动结算');
-  }).catch(function(e){ toast(e.message || '今天已体验过啦'); });
-}
-function discMaybeSettle(){
-  if (!discState.pendingId || !document.hasFocus || document.hasFocus()) {
-    if (!discState.pendingId) return;
-  }
-  var pid = discState.pendingId;
-  discState.pendingId = null;
-  var p = discState.pendingProj;
-  discState.pendingProj = null;
-  discApi('rpc_disc_settle', { p_pending_id: pid }).then(function(r){
-    if (r.level === 'none') {
-      askConfirm('在对方网站停留 ' + r.stay + ' 秒，不满 ' + (p && p.hasAd ? 8 : 10) + ' 秒，本次不记分。\n下次多停留一会儿就能拿到 K币啦。', '知道了');
-    } else {
-      askConfirm('停留 ' + r.stay + ' 秒 · 已达标\n获得 +' + fmtK(r.score) + ' K币' +
-        (r.bonus > 0 ? '（含回访加成 +' + fmtK(r.bonus) + '）' : '') +
-        '\n当前余额 ' + r.balanceK + ' K币' + (r.isReturn ? '\n回访成功，老朋友又见面啦' : ''), '太棒了');
-    }
-    discLoadList();
-    if (discState.tab === 'detail') discOpenDetail(p && p.id);
-  }).catch(function(e){
-    if (e.code !== 'E_SETTLED' && e.code !== 'E_EXPIRED' && e.code !== 'E_PENDING' && e.code !== 'E_TODAY') {
-      toast(e.message || '结算失败');
-    }
-    discLoadList();
-  });
-}
-window.addEventListener('focus', function(){
-  if (discState.pendingId) setTimeout(discMaybeSettle, 600);
-});
-
-/* ---------- 收录向导 ---------- */
-function discRenderSubmit(box){
-  var cats = DISC_CATS.map(function(c){
-    return '<button type="button" class="chip ' + (discState.sq.category === c.key ? 'on' : '') + '" data-dsq-cat="' + c.key + '">' + c.emoji + ' ' + esc(c.name) + '</button>';
-  }).join('');
-  box.innerHTML =
-    '<div class="rule-card"><h4>第 1 步 · 填写链接</h4>' +
-    '<p class="tool-note" style="margin:0 0 10px">粘贴你的网站首页链接（http/https 开头），名称会自动带上。</p>' +
-    '<input class="tool-input" id="dsqLink" placeholder="https://example.com" value="' + attr(discState.sq.link || '') + '">' +
-    '<input class="tool-input" id="dsqName" placeholder="项目名称（2~40 字）" maxlength="40" value="' + attr(discState.sq.name || '') + '" style="margin-top:var(--s3)"></div>' +
-    '<div class="rule-card"><h4>第 2 步 · 选分类</h4><div class="chips" style="margin-bottom:0">' + cats + '</div>' +
-    '<p class="tool-note" id="dsqIntroHint" style="margin-top:10px">推荐简介：' + esc(DISC_INTROS[discState.sq.category] || '') + '</p>' +
-    '<textarea class="tool-input" id="dsqIntro" maxlength="80" placeholder="项目简介（2~80 字）">' + esc(discState.sq.intro || DISC_INTROS[discState.sq.category] || '') + '</textarea></div>' +
-    '<div class="rule-card"><h4>第 3 步 · 体验机制</h4>' +
-    '<label class="tool-lbl" for="dsqAd">是否包含广告</label>' +
-    '<div class="chips" id="dsqAd">' +
-    '<button type="button" class="chip ' + (!discState.sq.hasAd ? 'on' : '') + '" data-dsq-ad="0">无广告·访客满10秒记分·被体验扣1K</button>' +
-    '<button type="button" class="chip ' + (discState.sq.hasAd ? 'on' : '') + '" data-dsq-ad="1">含广告·访客满8秒+5K·被体验扣5K</button></div>' +
-    '<label class="tool-lbl" for="dsqCap" style="margin-top:var(--s3)">每人每天可体验次数</label>' +
-    '<div class="chips" id="dsqCap">' + [1,2,3].map(function(n){
-      return '<button type="button" class="chip ' + (discState.sq.cap === n ? 'on' : '') + '" data-dsq-cap="' + n + '">' + n + ' 次</button>'; }).join('') + '</div>' +
-    '<label class="tool-lbl" for="dsqK" style="margin-top:var(--s3)">每日曝光预算（用满当日暂停被体验，次日恢复）</label>' +
-    '<div class="chips" id="dsqK">' + [10,30,60].map(function(n){
-      return '<button type="button" class="chip ' + (discState.sq.kcap === n ? 'on' : '') + '" data-dsq-k="' + n + '">' + n + ' K币/天</button>'; }).join('') + '</div></div>' +
-    '<div class="tool-acts"><button type="button" class="primary" id="dsqOk">提交收录</button>' +
-    '<button type="button" class="ghost" data-go="#/disc">取消</button></div>';
-}
-function discDoSubmit(){
-  var link = ($('#dsqLink') || {}).value || '';
-  var name = ($('#dsqName') || {}).value || '';
-  var intro = ($('#dsqIntro') || {}).value || '';
-  var btn = $('#dsqOk');
-  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
-  discApi('rpc_disc_submit', {
-    p_name: name.trim(), p_link: link.trim(), p_category: discState.sq.category,
-    p_intro: intro.trim(), p_has_ad: !!discState.sq.hasAd,
-    p_daily_cap: discState.sq.cap, p_daily_kcap: discState.sq.kcap
-  }).then(function(r){
-    discState.sq = { category:'tool_eff', hasAd:false, cap:3, kcap:30 };
-    discLoadList();
-    askConfirm('收录成功！你的项目已进入广场，让来逛的人发现体验。', '去看看').then(function(){ go('#/disc-mine'); });
-  }).catch(function(e){
-    if (btn) { btn.disabled = false; btn.textContent = '提交收录'; }
-    toast(e.message || '提交失败');
-  });
-}
-
-/* ---------- 我的 ---------- */
-function discLoadMine(){
-  discApi('rpc_disc_overview', {}).then(function(r){
-    discState.me = r;
-    if (discState.tab === 'mine') discRender();
-  }).catch(function(e){ toast(e.message || '加载失败'); });
-}
-function discRenderMine(box){
-  var me = discState.me;
-  if (!me) { box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>'; return; }
-  var u = me.user || {};
-  var projs = (me.myProjects || []).map(function(p){
-    var c = discCat(p.category);
-    return '<div class="disc-card" style="cursor:default">' +
-      '<div class="dc-head"><div class="dc-av" style="background:' + avColor(p.name) + '">' + c.emoji + '</div>' +
-      '<div style="min-width:0"><div class="dc-name">' + esc(p.name) + '</div>' +
-      '<div class="dc-meta"><span class="dc-tag">' + esc(c.name) + '</span>' +
-      (p.hasAd ? '<span class="dc-tag">含广告</span>' : '') +
-      '<span class="dc-tag ' + (p.status === 'live' ? '' : 'hot') + '">' + (p.status === 'live' ? '在架' : '已暂停') + '</span></div></div></div>' +
-      '<div class="dc-foot" style="margin-top:var(--s2)"><span>被体验 ' + p.visitCount + ' · 点赞 ' + p.likeCount +
-        ' · 今日 ' + p.todayUsed + '/' + p.dailyCap + ' · 预算 ' + p.kUsed + '/' + p.dailyKCap + 'K</span></div>' +
-      '<div class="dc-foot"><span>热度 ' + p.heat + ' · 回访 ' + (p.returnRate >= 0 ? p.returnRate + '%' : '--') + '</span>' +
-      '<span><button type="button" class="chip" data-dtg="' + p.id + '">' + (p.status === 'live' ? '下架' : '上架') + '</button> ' +
-      '<button type="button" class="chip" data-dedit="' + p.id + '">编辑</button> ' +
-      '<button type="button" class="chip" data-ddel="' + p.id + '">删除</button></span></div>' +
-      (p.autoOffline ? '<p class="tool-note" style="margin:6px 0 0">因余额不足自动下架，攒回 K币后点上架可恢复</p>' : '') + '</div>';
-  }).join('');
-  box.innerHTML =
-    '<div class="kcoin-hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3);flex-wrap:wrap">' +
-    '<div><div class="kh-num">' + u.scoreK + ' K币</div>' +
-    '<small style="opacity:.9">4 分 = 1 K币 · 体验赚，被体验扣</small></div>' +
-    '<button type="button" class="chip" id="discCheckin" ' + (u.checkinToday ? 'disabled style="opacity:.6"' : '') + '>' +
-    (u.checkinToday ? '已签·连续' + (u.streak || 0) + '天' : '+0.5K 签到') + '</button></div>' +
-    '<div class="kh-row"><span>今日获得 <b>+' + u.todayEarnedK + '</b></span>' +
-    '<span>今日被扣 <b>-' + u.todayDeductedK + '</b></span>' +
-    '<span>累计体验 <b>' + u.exploreCount + '</b></span>' +
-    '<span>累计被体验 <b>' + u.visitedCount + '</b></span></div></div>' +
-    (u.score <= 0 ? '<div class="rule-card" style="border-color:var(--warn-bd)"><b style="color:var(--warn-tx)">余额不足，名下在架项目已自动下架</b><p class="tool-note" style="margin:6px 0 0">去体验几个项目攒回 K币，即可重新上架。</p></div>' : '') +
-    (me.backCount > 0 ? '<div class="rule-card" style="border-color:var(--accent-ring)"><b>有 ' + me.backCount + ' 位来体验过你项目的朋友，你还没回访</b><p class="tool-note" style="margin:6px 0 0">近 3 日内回访可获得 +1 K币加成。<a href="#/disc">去回访 ›</a></p></div>' : '') +
-    '<div class="seg-tabs"><button type="button" class="chip on">我的项目（' + (me.myProjects || []).length + '/5）</button>' +
-    '<div class="grow"></div><button type="button" class="chip" data-act="disc-submit">＋ 收录新的</button></div>' +
-    ((me.myProjects || []).length ? projs :
-      '<div class="empty"><p>你还没有收录任何网站</p><small>收录后别人来体验，访问者会扣你 K币；去体验别人则赚 K币</small>' +
-      '<div style="margin-top:var(--s3)"><button type="button" class="btn primary" data-act="disc-submit">去收录第一个</button></div></div>') +
-    '<div class="disc-quick" style="margin-top:var(--s5)">' +
-    '<div class="dq" data-dq="points"><span class="ic">💠</span><b>K币明细</b></div>' +
-    '<div class="dq" data-dq="records"><span class="ic">⟳</span><b>体验记录</b></div>' +
-    '<div class="dq" data-dq="rank"><span class="ic">🏆</span><b>排行榜</b></div>' +
-    '<div class="dq" data-dq="square"><span class="ic">🧭</span><b>回广场</b></div></div>';
-}
-
-/* ---------- 体验记录 ---------- */
-function discLoadRecords(){
-  discApi('rpc_disc_records', { p_dir: discState.recordsDir, p_limit: 30 }).then(function(r){
-    discState.records = r;
-    if (discState.tab === 'records') discRender();
-  }).catch(function(){});
-}
-function discRenderRecords(box){
-  var tabs = '<div class="seg-tabs">' +
-    '<button type="button" class="chip ' + (discState.recordsDir === 'out' ? 'on' : '') + '" data-drec="out">我体验的</button>' +
-    '<button type="button" class="chip ' + (discState.recordsDir === 'in' ? 'on' : '') + '" data-drec="in">体验我的</button></div>';
-  var dir = discState.recordsDir;
-  var hint = dir === 'out' ?
-    '去体验别人的项目，停留达标赚 K币；回访近 3 日内来过的朋友有加成' :
-    '有网站的访问者来体验会扣 1 K币；没有网站的访问者只增加曝光，不扣 K币';
-  var r = discState.records;
-  var list = r ? (r.list || []).map(function(v){
-    var head = dir === 'out' ?
-      ('我 体验了「' + esc(v.projectName || '该网站') + '」') :
-      ('「' + esc(v.visitorProjectName || '游客') + '」体验了我的项目');
-    var earn = dir === 'out' ?
-      ('获得 +' + fmtK(v.score) + ' K' + (v.isReturnVisit ? ' · 含回访加成' : '')) :
-      (v.hostDelta > 0 ? ('被扣 -' + fmtK(v.hostDelta) + ' K') : '游客体验 · 不扣 K币');
-    return '<div class="flow-item"><div class="fw-head"><b>' + head + '</b>' +
-      '<span style="font-weight:800;color:' + (dir === 'out' ? 'var(--ok)' : 'var(--warn-tx)') + '">' + earn + '</span></div>' +
-      '<div class="fw-sub">停留 ' + v.staySeconds + ' 秒 · ' + fmtTime(v.createdAt) +
-      (dir === 'in' && v.visitorProjectId ? ' · <a href="#/disc/' + v.visitorProjectId + '">去回访 ›</a>' : '') +
-      '</div></div>';
-  }).join('') : '';
-  box.innerHTML = tabs +
-    '<p class="tool-note">' + hint + '</p>' +
-    ((r && (r.list || []).length) ? list :
-      '<div class="empty"><p>' + (dir === 'out' ? '你还没有体验过任何项目' : '还没有人体验你的项目') + '</p><small>' +
-      (dir === 'out' ? '去广场逛逛，体验几个赚点 K币' : '把项目分享到朋友圈，让更多人发现') + '</small>' +
-      '<div style="margin-top:var(--s3)"><button type="button" class="btn primary" data-go="#/disc">去广场逛</button></div></div>') +
-    '<p class="disc-note">记录按时间倒序 · 共 ' + (r ? r.total : 0) + ' 条</p>';
-}
-
-/* ---------- K币明细 ---------- */
-function discLoadPoints(){
-  discApi('rpc_disc_points_log', { p_limit: 30 }).then(function(r){
-    discState.points = r;
-    if (discState.tab === 'points') discRender();
-  }).catch(function(){});
-}
-function discRenderPoints(box){
-  var r = discState.points;
-  var head = r ? '<div class="disc-stats"><div class="ds"><b>+' + r.monthPlusK + '</b><small>本月获得</small></div>' +
-    '<div class="ds"><b>-' + r.monthMinusK + '</b><small>本月支出</small></div>' +
-    '<div class="ds"><b>' + r.total + '</b><small>累计笔数</small></div></div>' : '';
-  var list = r ? (r.list || []).map(function(l){
-    var t = DISC_LOG_TYPES[l.type] || { title:'变动', ic:'💠', bg:'#eef1f6' };
-    var plus = l.delta > 0;
-    return '<div class="log-item"><div class="lg-ic" style="background:' + t.bg + '">' + t.ic + '</div>' +
-      '<div class="lg-tx"><b>' + t.title + '</b><small>' + esc(l.ref || '') + ' · ' + fmtTime(l.createdAt) + '</small></div>' +
-      '<div style="text-align:right"><div class="lg-delta ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '+' : '-') + fmtK(l.delta) + ' K</div>' +
-      '<small style="color:var(--sub)">剩 ' + fmtK(l.balanceAfter) + ' K</small></div></div>';
-  }).join('') : '';
-  box.innerHTML =
-    '<div class="page-back" style="margin-top:0"><button type="button" class="back-btn" data-go="#/disc-mine">‹ 我的</button><h2 class="page-h" style="font-size:var(--fs-xl)">K币明细</h2></div>' +
-    head +
-    ((r && (r.list || []).length) ? list :
-      '<div class="empty"><p>还没有任何 K币变动记录</p><small>去体验几个项目，或收录你的网站，开始产生流水</small></div>') +
-    '<p class="disc-note">4 分 = 1 K币 · 明细实时到账 · 回访加成与签到都会记在这里</p>';
-}
-
-/* ---------- 排行榜 ---------- */
-function discLoadRank(){
-  discApi('rpc_disc_rank', { p_type: discState.rankType, p_n: 50 }).then(function(r){
-    discState.rank = r;
-    if (discState.tab === 'rank') discRender();
-  }).catch(function(){});
-}
-function discRenderRank(box){
-  var tabs = '<div class="seg-tabs">' +
-    '<button type="button" class="chip ' + (discState.rankType === 'contrib' ? 'on' : '') + '" data-drank="contrib">贡献榜</button>' +
-    '<button type="button" class="chip ' + (discState.rankType === 'hot' ? 'on' : '') + '" data-drank="hot">热门榜</button></div>';
-  var r = discState.rank;
-  var list = r ? (r.list || []).map(function(it, i){
-    var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
-    if (discState.rankType === 'hot') {
-      return '<div class="rank-item" data-disc-open="' + it.id + '"><div class="medal">' + medal + '</div>' +
-        '<div class="r-av">' + discCat(it.category).emoji + '</div>' +
-        '<div class="r-tx"><b>' + esc(it.name) + '</b><small>被体验 ' + it.visitCount + ' 次</small></div>' +
-        '<div class="r-right">' + it.heat + ' 热度</div></div>';
-    }
-    return '<div class="rank-item"><div class="medal">' + medal + '</div>' +
-      '<div class="r-av">' + esc(String(it.name || '微').charAt(0)) + '</div>' +
-      '<div class="r-tx"><b>' + esc(it.name || '网友') + '</b><small>累计体验 ' + it.exploreCount + ' 次</small></div>' +
-      '<div class="r-right">' + it.scoreK + ' K</div></div>';
-  }).join('') : '';
-  box.innerHTML = tabs +
-    '<p class="tool-note">' + (discState.rankType === 'contrib' ?
-      '按累计体验他人项目次数排名，越活跃越靠前' : '按被体验次数排名，收录得越勤越靠前') + '</p>' +
-    ((r && (r.list || []).length) ? list :
-      '<div class="empty"><p>榜单还空着</p><small>多收录、多体验，就能上榜</small></div>') +
-    '<p class="disc-note">榜单实时更新，仅展示活跃开发者与项目</p>';
-}
-
-/* ---------- 任务玩法与规则 ---------- */
-function discRenderTasks(box){
-  var me = discState.me, u = (me && me.user) || {};
-  box.innerHTML =
-    '<div class="seg-tabs"><button type="button" class="chip on">今日任务</button></div>' +
-    '<div class="task-item"><div class="tk-tx"><b>每日签到</b><small>连续签到越长，奖励越多（第 7 天翻倍）</small></div>' +
-    '<button type="button" class="chip ' + (u.checkinToday ? '' : 'on') + '" id="discCheckin" ' + (u.checkinToday ? 'disabled' : '') + '>' +
-    (u.checkinToday ? '已签到' : '+0.5K 签到') + '</button></div>' +
-    '<div class="task-item"><div class="tk-tx"><b>体验一个项目</b><small>打开并停留达标，自动结算 +1~2 K币</small></div>' +
-    '<button type="button" class="chip" data-go="#/disc">去体验</button></div>' +
-    '<div class="task-item"><div class="tk-tx"><b>收录你的网站</b><small>收录后进广场，别人来体验你被扣 K币</small></div>' +
-    '<button type="button" class="chip" data-act="disc-submit">去收录</button></div>' +
-    '<div class="task-item"><div class="tk-tx"><b>分享广场给好友</b><small>好友首次收录，你得 +10 K币</small></div>' +
-    '<button type="button" class="chip" data-act="disc-share">去分享</button></div>' +
-    '<div class="seg-tabs" style="margin-top:var(--s5)"><button type="button" class="chip on">赚币攻略（怎么赚）</button></div>' +
-    '<div class="rule-card"><ul>' +
-    '<li>体验他人项目：普通项目停留 10 / 30 / 60 秒分别 +1 / +1.5 / +2 K币</li>' +
-    '<li>含广告项目满 8 秒 +5 K币；3 日内回访另有 +1 K币加成</li>' +
-    '<li>每日签到 +0.5 K币，连续第 7 天翻倍</li>' +
-    '<li>邀请好友：好友首次收录你得 +10 K币 · 注册即送 +10 K币</li></ul></div>' +
-    '<div class="seg-tabs"><button type="button" class="chip on">K币怎么花 / 消耗</button></div>' +
-    '<div class="rule-card"><ul>' +
-    '<li>被他人体验：普通项目每次 -1 K币（仅访客有自己的项目时），含广告项目每次 -5 K币（无论访客）</li>' +
-    '<li>每日曝光预算：发布者可设 10/30/60 K币/天，当日用满即暂停被体验、次日自动恢复</li>' +
-    '<li>余额不足时，名下在架项目自动下架；签到或体验赚回后即可恢复</li>' +
-    '<li>4 分 = 1 K币，明细可在「K币明细」查看</li></ul></div>' +
-    '<div class="seg-tabs"><button type="button" class="chip on">公平与防作弊</button></div>' +
-    '<div class="rule-card"><ul>' +
-    '<li>停留不足 10 秒不计分（含广告项目不足 8 秒不计分）</li>' +
-    '<li>同一访客对同一项目每天最多体验 1~3 次（由发布者设定）</li>' +
-    '<li>所有计时、判重、记账都在服务端完成</li></ul></div>' +
-    '<p class="disc-note">完成任务获得真实 K币，规则透明，账本服务端可查</p>';
-  if (!me) discLoadMine();
-}
-
-/* ---------- 事件委托（体验广场） ---------- */
-document.addEventListener('click', function(e){
-  var el;
-  if ((el = e.target.closest('[data-dq]'))) { go('#/disc-' + el.getAttribute('data-dq')); return; }
-  if ((el = e.target.closest('[data-act="disc-submit"]'))) { go('#/disc-submit'); return; }
-  if ((el = e.target.closest('[data-act="disc-share"]'))) {
-    var url = location.origin + location.pathname + '#/disc';
-    if (acctId()) url += '?inviter=' + acctId();
-    copyAny(url);
-    return;
-  }
-  if ((el = e.target.closest('[data-dsort]'))) { discState.sort = el.getAttribute('data-dsort'); discRender(); return; }
-  if ((el = e.target.closest('[data-dcat]'))) { discState.cat = el.getAttribute('data-dcat'); discRender(); return; }
-  if ((el = e.target.closest('[data-disc-open]'))) { go('#/disc/' + el.getAttribute('data-disc-open')); return; }
-  if ((el = e.target.closest('[data-disc-go]'))) { discStartVisit(el.getAttribute('data-disc-go')); return; }
-  if ((el = e.target.closest('[data-disc-like]'))) {
-    var pid = Number(el.getAttribute('data-disc-like'));
-    var next = !discState.myLikes[pid];
-    discApi('rpc_disc_like', { p_project_id: pid, p_on: next }).then(function(r){
-      if (r.liked) discState.myLikes[pid] = 1; else delete discState.myLikes[pid];
-      kvSet('disc_my_likes', discState.myLikes);
-      discLoadList();
-      if (discState.tab === 'detail') discOpenDetail(pid);
-    }).catch(function(err){ toast(err.message || '点赞失败'); });
-    return;
-  }
-  if ((el = e.target.closest('[data-dsq-cat]'))) {
-    discState.sq.category = el.getAttribute('data-dsq-cat');
-    if (!discState.sq.introTouched) discState.sq.intro = '';
-    discRender(); return;
-  }
-  if ((el = e.target.closest('[data-dsq-ad]'))) { discState.sq.hasAd = el.getAttribute('data-dsq-ad') === '1'; discRender(); return; }
-  if ((el = e.target.closest('[data-dsq-cap]'))) { discState.sq.cap = Number(el.getAttribute('data-dsq-cap')); discRender(); return; }
-  if ((el = e.target.closest('[data-dsq-k]'))) { discState.sq.kcap = Number(el.getAttribute('data-dsq-k')); discRender(); return; }
-  if ((el = e.target.closest('#dsqOk'))) { discDoSubmit(); return; }
-  if ((el = e.target.closest('#discCheckin'))) {
-    discApi('rpc_disc_checkin', {}).then(function(r){
-      toast('签到 +' + fmtK(r.delta) + ' K币');
-      discLoadMine();
-      if (discState.tab === 'tasks') discRender();
-    }).catch(function(err){ toast(err.message || '签到失败'); });
-    return;
-  }
-  if ((el = e.target.closest('[data-drec]'))) { discState.recordsDir = el.getAttribute('data-drec'); discLoadRecords(); discState.records = null; discRender(); return; }
-  if ((el = e.target.closest('[data-drank]'))) { discState.rankType = el.getAttribute('data-drank'); discLoadRank(); discState.rank = null; discRender(); return; }
-  if ((el = e.target.closest('[data-dtg]'))) {
-    var tid = Number(el.getAttribute('data-dtg'));
-    var mp = (discState.me && discState.me.myProjects || []).filter(function(x){ return x.id === tid; })[0];
-    if (!mp) return;
-    var to = mp.status === 'live' ? 'paused' : 'live';
-    discApi('rpc_disc_update', { p_id: tid, p_status: to }).then(function(){
-      toast(to === 'live' ? '已上架' : '已下架'); discLoadMine();
-    }).catch(function(err){ toast(err.message || '操作失败'); });
-    return;
-  }
-  if ((el = e.target.closest('[data-ddel]'))) {
-    var did = Number(el.getAttribute('data-ddel'));
-    var mp2 = (discState.me && discState.me.myProjects || []).filter(function(x){ return x.id === did; })[0];
-    if (!mp2) return;
-    askConfirm('删除后不可恢复，确定删除「' + mp2.name + '」？', '删除').then(function(ok){
-      if (!ok) return;
-      discApi('rpc_disc_delete', { p_id: did }).then(function(){ toast('已删除'); discLoadMine(); discLoadList(); })
-        .catch(function(err){ toast(err.message || '删除失败'); });
-    });
-    return;
-  }
-  if ((el = e.target.closest('[data-dedit]'))) {
-    var eid = Number(el.getAttribute('data-dedit'));
-    var mp3 = (discState.me && discState.me.myProjects || []).filter(function(x){ return x.id === eid; })[0];
-    if (!mp3) return;
-    discState.sq = { category: mp3.category, hasAd: mp3.hasAd, cap: mp3.dailyCap, kcap: mp3.dailyKCap,
-      link: mp3.link, name: mp3.name, intro: mp3.intro, introTouched: true, editId: eid };
-    go('#/disc-submit');
-    return;
-  }
-});
-document.addEventListener('input', function(e){
-  var t = e.target;
-  if (t.id === 'discKw') { discState.kw = t.value || ''; discRender(); var k = $('#discKw'); if (k) { k.focus(); k.setSelectionRange(k.value.length, k.value.length); } }
-  if (t.id === 'dsqName') discState.sq.name = t.value;
-  if (t.id === 'dsqLink') discState.sq.link = t.value;
-  if (t.id === 'dsqIntro') { discState.sq.intro = t.value; discState.sq.introTouched = true; }
-});
 
 /* ============================================================
    登山计划：路线 + 小分队
@@ -12339,13 +11723,13 @@ function hkRender(){
   box.innerHTML =
     '<div class="hk-banner"><b>🏔️ 登山计划</b><small>登高徒步，放松心情，开阔视野</small></div>' +
     '<div class="hk-section"><div class="hk-sh"><b>🥾 登山路线</b><small>' + routes.length + ' 条路线</small></div>' +
-    '<div class="disc-toolbar"><input class="mini-input grow" id="hkKw" type="search" placeholder="搜索路线名称 / 地点 / 难度…" value="' + attr(hkState.kw) + '">' +
+    '<div class="hk-toolbar"><input class="mini-input grow" id="hkKw" type="search" placeholder="搜索路线名称 / 地点 / 难度…" value="' + attr(hkState.kw) + '">' +
     '<button type="button" class="chip" data-act="hk-myroute">＋ 添加路线</button></div>' +
     '<div class="chips">' + cats + '</div>' +
     (routes.length ? routeItems :
       '<div class="empty"><p>' + (kw ? '没有找到相关路线' : '还没有路线') + '</p><small>' +
       (kw ? '换个关键词试试' : '点上方「＋ 添加路线」，把你去过的山记在这里（仅本人可见）') + '</small></div>') +
-    '<p class="disc-note">📁 想了解更详细的行程安排、装备清单与往期实拍？<a href="' + BAIDU_URL + '" target="_blank" rel="noopener noreferrer">前往网盘查看资料 ›</a></p></div>' +
+    '<p class="hk-note">📁 想了解更详细的行程安排、装备清单与往期实拍？<a href="' + BAIDU_URL + '" target="_blank" rel="noopener noreferrer">前往网盘查看资料 ›</a></p></div>' +
     '<div class="hk-section"><div class="hk-sh"><b>👥 登山小分队</b><small>' + (hkState.squads || []).length + ' 个分队</small></div>' +
     '<div class="seg-tabs">' +
     ['all|全部','owned|我创建的','joined|我加入的'].map(function(s){ var p = s.split('|');
@@ -12356,7 +11740,7 @@ function hkRender(){
     ((hkState.squads || []).length ? squads :
       '<div class="empty"><p>还没有登山小分队</p><small>点上方「创建分队」，约上同伴一起出发</small></div>') + '</div>' +
     '<div class="hk-section" style="text-align:center"><a class="btn ghost" href="' + BAIDU_URL + '" target="_blank" rel="noopener noreferrer">📁 小K的百度网盘 · 登山资料与往期实拍</a></div>' +
-    '<p class="disc-note">📌 纯信息查询功能，仅汇总公开信息与公开链接索引；路线与活动信息仅供参考，请以当地最新公告为准，注意出行安全。</p>';
+    '<p class="hk-note">📌 纯信息查询功能，仅汇总公开信息与公开链接索引；路线与活动信息仅供参考，请以当地最新公告为准，注意出行安全。</p>';
 }
 
 /* ---------- 路线详情 ---------- */
@@ -12385,7 +11769,7 @@ function hkOpenRoute(id){
     (r.tips ? '<div class="rule-card"><h4>注意事项</h4><p style="margin:0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.7">' + esc(r.tips) + '</p></div>' : '') +
     (!mine ? '<div class="rule-card"><h4>更多资料</h4><p class="tool-note" style="margin:0 0 10px">更详细的行程安排、装备清单与往期实拍等资料，可前往网盘查看。</p>' +
       '<a class="btn ghost" href="' + BAIDU_URL + '" target="_blank" rel="noopener noreferrer">📁 打开网盘入口</a></div>' : '') +
-    '<p class="disc-note">📌 路线信息仅供参考，实际路况以当地最新公告为准。登山活动存在一定风险，请务必结伴出行、量力而行、做好安全防护。</p>';
+    '<p class="hk-note">📌 路线信息仅供参考，实际路况以当地最新公告为准。登山活动存在一定风险，请务必结伴出行、量力而行、做好安全防护。</p>';
 }
 
 /* ---------- 小分队详情 ---------- */
@@ -12442,7 +11826,7 @@ function hkRenderSquad(){
     '<button type="button" class="chip" data-act="hk-refresh">↻ 刷新</button></div>' +
     '<p class="tool-note">📌 网页版步数为手动填报（今日有效），点击「报步数」填写今日步数后参与排名</p>' + ranks + '</div>' +
     '<div class="btnrow"><button type="button" class="btn danger" data-act="hk-quit">' + (s.isOwner ? '解散分队' : '退出分队') + '</button></div>' +
-    '<p class="disc-note">登山有风险，请结伴出行、量力而行 · 本板块仅提供信息参考，不组织任何活动</p>';
+    '<p class="hk-note">登山有风险，请结伴出行、量力而行 · 本板块仅提供信息参考，不组织任何活动</p>';
 }
 
 /* ---------- 登山事件 ---------- */
@@ -12559,7 +11943,6 @@ onRoute();
 loadList({}).then(function(){ loadMine().then(refreshVillageList); renderList(); });
 loadThreads();
 /* 从小程序迁移的两个板块：首页大厅卡片的实时数字与预览需要提前拉数据 */
-discLoadList();
 hkLoadRoutes();
 // 启动时清理已过期且无人接单的信息（匿名可调，只清过期垃圾，不影响正在履约的单）
 rpc('rpc_cleanup_expired', {}).catch(function(){});
