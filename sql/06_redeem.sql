@@ -29,10 +29,12 @@ create table if not exists public.redeem_code (
   quota       int  not null,
   status      text not null default 'unused',   -- unused / used / revoked
   expires_at  timestamptz not null,
-  used_by     text not null,
+  used_by     text,          -- 核销时写；未用的码是空的，别设 NOT NULL
   used_at     timestamptz,
   created_at  timestamptz not null default now()
 );
+-- 老库补一刀：之前 used_by 是 NOT NULL，生成码时不写它会直接失败
+alter table public.redeem_code alter column used_by drop not null;
 create index if not exists redeem_code_open_idx on public.redeem_code (status, expires_at);
 create index if not exists redeem_code_used_idx on public.redeem_code (used_by, used_at);
 
