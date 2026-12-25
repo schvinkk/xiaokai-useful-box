@@ -84,10 +84,14 @@ jobs:
               raise SystemExit("Missing MediaForge board wiring: " + ", ".join(missing))
           worker = Path("worker/src/index.js").read_text(encoding="utf-8")
           if 'path.startsWith(MEDIAFORGE_PREFIX + "/")' not in worker:
-              raise SystemExit("Missing MediaForge same-origin Worker proxy")
-          if 'X-Forwarded-Host' not in worker or 'X-Forwarded-Proto' not in worker:
-              raise SystemExit("Missing forwarded host/protocol headers")
-          print("MediaForge hub card, route, iframe and same-origin proxy are present")
+              raise SystemExit("Missing MediaForge same-origin Worker route")
+          if '"/functions/v1/mediaforge-api"' not in worker:
+              raise SystemExit("Missing Supabase MediaForge API upstream")
+          if 'Authorization' not in worker or 'X-MediaForge-Backend' not in worker:
+              raise SystemExit("Missing authenticated Supabase API proxy")
+          if 'MEDIAFORGE_ORIGIN' in worker:
+              raise SystemExit("Legacy Render MEDIAFORGE_ORIGIN dependency must stay removed")
+          print("MediaForge hub card, route, iframe and same-origin Supabase proxy are present")
           PY
       - name: Validate Worker module and site regressions
         run: |
