@@ -1,23 +1,26 @@
 # ExamBoost integration notes
 
-## Repository boundary verified
+## Canonical frontend and main-site embedding
 
-- The complete standalone ExamBoost frontend is in `schvinkk/dsh-examboost-ai/app/index.html` and `app/static/app.js`.
-- The main site's `index.html` contains a separately embedded, namespaced `#examRoot` markup/CSS block.
-- The main site's current script imports are `redeem-core.js`, `redeem.js`, and `llmproxy.js`; it does not load the standalone ExamBoost `app.js`.
-- The main page contains only a placeholder `postRelayKeyToExam()` hook for `window.__examRelaySync`; that hook does not provide the ExamBoost application logic.
+- The canonical frontend is maintained in `schvinkk/dsh-examboost-ai/app/index.html` and `app/static/`.
+- The main site's former copied `#examRoot` markup has been replaced on this draft branch by a same-origin iframe to `/examboost-app/`. This avoids keeping a second, incompatible copy of the app markup and IDs.
+- The Cloudflare Worker serves the pinned canonical frontend files under `/examboost-app/`, rewrites static asset and manifest paths, and scopes the service worker/cache to that path.
+- The iframe is same-origin on the primary domain. The main site's existing `xz_acct.key` is sent using a target-origin-restricted `postMessage`; the app also reads the same-origin account key directly where available.
+- The app's API base is explicitly set to `/examboost-legacy-api` in the embedded build so the app's config response cannot bypass the Worker.
 
-## Integration requirement
+## Staged API cutover
 
-Do not mistake the main site's embedded markup for the complete ExamBoost app. The migration must integrate the actual frontend logic and preserve its full feature set. The final integration should:
+- The Worker provides `/examboost-data/data` for Supabase-backed routes.
+- The Worker temporarily provides `/examboost-legacy-api/api/*` as a no-store same-origin proxy to the existing Render Free service. This is a transition bridge for routes that are not yet ported; it preserves the device partition header and relay-key header.
+- The frontend migration flag is deliberately injected as `false` in the embedded HTML at this stage. This means the first deployment restores the complete original UI without silently redirecting live user data into a partially tested backend.
+- The flag can be changed only after the corresponding Edge Function version and route-level tests pass. Remove the legacy proxy only after every remaining endpoint has a verified Supabase/Storage implementation and old data has been reconciled.
 
-1. Use one canonical ExamBoost frontend source from the ExamBoost repository, not two diverging copies.
-2. Preserve the main site's design and its existing `#examRoot` namespace.
-3. Reuse the main site's existing `ai-auth` account session (`xz_acct.key`); validate the key server-side and derive the numeric account ID from `/auth/me`.
-4. Route account-authenticated data operations through the same-origin Cloudflare Worker to the Supabase Edge Function, which keeps service-role access server-side.
-5. Port all non-data domain operations (question bank, grading, FSRS, paper workshop, K12, materials, AI orchestration) before removing the legacy Python service.
-6. Keep all user data and uploads in Supabase Postgres/Storage with RLS and private-bucket ownership policies.
+## Security boundary
+
+- Reuse the main site's existing `ai-auth` account session (`xz_acct.key`); validate the key server-side and derive the numeric account ID from `/auth/me`.
+- Keep Supabase service-role credentials inside the Edge Function. Never expose them to the browser.
+- Keep `eb_account_data` RLS enabled with no `anon` or `authenticated` table grants; the Edge Function uses service-role access only after validating the account key.
 
 ## Current status
 
-The Cloudflare Worker proxy is only a backend transport scaffold. It is not yet called by the main page's ExamBoost UI. No production route is switched by this draft.
+The iframe, static-asset route, staged legacy API proxy and account-key relay exist on this draft branch. GitHub Worker syntax and site validation checks pass. The branch is not deployed to production. The legacy Render proxy remains in place temporarily; this is not the final hosting topology and does not authorize deleting the service or its token.
