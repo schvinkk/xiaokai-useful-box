@@ -145,15 +145,14 @@ async function handleRewrite(request, env, cors) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 
-// Authenticated ExamBoost data API. Unlike the generic /api PostgREST proxy,
-// this route preserves the caller's Supabase JWT so Auth + RLS identify the user.
+// ExamBoost data API. Preserve the site's existing ai-auth account key; the Edge Function validates it.
 async function proxyExamBoostData(request, env, publicUrl) {
   const target = SB_URL + "/functions/v1/examboost-data" + publicUrl.search;
   const headers = new Headers(request.headers);
   headers.delete("cookie");
   headers.delete("host");
   headers.set("apikey", env.SB_PUBLISHABLE || SB_PUBLISHABLE);
-  // Intentionally preserve Authorization: Bearer <user access token>.
+  // Intentionally preserve Authorization: Bearer <site account key>.
   try {
     const upstream = await fetch(target, {
       method: request.method,
@@ -171,6 +170,45 @@ async function proxyExamBoostData(request, env, publicUrl) {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
     });
   }
+}
+
+const EXAMBOOST_BANK_PREFIX = "/examboost-bank";
+const EXAMBOOST_BANK_COMMIT = "9f56d09cbd649f7a67fb49c9fffd7f71f74ac38e";
+const EXAMBOOST_BANK_FILES = new Set([
+  "gongkao_shenlun.json", "gongkao_xingce.json", "kaogong.json",
+  "kaoyan_english.json", "other.json", "poetry_recite.json",
+]);
+
+async function proxyExamBoostBank(request, publicUrl) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
+  }
+  const filename = publicUrl.pathname.slice(EXAMBOOST_BANK_PREFIX.length + 1);
+  if (!EXAMBOOST_BANK_FILES.has(filename)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
+  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
+  if (!upstream.ok) {
+    return new Response("Question bank unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  headers.set("Access-Control-Allow-Origin", "*");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
@@ -267,6 +305,10 @@ export default {
     }
     if (path === EXAMBOOST_DATA_PREFIX + "/data") {
       return proxyExamBoostData(request, env, url);
+    }
+
+    if (path.startsWith(EXAMBOOST_BANK_PREFIX + "/")) {
+      return proxyExamBoostBank(request, url);
     }
 
     if (path === MEDIAFORGE_PREFIX) {
