@@ -19,7 +19,9 @@
 window.SITE_CONFIG = window.SITE_CONFIG || {
   BASE: (location.hostname === 'schvinkk.github.io') ? 'https://xiaokai-useful-box.us.ci' : location.origin,
   PREFIX: '/ai',  /* 中转站接口前缀 */
-  MEDIAFORGE_URL: '' /* 配置独立 MediaForge 工作台 HTTPS 地址后，板块才显示「进入工作台」 */
+  MEDIAFORGE_URL: (location.hostname === 'schvinkk.github.io')
+    ? 'https://xiaokai-useful-box.us.ci/mediaforge/'
+    : location.origin + '/mediaforge/' /* 网站内直接运行完整工作台 */
 };
 </script>
 <meta name="twitter:card" content="summary">
@@ -4510,66 +4512,28 @@ html{ overscroll-behavior-y: contain; }
       <div id="hkBody"></div>
     </section>
 
-    <!-- ================= DSH MediaForge 创作者工作台 ================= -->
+    <!-- ================= DSH MediaForge 实际工作台 ================= -->
     <section class="view" id="v-mediaforge" hidden>
       <div class="page-back">
         <button type="button" class="back-btn" data-go="#/home">‹ 返回</button>
-        <h2 class="page-h">DSH MediaForge</h2>
+        <h2 class="page-h">DSH MediaForge 工作台</h2>
+        <a id="mfOpenApp" href="https://xiaokai-useful-box.us.ci/mediaforge/" target="_blank" rel="noopener noreferrer"
+           style="margin-left:auto;font-size:13px;color:var(--green-dark);font-weight:700">新窗口打开 ↗</a>
       </div>
-      <div class="mf-page">
-        <section class="mf-hero">
-          <span class="mf-eyebrow"><i></i> CREATOR INTELLIGENCE · AI WORKSPACE</span>
-          <h2>把值得写的热点，<br><span>变成可追溯的多平台内容。</span></h2>
-          <p class="mf-intro">从热点研究、账号画像、证据核查辅助，到 AI 草稿、多平台排版和发布准备，把创作流程串成一个真正可复用的工作台。</p>
-          <div class="mf-flow">
-            <span>热点发现</span><b>→</b><span>证据研究</span><b>→</b><span>账号画像</span><b>→</b><span>AI 创作</span><b>→</b><span>多平台准备</span>
-          </div>
-          <div class="mf-actions">
-            <a id="mfEnter" class="mf-primary" href="#" target="_blank" rel="noopener noreferrer" hidden>进入在线工作台 ↗</a>
-            <a class="mf-secondary" href="https://github.com/schvinkk/dsh-mediaforge" target="_blank" rel="noopener noreferrer">查看开源项目 ↗</a>
-            <a class="mf-secondary" href="https://github.com/schvinkk/dsh-mediaforge/releases" target="_blank" rel="noopener noreferrer">下载与版本发布 ↗</a>
-          </div>
-          <p id="mfStatus" class="mf-status" role="status">正在检查在线工作台配置…</p>
-        </section>
-
-        <section class="mf-feature-grid" aria-label="MediaForge 功能">
-          <article class="mf-feature">
-            <span>01 / RESEARCH</span>
-            <b>热点与证据研究</b>
-            <p>聚合 RSS/Atom 内容，保留来源链接与时间，整理支持、反向摘录和待核查问题。</p>
-          </article>
-          <article class="mf-feature">
-            <span>02 / CREATOR PROFILE</span>
-            <b>账号画像与风格建模</b>
-            <p>导入历史作品，提取段落、句长、表达和互动线索，为后续写作提供风格参考。</p>
-          </article>
-          <article class="mf-feature">
-            <span>03 / AI CREATION</span>
-            <b>证据驱动的 AI 创作</b>
-            <p>将研究简报、账号画像和已保存的证据分析带入草稿，保留冲突和不确定性。</p>
-          </article>
-          <article class="mf-feature">
-            <span>04 / PUBLISHING</span>
-            <b>多平台排版与发布准备</b>
-            <p>支持平台专属版本、内容日历、检查清单和分析记录；未接通的发布接口不会伪装成已可用。</p>
-          </article>
-        </section>
-
-        <section class="mf-release">
-          <div>
-            <span class="mf-release-kicker">CURRENT RELEASE TRACK</span>
-            <h3>0.3.0 · 发布候选</h3>
-            <p>Python 安装包、源码包和 Universal Skill 正在完善首发流程。PyPI Trusted Publisher 配置与版本标签发布完成后，才会开放稳定版安装入口。</p>
-          </div>
-          <div class="mf-install">
-            <b>正式发布后安装</b>
-            <code>python -m pip install --upgrade dsh-mediaforge</code>
-            <code>mediaforge</code>
-            <small>当前源码与版本说明以 GitHub 仓库为准。</small>
-          </div>
-        </section>
-
-        <p class="mf-safety">在线工作台尚未默认开放。MediaForge 当前采用单用户、本地优先架构；完成登录认证、用户数据隔离、权限控制和持久化部署前，不会把管理端直接暴露给所有网站访客。</p>
+      <div class="mf-live-shell">
+        <div class="mf-live-toolbar">
+          <div><strong>创作者工作台</strong><small>热点发现 · 研究 · 账号画像 · AI 创作 · 多平台管理</small></div>
+          <span id="mfStatus" role="status">正在连接工作台…</span>
+        </div>
+        <iframe id="mfWorkspaceFrame" title="DSH MediaForge 创作者工作台"
+          src="about:blank" loading="eager"
+          allow="clipboard-read; clipboard-write; fullscreen"
+          referrerpolicy="same-origin"
+          style="display:block;width:100%;height:calc(100vh - 190px);min-height:760px;border:0;background:#0b1020;border-radius:0 0 16px 16px"></iframe>
+        <div class="mf-live-links">
+          <span>工作台数据由独立服务保存；账号授权只在服务端处理。</span>
+          <a href="https://github.com/schvinkk/dsh-mediaforge" target="_blank" rel="noopener noreferrer">开源代码与开发记录</a>
+        </div>
       </div>
     </section>
 
@@ -10177,29 +10141,38 @@ function renderHub(){
 }
 function initMediaForgeSection(){
   var status = $('#mfStatus');
-  var enter = $('#mfEnter');
-  if (!status || !enter) return;
+  var frame = $('#mfWorkspaceFrame');
+  var open = $('#mfOpenApp');
+  if (!status || !frame || !open) return;
   var raw = window.SITE_CONFIG && window.SITE_CONFIG.MEDIAFORGE_URL;
   if (!raw || typeof raw !== 'string' || !raw.trim()) {
-    enter.hidden = true;
-    status.textContent = '在线工作台地址尚未配置。产品介绍和开源入口已接入；独立服务完成安全部署后，可在站点配置中启用入口。';
-    status.setAttribute('data-state', 'offline');
+    frame.hidden = true;
+    open.hidden = true;
+    status.textContent = '在线工作台地址尚未配置。';
     return;
   }
   try {
     var target = new URL(raw.trim());
-    var localHost = target.hostname === 'localhost' || target.hostname === '127.0.0.1';
-    if (target.protocol !== 'https:' && !(localHost && target.protocol === 'http:')) {
-      throw new Error('在线工作台必须使用 HTTPS');
+    if (target.protocol !== 'https:') throw new Error('在线工作台必须使用 HTTPS');
+    open.href = target.href;
+    open.hidden = false;
+    if (target.origin === location.origin) {
+      frame.hidden = false;
+      if (frame.dataset.src !== target.href) {
+        frame.dataset.src = target.href;
+        status.textContent = '正在加载可交互工作台…';
+        frame.onload = function(){ status.textContent = '工作台页面已载入。请在工作台内登录后使用。'; };
+        frame.src = target.href;
+      }
+    } else {
+      frame.hidden = true;
+      status.textContent = '当前站点副本与工作台域名不同，请在主站域名打开工作台。';
+      open.textContent = '前往主站工作台 ↗';
     }
-    enter.href = target.href;
-    enter.hidden = false;
-    status.textContent = '独立工作台入口已配置。账号与内容数据由独立 MediaForge 服务管理。';
-    status.setAttribute('data-state', 'ready');
   } catch (error) {
-    enter.hidden = true;
+    frame.hidden = true;
+    open.hidden = true;
     status.textContent = error.message || '工作台地址无效，请检查站点配置。';
-    status.setAttribute('data-state', 'error');
   }
 }
 
