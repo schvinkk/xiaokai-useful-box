@@ -5364,7 +5364,7 @@ function postRelayKeyToExam(){
     var account = acct();
     if (frame && frame.contentWindow) {
       frame.contentWindow.postMessage({
-        type: 'xkb-relay-key',
+        type: 'xkb-account-key',
         key: account && typeof account.key === 'string' ? account.key : ''
       }, 'https://xiaokai-useful-box.us.ci');
     }
