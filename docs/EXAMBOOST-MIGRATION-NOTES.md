@@ -5,7 +5,7 @@
 - The canonical frontend is maintained in `schvinkk/dsh-examboost-ai/app/index.html` and `app/static/`.
 - The main site's former copied `#examRoot` markup has been replaced on this draft branch by a same-origin iframe to `/examboost-app/`. This avoids keeping a second, incompatible copy of the app markup and IDs.
 - The Cloudflare Worker serves the pinned canonical frontend files under `/examboost-app/`, rewrites static asset and manifest paths, and scopes the service worker/cache to that path.
-- The iframe is same-origin on the primary domain. The main site's existing `xz_acct.key` is sent using a target-origin-restricted `postMessage`; the app also reads the same-origin account key directly where available.
+- The iframe is same-origin on the primary domain and runs with `?embed=1` so its native top navigation is adapted to the host page. It reports its content height to the parent, avoiding an unnecessarily nested scroll area. The main site's existing `xz_acct.key` is sent using a target-origin-restricted `postMessage`; the app also reads the same-origin account key directly where available.
 - The app's API base is explicitly set to `/examboost-legacy-api` in the embedded build so the app's config response cannot bypass the Worker.
 
 ## Staged API cutover
@@ -23,4 +23,4 @@
 
 ## Current status
 
-The iframe, static-asset route, staged legacy API proxy and account-key relay exist on this draft branch. GitHub Worker syntax and site validation checks pass. The branch is not deployed to production. The legacy Render proxy remains in place temporarily; this is not the final hosting topology and does not authorize deleting the service or its token.
+The iframe, static-asset route, responsive sizing, staged legacy API proxy and account-key relay exist on this draft branch. GitHub Worker syntax and site validation checks passed on the branch before the latest responsive sizing change; CI is running again for the newest commit. The branch is not deployed to production. The legacy Render proxy remains in place temporarily; this is not the final hosting topology and does not authorize deleting the service or its token.
