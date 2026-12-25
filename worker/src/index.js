@@ -143,6 +143,78 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
+const MEDIAFORGE_PREFIX = "/mediaforge";
+
+async function proxyMediaForge(request, env, publicUrl) {
+  const origin = String(env.MEDIAFORGE_ORIGIN || "").trim();
+  if (!origin) {
+    return new Response(JSON.stringify({
+      ok: false,
+      code: "MEDIAFORGE_NOT_CONFIGURED",
+      message: "MediaForge 在线工作台尚未完成后端部署。"
+    }), { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+
+  let upstreamUrl;
+  try {
+    upstreamUrl = new URL(origin);
+    if (upstreamUrl.protocol !== "https:" || upstreamUrl.username || upstreamUrl.password) {
+      throw new Error("MEDIAFORGE_ORIGIN must be a clean HTTPS origin");
+    }
+  } catch {
+    return new Response("MediaForge upstream configuration is invalid.", { status: 500 });
+  }
+
+  const suffix = publicUrl.pathname.slice(MEDIAFORGE_PREFIX.length) || "/";
+  upstreamUrl.pathname = suffix;
+  upstreamUrl.search = publicUrl.search;
+  upstreamUrl.hash = "";
+
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.set("X-Forwarded-Host", publicUrl.host);
+  headers.set("X-Forwarded-Proto", publicUrl.protocol.slice(0, -1));
+
+  const init = {
+    method: request.method,
+    headers,
+    redirect: "manual"
+  };
+  if (!["GET", "HEAD"].includes(request.method)) init.body = request.body;
+
+  try {
+    const upstream = await fetch(new Request(upstreamUrl.toString(), init));
+    const responseHeaders = new Headers(upstream.headers);
+    const location = responseHeaders.get("Location");
+    if (location) {
+      try {
+        const resolved = new URL(location, upstreamUrl);
+        if (resolved.origin === upstreamUrl.origin) {
+          const publicLocation = new URL(publicUrl.origin);
+          publicLocation.pathname = MEDIAFORGE_PREFIX + (resolved.pathname.startsWith("/") ? resolved.pathname : "/" + resolved.pathname);
+          publicLocation.search = resolved.search;
+          publicLocation.hash = resolved.hash;
+          responseHeaders.set("Location", publicLocation.toString());
+        }
+      } catch {
+        // Leave non-URL Location values unchanged.
+      }
+    }
+    responseHeaders.set("Cache-Control", "no-store");
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: responseHeaders
+    });
+  } catch {
+    return new Response(JSON.stringify({
+      ok: false,
+      code: "MEDIAFORGE_UPSTREAM",
+      message: "MediaForge 工作台服务暂时无法连接。"
+    }), { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -154,6 +226,14 @@ export default {
     }
     if (path === "/health") {
       return json({ ok: true, ts: Date.now(), name: "xiaokai-useful-box" }, cors);
+    }
+
+
+    if (path === MEDIAFORGE_PREFIX) {
+      return Response.redirect(new URL(MEDIAFORGE_PREFIX + "/", url.origin), 308);
+    }
+    if (path.startsWith(MEDIAFORGE_PREFIX + "/")) {
+      return proxyMediaForge(request, env, url);
     }
 
     // 付费改写：先扣次数，再调中转站（次数不够直接挡在门外）
