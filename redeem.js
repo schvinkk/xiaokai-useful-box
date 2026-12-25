@@ -29,7 +29,7 @@
     var host = document.getElementById('redeemCard');
     if (!host) return;
     host.innerHTML =
-      '<div class="me-card" style="margin-top:10px">' +
+      '<div class="me-card" style="margin-top:10px;display:block">' +
         '<div style="min-width:0">' +
           '<div class="n"><span>兑换码</span></div>' +
           '<div class="v" id="redeemQuota">正在查剩余次数…</div>' +
@@ -40,8 +40,7 @@
           '<button type="button" class="btn" id="redeemPaste">粘贴</button>' +
         '</div>' +
         '<div class="v" id="redeemMsg" style="margin-top:6px"></div>' +
-        '<p class="tool-note" style="margin-top:8px">兑换码在小程序里买：打开「小K的上岸笔记」小程序 → 用 K 币兑换 → 复制回来粘到这里。' +
-        '额度记在本机，换设备不跟随。</p>' +
+        '<p style="font-size:var(--fs-xs);color:rgba(255,255,255,.85);margin-top:8px;line-height:1.6">兑换码在小程序里买：打开「小K的上岸笔记」小程序 → 用 K 币兑换 → 复制回来粘到这里。额度记在本机，换设备不跟随。</p>' +
         '<img src="qr/miniapp.jpg" alt="小程序码" loading="lazy" width="150" height="150" style="margin-top:8px;border-radius:8px">' +
       '</div>';
 
