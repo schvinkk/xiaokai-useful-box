@@ -172,6 +172,48 @@ async function proxyExamBoostData(request, env, publicUrl) {
   }
 }
 
+const EXAMBOOST_K12_PREFIX = "/examboost-k12";
+const EXAMBOOST_K12_FILES = new Set([
+  "topics.json", "dependencies.json",
+  "questions/math.json", "questions/chinese.json", "questions/english.json",
+  "questions/physics.json", "questions/chemistry.json", "questions/biology.json",
+  "questions/history.json", "questions/geography.json", "questions/morality.json",
+  "questions/politics.json", "questions/science.json", "questions/coding.json",
+  "questions/ai_literacy.json",
+]);
+
+async function proxyExamBoostK12(request, publicUrl) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
+  }
+  const assetPath = publicUrl.pathname.slice(EXAMBOOST_K12_PREFIX.length + 1);
+  if (!EXAMBOOST_K12_FILES.has(assetPath)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
+  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
+  if (!upstream.ok) {
+    return new Response("K12 data unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  headers.set("Access-Control-Allow-Origin", "*");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}
+
 const EXAMBOOST_BANK_PREFIX = "/examboost-bank";
 const EXAMBOOST_BANK_COMMIT = "9f56d09cbd649f7a67fb49c9fffd7f71f74ac38e";
 const EXAMBOOST_BANK_FILES = new Set([
@@ -309,6 +351,10 @@ export default {
 
     if (path.startsWith(EXAMBOOST_BANK_PREFIX + "/")) {
       return proxyExamBoostBank(request, url);
+    }
+
+    if (path.startsWith(EXAMBOOST_K12_PREFIX + "/")) {
+      return proxyExamBoostK12(request, url);
     }
 
     if (path === MEDIAFORGE_PREFIX) {
