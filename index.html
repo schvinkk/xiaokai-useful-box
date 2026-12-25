@@ -4484,6 +4484,8 @@ html{ overscroll-behavior-y: contain; }
         </div>
         <button type="button" class="edit" id="btnName">设置称呼</button>
       </div>
+      <!-- 兑换码：网站不收款，钱在小程序里用 K 币买码，这里只负责核销 -->
+      <div id="redeemCard"></div>
       <!-- 站台账号已合并进上面的身份卡：登录/退出都在那张卡上，不再单独一张账号卡 -->
       <!-- 隐私说明放在身份卡下面一条整行：之前塞在绿卡内部，
            竖着排把卡片撑成一大块白，称呼文案被挤成四行，很难看 -->
@@ -5897,6 +5899,8 @@ function rpc(name, payload){
     body: JSON.stringify(payload)
   }).then(function(r){ return r.data; });
 }
+/* 站外脚本（redeem.js / toolbox.js）要用同一个取数入口 */
+window.__rpc = rpc;
 
 /* ================= 图片上传 =================
    为什么必须前端压缩：
@@ -12352,6 +12356,8 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 
 })();
 </script>
+<script src="redeem-core.js"></script>
+<script src="redeem.js"></script>
 <script src="toolbox.js"></script>
 <script src="llmproxy.js"></script>
 <script src="exam.js"></script>

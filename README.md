@@ -75,3 +75,27 @@
    需要环境变量 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`；它会把静态资源暂存后用 `--assets` 发布，不会把 `.git` 上传成公开文件。
 
 第 2 步需要带 `Workers Scripts:Edit` 权限的 Cloudflare API Token。
+
+## 兑换码与付费功能
+
+网站没有备案，不能在站内直接收款，所以付费走这条路：
+
+```
+用户 → 小程序（微信虚拟支付充 K 币）→ 用 K 币买兑换码 → 回网站输入兑换码 → 解锁付费功能次数
+```
+
+- **码从哪来**：`sql/06_redeem.sql` 的 `redeem_code` 表，**只存哈希**，明文只在生成时出现一次。
+- **谁生成码**：小程序侧调 `svc_redeem_gen(product, quota, amount, days)`（只有 service_role 能调），拿到明文码发给用户。
+- **网站侧核销**：`redeem.js` → `rpc_redeem_apply`，服务端原子核销（`UPDATE ... WHERE status='unused'`），一码只能用一次。
+- **额度记账**：`user_quota` 表，按**设备 token** 记（换设备不跟随，但杜绝盗用）。
+- **付费功能**：万能工具箱 →「AI 改写 · 降重」。一次额度改写最多 6000 字；免费试改每设备每天 1 次、限 300 字。
+- **AI 调用**：Worker 的 `POST /ai/rewrite` 先扣次数再调中转站，AI 失败会把次数退回。需要两个 Worker secret：
+
+  ```bash
+  wrangler secret put SITE_RELAY_KEY      # 站点自己在中转站的 API Key（sk_proxy_xxx）
+  wrangler secret put SITE_RELAY_MODEL    # 可选，不填就自动取中转站第一个模型
+  ```
+
+- **上线顺序**：`sql/06_redeem.sql` → `sql/04_grants.sql`（已含新函数授权）→ 跑 SQL → `node test/redeem.test.mjs` → `worker/deploy.sh` → 推 main。
+
+> 兑换码是钱的一半：不要在站内放收款码卖兑换码。兑换码只能在小程序里用虚拟支付卖，网站只核销。

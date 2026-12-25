@@ -1,3 +1,5 @@
+import { buildPrompt, countChars, MAX_CHARS, PREVIEW_CHARS } from './rewrite.js';
+
 // 小K的小匣子 · Cloudflare Worker
 // 职责：托管静态站 + 反代 Supabase（国内直连 supabase.co 不稳时走这里）
 // 部署：wrangler deploy（见 wrangler.toml）
@@ -69,6 +71,78 @@ function json(obj, cors, status = 200) {
   });
 }
 
+// ---------- 付费改写：扣次数 → 调中转站 → 返回结果 ----------
+// 次数是唯一的闸门：额度不够就一步也不跑，AI 的钱不白花。
+async function sbRpc(env, name, payload) {
+  const key = env.SB_KEY || SB_PUBLISHABLE;
+  const res = await fetch(SB_URL + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + key },
+    body: JSON.stringify(payload),
+  });
+  const txt = await res.text();
+  try { return JSON.parse(txt); } catch (e) { return { ok: false, code: "E_RPC", msg: txt.slice(0, 200) }; }
+}
+
+// 站点自己的中转站 Key（Worker secret）：没配就调不动 AI
+async function relayModel(env) {
+  if (env.SITE_RELAY_MODEL) return env.SITE_RELAY_MODEL;
+  const key = env.SITE_RELAY_KEY;
+  if (!key) return "";
+  const res = await fetch(SB_URL + "/functions/v1/ai-auth/v1/models", { headers: { Authorization: "Bearer " + key } });
+  const j = await res.json().catch(() => null);
+  if (j && Array.isArray(j.data) && j.data.length) return j.data[0].id;
+  return "";
+}
+
+async function relayRewrite(env, prompt) {
+  const key = env.SITE_RELAY_KEY;
+  if (!key) return { ok: false, code: "NO_SITE_KEY", msg: "站点还没配置 AI 服务的 Key" };
+  const model = await relayModel(env);
+  if (!model) return { ok: false, code: "NO_MODEL", msg: "拿不到可用模型" };
+  const res = await fetch(SB_URL + "/functions/v1/ai-auth/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.7 }),
+  });
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j) return { ok: false, code: "RELAY", msg: "中转站返回 " + res.status };
+  const text = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  if (!text) return { ok: false, code: "RELAY", msg: "中转站没返回内容" };
+  return { ok: true, text: String(text).trim() };
+}
+
+async function handleRewrite(request, env, cors) {
+  let body;
+  try { body = await request.json(); } catch (e) {
+    return json({ ok: false, code: "E_BODY", msg: "请求格式不对" }, cors, 400);
+  }
+  const text = String(body.text || "");
+  const token = String(body.token || "");
+  const preview = !!body.preview;
+  const chars = countChars(text);
+  if (!text.trim()) return json({ ok: false, code: "E_EMPTY", msg: "先粘贴要改写的文本" }, cors, 400);
+  if (preview && chars > PREVIEW_CHARS) {
+    return json({ ok: false, code: "E_LONG", msg: "免费试改最多 300 字" }, cors, 400);
+  }
+  if (!preview && chars > MAX_CHARS) {
+    return json({ ok: false, code: "E_LONG", msg: "一次额度最多改写 6000 字，长文请分段" }, cors, 400);
+  }
+  // 先扣次数再调 AI；AI 失败会把这次扣的次数退回去
+  const r = preview
+    ? await sbRpc(env, "rpc_quota_use_free", { p_token: token })
+    : await sbRpc(env, "rpc_quota_consume", { p_amount: 1, p_token: token });
+  if (!r || !r.ok) {
+    return json({ ok: false, code: (r && r.code) || "E_DENIED", msg: (r && r.msg) || "次数不够了" }, cors, 403);
+  }
+  const out = await relayRewrite(env, buildPrompt(text, body.mode || "dup"));
+  if (!out.ok) {
+    if (!preview) await sbRpc(env, "svc_quota_refund", { p_token: token, p_amount: 1 });
+    return json({ ok: false, code: out.code, msg: out.msg }, cors, 502);
+  }
+  return json({ ok: true, text: out.text, chars, preview }, cors);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -80,6 +154,11 @@ export default {
     }
     if (path === "/health") {
       return json({ ok: true, ts: Date.now(), name: "xiaokai-useful-box" }, cors);
+    }
+
+    // 付费改写：先扣次数，再调中转站（次数不够直接挡在门外）
+    if (path === "/ai/rewrite" && request.method === "POST") {
+      return handleRewrite(request, env, cors);
     }
 
     // AI 中转站：转发到 Supabase Edge Function ai-auth

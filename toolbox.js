@@ -114,6 +114,8 @@ function tbSetActiveChip(root, cls, target){
    工具定义表（对应小程序 pages/toolsBox/toolsBox.js 的 GROUPS）
    ============================================================ */
 var TB_GROUPS = [
+  { key:'ai', icon:'✍️', title:'AI 改写', desc:'降重 · 降 AI 率 · 只改表达不改内容',
+    tools:['aiRewrite'] },
   { key:'sci', icon:'🔬', title:'科研工具', desc:'配液 · 统计 · 临床速查 · 纯本地计算',
     tools:['solCalc','centrifuge','clinScale','clinFormula','sciStat','randGroup'] },
   { key:'image', icon:'🖼️', title:'图片处理', desc:'本机裁剪压缩 · 原图不外传',
@@ -150,7 +152,8 @@ var TB_INFO = {
   imgSize:{ name:'图片尺寸换算', icon:'📏', desc:'px ↔ mm/cm/inch · 常见规格' },
   avatarFrame:{ name:'逢考必过头像框', icon:'🎓', desc:'圆形裁切 + 渐变环 + 祝福条' },
   drawLots:{ name:'抽签决定', icon:'🎲', desc:'预设场景 · 自定义候选 · 滚动动画' },
-  luckCard:{ name:'逢考必过符', icon:'🧧', desc:'600×900 上岸符 · 主题 · 祝福语' }
+  luckCard:{ name:'逢考必过符', icon:'🧧', desc:'600×900 上岸符 · 主题 · 祝福语' },
+  aiRewrite:{ name:'AI 改写 · 降重', icon:'✍️', desc:'降重 / 降 AI 率 · 按次数计费' }
 };
 
 /* ============================================================
@@ -164,8 +167,8 @@ function tbRenderHome(root){
         '<div class="tb-hero-text"><b class="tb-hero-title">小K的万能工具箱</b>' +
         '<span class="tb-hero-sub">全部在本机处理 · 文件不上传 · 打开即用</span></div></div>' +
     '</div>' +
-    '<p class="tb-hero-note">25 个工具，分科研 / 图片 / 文档 / 效率 / 上岸专属五组。' +
-    '每个工具都在你自己的浏览器里算，不联网、不上传文件。</p>' +
+    '<p class="tb-hero-note">26 个工具，分 AI 改写 / 科研 / 图片 / 文档 / 效率 / 上岸专属六组。' +
+    '除 AI 改写外，其余工具都在你自己的浏览器里算，不联网、不上传文件；AI 改写会把文本发到站点的 AI 服务。</p>' +
   '</div>';
   for (var gi = 0; gi < TB_GROUPS.length; gi++) {
     var g = TB_GROUPS[gi];
@@ -184,7 +187,7 @@ function tbRenderHome(root){
     }
     h += '</div></section>';
   }
-  h += '<p class="tb-foot">所有工具均在本机运行，处理过程不联网、不上传文件；工具结果仅供参考，正式材料请以官方要求为准。</p>';
+  h += '<p class="tb-foot">除 AI 改写外，其余工具均在本机运行，不联网、不上传文件；AI 改写会把文本发到站点的 AI 服务，结果仅供参考，正式材料请以官方要求为准。</p>';
   root.innerHTML = h;
 }
 
@@ -3241,6 +3244,124 @@ function tbImplLuckCard(body){
 }
 
 /* ============================================================
+   26. AI 改写 · 降重（付费：兑换码换次数）
+   ============================================================ */
+function tbImplAiRewrite(body){
+  var mode = 'dup';
+  var quota = 0;
+  var last = '';
+  var R = window.RedeemCore;
+  var apiBase = ((window.SITE_CONFIG && window.SITE_CONFIG.BASE) || location.origin) + '/ai';
+
+  body.innerHTML =
+    '<div class="tb-card"><b class="tb-card-t">AI 改写 · 降重</b>' +
+      tbField('要改写的文本（一次额度最多 6000 字）', tbArea('aiText', '把论文段落或长文粘贴进来', '', 8, 6000)) +
+      tbSegHtml('aiMode', ['降重', '降 AI 率', '双降'], 0) +
+      '<div class="tb-sub" id="aiQuota">剩余次数：读取中…</div>' +
+      '<div class="tool-acts" style="margin-top:8px">' +
+        '<button type="button" class="ghost" id="aiFree">免费试改 300 字</button>' +
+        '<button type="button" class="primary" id="aiPay">用次数改写全文</button>' +
+      '</div>' +
+      '<div class="tb-field" style="margin-top:10px"><span class="tb-field-l">兑换码</span>' +
+        '<span style="display:flex;gap:8px"><input class="tool-input" id="aiCode" maxlength="20" placeholder="ABCD-2345">' +
+        '<button type="button" class="ghost" id="aiRedeem">兑换</button></span></div>' +
+      tbResultBox('aiOut') +
+      '<div class="tb-sub" id="aiMsg"></div>' +
+    '</div>';
+  tbNote('这一步会把文本发到站点的 AI 服务，只改表达、不改内容；结果由 AI 生成，请自行核对。降重与降 AI 率都不承诺具体比例。');
+
+  var textEl = tb$('#aiText', body);
+  var msgEl = tb$('#aiMsg', body);
+  var outEl = tb$('#aiOut', body);
+  var quotaEl = tb$('#aiQuota', body);
+
+  function say(t){ msgEl.textContent = t || ''; }
+  function myToken(){
+    try { return (typeof TOKEN !== 'undefined' && TOKEN) ? TOKEN : String(localStorage.getItem('xz_token') || ''); }
+    catch (e) { return ''; }
+  }
+  function refreshQuota(){
+    if (!window.__redeem) { quotaEl.textContent = '剩余次数：读取失败'; return; }
+    window.__redeem.getQuota().then(function(r){
+      quota = (r && r.ok) ? Number(r.quota || 0) : 0;
+      quotaEl.textContent = '剩余次数：' + quota + ' 次 · 免费试改今天还剩 ' + ((r && r.freeLeft) ? 1 : 0) + ' 次';
+    }).catch(function(){
+      quotaEl.textContent = '剩余次数：读取失败（数据库还没上新函数？）';
+    });
+  }
+  function call(text, preview){
+    return fetch(apiBase + '/rewrite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, mode: mode, token: myToken(), preview: !!preview })
+    }).then(function(res){
+      return res.text().then(function(t){
+        var j = null; try { j = JSON.parse(t); } catch (e) {}
+        return { ok: res.ok, data: j || { msg: '服务没返回内容' } };
+      });
+    }).catch(function(){
+      return { ok: false, data: { msg: '网络错误，连不上服务' } };
+    });
+  }
+  function show(text){
+    last = text;
+    tbShowResult(outEl,
+      '<div style="white-space:pre-wrap;line-height:1.7">' + tbEsc(text) + '</div>' +
+      '<div class="tool-acts" style="margin-top:8px">' +
+        '<button type="button" class="ghost" data-ai-copy="1">复制结果</button>' +
+        '<button type="button" class="ghost" data-ai-dl="1">下载 txt</button>' +
+      '</div>');
+    var c = tb$('[data-ai-copy]', outEl), d = tb$('[data-ai-dl]', outEl);
+    if (c) c.addEventListener('click', function(){ tbCopy(last); });
+    if (d) d.addEventListener('click', function(){
+      tbDownloadBlob(new Blob([last], { type: 'text/plain;charset=utf-8' }), '改写结果.txt');
+    });
+  }
+
+  tbBindSeg(body, 'aiMode', function(i){ mode = ['dup', 'ai', 'both'][i] || 'dup'; });
+
+  tb$('#aiFree', body).addEventListener('click', function(){
+    var t = textEl.value || '';
+    if (!t.trim()) { say('先粘贴要改写的文本'); return; }
+    say('改写中…');
+    call(R.previewText(t), true).then(function(res){
+      if (!res.ok) { say((res.data && res.data.msg) || '免费试改失败'); return; }
+      show(res.data.text);
+      say('免费试改完成（只改了前 300 字）');
+      refreshQuota();
+    });
+  });
+
+  tb$('#aiPay', body).addEventListener('click', function(){
+    var t = textEl.value || '';
+    if (!t.trim()) { say('先粘贴要改写的文本'); return; }
+    var need = R.quotaNeeded(t);
+    if (quota < need) { say('次数不够（这次需要 ' + need + ' 次），在下面输入兑换码充值'); return; }
+    say('改写中…');
+    call(t, false).then(function(res){
+      if (!res.ok) { say((res.data && res.data.msg) || '改写失败'); refreshQuota(); return; }
+      show(res.data.text);
+      say('改写完成');
+      refreshQuota();
+    });
+  });
+
+  tb$('#aiRedeem', body).addEventListener('click', function(){
+    var code = tb$('#aiCode', body).value || '';
+    if (!window.__redeem) { say('兑换功能没加载'); return; }
+    if (!R.isCodeFormat(code)) { say('兑换码格式不对（8 位字母数字，如 ABCD-2345）'); return; }
+    window.__redeem.applyCode(code).then(function(r){
+      if (!r || !r.ok) { say((r && r.msg) || '兑换失败'); return; }
+      say('兑换成功，本次到账 ' + r.added + ' 次');
+      tb$('#aiCode', body).value = '';
+      refreshQuota();
+    }).catch(function(){ say('兑换失败：网络错误'); });
+  });
+
+  refreshQuota();
+}
+
+/* ============================================================
    工具实现表 & 对外钩子
    ============================================================ */
 var TB_IMPL = {
@@ -3251,7 +3372,8 @@ var TB_IMPL = {
   img2pdf: tbImplImg2Pdf, pdfTool: tbImplPdfTool, pdfPageNum: tbImplPdfPageNum,
   qrcode: tbImplQrcode, qrDecode: tbImplQrDecode, dateCalc: tbImplDateCalc, unitCalc: tbImplUnitCalc,
   password: tbImplPassword, imgSize: tbImplImgSize,
-  avatarFrame: tbImplAvatarFrame, drawLots: tbImplDrawLots, luckCard: tbImplLuckCard
+  avatarFrame: tbImplAvatarFrame, drawLots: tbImplDrawLots, luckCard: tbImplLuckCard,
+  aiRewrite: tbImplAiRewrite
 };
 window.__tbHome = tbRenderHome;
 window.__tbMount = tbMountTool;
