@@ -55,7 +55,16 @@ async function api(path, opts) {
   opts = opts || {};
   opts.headers = Object.assign({ "X-EB-Device": EB_DEVICE }, opts.headers || {});
   if (RELAY_KEY) opts.headers["X-Relay-Key"] = RELAY_KEY;
-  const res = await fetch(url, opts);
+  let res;
+  if (opts.timeout) {
+    /* 有些接口宁可超时报错，也不要无限挂着（启动时的画像接口最要命） */
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, opts.timeout);
+    opts.signal = ctrl.signal;
+    try { res = await fetch(url, opts); } finally { clearTimeout(timer); }
+  } else {
+    res = await fetch(url, opts);
+  }
   const text = await res.text();
   let data;
   try { data = text ? JSON.parse(text) : {}; }
@@ -80,14 +89,14 @@ function toast(msg) {
 }
 
 /* ---------------- 弹层 ---------------- */
+/* 弹层不锁 body：锁了就是整站滚不动，用户在别的板块也会以为网站卡死。
+   遮罩(#ex-mask)本来就盖住全屏，交互已经挡住了。 */
 function openSheet(html) {
   $("ex-sheet").innerHTML = '<div class="grip"></div>' + html;
   $("ex-mask").classList.add("on");
-  document.body.style.overflow = "hidden";
 }
 function closeSheet() {
   $("ex-mask").classList.remove("on");
-  document.body.style.overflow = "";
 }
 
 /* ---------------- 视图切换 ---------------- */
@@ -168,9 +177,10 @@ async function startOnboard() {
   renderObStages();
   showObStep(1);
   $("onboard").style.display = "flex";
-  document.body.style.overflow = "hidden";
 }
-function closeOnboard() { $("onboard").style.display = "none"; document.body.style.overflow = ""; }
+/* 只关引导层本身。以前这里顺手把 body 锁成 overflow:hidden，
+   结果整个主站都滚不动 —— 用户在别的板块也会以为网站卡死了。 */
+function closeOnboard() { $("onboard").style.display = "none"; }
 function renderObStages() {
   $("obStages").innerHTML = (obProfileData.stages || []).map((s) =>
     `<button class="ob-choice ${obState.stage === s.id ? "sel" : ""}" data-stage="${s.id}">
@@ -241,17 +251,18 @@ function bindOnboard() {
 
 /* ============ 首页（按画像个性化） ============ */
 function obIcon(stage) {
-  const s = (obProfileData?.stages || []).find((x) => x.id === stage);
+  const s = ((obProfileData && obProfileData.stages) || []).find((x) => x.id === stage);
   return s ? s.icon : "🎯";
 }
 function obLabel(stage) {
-  const s = (obProfileData?.stages || []).find((x) => x.id === stage);
+  const s = ((obProfileData && obProfileData.stages) || []).find((x) => x.id === stage);
   return s ? s.label : "学习者";
 }
 async function loadHome() {
   if (!obProfileData) obProfileData = await api("/api/profile");
   const prof = obProfileData.profile || {};
-  $("heroAvatar").textContent = obLabel(prof.stage);
+  /* 头像格只有 46px，装 3 个汉字会竖成一列（原站就有的毛病）；放角色图标 */
+  $("heroAvatar").textContent = obIcon(prof.stage);
   $("heroTitle").textContent = prof.onboarded
     ? `${obLabel(prof.stage)} · ${prof.goal || "备考中"}` : "先认识一下你";
   $("heroGreeting").textContent = obProfileData.greeting || "先告诉我你的情况。";
@@ -322,7 +333,7 @@ async function loadGen() {
     ? mats.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("")
     : '<option value="">（先导入资料）</option>';
   if (!obProfileData) obProfileData = await api("/api/profile");
-  if (!$("genSubject").value && obProfileData.profile?.goal) $("genSubject").value = obProfileData.profile.goal;
+  if (!$("genSubject").value && ((obProfileData.profile || {}).goal)) $("genSubject").value = obProfileData.profile.goal;
 }
 async function onFileSelected(e) {
   const f = e.target.files[0];
@@ -480,14 +491,14 @@ async function k12Solve() {
   if (r.mode === "bank") {
     const q = r.question;
     out = `<div class="card"><h4>✅ 题库命中原题</h4><div class="qtext">${esc(q.question)}</div>`;
-    if (q.options?.length) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
+    if (((q.options || []).length)) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
     out += `<div class="qsrc">答案：${esc(q.answer)} · ${esc(q.subject)}/${esc(q.stage)} · 难度 ${q.difficulty}</div>`;
     if (q.explanation) out += `<div class="note mt4">解析：${esc(q.explanation)}</div>`;
     out += `</div>`;
   } else {
     out = `<div class="card"><h4>🤖 AI 讲解</h4><div class="qtext" style="white-space:pre-wrap">${esc(r.solution)}</div></div>`;
   }
-  if (r.topics?.length) {
+  if (((r.topics || []).length)) {
     out += `<div class="card"><h4>相关知识点</h4>` + r.topics.slice(0,8).map(t=>`<span class="tag">${esc(t.name)}</span> `).join("") + `</div>`;
   }
   $("k12Result").innerHTML = out;
@@ -506,7 +517,7 @@ async function k12PhotoSearch() {
     if (r.mode === "bank") {
       const q = r.question;
       out += `<div class="card"><h4>✅ 题库命中原题</h4><div class="qtext">${esc(q.question)}</div>`;
-      if (q.options?.length) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
+      if (((q.options || []).length)) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
       out += `<div class="qsrc">答案：${esc(q.answer)} · ${esc(q.subject)}/${esc(q.stage)}</div></div>`;
     } else {
       out += `<div class="card"><h4>🤖 AI 讲解</h4><div class="qtext" style="white-space:pre-wrap">${esc(r.solution)}</div></div>`;
@@ -518,13 +529,13 @@ async function k12PhotoSearch() {
   }
 }
 function renderK12Hits(r) {
-  let out = `<div class="card"><h4>命中题目（${r.questions?.length||0}）</h4>`;
+  let out = `<div class="card"><h4>命中题目（${((r.questions || []).length||0)}）</h4>`;
   for (const q of (r.questions||[]).slice(0, 12)) {
     out += `<div class="card tight mt4"><div class="qtext">${esc(q.question)}</div>`;
-    if (q.options?.length) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
+    if (((q.options || []).length)) out += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
     out += `<div class="qsrc">答案：${esc(q.answer)} · 难度 ${q.difficulty} · ${esc(q.subject)}/${esc(q.stage)}</div></div>`;
   }
-  out += `<h4>命中知识点（${r.topics?.length||0}）</h4>`;
+  out += `<h4>命中知识点（${((r.topics || []).length)||0}）</h4>`;
   for (const t of (r.topics||[]).slice(0, 12)) {
     out += `<div class="card tight mt4"><div style="font-weight:650">${esc(t.name)}</div>
       <div class="note">${esc(t.stage||"")} ${esc(t.subject_code||"")} · 题数 ${t.questions}</div></div>`;
@@ -570,7 +581,7 @@ window.openK12Detail = async (tid) => {
   let qs = "";
   for (const q of (d.questions||[]).slice(0, 8)) {
     qs += `<div class="card tight mt4"><div class="qtext">${esc(q.question)}</div>`;
-    if (q.options?.length) qs += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
+    if (((q.options || []).length)) qs += `<div class="opts">${q.options.map(o=>`<span class="o">${esc(o)}</span>`).join("")}</div>`;
     qs += `<div class="qsrc">答案：${esc(q.answer)} · ${esc(q.type)}</div></div>`;
   }
   const qsHtml = qs || '<div class="note">暂无题目</div>';
@@ -580,7 +591,7 @@ window.openK12Detail = async (tid) => {
     ${descHtml}
     <div class="mt4"><b>先修链：</b>${chainHtml}</div>
     ${g}
-    <h4>相关试题（${d.questions?.length||0}）</h4>${qsHtml}
+    <h4>相关试题（${((d.questions || []).length||0)}）</h4>${qsHtml}
     <div class="row mt8"><button class="btn sm" id="btnGenReview">🤖 生成知识点复习</button>
       <button class="btn sm ghost" onclick="closeSheet()">关闭</button></div>
     <div id="reviewOut" class="mt8"></div></div>`);
@@ -640,7 +651,7 @@ function bindBankGen() {
       blueprint: bp,
     }));
     if (r.error && !r.paper) { $("pbOut").innerHTML = `<div class="card err">${esc(r.error)}</div>`; return; }
-    $("pbOut").innerHTML = paperResultHtml(r.paper) + (r.missing?.length?`<div class="note">题库不足，缺 ${esc(JSON.stringify(r.missing))}，可改用 AI 生成</div>`:"");
+    $("pbOut").innerHTML = paperResultHtml(r.paper) + (((r.missing || []).length)?`<div class="note">题库不足，缺 ${esc(JSON.stringify(r.missing))}，可改用 AI 生成</div>`:"");
   };
 }
 function bindAIGen() {
@@ -667,7 +678,7 @@ function bindTplRecognize() {
     const t = r.template;
     let secs = (t.sections||[]).map(x=>`<div class="card tight mt4"><b>${esc(x.section)}</b> · ${esc(x.type)} · ${x.count} 题 × ${x.score} 分${x.note?` · ${esc(x.note)}`:""}</div>`).join("");
     $("tplOut").innerHTML = `<div class="card"><h4>✅ 识别成功</h4>
-      <div class="note">时长 ${t.duration||90} 分钟 · 总分 ${t.total_score||0} · 密封线 ${t.layout?.seal_line?"有":"无"} · 答题卡 ${t.layout?.answer_card?"有":"无"}</div>
+      <div class="note">时长 ${t.duration||90} 分钟 · 总分 ${t.total_score||0} · 密封线 ${((t.layout || {}).seal_line)?"有":"无"} · 答题卡 ${((t.layout || {}).answer_card)?"有":"无"}</div>
       ${secs}
       <div class="row mt8"><button class="btn sm" id="btnTplSave">💾 保存模板</button></div>
       <input type="hidden" id="tplSavedJson" value='${esc(JSON.stringify(t))}'/></div>`;
@@ -812,11 +823,11 @@ async function loadReport() {
     <div class="card tight"><div class="note">到期待复习</div><div style="font-size:20px;font-weight:700">${r.due_reviews||0}</div></div>
   </div>`;
   let weak = "";
-  if (r.weak_points?.length) {
+  if (((r.weak_points || []).length)) {
     weak = `<div class="card mt8"><h4>⚡ 薄弱知识点</h4>` + r.weak_points.map(w=>`<span class="tag r">${esc(w.name)} · ${w.mastery}%</span> `).join("") + `</div>`;
   }
   let subj = "";
-  if (r.subjects?.length) {
+  if (((r.subjects || []).length)) {
     subj = `<div class="card mt8"><h4>📚 各科目正确率</h4>` + r.subjects.map(x=>`<div class="row"><span style="flex:1">${esc(x.name)}</span><span>${x.accuracy}%（${x.total} 题）</span></div>`).join("") + `</div>`;
   }
   $("ex-v-report").innerHTML = `<div class="card"><h3>📊 学情报告</h3>
@@ -1972,12 +1983,22 @@ function viewFromHash() {
   return VIEWS[h] ? h : null;
 }
 
-(async function boot() {
+/* 启动按需触发：主站进 #/exam 才加载本文件并调一次。
+   以前这段跟着页面一起跑，顺手把 body 锁成 overflow:hidden —— 整站跟着滚不动。 */
+window.__examBoot = async function () {
+  if (window.__examBooted) return;
+  window.__examBooted = true;
   bind();
   bindOnboard();
   renderTabs();
-  // 先加载画像，决定是否弹引导
-  obProfileData = await api("/api/profile");
+  // 先加载画像，决定是否弹引导；接口在另一台服务器上，8 秒不回来就当它没起来
+  try {
+    obProfileData = await api("/api/profile", { timeout: 8000 });
+    if (!obProfileData || obProfileData.error) throw new Error(obProfileData && obProfileData.error);
+  } catch (e) {
+    showExamDown();
+    return;
+  }
   const prof = obProfileData.profile || {};
   if (!prof.onboarded) {
     startOnboard();   // 首启：先问身份，不上来刷题
@@ -1985,11 +2006,21 @@ function viewFromHash() {
   }
   // 入口优先级：地址栏 hash（PWA 快捷方式）> 上次停留页 > 首页
   loadHome();
-  const s = await api("/api/status");
-  if (s.version) $("topSub").textContent = `综合备考引擎 v${s.version} · ${s.total_questions || 0} 题`;
+  const s = await api("/api/status", { timeout: 8000 });
+  if (s && s.version) $("topSub").textContent = `综合备考引擎 v${s.version} · ${s.total_questions || 0} 题`;
   await refreshAiChip();
+};
 
-})();
+/* 后端没起来时给一句人话 + 重试按钮：整页空白最像“卡死” */
+function showExamDown() {
+  const v = $("ex-v-home");
+  if (!v) return;
+  v.innerHTML = '<div class="card"><h3>备考服务暂时连不上</h3>' +
+    '<p class="note">题库接口在另一台服务器上，可能正在冷启动。稍后再试，或点下面重试。</p>' +
+    '<button class="btn" id="exRetry" style="width:auto;margin-top:10px">重新加载备考</button></div>';
+  const b = $("exRetry");
+  if (b) b.onclick = function () { location.reload(); };
+}
 
 window.__examGo = function(v){ try{ go(v); }catch(e){} };
 window.__examCloseSheet = function(){ try{ closeSheet(); }catch(e){} };

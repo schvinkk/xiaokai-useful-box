@@ -3252,6 +3252,7 @@ html{ overscroll-behavior-y: contain; }
 #examRoot * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 #examRoot { scroll-behavior: smooth; }
 #examRoot {
+  position: relative;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: var(--ex-bg);
@@ -3510,7 +3511,9 @@ html{ overscroll-behavior-y: contain; }
 #examRoot .mb8 { margin-bottom: 8px; }
 /* —— 首启身份引导 —— */
 #examRoot .onboard {
-  position: fixed; inset: 0; z-index: 100;
+  /* 只盖备考这一块，不再压住主站顶栏/返回/底栏。
+     以前是 fixed 全屏，从主站点进来像掉进另一个 App，出不来。 */
+  position: absolute; inset: 0; z-index: 6;
   background: var(--ex-bg); display: flex; align-items: flex-start; justify-content: center;
   overflow-y: auto; padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
 }
@@ -3677,7 +3680,9 @@ html{ overscroll-behavior-y: contain; }
 #examRoot main{ max-width: none; padding: 10px 0 4px; }
 #examRoot .subnav{ position: static; margin: 0 0 12px; padding: 0; background: transparent; }
 #examRoot .tabs{ position: static; }
-#examRoot .onboard{ z-index: 130; }
+/* 引导层只压在备考内容上面：主站顶栏(60)和底栏(58)必须还在，
+   否则用户被关在引导里，连返回都点不到。 */
+#examRoot .onboard{ z-index: 5; }
 #examRoot .mask{ z-index: 120; }
 #examRoot #ex-toast{ z-index: 140; }
 
@@ -10117,9 +10122,15 @@ function renderHub(){
   renderBoard();
 }
 function setView(v, r){
+  var prev = state.view;
   state.view = v;
   ['home','mutual','promo','tools','llmproxy','exam','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
-  if (v === 'exam') postRelayKeyToExam();
+  /* 备考前端 107KB：进板块才挂脚本、才 boot。
+     以前它跟着页面一起跑，还顺手把 body 锁成 overflow:hidden，整站跟着滚不动。 */
+  if (v === 'exam') {
+    postRelayKeyToExam();
+    loadScriptOnce('exam.js', function () { if (window.__examBoot) window.__examBoot(); postRelayKeyToExam(); });
+  }
   /* 大厅里的子页（福利/中转/备考）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
   var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
@@ -10132,15 +10143,32 @@ function setView(v, r){
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'promo') renderSections();
+  /* 换板块就回到顶部：否则在首页滑到一半点进备考，看到的是备考内容的中间 */
+  if (prev !== v) window.scrollTo(0, 0);
   var rv = r || null;
   if (v === 'tools') tbEnter(rv);
   if (v === 'disc') discEnter(rv);
   if (v === 'hiking') hkEnter(rv);
 }
+/* 大脚本按需加载：工具箱 195KB、备考 107KB，首屏不背这两份。
+   已加载过就直接回调，不会重复挂载。 */
+function loadScriptOnce(src, cb){
+  var s = document.querySelector('script[data-lazy="' + src + '"]');
+  if (!s) {
+    s = document.createElement('script');
+    s.setAttribute('data-lazy', src);
+    s.src = src;
+    s.onload = function () { s.setAttribute('data-done', '1'); if (cb) cb(); };
+    document.head.appendChild(s);
+  } else if (s.getAttribute('data-done') === '1') {
+    if (cb) cb();
+  }
+}
 /* 万能工具箱进入：无 toolId → 入口宫格；有 toolId → 单个工具页 */
 function tbEnter(r){
   var root = $('#toolboxRoot');
-  if (!root || !window.__tbMount) return;
+  if (!root) return;
+  if (!window.__tbMount) { loadScriptOnce('toolbox.js', function () { if (window.__tbMount) tbEnter(r); }); return; }
   if (window.__tbCleanup) window.__tbCleanup();
   var id = r && r.toolId;
   if (id) {
@@ -12390,8 +12418,6 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 </script>
 <script src="redeem-core.js"></script>
 <script src="redeem.js"></script>
-<script src="toolbox.js"></script>
 <script src="llmproxy.js"></script>
-<script src="exam.js"></script>
 </body>
 </html>
