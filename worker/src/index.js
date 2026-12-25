@@ -233,19 +233,22 @@ export default {
       return Response.redirect(new URL(MEDIAFORGE_PREFIX + "/", url.origin), 308);
     }
     if (path.startsWith(MEDIAFORGE_PREFIX + "/")) {
-      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-      const isLogin = path === MEDIAFORGE_PREFIX + "/api/auth/login";
-      const requestCount = await rateCount(env, ip);
-      const requestLimit = isLogin ? 12 : 300;
-      if (requestCount > requestLimit) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: "RATE_LIMIT",
-          message: isLogin ? "登录尝试过于频繁，请稍后再试。" : "请求过于频繁，请稍后再试。"
-        }), {
-          status: 429,
-          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-        });
+      if (path.startsWith(MEDIAFORGE_PREFIX + "/api/")) {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        const isLogin = path === MEDIAFORGE_PREFIX + "/api/auth/login";
+        const rateKey = isLogin ? ip + ":mediaforge-login" : ip + ":mediaforge-api";
+        const requestCount = await rateCount(env, rateKey);
+        const requestLimit = isLogin ? 12 : 300;
+        if (requestCount > requestLimit) {
+          return new Response(JSON.stringify({
+            ok: false,
+            code: "RATE_LIMIT",
+            message: isLogin ? "登录尝试过于频繁，请稍后再试。" : "请求过于频繁，请稍后再试。"
+          }), {
+            status: 429,
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+          });
+        }
       }
       return proxyMediaForge(request, env, url);
     }
