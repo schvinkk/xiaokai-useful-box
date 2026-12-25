@@ -146,7 +146,7 @@ async function handleRewrite(request, env, cors) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const EXAMBOOST_LEGACY_PREFIX = "/examboost-legacy-api";
-const EXAMBOOST_APP_COMMIT = "6e75854f53c6fe62814f509ca9975eeaf59efd83";
+const EXAMBOOST_APP_COMMIT = "d677595825bac92abf4e598f8377e2818e449cde";
 const EXAMBOOST_LEGACY_ORIGIN = "https://examboost-32an.onrender.com";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
