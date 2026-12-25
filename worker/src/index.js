@@ -55,7 +55,7 @@ async function rateCount(env, ip) {
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
   const base = {
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, prefer, range, range-unit",
     Vary: "Origin",
   };
