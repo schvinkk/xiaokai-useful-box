@@ -1,0 +1,85 @@
+name: Site validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate inline JavaScript in index.html
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.current = None
+                  self.blocks = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "script":
+                      return
+                  attrs = dict(attrs)
+                  if attrs.get("src"):
+                      self.current = None
+                      return
+                  kind = (attrs.get("type") or "").split(";")[0].strip().lower()
+                  if kind not in ("", "text/javascript", "application/javascript", "module"):
+                      self.current = None
+                      return
+                  self.current = {"kind": kind, "parts": []}
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current["parts"].append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.blocks.append(self.current)
+                      self.current = None
+
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8-sig"))
+          if not parser.blocks:
+              raise SystemExit("No inline JavaScript blocks found")
+          with tempfile.TemporaryDirectory() as tmp:
+              for index, block in enumerate(parser.blocks):
+                  suffix = ".mjs" if block["kind"] == "module" else ".js"
+                  script = Path(tmp) / f"inline-{index}{suffix}"
+                  script.write_text("".join(block["parts"]), encoding="utf-8")
+                  subprocess.run(["node", "--check", str(script)], check=True)
+          print(f"Validated {len(parser.blocks)} inline JavaScript blocks")
+          PY
+      - name: Check MediaForge board wiring
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8-sig")
+          required = (
+              "go:'#/mediaforge'",
+              "if (h === '#/mediaforge') return { view: 'mediaforge' };",
+              'id="v-mediaforge"',
+              "function initMediaForgeSection()",
+              "if (v === 'mediaforge') initMediaForgeSection();",
+              "MEDIAFORGE_URL",
+          )
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise SystemExit("Missing MediaForge board wiring: " + ", ".join(missing))
+          print("MediaForge hub card, route, page and secure URL gate are present")
+          PY
