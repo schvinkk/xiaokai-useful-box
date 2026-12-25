@@ -234,6 +234,8 @@ async function proxyExamBoostLegacy(request, publicUrl) {
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("cookie");
+  // The transition proxy must never forward a paid account-balance relay key.
+  headers.delete("X-Relay-Key");
   headers.set("X-Forwarded-Host", publicUrl.host);
   headers.set("X-Forwarded-Proto", publicUrl.protocol.slice(0, -1));
   const init = { method: request.method, headers, redirect: "manual" };
