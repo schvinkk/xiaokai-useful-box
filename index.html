@@ -10191,6 +10191,34 @@ function renderHub(){
   hub.innerHTML = h;
   renderBoard();
 }
+function initMediaForgeSection(){
+  var status = $('#mfStatus');
+  var enter = $('#mfEnter');
+  if (!status || !enter) return;
+  var raw = window.SITE_CONFIG && window.SITE_CONFIG.MEDIAFORGE_URL;
+  if (!raw || typeof raw !== 'string' || !raw.trim()) {
+    enter.hidden = true;
+    status.textContent = '在线工作台地址尚未配置。产品介绍和开源入口已接入；独立服务完成安全部署后，可在站点配置中启用入口。';
+    status.setAttribute('data-state', 'offline');
+    return;
+  }
+  try {
+    var target = new URL(raw.trim());
+    var localHost = target.hostname === 'localhost' || target.hostname === '127.0.0.1';
+    if (target.protocol !== 'https:' && !(localHost && target.protocol === 'http:')) {
+      throw new Error('在线工作台必须使用 HTTPS');
+    }
+    enter.href = target.href;
+    enter.hidden = false;
+    status.textContent = '独立工作台入口已配置。账号与内容数据由独立 MediaForge 服务管理。';
+    status.setAttribute('data-state', 'ready');
+  } catch (error) {
+    enter.hidden = true;
+    status.textContent = error.message || '工作台地址无效，请检查站点配置。';
+    status.setAttribute('data-state', 'error');
+  }
+}
+
 function setView(v, r){
   var prev = state.view;
   state.view = v;
