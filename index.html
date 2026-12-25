@@ -9627,6 +9627,7 @@ function parseHash(){
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/llmproxy') return { view: 'llmproxy' };
   if (h === '#/exam') return { view: 'exam' };
+  if (h === '#/mediaforge') return { view: 'mediaforge' };
   if ((m = h.match(/^#\/disc(\/(\d+))?$/))) return { view: 'disc', discTab: m[2] ? 'detail' : 'square', discId: m[2] ? Number(m[2]) : null };
   if (h === '#/disc-submit') return { view: 'disc', discTab: 'submit' };
   if (h === '#/disc-mine') return { view: 'disc', discTab: 'mine' };
