@@ -144,8 +144,6 @@ async function handleRewrite(request, env, cors) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-
-const MEDIAFORGE_PREFIX = "/mediaforge";
 const MEDIAFORGE_APP_COMMIT = "0badd2926463cf90b367a86c6c2c8abd13a3c349";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
