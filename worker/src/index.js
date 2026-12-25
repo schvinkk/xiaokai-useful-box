@@ -147,7 +147,7 @@ const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 
 // Authenticated ExamBoost data API. Unlike the generic /api PostgREST proxy,
 // this route preserves the caller's Supabase JWT so Auth + RLS identify the user.
-async function proxyExamBoostData(request, env, publicUrl) {
+async async function proxyExamBoostData(request, env, publicUrl) {
   const target = SB_URL + "/functions/v1/examboost-data" + publicUrl.search;
   const headers = new Headers(request.headers);
   headers.delete("cookie");
