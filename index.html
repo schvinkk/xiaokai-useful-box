@@ -10131,7 +10131,7 @@ function renderHub(){
 function setView(v, r){
   var prev = state.view;
   state.view = v;
-  ['home','mutual','promo','tools','llmproxy','exam','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','exam','mediaforge','messages','chat','circle-detail','me','disc','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 备考前端 107KB：进板块才挂脚本、才 boot。
      以前它跟着页面一起跑，还顺手把 body 锁成 overflow:hidden，整站跟着滚不动。 */
   if (v === 'exam') {
@@ -10139,16 +10139,17 @@ function setView(v, r){
     loadScriptOnce('exam.js', function () { if (window.__examBoot) window.__examBoot(); postRelayKeyToExam(); });
   }
   /* 大厅里的子页（福利/中转/备考）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
-  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam') ? 'home' : v));
+  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mediaforge') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mediaforge:'DSH MediaForge', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), disc:'体验广场', hiking:'登山计划' };
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
+  if (v === 'mediaforge') initMediaForgeSection();
   if (v === 'promo') renderSections();
   /* 换板块就回到顶部：否则在首页滑到一半点进备考，看到的是备考内容的中间 */
   if (prev !== v) window.scrollTo(0, 0);
