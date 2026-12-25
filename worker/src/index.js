@@ -146,7 +146,7 @@ async function handleRewrite(request, env, cors) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const EXAMBOOST_LEGACY_PREFIX = "/examboost-legacy-api";
-const EXAMBOOST_APP_COMMIT = "ef2a37e4387f279efc11abef7c8c48d96d185981";
+const EXAMBOOST_APP_COMMIT = "6e75854f53c6fe62814f509ca9975eeaf59efd83";
 const EXAMBOOST_LEGACY_ORIGIN = "https://examboost-32an.onrender.com";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -209,6 +209,12 @@ async function proxyExamBoostApp(request, publicUrl) {
     body = upstream.body;
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   }
+  if (typeof body === "string") {
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("transfer-encoding");
+  }
+  headers.set("X-Content-Type-Options", "nosniff");
   const response = new Response(body, { status: 200, headers });
   await cache.put(cacheKey, response.clone());
   return request.method === "HEAD"
@@ -235,6 +241,20 @@ async function proxyExamBoostLegacy(request, publicUrl) {
   try {
     const upstream = await fetch(new Request(upstreamUrl, init));
     const responseHeaders = new Headers(upstream.headers);
+    const location = responseHeaders.get("Location");
+    if (location) {
+      try {
+        const resolved = new URL(location, upstreamUrl);
+        if (resolved.origin === EXAMBOOST_LEGACY_ORIGIN) {
+          const publicLocation = new URL(EXAMBOOST_LEGACY_PREFIX + resolved.pathname, publicUrl.origin);
+          publicLocation.search = resolved.search;
+          publicLocation.hash = resolved.hash;
+          responseHeaders.set("Location", publicLocation.toString());
+        }
+      } catch {
+        // Leave non-URL redirect values untouched.
+      }
+    }
     for (const [key, value] of Object.entries(corsHeaders(request))) responseHeaders.set(key, value);
     responseHeaders.set("Cache-Control", "no-store");
     responseHeaders.set("X-ExamBoost-Backend", "legacy-render-transition");
