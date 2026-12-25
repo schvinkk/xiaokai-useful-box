@@ -17,6 +17,18 @@
 - 下载源码，在自己控制的服务器或静态网站托管平台上部署独立实例。
 - 根据自己的需求修改代码，并维护自己的部署版本。
 
+## DSH MediaForge 板块
+
+首页「AI 与工具」分组已加入 **DSH MediaForge** 板块，路由为 `#/mediaforge`。该页面介绍热点研究、账号画像、证据辅助分析、AI 创作和多平台发布准备，并提供项目源码与版本发布入口。
+
+在线工作台地址默认不启用。完成独立服务部署和安全验收后，可以在首页的 `window.SITE_CONFIG` 中设置：
+
+```js
+MEDIAFORGE_URL: 'https://你的-mediaforge-工作台域名'
+```
+
+地址必须使用 HTTPS（本机开发地址除外）。配置后，MediaForge 板块才会显示「进入在线工作台」链接。**不要直接把当前单用户管理端公开给所有网站访客**；需要先完成用户登录、数据隔离、权限控制、持久化数据库、令牌保护和备份。
+
 ## 自行部署
 
 这是一个以静态页面为主的项目。最简单的方式是：
@@ -71,6 +83,7 @@
 主站有两份部署面，内容必须一起更新，否则两个域名长得不一样：
 
 1. `git push origin main` —— GitHub Pages（`schvinkk.github.io/xiaokai-useful-box/`）自动部署；
+   本次 MediaForge 板块已随主站源码加入：首页板块入口和独立介绍页均在 `index.html` 中；
 2. `bash worker/deploy.sh` —— 更新 Cloudflare Worker（主域名 `xiaokai-useful-box.us.ci`），
    需要环境变量 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`；它会把静态资源暂存后用 `--assets` 发布，不会把 `.git` 上传成公开文件。
 
