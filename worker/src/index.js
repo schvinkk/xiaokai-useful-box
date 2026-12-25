@@ -145,75 +145,86 @@ async function handleRewrite(request, env, cors) {
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
 
-async function proxyMediaForge(request, env, publicUrl) {
-  const origin = String(env.MEDIAFORGE_ORIGIN || "").trim();
-  if (!origin) {
-    return new Response(JSON.stringify({
-      ok: false,
-      code: "MEDIAFORGE_NOT_CONFIGURED",
-      message: "MediaForge 在线工作台尚未完成后端部署。"
-    }), { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-  }
+const MEDIAFORGE_PREFIX = "/mediaforge";
+const MEDIAFORGE_APP_COMMIT = "0badd2926463cf90b367a86c6c2c8abd13a3c349";
+const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
-  let upstreamUrl;
-  try {
-    upstreamUrl = new URL(origin);
-    if (upstreamUrl.protocol !== "https:" || upstreamUrl.username || upstreamUrl.password) {
-      throw new Error("MEDIAFORGE_ORIGIN must be a clean HTTPS origin");
-    }
-  } catch {
-    return new Response("MediaForge upstream configuration is invalid.", { status: 500 });
+async function serveMediaForgeStatic(request, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
+  let assetPath = publicUrl.pathname.slice(MEDIAFORGE_PREFIX.length);
+  if (assetPath === "/" || assetPath === "") assetPath = "/index.html";
+  assetPath = assetPath.replace(/^\//, "");
+  if (!MEDIAFORGE_STATIC_FILES.has(assetPath)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + MEDIAFORGE_PREFIX + "/" + assetPath, { method: "GET" });
+  const cached = await caches.default.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const rawUrl = "https://raw.githubusercontent.com/schvinkk/dsh-mediaforge/" +
+    MEDIAFORGE_APP_COMMIT + "/mediaforge/web/" + assetPath;
+  const upstream = await fetch(rawUrl, { headers: { Accept: "*/*" } });
+  if (!upstream.ok) {
+    return new Response("MediaForge frontend asset unavailable", {
+      status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+  const headers = new Headers(upstream.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Cache-Control", assetPath === "index.html" ? "no-store" : "public, max-age=3600, s-maxage=86400");
+  if (assetPath === "index.html") headers.set("Content-Type", "text/html; charset=utf-8");
+  if (assetPath === "app.js") headers.set("Content-Type", "application/javascript; charset=utf-8");
+  if (assetPath === "style.css") headers.set("Content-Type", "text/css; charset=utf-8");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await caches.default.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}
 
+async function proxyMediaForgeApi(request, publicUrl) {
   const suffix = publicUrl.pathname.slice(MEDIAFORGE_PREFIX.length) || "/";
-  upstreamUrl.pathname = suffix;
-  upstreamUrl.search = publicUrl.search;
-  upstreamUrl.hash = "";
-
+  const edgeUrl = new URL(SB_URL + "/functions/v1/mediaforge-api");
+  edgeUrl.searchParams.set("route", suffix);
+  for (const [key, value] of publicUrl.searchParams.entries()) edgeUrl.searchParams.append(key, value);
   const headers = new Headers(request.headers);
   headers.delete("host");
-  headers.set("X-Forwarded-Host", publicUrl.host);
-  headers.set("X-Forwarded-Proto", publicUrl.protocol.slice(0, -1));
-
-  const init = {
-    method: request.method,
-    headers,
-    redirect: "manual"
-  };
+  headers.delete("cookie");
+  headers.delete("origin");
+  const init = { method: request.method, headers, redirect: "manual" };
   if (!["GET", "HEAD"].includes(request.method)) init.body = request.body;
-
   try {
-    const upstream = await fetch(new Request(upstreamUrl.toString(), init));
+    const upstream = await fetch(new Request(edgeUrl.toString(), init));
     const responseHeaders = new Headers(upstream.headers);
-    const location = responseHeaders.get("Location");
-    if (location) {
-      try {
-        const resolved = new URL(location, upstreamUrl);
-        if (resolved.origin === upstreamUrl.origin) {
-          const publicLocation = new URL(publicUrl.origin);
-          publicLocation.pathname = MEDIAFORGE_PREFIX + (resolved.pathname.startsWith("/") ? resolved.pathname : "/" + resolved.pathname);
-          publicLocation.search = resolved.search;
-          publicLocation.hash = resolved.hash;
-          responseHeaders.set("Location", publicLocation.toString());
-        }
-      } catch {
-        // Leave non-URL Location values unchanged.
-      }
-    }
     responseHeaders.set("Cache-Control", "no-store");
+    responseHeaders.set("X-MediaForge-Backend", "supabase-edge");
     return new Response(upstream.body, {
-      status: upstream.status,
-      statusText: upstream.statusText,
-      headers: responseHeaders
+      status: upstream.status, statusText: upstream.statusText, headers: responseHeaders
     });
   } catch {
     return new Response(JSON.stringify({
-      ok: false,
-      code: "MEDIAFORGE_UPSTREAM",
-      message: "MediaForge 工作台服务暂时无法连接。"
-    }), { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+      ok: false, code: "MEDIAFORGE_API_UPSTREAM",
+      message: "MediaForge 数据接口暂时无法连接。"
+    }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
   }
 }
+
+async function proxyMediaForge(request, env, publicUrl) {
+  const suffix = publicUrl.pathname.slice(MEDIAFORGE_PREFIX.length) || "/";
+  if (suffix === "/api" || suffix.startsWith("/api/")) {
+    return proxyMediaForgeApi(request, publicUrl);
+  }
+  return serveMediaForgeStatic(request, publicUrl);
+}
+
 
 export default {
   async fetch(request, env) {
