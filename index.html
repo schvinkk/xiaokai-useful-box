@@ -4141,7 +4141,7 @@ html{ overscroll-behavior-y: contain; }
         <iframe
           id="examBoostFrame"
           title="ExamBoost AI 综合备考"
-          src="https://xiaokai-useful-box.us.ci/examboost-app/"
+          src="https://xiaokai-useful-box.us.ci/examboost-app/?embed=1"
           onload="postRelayKeyToExam()"
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
@@ -5348,6 +5348,16 @@ function acctSwitch(mode){
   var m = document.getElementById('acctMsg'); if (m) m.textContent = '';
 }
 /* 把账号 Key 同步给内联的备考应用（AI 请求带 X-Relay-Key，走用户站内余额，失败自动降级免费通道） */
+window.addEventListener('message', function(event){
+  if (event.origin !== 'https://xiaokai-useful-box.us.ci') return;
+  var frame = document.getElementById('examBoostFrame');
+  if (!frame || event.source !== frame.contentWindow) return;
+  var data = event.data || {};
+  if (data.type === 'examboost-size' && Number.isFinite(Number(data.height))) {
+    var nextHeight = Math.max(680, Math.min(9000, Math.round(Number(data.height))));
+    frame.style.height = nextHeight + 'px';
+  }
+});
 function postRelayKeyToExam(){
   try {
     var frame = document.getElementById('examBoostFrame');
