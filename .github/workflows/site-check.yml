@@ -76,10 +76,20 @@ jobs:
               'id="v-mediaforge"',
               "function initMediaForgeSection()",
               "if (v === 'mediaforge') initMediaForgeSection();",
+              'id="mfWorkspaceFrame"',
               "MEDIAFORGE_URL",
           )
           missing = [item for item in required if item not in html]
           if missing:
               raise SystemExit("Missing MediaForge board wiring: " + ", ".join(missing))
-          print("MediaForge hub card, route, page and secure URL gate are present")
+          worker = Path("worker/src/index.js").read_text(encoding="utf-8")
+          if 'path.startsWith(MEDIAFORGE_PREFIX + "/")' not in worker:
+              raise SystemExit("Missing MediaForge same-origin Worker proxy")
+          if 'X-Forwarded-Host' not in worker or 'X-Forwarded-Proto' not in worker:
+              raise SystemExit("Missing forwarded host/protocol headers")
+          print("MediaForge hub card, route, iframe and same-origin proxy are present")
           PY
+      - name: Validate Worker module and site regressions
+        run: |
+          node --check --input-type=module < worker/src/index.js
+          node test/regression.test.mjs
