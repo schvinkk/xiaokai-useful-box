@@ -30,9 +30,9 @@ ok(/#examRoot \.onboard\s*\{[^}]*position: absolute/.test(html), '引导层改�
 const worker = readFileSync(join(root, 'worker/src/index.js'), 'utf8');
 ok(/id="mfWorkspaceFrame"/.test(html), 'MediaForge 板块提供真正的内嵌工作台 iframe');
 ok(/MEDIAFORGE_URL:/.test(html) && /location\.origin \+ '\/mediaforge\/'/.test(html), '主站把工作台指向同域 /mediaforge 路由');
-ok(/path\.startsWith\(MEDIAFORGE_PREFIX \+ "\/"\)/.test(worker), 'Worker 将 /mediaforge/* 请求反代到 MediaForge 服务');
-ok(/X-Forwarded-Host/.test(worker) && /X-Forwarded-Proto/.test(worker), 'Worker 转发原始站点 Host 与 HTTPS 协议信息');
-ok(/MEDIAFORGE_NOT_CONFIGURED/.test(worker), '后端未配置时明确返回 503，不显示伪成功');
+ok(/path\.startsWith\(MEDIAFORGE_PREFIX \+ "\/"\)/.test(worker), 'Worker 将 /mediaforge/* 请求接入同源工作台路由');
+ok(worker.includes('"/functions/v1/mediaforge-api"') && /Authorization/.test(worker), 'Worker 将主站账号身份转发到 Supabase MediaForge API');
+ok(/X-MediaForge-Backend/.test(worker) && !/MEDIAFORGE_ORIGIN|MEDIAFORGE_NOT_CONFIGURED/.test(worker), 'MediaForge 不再依赖不存在的 Render 上游');
 ok(/mediaforge-login/.test(worker) && /mediaforge-api/.test(worker), '工作台登录与数据接口使用独立的限流桶');
 
 if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
