@@ -10,9 +10,16 @@
 <meta property="og:type" content="website">
     <meta property="og:title" content="小K的小匣子 · 一个什么都有点的实用站">
     <meta property="og:description" content="小K的小匣子——AI 中转、AI 备考、小工具箱、福利入口、邻里互助，打开就能用。">
-    <meta property="og:url" content="https://schvinkk.github.io/xiaokai-useful-box/">
+    <meta property="og:url" content="https://xiaokai-useful-box.us.ci/">
 <meta property="og:locale" content="zh_CN">
-<link rel="canonical" href="https://schvinkk.github.io/xiaokai-useful-box/">
+<link rel="canonical" href="https://xiaokai-useful-box.us.ci/">
+<!-- 两个域名并存：主域 xiaokai-useful-box.us.ci，github.io 只是镜像。
+     镜像上的页面也一律调主域接口，否则 /ai/* 在镜像里全是 404。 -->
+<script>
+window.SITE_CONFIG = window.SITE_CONFIG || {
+  BASE: (location.hostname === 'schvinkk.github.io') ? 'https://xiaokai-useful-box.us.ci' : location.origin
+};
+</script>
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./favicon.svg">
@@ -3674,6 +3681,31 @@ html{ overscroll-behavior-y: contain; }
 #examRoot .mask{ z-index: 120; }
 #examRoot #ex-toast{ z-index: 140; }
 
+</style>
+<style id="fix-2026-12">
+/* ===== 2026-12 修正：登录入口排版 ===== */
+
+/* 1) 主站的 .ghost 是「通栏虚线次按钮」，中转站/备考里的 .btn.ghost 是普通小按钮。
+      宽度和上边距漏过来 → 中转站动作行被撑成竖排、备考标题被挤成竖排。 */
+#llmproxyRoot .btn.ghost, #examRoot .btn.ghost{ width:auto; margin-top:0; }
+
+/* 2) 登录态 class 挂在 #llmproxyRoot 自己身上，原选择器只匹配后代 → 登录/退出态没生效，
+      未登录也显示「签到 / 退出 / 对话 / API Key」。补上宿主自身的写法。 */
+#llmproxyRoot.logged-out .only-logged-in{ display:none; }
+#llmproxyRoot.logged-in .only-logged-out{ display:none; }
+
+/* 3) 备考首页资料卡：头像 + 文案 + 「修改」按钮。文案块允许收缩，按钮按内容宽。 */
+#profileHero .btn{ width:auto; flex:0 0 auto; }
+#profileHero .row > div{ min-width:0; }
+
+/* 4) 账号卡的「注册账号」不是钱相关，按设计系统该用主色，不该用橙色强调色。 */
+#homeAcctBody .acct-acts .pbtn.solid{ background:linear-gradient(135deg,var(--green-dark),var(--green)); box-shadow:var(--sh-brand); }
+#homeAcctBody .acct-acts .pbtn.solid:hover{ box-shadow:0 8px 22px rgba(13,148,136,.35); }
+
+/* 5) 备考底栏 7 个 tab 在窄屏放不下（531px > 398px），最后一个被裁掉。
+      改成均分 + 收窄内边距，横向滚动只当兜底。 */
+#examRoot .botnav, #examRoot.embed-mode .botnav{ gap:0; padding:6px 4px; }
+#examRoot .botnav button, #examRoot.embed-mode .botnav button{ flex:1 1 auto; min-width:0; padding:7px 6px; gap:3px; font-size:12px; }
 </style>
 </head>
 <body>
