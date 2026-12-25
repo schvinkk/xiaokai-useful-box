@@ -33,6 +33,7 @@ ok(/MEDIAFORGE_URL:/.test(html) && /location\.origin \+ '\/mediaforge\/'/.test(h
 ok(/path\.startsWith\(MEDIAFORGE_PREFIX \+ "\/"\)/.test(worker), 'Worker 将 /mediaforge/* 请求反代到 MediaForge 服务');
 ok(/X-Forwarded-Host/.test(worker) && /X-Forwarded-Proto/.test(worker), 'Worker 转发原始站点 Host 与 HTTPS 协议信息');
 ok(/MEDIAFORGE_NOT_CONFIGURED/.test(worker), '后端未配置时明确返回 503，不显示伪成功');
+ok(/mediaforge-login/.test(worker) && /mediaforge-api/.test(worker), '工作台登录与数据接口使用独立的限流桶');
 
 if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
 console.log('\n全部通过：8 项');
