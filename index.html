@@ -17,7 +17,8 @@
      镜像上的页面也一律调主域接口，否则 /ai/* 在镜像里全是 404。 -->
 <script>
 window.SITE_CONFIG = window.SITE_CONFIG || {
-  BASE: (location.hostname === 'schvinkk.github.io') ? 'https://xiaokai-useful-box.us.ci' : location.origin
+  BASE: (location.hostname === 'schvinkk.github.io') ? 'https://xiaokai-useful-box.us.ci' : location.origin,
+  PREFIX: '/ai'   /* 中转站接口前缀：漏了这个，接口地址会拼成 .../undefined/health */
 };
 </script>
 <meta name="twitter:card" content="summary">
