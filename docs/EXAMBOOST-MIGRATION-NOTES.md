@@ -13,8 +13,8 @@ Do not mistake the main site's embedded markup for the complete ExamBoost app. T
 
 1. Use one canonical ExamBoost frontend source from the ExamBoost repository, not two diverging copies.
 2. Preserve the main site's design and its existing `#examRoot` namespace.
-3. Replace device-ID-only ownership with Supabase Auth sessions.
-4. Route authenticated data operations through the same-origin Cloudflare Worker to the Supabase Edge Function.
+3. Reuse the main site's existing `ai-auth` account session (`xz_acct.key`); validate the key server-side and derive the numeric account ID from `/auth/me`.
+4. Route account-authenticated data operations through the same-origin Cloudflare Worker to the Supabase Edge Function, which keeps service-role access server-side.
 5. Port all non-data domain operations (question bank, grading, FSRS, paper workshop, K12, materials, AI orchestration) before removing the legacy Python service.
 6. Keep all user data and uploads in Supabase Postgres/Storage with RLS and private-bucket ownership policies.
 
