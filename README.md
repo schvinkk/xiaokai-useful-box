@@ -105,7 +105,7 @@ MEDIAFORGE_URL: 'https://你的-mediaforge-工作台域名'
 - **AI 调用**：Worker 的 `POST /ai/rewrite` 先扣次数再调中转站，AI 失败会把次数退回。需要两个 Worker secret：
 
   ```bash
-  wrangler secret put SITE_RELAY_KEY      # 站点自己在中转站的 API Key（sk_proxy_xxx）
+  Worker AI 改写现在使用当前登录用户的主站账号 Key 访问 ai-auth，不再需要 SITE_RELAY_KEY。
   wrangler secret put SITE_RELAY_MODEL    # 可选，不填就自动取中转站第一个模型
   ```
 
