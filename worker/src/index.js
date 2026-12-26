@@ -71,10 +71,20 @@ function json(obj, cors, status = 200) {
   });
 }
 
+/* 站点把账号 key 存在 localStorage，任何 XSS 都能直接取走。零风险的加固：
+   外链不带 Referer、只允许同源页面用 iframe 嵌本站（备考/MediaForge 是同源 iframe，不受影响）。 */
+function hardenHtml(headers) {
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Content-Security-Policy", "frame-ancestors 'self'");
+  return headers;
+}
+
 // ---------- 付费改写：扣次数 → 调中转站 → 返回结果 ----------
 // 次数是唯一的闸门：额度不够就一步也不跑，AI 的钱不白花。
 async function sbRpc(env, name, payload) {
-  const key = env.SB_KEY || SB_PUBLISHABLE;
+  /* 只用 publishable key：它是 RLS 下的匿名身份，权限边界由数据库授权决定。
+     service_role 绝不能出现在这里，否则 /api 代理 + 改写接口会变成绕过 RLS 的后门。 */
+  const key = SB_PUBLISHABLE;
   const res = await fetch(SB_URL + "/rest/v1/rpc/" + name, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + key },
@@ -82,6 +92,27 @@ async function sbRpc(env, name, payload) {
   });
   const txt = await res.text();
   try { return JSON.parse(txt); } catch (e) { return { ok: false, code: "E_RPC", msg: txt.slice(0, 200) }; }
+}
+
+/* svc_quota_refund 在数据库里只授权给 service_role（对 anon/authenticated 已 revoke），
+   以前用 publishable key 调必然 403，用户遇到 AI 上游失败就会被白扣一次额度。
+   service key 只在此函数内使用，且调用方必须已通过 rpc_quota_consume 拿到 token。 */
+async function refundQuota(env, token, amount) {
+  const key = env.SB_SERVICE_KEY;
+  if (!key || !token) return { ok: false, code: "NO_SERVICE_KEY" };
+  try {
+    const res = await fetch(SB_URL + "/rest/v1/rpc/svc_quota_refund", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + key },
+      body: JSON.stringify({ p_token: token, p_amount: amount }),
+    });
+    const txt = await res.text();
+    if (!res.ok) return { ok: false, code: "REFUND_HTTP_" + res.status, msg: txt.slice(0, 160) };
+    let j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
+    return { ok: !(j && j.ok === false), raw: j };
+  } catch (e) {
+    return { ok: false, code: "REFUND_NETWORK" };
+  }
 }
 
 // Use the signed-in user's own account key; no global Worker secret is required.
@@ -137,8 +168,9 @@ async function handleRewrite(request, env, cors) {
   }
   const out = await relayRewrite(env, buildPrompt(text, body.mode || "dup"), token);
   if (!out.ok) {
-    if (!preview) await sbRpc(env, "svc_quota_refund", { p_token: token, p_amount: 1 });
-    return json({ ok: false, code: out.code, msg: out.msg }, cors, 502);
+    let refunded = false;
+    if (!preview) refunded = (await refundQuota(env, token, 1)).ok;
+    return json({ ok: false, code: out.code, msg: out.msg, refunded }, cors, 502);
   }
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
@@ -259,9 +291,20 @@ async function fetchVerifiedRaw(url, assetPath, attempts = 6) {
         if (!bytes.byteLength) { lastErr = "empty binary"; continue; }
         return bytes;
       }
-      const text = await res.text();
-      if (expected > 0 && text.length !== expected) { lastErr = "truncated (" + text.length + "/" + expected + ")"; await new Promise(r => setTimeout(r, 150)); continue; }
-      if (!text || !isCompleteAsset(text, ext)) { lastErr = "incomplete " + ext; await new Promise(r => setTimeout(r, 150)); continue; }
+      /* content-length 是字节数，而 String.length 是 UTF-16 码元数——中文文件两者永不相等
+         （index.html 604806 字节 / 523882 字符，yangmao.js 6478 / 5800）。按字符比对会让每个
+         含中文的静态资源在冷缓存下被判成"截断"，重试 6 次后 502。必须按字节比。
+         另外带 content-encoding 时 header 记录的是压缩后长度，也不能拿来比。 */
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const encoded = (res.headers.get("content-encoding") || "identity").toLowerCase();
+      if (encoded === "identity" && expected > 0 && bytes.byteLength !== expected) {
+        lastErr = "truncated (" + bytes.byteLength + "/" + expected + ")";
+        await new Promise(r => setTimeout(r, 150));
+        continue;
+      }
+      if (!bytes.byteLength) { lastErr = "empty text"; await new Promise(r => setTimeout(r, 150)); continue; }
+      const text = new TextDecoder("utf-8").decode(bytes);
+      if (!isCompleteAsset(text, ext)) { lastErr = "incomplete " + ext; await new Promise(r => setTimeout(r, 150)); continue; }
       return text;
     } catch (e) {
       lastErr = String(e && e.message || e);
@@ -404,6 +447,7 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
     headers.set("X-Content-Type-Options", "nosniff");
+    hardenHtml(headers);
     const response = new Response(loaded.body, { status: 200, headers });
     if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
     return request.method === "HEAD"
@@ -443,8 +487,16 @@ async function proxyExamBoostApp(request, publicUrl) {
       .replaceAll('src="/static/', 'src="/examboost-app/static/')
       .replace('<script src="/examboost-app/static/app.js" data-api-base="">',
         '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script><script src="/examboost-app/static/app.js?v=' + CACHE_EPOCH + '" data-api-base="">');
+    /* 上游 index.html 改了写法（属性顺序/引号）会让上面那条精确 replace 静默失效，
+       备考的数据层就会悄悄退回本地模式。兜底：注入标记没出现就自己插一段。 */
+    if (!body.includes("EXAMBOOST_SUPABASE_DATA_ENABLED")) {
+      body = body.includes("</head>")
+        ? body.replace("</head>", '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script></head>')
+        : '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script>' + body;
+    }
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
+    hardenHtml(headers);
   } else if (assetPath === "manifest.json") {
     body = loaded.body;
     body = body.replaceAll('"/static/', '"/examboost-app/static/')
@@ -461,9 +513,8 @@ async function proxyExamBoostApp(request, publicUrl) {
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   } else {
     body = loaded.body;
-    headers.set("Content-Type", assetPath.endsWith(".js")
-      ? "application/javascript; charset=utf-8"
-      : "application/octet-stream");
+    const staticTypes = { js: "application/javascript; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon", json: "application/json; charset=utf-8" };
+    headers.set("Content-Type", staticTypes[assetPath.split(".").pop().toLowerCase()] || "application/octet-stream");
     headers.set("Cache-Control", assetPath.endsWith(".js") ? "no-cache, max-age=0, must-revalidate" : "public, max-age=3600, s-maxage=86400");
   }
   headers.set("X-Content-Type-Options", "nosniff");
@@ -600,7 +651,7 @@ async function serveMediaForgeStatic(request, publicUrl) {
   const headers = new Headers();
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Cache-Control", assetPath === "index.html" ? "no-store" : "public, max-age=3600, s-maxage=86400");
-  if (assetPath === "index.html") headers.set("Content-Type", "text/html; charset=utf-8");
+  if (assetPath === "index.html") { headers.set("Content-Type", "text/html; charset=utf-8"); hardenHtml(headers); }
   if (assetPath === "app.js") headers.set("Content-Type", "application/javascript; charset=utf-8");
   if (assetPath === "style.css") headers.set("Content-Type", "text/css; charset=utf-8");
   const response = new Response(loaded.body, { status: 200, headers });
@@ -768,10 +819,9 @@ export default {
       if ((await rateCount(env, ip)) > RATE_LIMIT) {
         return json({ ok: false, error: "RATE_LIMIT", msg: "请求太频繁，稍后再试" }, cors, 429);
       }
-      const key = env.SB_KEY || SB_PUBLISHABLE;
-      if (!key) {
-        return json({ ok: false, error: "NO_KEY", msg: "服务端还没配好数据库密钥" }, cors, 500);
-      }
+      /* 公开代理只用 publishable key（RLS 生效）。这里永远不读 env.SB_KEY：
+         service_role 一旦被放到 /api/*，等于把整库对全网开放。 */
+      const key = SB_PUBLISHABLE;
       const rest = SB_URL + path.slice(4) + url.search;
       const headers = new Headers(request.headers);
       headers.set("apikey", key);

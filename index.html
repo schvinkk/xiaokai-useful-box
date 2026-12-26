@@ -4888,22 +4888,36 @@ var TOKEN = token();
    发布原来只绑设备 token，换设备就找不回自己发的内容。
    登录后把账号 ID 一并写进帖子；所有归属校验 RPC 同时认 token 或账号，
    新设备登录同一账号即可看到并管理自己发布的内容。 */
-var AUTH_BASE = 'https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/ai-auth/ai';
+/* 直连 supabase.co 在国内不稳（站内 /rest 已有 SB_BASES 双源，鉴权却一直是单源）。
+   Worker 的 /ai/ai/<rest> 与 /functions/v1/ai-auth/ai/<rest> 等价，可作为备用入口。
+   只有网络层失败（status 0）才换路；4xx/5xx 是业务响应，不重试。 */
+var AUTH_BASES = [
+  'https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/ai-auth/ai',
+  'https://xiaokai-useful-box.us.ci/ai/ai'
+];
+var AUTH_BASE = AUTH_BASES[0];
 function acct(){ try { return JSON.parse(localStorage.getItem('xz_acct') || 'null'); } catch(e){ return null; } }
 function acctId(){ var a = acct(); return (a && a.userId) ? a.userId : null; }
 function authApi(path, body, withKey){
   var h = { 'Content-Type': 'application/json' };
   if (withKey) h['Authorization'] = 'Bearer ' + withKey;
-  return fetch(AUTH_BASE + path, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: h,
-    body: body === undefined ? undefined : JSON.stringify(body)
-  }).then(function(res){
-    return res.text().then(function(t){
-      var j = null; try { j = JSON.parse(t); } catch(e){}
-      return { ok: res.ok, status: res.status, data: j };
+  var i = 0;
+  function attempt(){
+    return fetch(AUTH_BASES[i] + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: h,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function(res){
+      return res.text().then(function(t){
+        var j = null; try { j = JSON.parse(t); } catch(e){}
+        return { ok: res.ok, status: res.status, data: j, base: AUTH_BASES[i] };
+      });
+    }, function(){
+      if (++i < AUTH_BASES.length) return attempt();
+      return { ok: false, status: 0, data: null };
     });
-  }, function(){ return { ok: false, status: 0, data: null }; });
+  }
+  return attempt();
 }
 var acctMode = 'login';
 function acctSwitch(mode){

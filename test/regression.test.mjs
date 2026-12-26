@@ -13,7 +13,9 @@ const html = readFileSync(join(root, 'index.html'), 'utf8');
 const worker = readFileSync(join(root, 'worker/src/index.js'), 'utf8');
 
 let bad = 0;
+let total = 0;
 function ok(cond, msg) {
+  total++;
   if (cond) { console.log('ok - ' + msg); }
   else { console.error('FAIL - ' + msg); bad++; }
 }
@@ -52,5 +54,15 @@ ok(/verifySiteAccount/.test(worker) && /gated: true/.test(worker), '羊毛数据
 ok(/assetPath\.startsWith\("data\/"\)/.test(worker), 'data/ 目录禁止经静态路由直连（防绕过 gating）');
 ok(/i\.risk_flag/.test(worker) && /effective >= nowBj/.test(worker), '风险条目与过期条目服务端不上架（按精确截止时间）');
 
-if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
-console.log('\n全部通过：' + (bad === 0 ? '19' : '') + ' 项');
+/* 2026-12-26 审计修复：冷缓存下的中文资源、密钥边界、鉴权兜底、部署脚本 */
+const deploySh = readFileSync(join(root, 'worker/deploy.sh'), 'utf8');
+ok(/bytes\.byteLength !== expected/.test(worker), '静态回源按字节比对 content-length（含中文的 js/html 不会被误判截断）');
+ok(!/const key = env\.SB_KEY/.test(worker), '公开 /api 代理不再读 SB_KEY（service_role 无法经此绕过 RLS）');
+ok(/SB_SERVICE_KEY/.test(worker) && /refundQuota/.test(worker), '额度退款使用 service_role 专用密钥并可回报 refunded');
+ok(/AUTH_BASES/.test(html) && /xiaokai-useful-box\.us\.ci\/ai\/ai/.test(html), '鉴权接口有直连 + Worker 双源兜底');
+ok(/hardenHtml/.test(worker) && /frame-ancestors 'self'/.test(worker), 'HTML 响应带 Referrer-Policy 与 frame-ancestors');
+ok(/wrangler@4/.test(deploySh) && !/wrangler@3/.test(deploySh), '部署脚本用 wrangler@4（@3 会报 provisioned_class 错误）');
+ok(/SITE_HTML_COMMIT = \\?"\[0-9a-f\]/.test(deploySh) && /dirty/.test(deploySh), '部署脚本自动对齐 pin 并拒绝未提交的前端改动');
+
+if (bad) { console.error('\n' + bad + ' 项未通过（共 ' + total + ' 项）'); process.exit(1); }
+console.log('\n全部通过：' + total + ' 项');
