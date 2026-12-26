@@ -190,8 +190,9 @@ function isCompleteAsset(text, ext) {
     try { JSON.parse(text); return true; } catch { return false; }
   }
   if (ext === "js") {
-    /* 字符串/正则里常含花括号，不做括号平衡（容易误判），依赖 content-length 与非空判断 */
-    return text.length > 100 && /[;}\]]\s*$/.test(text);
+    /* 只做保守校验：压缩库末尾常是 sourceMappingURL 注释，不能用末字符判断；
+       完整性主要由 content-length 比对与重试保证。 */
+    return text.length > 100 && !/<\/html>\s*$/i.test(text);
   }
   if (ext === "css") {
     let opens = 0, closes = 0;
