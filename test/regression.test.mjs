@@ -50,7 +50,7 @@ ok(/loadScriptOnce\('yangmao\.js'/.test(html), '羊毛广场逻辑按需加载 y
 ok(/YANGMAO_DATA_PATH = "\/yangmao\/data"/.test(worker) && /proxyYangmaoData/.test(worker), 'Worker 提供 /yangmao/data 数据接口');
 ok(/verifySiteAccount/.test(worker) && /gated: true/.test(worker), '羊毛数据未登录只返回分类概览（服务端 gating）');
 ok(/assetPath\.startsWith\("data\/"\)/.test(worker), 'data/ 目录禁止经静态路由直连（防绕过 gating）');
-ok(/!i\.risk_flag/.test(worker), '风险条目（risk_flag）服务端不上架');
+ok(/i\.risk_flag/.test(worker) && /effective >= nowBj/.test(worker), '风险条目与过期条目服务端不上架（按精确截止时间）');
 
 if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
 console.log('\n全部通过：' + (bad === 0 ? '19' : '') + ' 项');

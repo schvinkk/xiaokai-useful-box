@@ -191,11 +191,16 @@ async function proxyYangmaoData(request, env, publicUrl) {
       status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
     });
   }
-  /* 北京时间当天：deadline 是本地时区的 YYYY-MM-DD HH:MM，过期条目不上架；risk_flag 非空的绝不上架 */
-  const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-  const live = (Array.isArray(payload.items) ? payload.items : []).filter((i) =>
-    i && !i.risk_flag && !(i.deadline && String(i.deadline).slice(0, 10) < today)
-  );
+  /* 北京时间现在：deadline 是本地时区的 YYYY-MM-DD HH:MM，过期条目不上架；
+     只到日期的 deadline 按当天 23:59 算有效；risk_flag 非空的绝不上架 */
+  const nowBj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+  const live = (Array.isArray(payload.items) ? payload.items : []).filter((i) => {
+    if (!i || i.risk_flag) return false;
+    if (!i.deadline) return true;
+    const dl = String(i.deadline);
+    const effective = dl.length <= 10 ? dl + ' 23:59' : dl.slice(0, 16);
+    return effective >= nowBj;
+  });
   const categories = {};
   const kinds = {};
   for (const i of live) {
