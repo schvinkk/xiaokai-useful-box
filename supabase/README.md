@@ -6,7 +6,7 @@ The active project has these Edge Functions:
 
 - `ai-auth` (version 15): main-site account auth and AI relay.
 - `ensure-session` (version 4): session bootstrap.
-- `llm-proxy` (version 7): LLM proxy; uses project secrets `DSH_API_KEY` and `DSH_BASE_URL` rather than an embedded upstream credential. Its public `/health` probe checks the upstream `/models` endpoint and returns only booleans/status, never credentials or model response bodies.
+- `llm-proxy` (version 8): LLM proxy; uses project secrets `DSH_API_KEY` and `DSH_BASE_URL` rather than an embedded upstream credential. Its public `/health` probe reports only whether the project-level gateway secret is configured; it does not claim the upstream is reachable.
 - `examboost-data` (version 24): maintained in the `dsh-examboost-ai` repository.
 - `mediaforge-api` (version 1): maintained in the `dsh-mediaforge` repository.
 
