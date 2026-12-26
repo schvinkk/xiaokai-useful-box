@@ -15,3 +15,18 @@ Gateway JWT verification is disabled for the listed functions because the deploy
 The deployed `ai-auth` function reads provider settings from Supabase Edge Function secrets: `NVIDIA_API_KEY`, `DSH_BASE_URL`, `DSH_API_KEY`, `AMD_API_KEY`, and optional `NVIDIA_ALLOWLIST`. The project URL and service-role credential are supplied by Supabase. `ensure-session` also reads `SUPABASE_ANON_KEY`. Keep all secret values in Supabase; never commit them or expose the service-role key to the browser or Cloudflare Worker.
 
 The `ai-auth` and `ensure-session` sources have been synced from the live project. The `llm-proxy` source still needs a safe source review before it can be added to GitHub. Existing database migration SQL also needs to be backfilled before this repository is a fully reproducible disaster-recovery source.
+
+
+## Database hardening tracked on 2026-12-26
+
+The following live database hardening changes are now represented by migrations in this repository:
+
+- `lock_down_internal_llm_tables`: enables RLS and removes direct API-role privileges from internal quota/redemption tables; restricts the signup rate-limit RPC to `service_role`.
+- `pin_function_search_paths`: pins search paths for the nine functions previously flagged by the advisor.
+- `restrict_password_hash_rpcs`: restricts bcrypt helper RPCs to `service_role`.
+- `restrict_backend_only_rpcs`: restricts billing and contributor-node backend primitives to `service_role`; the public `ai-auth` Edge Function remains the intended entry point.
+- `add_foreign_key_indexes`: adds covering indexes for the previously unindexed foreign keys.
+- `throttle_promo_admin_rpcs`: applies the shared admin password-attempt throttle to the promo management RPCs.
+- `remove_broad_settings_policy_and_duplicate_indexes`: removes the unrestricted `app_settings` read policy while retaining its allow-list, and removes duplicate `post_acceptances` indexes.
+
+This does **not** yet make the repository a complete disaster-recovery source: older historical migration SQL still needs to be backfilled. The live `llm-proxy` function also needs a credential-safe source review and secret migration before its source should be committed here.
