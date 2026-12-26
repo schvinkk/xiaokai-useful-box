@@ -145,6 +145,7 @@ async function handleRewrite(request, env, cors) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
+const SITE_HTML_COMMIT = "355c828e683104d66e9ca0278d2ea5fd68819a24";
 const EXAMBOOST_LEGACY_PREFIX = "/examboost-legacy-api";
 const EXAMBOOST_APP_COMMIT = "bdc7fdd7e2e159d177b0dc8c03b0dac69445c9a2";
 const EXAMBOOST_LEGACY_ORIGIN = "https://examboost-32an.onrender.com";
@@ -154,6 +155,36 @@ const EXAMBOOST_APP_FILES = new Set([
   "static/icon.svg", "static/icon-192.png", "static/icon-512.png",
   "static/icon-maskable-512.png", "static/icon-maskable.svg",
 ]);
+
+async function proxyMainSiteIndex(request, env, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + "/", { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/index.html`;
+  try {
+    const upstream = await fetch(source, { headers: { Accept: "text/html" } });
+    if (!upstream.ok) return env.ASSETS.fetch(request);
+    const headers = new Headers(upstream.headers);
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+    headers.set("X-Content-Type-Options", "nosniff");
+    const response = new Response(upstream.body, { status: 200, headers });
+    await cache.put(cacheKey, response.clone());
+    return request.method === "HEAD"
+      ? new Response(null, { status: response.status, headers: response.headers })
+      : response;
+  } catch {
+    return env.ASSETS.fetch(request);
+  }
+}
 
 async function proxyExamBoostApp(request, publicUrl) {
   if (!["GET", "HEAD"].includes(request.method)) {
@@ -467,6 +498,10 @@ export default {
       return json({ ok: true, ts: Date.now(), name: "xiaokai-useful-box" }, cors);
     }
 
+
+    if (path === "/" && ["GET", "HEAD"].includes(request.method)) {
+      return proxyMainSiteIndex(request, env, url);
+    }
 
     if (path === EXAMBOOST_APP_PREFIX) {
       return Response.redirect(new URL(EXAMBOOST_APP_PREFIX + "/", url.origin), 308);
