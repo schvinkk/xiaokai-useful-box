@@ -18,6 +18,21 @@ jobs:
     timeout-minutes: 5
     steps:
 
+
+      - name: Check all three user-facing app pages and MediaForge assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://xiaokai-useful-box.us.ci/" \
+            "https://xiaokai-useful-box.us.ci/examboost-app/" \
+            "https://xiaokai-useful-box.us.ci/mediaforge/" \
+            "https://xiaokai-useful-box.us.ci/mediaforge/app.js"; do
+            code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/page-check.html -w '%{http_code}' "$url")"
+            echo "$code $url"
+            test "$code" = "200"
+          done
+
       - name: Check main Cloudflare Worker health
         shell: bash
         run: |
