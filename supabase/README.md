@@ -29,4 +29,4 @@ The following live database hardening changes are now represented by migrations 
 - `throttle_promo_admin_rpcs`: applies the shared admin password-attempt throttle to the promo management RPCs.
 - `remove_broad_settings_policy_and_duplicate_indexes`: removes the unrestricted `app_settings` read policy while retaining its allow-list, and removes duplicate `post_acceptances` indexes.
 
-This does **not** yet make the repository a complete disaster-recovery source: older historical migration SQL still needs to be backfilled. The live `llm-proxy` function also needs a credential-safe source review and secret migration before its source should be committed here.
+This does **not** yet make the repository a complete disaster-recovery source: older historical migration SQL still needs to be backfilled. The live `llm-proxy` source is now tracked here, contains no literal upstream credential, and reads the project-level `DSH_API_KEY`/`DSH_BASE_URL` secrets.
