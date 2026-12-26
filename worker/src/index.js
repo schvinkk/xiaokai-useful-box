@@ -143,7 +143,7 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
-const CACHE_EPOCH = "e2";
+const CACHE_EPOCH = "e3";
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "51e8278";
@@ -279,7 +279,7 @@ async function proxyStaticAsset(request, publicUrl) {
     woff2: "font/woff2",
   };
   if (types[ext]) headers.set("Content-Type", types[ext]);
-  headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
+  headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
   headers.set("X-Content-Type-Options", "nosniff");
   const response = new Response(loaded.body, { status: 200, headers });
   if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
@@ -353,7 +353,7 @@ async function proxyExamBoostApp(request, publicUrl) {
       .replaceAll('href="/static/', 'href="/examboost-app/static/')
       .replaceAll('src="/static/', 'src="/examboost-app/static/')
       .replace('<script src="/examboost-app/static/app.js" data-api-base="">',
-        '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script><script src="/examboost-app/static/app.js" data-api-base="">');
+        '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script><script src="/examboost-app/static/app.js?v=' + CACHE_EPOCH + '" data-api-base="">');
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
   } else if (assetPath === "manifest.json") {
