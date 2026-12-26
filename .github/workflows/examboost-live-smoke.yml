@@ -23,10 +23,17 @@ jobs:
 
       - name: Check main site serves the ExamBoost iframe
         run: |
-          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/home.html -w '%{http_code}' https://xiaokai-useful-box.us.ci/)"
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -H 'Cache-Control: no-cache' -o /tmp/home.html -w '%{http_code}' "https://xiaokai-useful-box.us.ci/?smoke=$(date +%s)")"
           test "$code" = "200"
-          grep -q 'id="examBoostFrame"' /tmp/home.html
-          grep -q 'xkb-account-key' /tmp/home.html
+          if ! grep -q 'id="examBoostFrame"' /tmp/home.html; then
+            echo "ExamBoost iframe missing from live root HTML; first 1200 bytes:"
+            head -c 1200 /tmp/home.html
+            exit 1
+          fi
+          if ! grep -q 'xkb-account-key' /tmp/home.html; then
+            echo "Account-key relay missing from live root HTML"
+            exit 1
+          fi
 
       - name: Check canonical ExamBoost app and Supabase cutover flag
         run: |
