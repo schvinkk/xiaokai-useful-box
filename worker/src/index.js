@@ -160,7 +160,7 @@ async function proxyStaticAsset(request, publicUrl) {
   }
   let assetPath;
   try {
-    assetPath = decodeURIComponent(publicUrl.pathname.replace(/^\\/+/, ""));
+    assetPath = decodeURIComponent(publicUrl.pathname.slice(1));
   } catch {
     return new Response("Bad Request", { status: 400, headers: { "Cache-Control": "no-store" } });
   }
