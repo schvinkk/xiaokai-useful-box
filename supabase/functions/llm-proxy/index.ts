@@ -39,8 +39,12 @@ Deno.serve(async (req) => {
       });
       const reachable = probe.ok;
       return json({ok:reachable,upstream_configured:true,upstream_reachable:reachable,upstream_status:probe.status},reachable?200:503);
-    } catch {
-      return json({ok:false,upstream_configured:true,upstream_reachable:false},503);
+    } catch (error) {
+      const name = error instanceof Error ? error.name : "UnknownError";
+      const causeCode = (error as any)?.cause?.code;
+      const safeCode = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NO_CAUSE_CODE";
+      console.error("llm_proxy_upstream_health_probe_failed", name, safeCode);
+      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_error_type:name,upstream_error_code:safeCode},503);
     }
   }
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
