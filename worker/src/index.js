@@ -145,7 +145,7 @@ async function handleRewrite(request, env, cors) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "43af11d2eaef3ccef04d046fa0b0d196f6d529f9";
+const SITE_HTML_COMMIT = "9b9bcca1525ac91f857e8a45320a41b1f9ad9bd2";
 const EXAMBOOST_APP_COMMIT = "357be0aeddd0a1b8dbe01fe2638cf231332ce81d";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -153,6 +153,71 @@ const EXAMBOOST_APP_FILES = new Set([
   "static/icon.svg", "static/icon-192.png", "static/icon-512.png",
   "static/icon-maskable-512.png", "static/icon-maskable.svg",
 ]);
+
+async function proxyStaticAsset(request, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  let assetPath;
+  try {
+    assetPath = decodeURIComponent(publicUrl.pathname.replace(/^\\/+/, ""));
+  } catch {
+    return new Response("Bad Request", { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!assetPath || assetPath.endsWith("/")) assetPath += "index.html";
+  const segments = assetPath.split("/");
+  if (segments.some((part) => !part || part === "." || part === "..") ||
+      assetPath.startsWith(".") || assetPath.startsWith("worker/") ||
+      assetPath.startsWith("sql/") || assetPath.startsWith("test/") ||
+      [".gitignore", "wrangler.toml", "README.md", "SECURITY.md"].includes(assetPath)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + "/" + assetPath + "?v=" + SITE_HTML_COMMIT, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const source = "https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/" +
+    SITE_HTML_COMMIT + "/" + assetPath;
+  let upstream;
+  try {
+    upstream = await fetch(source, { headers: { Accept: "*/*" } });
+  } catch {
+    return new Response("Static asset temporarily unavailable", {
+      status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+  if (!upstream.ok) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const headers = new Headers(upstream.headers);
+  const ext = assetPath.split(".").pop().toLowerCase();
+  const types = {
+    html: "text/html; charset=utf-8",
+    css: "text/css; charset=utf-8",
+    js: "application/javascript; charset=utf-8",
+    json: "application/json; charset=utf-8",
+    svg: "image/svg+xml",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    ico: "image/x-icon",
+    woff: "font/woff",
+    woff2: "font/woff2",
+  };
+  if (types[ext]) headers.set("Content-Type", types[ext]);
+  headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
+  headers.set("X-Content-Type-Options", "nosniff");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}
 
 async function proxyMainSiteIndex(request, env, publicUrl) {
   if (!["GET", "HEAD"].includes(request.method)) {
@@ -169,7 +234,7 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
   const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/index.html`;
   try {
     const upstream = await fetch(source, { headers: { Accept: "text/html" } });
-    if (!upstream.ok) return env.ASSETS.fetch(request);
+    if (!upstream.ok) return proxyStaticAsset(request, publicUrl);
     const headers = new Headers(upstream.headers);
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
@@ -180,7 +245,7 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
       ? new Response(null, { status: response.status, headers: response.headers })
       : response;
   } catch {
-    return env.ASSETS.fetch(request);
+    return proxyStaticAsset(request, publicUrl);
   }
 }
 
@@ -575,11 +640,6 @@ export default {
       );
     }
 
-    if (path.endsWith(".html")) {
-      const file = new Request(new URL(path + url.search, url.origin), request);
-      const hit = await env.ASSETS.fetch(file);
-      if (hit.status !== 404) return hit;
-    }
-    return env.ASSETS.fetch(request);
+    return proxyStaticAsset(request, url);
   },
 };
