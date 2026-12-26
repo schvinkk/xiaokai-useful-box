@@ -82,7 +82,7 @@ jobs:
           test "$reset_code" = "200"
           jq -e '.ok == true' /tmp/account-reset.json >/dev/null
           echo "Temporary smoke account (delete after run): $username"
-          echo "- Temporary smoke account to delete after run: `$username`" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Temporary smoke account to delete after run: $username" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify the Render legacy bridge is removed
         run: |
