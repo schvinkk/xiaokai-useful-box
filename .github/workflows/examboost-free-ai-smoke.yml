@@ -1,0 +1,36 @@
+name: ExamBoost free AI smoke
+
+on:
+  push:
+    branches: [test/examboost-ai-smoke]
+
+jobs:
+  free-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify account-scoped free AI provider and chat
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://xiaokai-useful-box.us.ci/examboost-data/data"
+          AUTH="https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/ai-auth/auth/register"
+          USER="ci_exam_ai_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          PASS="$(openssl rand -hex 16)"
+          REG="$(curl -fsS -X POST "$AUTH" -H "Content-Type: application/json" -d "{\"username\":\"$USER\",\"password\":\"$PASS\"}")"
+          KEY="$(jq -r '.api_key' <<< "$REG")"
+          test -n "$KEY" && test "$KEY" != "null"
+          echo "::add-mask::$KEY"
+
+          curl -fsS "$BASE?route=%2Fapi%2Fai%2Fproviders" -H "Authorization: Bearer $KEY" -o /tmp/providers.json
+          jq -e '.ready == true and .active == "kilo" and any(.providers[]; .id == "kilo" and .anon == true) and any(.providers[]; .id == "anon" and .anon == true)' /tmp/providers.json
+
+          curl -fsS "$BASE?route=%2Fapi%2Fai%2Fconfig" -H "Authorization: Bearer $KEY" -o /tmp/config.json
+          jq -e '.has_key == false and .active.id == "kilo"' /tmp/config.json
+
+          curl -fsS -X POST "$BASE?route=%2Fapi%2Fai%2Fchat" \
+            -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+            -d '{"messages":[{"role":"user","content":"只回复 OK"}],"temperature":0,"provider":"kilo"}' \
+            -o /tmp/chat.json
+          jq -e '.ok == true and (.content | length > 0) and (.provider == "kilo" or .provider == "anon")' /tmp/chat.json
+          echo "Free AI chat passed for $USER. Cleanup username: $USER"
