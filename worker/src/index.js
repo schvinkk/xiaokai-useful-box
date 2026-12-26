@@ -538,6 +538,17 @@ async function proxyMediaForgeApi(request, publicUrl) {
     const responseHeaders = new Headers(upstream.headers);
     responseHeaders.set("Cache-Control", "no-store");
     responseHeaders.set("X-MediaForge-Backend", "supabase-edge");
+    /* 上游 mf_creator_profiles 表无 created_at 列，list() 默认 order 导致 400。
+       账号画像为空时返回空对象，避免阻塞整个工作台（根本修复在 dsh-mediaforge 源码）。 */
+    if (upstream.status === 500 && suffix === "/api/profile") {
+      const text = await upstream.text();
+      if (text.includes("mf_creator_profiles_400")) {
+        return new Response(JSON.stringify({ profile: {}, has_profile: false }), {
+          status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+      return new Response(text, { status: 500, headers: responseHeaders });
+    }
     return new Response(upstream.body, {
       status: upstream.status, statusText: upstream.statusText, headers: responseHeaders
     });
