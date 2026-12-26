@@ -29,7 +29,9 @@ Deno.serve(async (req) => {
   const requestPath = new URL(req.url).pathname;
   if (req.method === "GET" && requestPath.endsWith("/health")) {
     const configured = Boolean(UPSTREAM_KEY);
-    if (!configured) return json({ok:false,upstream_configured:false,upstream_reachable:false},503);
+    let upstreamHost = "invalid_upstream_url";
+    try { upstreamHost = new URL(UPSTREAM_BASE).hostname; } catch {}
+    if (!configured) return json({ok:false,upstream_configured:false,upstream_reachable:false,upstream_host:upstreamHost},503);
     try {
       const probe = await fetch(UPSTREAM_BASE + "/models", {
         method:"GET",
@@ -38,14 +40,14 @@ Deno.serve(async (req) => {
         signal:AbortSignal.timeout(8000)
       });
       const reachable = probe.ok;
-      return json({ok:reachable,upstream_configured:true,upstream_reachable:reachable,upstream_status:probe.status},reachable?200:503);
+      return json({ok:reachable,upstream_configured:true,upstream_reachable:reachable,upstream_status:probe.status,upstream_host:upstreamHost},reachable?200:503);
     } catch (error) {
       const name = error instanceof Error ? error.name : "UnknownError";
       const causeCode = (error as any)?.cause?.code;
       const safeCode = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NO_CAUSE_CODE";
       const message = error instanceof Error ? error.message.replace(/https?:\/\/\S+/g, "[upstream-url]").slice(0, 160) : "Unknown upstream network error";
       console.error("llm_proxy_upstream_health_probe_failed", name, safeCode, message);
-      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_error_type:name,upstream_error_code:safeCode,upstream_error_message:message},503);
+      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_host:upstreamHost,upstream_error_type:name,upstream_error_code:safeCode,upstream_error_message:message},503);
     }
   }
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
