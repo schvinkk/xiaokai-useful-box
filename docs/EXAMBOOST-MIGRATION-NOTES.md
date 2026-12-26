@@ -4,7 +4,7 @@
 
 - Canonical app source: `schvinkk/dsh-examboost-ai/app/`.
 - Main site: `schvinkk/xiaokai-useful-box`.
-- Cloudflare Worker: `xiaokai-useful-box`, current deployed version **52**.
+- Cloudflare Worker: `xiaokai-useful-box`, current deployed version **53**.
 - Supabase Edge Function: `examboost-data`, current deployed version **24 (ACTIVE)**.
 - The Worker serves the main site and the canonical ExamBoost frontend at same-origin `/examboost-app/`; it pins app source commit `f7990ae7c7d758f4888c8e5ee0364bf8339e8284`.
 - The existing Cloudflare `ASSETS` binding and `RATE` Durable Object binding are preserved.
