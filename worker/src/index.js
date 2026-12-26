@@ -143,6 +143,7 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
+const CACHE_EPOCH = "e2";
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "da3adfb";
@@ -250,7 +251,7 @@ async function proxyStaticAsset(request, publicUrl) {
       [".gitignore", "wrangler.toml", "README.md", "SECURITY.md"].includes(assetPath)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const cacheKey = new Request(publicUrl.origin + "/" + assetPath + "?v=" + SITE_HTML_COMMIT, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + "/" + assetPath + "?v=" + SITE_HTML_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
   const source = "https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/" +
     SITE_HTML_COMMIT + "/" + assetPath;
   const ext = assetPath.split(".").pop().toLowerCase();
@@ -291,7 +292,7 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const cacheKey = new Request(publicUrl.origin + "/?v=" + SITE_HTML_COMMIT, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + "/?v=" + SITE_HTML_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
   const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/index.html`;
   try {
     let body = null, fromCache = false;
@@ -312,7 +313,7 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
     const loaded = { body, cached: fromCache };
     const headers = new Headers();
     headers.set("Content-Type", "text/html; charset=utf-8");
-    headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+    headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
     headers.set("X-Content-Type-Options", "nosniff");
     const response = new Response(loaded.body, { status: 200, headers });
     if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
@@ -333,7 +334,7 @@ async function proxyExamBoostApp(request, publicUrl) {
   if (!EXAMBOOST_APP_FILES.has(assetPath)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?v=" + EXAMBOOST_APP_COMMIT, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?v=" + EXAMBOOST_APP_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
   let loaded, body;
   try {
@@ -374,7 +375,7 @@ async function proxyExamBoostApp(request, publicUrl) {
     headers.set("Content-Type", assetPath.endsWith(".js")
       ? "application/javascript; charset=utf-8"
       : "application/octet-stream");
-    headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+    headers.set("Cache-Control", assetPath.endsWith(".js") ? "no-cache, max-age=0, must-revalidate" : "public, max-age=3600, s-maxage=86400");
   }
   headers.set("X-Content-Type-Options", "nosniff");
   const response = new Response(body, { status: 200, headers });
@@ -429,7 +430,7 @@ async function proxyExamBoostK12(request, publicUrl) {
   if (!EXAMBOOST_K12_FILES.has(assetPath)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
   let loaded;
   try {
@@ -463,7 +464,7 @@ async function proxyExamBoostBank(request, publicUrl) {
   if (!EXAMBOOST_BANK_FILES.has(filename)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
   let loaded;
   try {
@@ -496,7 +497,7 @@ async function serveMediaForgeStatic(request, publicUrl) {
   if (!MEDIAFORGE_STATIC_FILES.has(assetPath)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const cacheKey = new Request(publicUrl.origin + MEDIAFORGE_PREFIX + "/" + assetPath, { method: "GET" });
+  const cacheKey = new Request(publicUrl.origin + MEDIAFORGE_PREFIX + "/" + assetPath + "?e=" + CACHE_EPOCH, { method: "GET" });
   const rawUrl = "https://raw.githubusercontent.com/schvinkk/dsh-mediaforge/" +
     MEDIAFORGE_APP_COMMIT + "/mediaforge/web/" + assetPath;
   let loaded;
