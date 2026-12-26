@@ -144,6 +144,88 @@ async function handleRewrite(request, env, cors) {
 }
 
 const CACHE_EPOCH = "e3";
+const YANGMAO_DATA_PATH = "/yangmao/data";
+
+/* 主站账号校验：Bearer key → ai-auth /auth/me，拿到真实 id 才算登录（与 examboost-data 同一套账号） */
+async function verifySiteAccount(request) {
+  const authorization = request.headers.get("authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return null;
+  try {
+    const res = await fetch(SB_URL + "/functions/v1/ai-auth/ai/auth/me", { headers: { Authorization: authorization } });
+    if (!res.ok) return null;
+    const me = await res.json();
+    const id = Number(me && (me.id != null ? me.id : me.user_id));
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/* 羊毛广场数据：GitHub 仓库 data/deals.json（爬虫产出），服务端过滤 risk_flag 与过期条目。
+   未登录只返回分类概览（无 title/summary/url），登录解锁完整清单——权限判断在服务端，前端隐藏不算权限。 */
+async function proxyYangmaoData(request, env, publicUrl) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD", ...corsHeaders(request) } });
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const requestCount = await rateCount(env, ip + ":yangmao-data");
+  if (requestCount > 30) {
+    return new Response(JSON.stringify({ ok: false, code: "RATE_LIMIT", message: "请求过于频繁，请稍后再试。" }), {
+      status: 429, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+  const cacheKey = new Request(publicUrl.origin + "/yangmao-deals.json?v=" + SITE_HTML_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
+  const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/data/deals.json`;
+  let text;
+  try {
+    const loaded = await cachedVerifiedAsset(cacheKey, source, "deals.json");
+    text = loaded.body;
+  } catch {
+    return new Response(JSON.stringify({ ok: false, code: "DEALS_UNAVAILABLE", message: "羊毛数据暂时无法加载，请稍后再试。" }), {
+      status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+  let payload;
+  try { payload = JSON.parse(text); } catch {
+    return new Response(JSON.stringify({ ok: false, code: "DEALS_CORRUPT", message: "羊毛数据格式异常。" }), {
+      status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+  /* 北京时间当天：deadline 是本地时区的 YYYY-MM-DD HH:MM，过期条目不上架；risk_flag 非空的绝不上架 */
+  const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const live = (Array.isArray(payload.items) ? payload.items : []).filter((i) =>
+    i && !i.risk_flag && !(i.deadline && String(i.deadline).slice(0, 10) < today)
+  );
+  const categories = {};
+  const kinds = {};
+  for (const i of live) {
+    categories[i.category] = (categories[i.category] || 0) + 1;
+    kinds[i.kind] = (kinds[i.kind] || 0) + 1;
+  }
+  const base = {
+    ok: true,
+    generated_at: payload.generated_at || null,
+    live_count: live.length,
+    categories,
+    kinds,
+  };
+  const accountId = await verifySiteAccount(request);
+  if (!accountId) {
+    return new Response(JSON.stringify({
+      ...base,
+      gated: true,
+      hint: "登录小K账号解锁完整清单（邮箱注册即可）。",
+    }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) } });
+  }
+  const items = live.map((i) => ({
+    id: i.id, source: i.source, title: i.title, url: i.url, category: i.category, kind: i.kind,
+    summary: i.summary, tags: i.tags, published_at: i.published_at, deadline: i.deadline, crawled_at: i.crawled_at,
+  }));
+  return new Response(JSON.stringify({ ...base, gated: false, items }), {
+    status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+  });
+}
+
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "43aa14a";
@@ -248,6 +330,7 @@ async function proxyStaticAsset(request, publicUrl) {
   const segments = assetPath.split("/");
   if (segments.some((part) => !part || part === "." || part === "..") ||
       assetPath.startsWith(".") || assetPath.startsWith("worker/") ||
+      assetPath.startsWith("data/") ||
       assetPath.startsWith("sql/") || assetPath.startsWith("test/") ||
       [".gitignore", "wrangler.toml", "README.md", "SECURITY.md"].includes(assetPath)) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -601,6 +684,10 @@ export default {
         status: 410,
         headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors },
       });
+    }
+
+    if (path === YANGMAO_DATA_PATH) {
+      return proxyYangmaoData(request, env, url);
     }
 
     if (path === EXAMBOOST_DATA_PREFIX || path === EXAMBOOST_DATA_PREFIX + "/") {

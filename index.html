@@ -709,6 +709,41 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 /* 券卡铺满网格：之前全塞进 .promo-rail，只占第一列，右边两列空着 */
 .promo-wrap > .pcard{ margin:0; }
 
+/* ---------- 羊毛广场 ---------- */
+.yz-notice{ margin:0 0 var(--s4); padding:var(--s3) var(--s4); background:var(--info-bg); border:1px solid var(--info-bd); border-radius:var(--r-sm); color:var(--info-tx); font-size:var(--fs-sm); line-height:1.6; }
+.yz-loading{ color:var(--sub); font-size:var(--fs-sm); padding:var(--s4) 0; }
+.yz-stats{ display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s4); }
+.yz-stats .yz-chip{ cursor:default; }
+.yz-chips{ display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s3); }
+.yz-chips-kinds{ margin-bottom:var(--s5); }
+.yz-chip{ display:inline-flex; align-items:center; gap:4px; padding:6px 12px; border-radius:var(--r-full); border:1px solid var(--line-2); background:var(--card); color:var(--text-2); font-size:var(--fs-sm); cursor:pointer; transition:all var(--t1) var(--e1); }
+.yz-chip:hover{ border-color:var(--green-ring); }
+.yz-chip.on{ background:var(--green); border-color:var(--green); color:#fff; }
+.yz-chip .n{ font-size:var(--fs-xs); opacity:.75; }
+.yz-grid{ display:grid; grid-template-columns:1fr; gap:var(--s3); }
+@media (min-width:640px){ .yz-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:980px){ .yz-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.yz-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--sh-1); padding:var(--s4); display:flex; flex-direction:column; gap:var(--s2); }
+.yz-title{ font-size:var(--fs-base); font-weight:700; color:var(--text); line-height:1.4; }
+.yz-badges{ display:flex; flex-wrap:wrap; gap:6px; }
+.yz-badge{ display:inline-block; padding:2px 10px; border-radius:var(--r-full); font-size:var(--fs-xs); font-weight:600; }
+.yz-kind-free{ background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-bd); }
+.yz-kind-trial{ background:var(--info-bg); color:var(--info-tx); border:1px solid var(--info-bd); }
+.yz-kind-low_price{ background:var(--amber-soft); color:var(--warn-tx); border:1px solid var(--amber-ring); }
+.yz-badge-cat{ background:var(--violet-soft); color:var(--violet); border:1px solid var(--violet-ring); }
+.yz-badge-src{ background:var(--card-2); color:var(--sub); border:1px solid var(--line-2); }
+.yz-badge-dl{ background:var(--rose-soft); color:var(--rose); border:1px solid var(--rose-ring); }
+.yz-summary{ margin:0; font-size:var(--fs-sm); color:var(--text-2); line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.yz-foot{ display:flex; align-items:center; justify-content:space-between; gap:var(--s2); margin-top:auto; }
+.yz-time{ font-size:var(--fs-xs); color:var(--sub-2); }
+.yz-link{ font-size:var(--fs-sm); font-weight:600; color:var(--green); text-decoration:none; }
+.yz-link:hover{ color:var(--green-dark); }
+.yz-gate{ background:var(--card); border:1px dashed var(--green-ring); border-radius:var(--r-md); padding:var(--s6); text-align:center; margin-top:var(--s4); }
+.yz-gate p{ margin:0 0 var(--s4); color:var(--text-2); font-size:var(--fs-sm); line-height:1.7; }
+.yz-empty{ color:var(--sub); font-size:var(--fs-sm); padding:var(--s5) 0; text-align:center; }
+.yz-note{ margin-top:var(--s4); font-size:var(--fs-xs); color:var(--sub-2); line-height:1.6; }
+.yz-video-note{ font-size:var(--fs-xs); color:var(--sub-2); }
+
 /* ---------- 10.5 变现预留：会员 / 站内券 ---------- */
 /* 现在没有这类数据，整块自动隐藏。
    以后要做会员、优惠券、充值，只要在 promo_items 里加 kind='vip' / 'voucher' 的行，
@@ -3458,6 +3493,16 @@ html{ overscroll-behavior-y: contain; }
       <section id="sectionPromo" class="sec sec-promo" aria-label="福利入口"></section>
     </section>
 
+    <!-- ================= 羊毛广场（平台主动发放的免费福利 · 服务端解锁） =================
+         数据在仓库 data/deals.json（爬虫产出），Worker /yangmao/data 过滤过期与风险条目。
+         未登录只返回分类概览（无 title/summary/url），登录小K账号解锁完整清单。 -->
+    <section class="view" id="v-yangmao" hidden>
+      <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">羊毛广场</h2></div>
+      <p class="page-sub">平台主动发放的免费福利：外卖红包 · AI 额度 · 会员体验 · 游戏限免 · 软件限免，每日更新。</p>
+      <div class="yz-notice">免费福利本身免费。登录小K账号即可解锁完整清单（用邮箱注册就行，无需关注任何公众号）；过期与风险条目一律不上架。</div>
+      <div id="yzBody"><p class="yz-loading">正在加载羊毛数据…</p></div>
+    </section>
+
     <!-- ================= 小工具箱（独立板块页） ================= -->
     <section class="view" id="v-llmproxy" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 中转站</h2></div>
@@ -4961,6 +5006,7 @@ function acctSubmit(){
         renderAcct();
         try { if (window.__llmproxySync) window.__llmproxySync(); } catch(e){}
         postRelayKeyToExam();
+        try { if (window.__yzRefresh) window.__yzRefresh(); } catch(e){}
         loadMine().catch(function(){});
         toast(acctMode === 'register' ? '注册成功，已登录' : '登录成功');
       };
@@ -8843,6 +8889,7 @@ function parseHash(){
   if (h === '#/publish') return { view: 'mutual', publish: true };
   if (h === '#/mutual') return { view: 'mutual' };
   if (h === '#/promo') return { view: 'promo' };
+  if (h === '#/yangmao') return { view: 'yangmao' };
   if (h === '#/toolbox') return { view: 'tools' };
   if (h === '#/tools') return { view: 'tools' };
   if ((m = h.match(/^#\/tool\/([a-zA-Z0-9_-]+)$/))) return { view: 'tools', toolId: decodeURIComponent(m[1]) };
@@ -8883,6 +8930,11 @@ var HUB_SECTIONS = [
   { id:'promo', group:'生活服务', title:'福利入口', sub:'省钱券 · 寄件 · 外卖红包',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4zM12 8s1.5-4 3.5-4a2 2 0 0 1 0 4z"/></svg>',
     go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length; return n ? n+'张券' : ''; } },
+  /* 羊毛广场：平台主动发放的免费福利，数据在仓库 data/deals.json（爬虫产出），
+     Worker /yangmao/data 服务端过滤过期与风险条目；登录小K账号解锁完整清单。 */
+  { id:'yangmao', group:'生活服务', title:'羊毛广场', sub:'免费福利 · AI额度 · 会员体验 · 游戏限免',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>',
+    go:'#/yangmao', stat:function(){ var d=window.__yzData; return (d && d.live_count) ? (d.live_count+'条福利') : '每日更新'; } },
   { id:'mutual', group:'生活服务', title:'邻里互助', sub:'二手闲置 · 跑腿 · 拼车 · 本地信息',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 15.7 4.5 10.4A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 2.2c0 5.3-7.5 10.1-7.5 10.1z"/></svg>',
     go:'#/mutual', stat:function(){ var n=(state.items||[]).length; var c=(state.regions&&state.regions.length)||((circleState&&circleState.list&&circleState.list.length)||0); return n ? (n+'条在帮' + (c ? ' · '+c+'个圈' : '')) : (c ? c+'个圈' : ''); } },
@@ -9380,21 +9432,21 @@ function setView(v, r){
   /* 备考前端由 Worker 同源代理的 /examboost-app/ iframe 承载 */
   if (v === 'exam') postRelayKeyToExam();
 
-  ['home','mutual','promo','tools','llmproxy','exam','mediaforge','messages','chat','circle-detail','me','hiking'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
+  ['home','mutual','promo','tools','llmproxy','exam','mediaforge','messages','chat','circle-detail','me','hiking','yangmao'].forEach(function(k){ var el=$('#v-' + k); if(el) el.hidden = (k !== v); });
   /* 大厅里的子页（福利/中转/备考）高亮「首页」tab；万能工具箱有独立 tab；互助与圈子合并，高亮「邻里互助」 */
-  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mediaforge') ? 'home' : v));
+  var tabKey = (v==='mutual'||v==='circle-detail') ? 'mutual' : (v==='tools' ? 'toolbox' : ((v==='promo'||v==='llmproxy'||v==='exam'||v==='mediaforge'||v==='yangmao') ? 'home' : v));
   var tabs = document.querySelectorAll('.tabbar .tab');
   for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tabKey);
   var navs = document.querySelectorAll('.topnav a');
   for (var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-nav') === tabKey);
   /* 「+」发布只在互助列表页出现：大厅是导航页，消息/我的里弹发布表单对不上 */
   $('#fab').style.display = (v === 'mutual') ? '' : 'none';
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mediaforge:'DSH MediaForge', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), hiking:'登山计划' };
-
-  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), hiking:'登山计划' };  document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
+  var titles = { circles:'圈子广场', me:'我的', messages:'消息', chat:'对话', mutual:'邻里互助', promo:'福利入口', yangmao:'羊毛广场', tools:'万能工具箱', llmproxy:'AI 中转站', exam:'AI 备考', mediaforge:'DSH MediaForge', 'circle-detail':(circleState.current ? circleState.current.name : '圈子'), hiking:'登山计划' };
+  document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'mediaforge') initMediaForgeSection();
   if (v === 'promo') renderSections();
+  if (v === 'yangmao') { if (!window.__yzInit) loadScriptOnce('yangmao.js', function(){ if (window.__yzInit) window.__yzInit(); }); else window.__yzInit(); }
   /* 换板块就回到顶部：否则在首页滑到一半点进备考，看到的是备考内容的中间 */
   if (prev !== v) window.scrollTo(0, 0);
   var rv = r || null;
@@ -9522,6 +9574,7 @@ document.addEventListener('click', function(e){
       renderAcct();
       try { if (window.__llmproxySync) window.__llmproxySync(); } catch(e){}
       postRelayKeyToExam();
+      try { if (window.__yzRefresh) window.__yzRefresh(); } catch(e){}
       loadMine().catch(function(){});
       toast('已退出登录');
       return;

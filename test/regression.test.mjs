@@ -44,5 +44,13 @@ ok(/fetchVerifiedRaw/.test(worker) && /cachedVerifiedAsset/.test(worker), 'Worke
 ok(/cache\.delete\(cacheKey\)/.test(worker) && /if \(!loaded\.cached\) await caches\.default\.put/.test(worker), 'Worker 只缓存完整响应并淘汰损坏缓存');
 ok(/fetchGitHubFileViaApi/.test(worker), '主站首页优先走 GitHub contents API 取完整 base64');
 
+/* 羊毛广场：板块接线 + 服务端 gating */
+ok(/id="v-yangmao"/.test(html) && /go:'#\/yangmao'/.test(html), '首页注册羊毛广场板块卡与路由');
+ok(/loadScriptOnce\('yangmao\.js'/.test(html), '羊毛广场逻辑按需加载 yangmao.js');
+ok(/YANGMAO_DATA_PATH = "\/yangmao\/data"/.test(worker) && /proxyYangmaoData/.test(worker), 'Worker 提供 /yangmao/data 数据接口');
+ok(/verifySiteAccount/.test(worker) && /gated: true/.test(worker), '羊毛数据未登录只返回分类概览（服务端 gating）');
+ok(/assetPath\.startsWith\("data\/"\)/.test(worker), 'data/ 目录禁止经静态路由直连（防绕过 gating）');
+ok(/!i\.risk_flag/.test(worker), '风险条目（risk_flag）服务端不上架');
+
 if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
 console.log('\n全部通过：' + (bad === 0 ? '19' : '') + ' 项');
