@@ -55,7 +55,7 @@ async function rateCount(env, ip) {
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
   const base = {
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, prefer, range, range-unit",
     Vary: "Origin",
   };
@@ -141,6 +141,276 @@ async function handleRewrite(request, env, cors) {
     return json({ ok: false, code: out.code, msg: out.msg }, cors, 502);
   }
   return json({ ok: true, text: out.text, chars, preview }, cors);
+}
+
+const EXAMBOOST_DATA_PREFIX = "/examboost-data";
+const EXAMBOOST_APP_PREFIX = "/examboost-app";
+const SITE_HTML_COMMIT = "355c828e683104d66e9ca0278d2ea5fd68819a24";
+const EXAMBOOST_LEGACY_PREFIX = "/examboost-legacy-api";
+const EXAMBOOST_APP_COMMIT = "bdc7fdd7e2e159d177b0dc8c03b0dac69445c9a2";
+const EXAMBOOST_LEGACY_ORIGIN = "https://examboost-32an.onrender.com";
+const EXAMBOOST_APP_FILES = new Set([
+  "index.html", "manifest.json", "sw.js",
+  "static/app.js", "static/style.css",
+  "static/icon.svg", "static/icon-192.png", "static/icon-512.png",
+  "static/icon-maskable-512.png", "static/icon-maskable.svg",
+]);
+
+async function proxyMainSiteIndex(request, env, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + "/", { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/index.html`;
+  try {
+    const upstream = await fetch(source, { headers: { Accept: "text/html" } });
+    if (!upstream.ok) return env.ASSETS.fetch(request);
+    const headers = new Headers(upstream.headers);
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+    headers.set("X-Content-Type-Options", "nosniff");
+    const response = new Response(upstream.body, { status: 200, headers });
+    await cache.put(cacheKey, response.clone());
+    return request.method === "HEAD"
+      ? new Response(null, { status: response.status, headers: response.headers })
+      : response;
+  } catch {
+    return env.ASSETS.fetch(request);
+  }
+}
+
+async function proxyExamBoostApp(request, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  let assetPath = publicUrl.pathname.slice(EXAMBOOST_APP_PREFIX.length + 1);
+  if (!assetPath) assetPath = "index.html";
+  if (!EXAMBOOST_APP_FILES.has(assetPath)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
+  const upstream = await fetch(upstreamUrl, { headers: { Accept: assetPath.endsWith(".json") ? "application/json" : "*/*" } });
+  if (!upstream.ok) {
+    return new Response("ExamBoost app asset unavailable", {
+      status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  let body;
+  const headers = new Headers(upstream.headers);
+  if (assetPath === "index.html") {
+    body = await upstream.text();
+    body = body
+      .replaceAll('href="/manifest.json"', 'href="/examboost-app/manifest.json"')
+      .replaceAll('href="/static/', 'href="/examboost-app/static/')
+      .replaceAll('src="/static/', 'src="/examboost-app/static/')
+      .replace('<script src="/examboost-app/static/app.js" data-api-base="">',
+        '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = false;</script><script src="/examboost-app/static/app.js" data-api-base="/examboost-legacy-api">');
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
+  } else if (assetPath === "manifest.json") {
+    body = await upstream.text();
+    body = body.replaceAll('"/static/', '"/examboost-app/static/')
+      .replace('"start_url": "/"', '"start_url": "/examboost-app/"')
+      .replace('"scope": "/"', '"scope": "/examboost-app/"');
+    headers.set("Content-Type", "application/manifest+json; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+  } else if (assetPath.endsWith(".css")) {
+    body = await upstream.text();
+    body = body.replaceAll('url("/static/', 'url("/examboost-app/static/')
+      .replaceAll("url('/static/", "url('/examboost-app/static/")
+      .replaceAll("url(/static/", "url(/examboost-app/static/");
+    headers.set("Content-Type", "text/css; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+  } else {
+    body = upstream.body;
+    headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+  }
+  if (typeof body === "string") {
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("transfer-encoding");
+  }
+  headers.set("X-Content-Type-Options", "nosniff");
+  const response = new Response(body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}
+
+async function proxyExamBoostLegacy(request, publicUrl) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders(request) });
+  }
+  const suffix = publicUrl.pathname.slice(EXAMBOOST_LEGACY_PREFIX.length) || "/";
+  if (!suffix.startsWith("/api/") && suffix !== "/api") {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const upstreamUrl = EXAMBOOST_LEGACY_ORIGIN + suffix + publicUrl.search;
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("cookie");
+  // The transition proxy must never forward a paid account-balance relay key.
+  headers.delete("X-Relay-Key");
+  headers.set("X-Forwarded-Host", publicUrl.host);
+  headers.set("X-Forwarded-Proto", publicUrl.protocol.slice(0, -1));
+  const init = { method: request.method, headers, redirect: "manual" };
+  if (!["GET", "HEAD"].includes(request.method)) init.body = request.body;
+  try {
+    const upstream = await fetch(new Request(upstreamUrl, init));
+    const responseHeaders = new Headers(upstream.headers);
+    const location = responseHeaders.get("Location");
+    if (location) {
+      try {
+        const resolved = new URL(location, upstreamUrl);
+        if (resolved.origin === EXAMBOOST_LEGACY_ORIGIN) {
+          const publicLocation = new URL(EXAMBOOST_LEGACY_PREFIX + resolved.pathname, publicUrl.origin);
+          publicLocation.search = resolved.search;
+          publicLocation.hash = resolved.hash;
+          responseHeaders.set("Location", publicLocation.toString());
+        }
+      } catch {
+        // Leave non-URL redirect values untouched.
+      }
+    }
+    for (const [key, value] of Object.entries(corsHeaders(request))) responseHeaders.set(key, value);
+    responseHeaders.set("Cache-Control", "no-store");
+    responseHeaders.set("X-ExamBoost-Backend", "legacy-render-transition");
+    return new Response(upstream.body, {
+      status: upstream.status, statusText: upstream.statusText, headers: responseHeaders,
+    });
+  } catch {
+    return new Response(JSON.stringify({
+      error: "EXAMBOOST_LEGACY_UPSTREAM",
+      message: "ExamBoost 过渡服务暂时无法连接，请稍后重试。",
+    }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+}
+
+// ExamBoost data API. Preserve the site's existing ai-auth account key; the Edge Function validates it.
+async function proxyExamBoostData(request, env, publicUrl) {
+  const target = SB_URL + "/functions/v1/examboost-data" + publicUrl.search;
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  headers.delete("host");
+  headers.set("apikey", env.SB_PUBLISHABLE || SB_PUBLISHABLE);
+  // Intentionally preserve Authorization: Bearer <site account key>.
+  try {
+    const upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+      redirect: "manual",
+    });
+    const out = new Headers(upstream.headers);
+    for (const [k, v] of Object.entries(corsHeaders(request))) out.set(k, v);
+    out.set("Cache-Control", "no-store");
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+  } catch {
+    return new Response(JSON.stringify({ error: "EXAMBOOST_UPSTREAM", message: "ExamBoost 数据服务暂时无法连接" }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+    });
+  }
+}
+
+const EXAMBOOST_K12_PREFIX = "/examboost-k12";
+const EXAMBOOST_K12_FILES = new Set([
+  "topics.json", "dependencies.json",
+  "questions/math.json", "questions/chinese.json", "questions/english.json",
+  "questions/physics.json", "questions/chemistry.json", "questions/biology.json",
+  "questions/history.json", "questions/geography.json", "questions/morality.json",
+  "questions/politics.json", "questions/science.json", "questions/coding.json",
+  "questions/ai_literacy.json",
+]);
+
+async function proxyExamBoostK12(request, publicUrl) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
+  }
+  const assetPath = publicUrl.pathname.slice(EXAMBOOST_K12_PREFIX.length + 1);
+  if (!EXAMBOOST_K12_FILES.has(assetPath)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
+  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
+  if (!upstream.ok) {
+    return new Response("K12 data unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  headers.set("Access-Control-Allow-Origin", "*");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}
+
+const EXAMBOOST_BANK_PREFIX = "/examboost-bank";
+const EXAMBOOST_BANK_COMMIT = "9f56d09cbd649f7a67fb49c9fffd7f71f74ac38e";
+const EXAMBOOST_BANK_FILES = new Set([
+  "gongkao_shenlun.json", "gongkao_xingce.json", "kaogong.json",
+  "kaoyan_english.json", "other.json", "poetry_recite.json",
+]);
+
+async function proxyExamBoostBank(request, publicUrl) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
+  }
+  const filename = publicUrl.pathname.slice(EXAMBOOST_BANK_PREFIX.length + 1);
+  if (!EXAMBOOST_BANK_FILES.has(filename)) {
+    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD"
+      ? new Response(null, { status: cached.status, headers: cached.headers })
+      : cached;
+  }
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
+  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
+  if (!upstream.ok) {
+    return new Response("Question bank unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  headers.set("Access-Control-Allow-Origin", "*");
+  const response = new Response(upstream.body, { status: 200, headers });
+  await cache.put(cacheKey, response.clone());
+  return request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
@@ -237,6 +507,38 @@ export default {
       return json({ ok: true, ts: Date.now(), name: "xiaokai-useful-box" }, cors);
     }
 
+
+    if (path === "/" && ["GET", "HEAD"].includes(request.method)) {
+      return proxyMainSiteIndex(request, env, url);
+    }
+
+    if (path === EXAMBOOST_APP_PREFIX) {
+      return Response.redirect(new URL(EXAMBOOST_APP_PREFIX + "/", url.origin), 308);
+    }
+    if (path === EXAMBOOST_APP_PREFIX + "/" || path.startsWith(EXAMBOOST_APP_PREFIX + "/")) {
+      return proxyExamBoostApp(request, url);
+    }
+    if (path === EXAMBOOST_LEGACY_PREFIX || path.startsWith(EXAMBOOST_LEGACY_PREFIX + "/")) {
+      return proxyExamBoostLegacy(request, url);
+    }
+
+    if (path === EXAMBOOST_DATA_PREFIX || path === EXAMBOOST_DATA_PREFIX + "/") {
+      return new Response("Use ?dataset=<dataset> on this endpoint.", {
+        status: 400,
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...cors },
+      });
+    }
+    if (path === EXAMBOOST_DATA_PREFIX + "/data") {
+      return proxyExamBoostData(request, env, url);
+    }
+
+    if (path.startsWith(EXAMBOOST_BANK_PREFIX + "/")) {
+      return proxyExamBoostBank(request, url);
+    }
+
+    if (path.startsWith(EXAMBOOST_K12_PREFIX + "/")) {
+      return proxyExamBoostK12(request, url);
+    }
 
     if (path === MEDIAFORGE_PREFIX) {
       return Response.redirect(new URL(MEDIAFORGE_PREFIX + "/", url.origin), 308);
