@@ -23,4 +23,4 @@
 
 ## Current status
 
-The iframe, static-asset route, responsive sizing, staged legacy API proxy and account-key relay exist on this draft branch. GitHub Worker syntax and site validation checks passed on the branch before the latest responsive sizing change; CI is running again for the newest commit. The branch is not deployed to production. The legacy Render proxy remains in place temporarily; this is not the final hosting topology and does not authorize deleting the service or its token.
+The iframe, static-asset route, responsive sizing, staged legacy API proxy and account-key relay exist on this draft branch. The canonical frontend is pinned to the latest ExamBoost main commit, which fails closed after Supabase mode is enabled. No production users exist yet; use clean test accounts and fixtures for cutover validation. The branch is not yet deployed to production. The Render proxy is temporary and must be removed after Supabase route tests pass.
