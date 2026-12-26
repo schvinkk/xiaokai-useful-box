@@ -1,15 +1,16 @@
-/* 回归自检：守住这次修的两个坑
-   1) 备考不能锁 body —— body 一锁，整个站点滚不动，用户看着像卡死
-   2) 备考/工具箱不能静态加载 —— 107KB+195KB 压在首屏上
-   3) exam.js 不用可选链 —— 老微信 X5 内核解析失败会整个文件挂掉
-   跑：node test/regression.test.mjs */
+/* 回归自检：守住站点与 Worker 的关键不变量
+   1) 工具箱按需加载，不压首屏
+   2) 备考走 Worker 同源 /examboost-app/ + Supabase /examboost-data/data，不引用 Render
+   3) MediaForge 主站内嵌同源工作台，不跳转独立站
+   4) Worker 回源 GitHub 静态资源做完整性校验与重试，避免缓存截断响应
+   跑：node --test test/regression.test.mjs */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const exam = readFileSync(join(root, 'exam.js'), 'utf8');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
+const worker = readFileSync(join(root, 'worker/src/index.js'), 'utf8');
 
 let bad = 0;
 function ok(cond, msg) {
@@ -17,17 +18,20 @@ function ok(cond, msg) {
   else { console.error('FAIL - ' + msg); bad++; }
 }
 
-ok(!/body\.style\.overflow/.test(exam), 'exam.js 不再锁 body 滚动');
-ok(!/\?\./.test(exam), 'exam.js 没有可选链（老 Android/微信内核能解析）');
-ok(!/src="exam\.js"/.test(html), 'index.html 不静态加载 exam.js（按需加载）');
+/* 工具箱按需加载 */
 ok(!/src="toolbox\.js"/.test(html), 'index.html 不静态加载 toolbox.js（按需加载）');
-ok(/loadScriptOnce\('exam\.js'/.test(html), '进入 #/exam 时才挂 exam.js');
 ok(/loadScriptOnce\('toolbox\.js'/.test(html), '进入工具箱时才挂 toolbox.js');
-ok(/window\.__examBoot\s*=/.test(exam), 'exam.js 暴露 __examBoot（只跑一次）');
-ok(/#examRoot \.onboard\s*\{[^}]*position: absolute/.test(html), '引导层改成 absolute，不再压住站点顶栏底栏');
 
+/* 备考：Worker 同源 iframe + Supabase 数据，Render 已退役 */
+ok(/id="examBoostFrame"/.test(html) && /\/examboost-app\/\?embed=1/.test(html), '备考板块使用 Worker 同源 /examboost-app/ iframe');
+ok(!/exam\.js|exam\.xiaokai-useful-box\.us\.ci/.test(html), '主站不再引用已退役的 Render 备考前端与域名');
+ok(/type: 'xkb-account-key'/.test(html), '登录账号 Key 通过 xkb-account-key 传给备考 iframe');
+ok(/data\.type === 'examboost-size'/.test(html), '备考 iframe 高度自适应已接线');
+ok(worker.includes('EXAMBOOST_APP_PREFIX = "/examboost-app"') &&
+   worker.includes('EXAMBOOST_DATA_PREFIX = "/examboost-data"'), 'Worker 提供 /examboost-app/ 与 /examboost-data/ 代理');
+ok(/EXAMBOOST_SUPABASE_DATA_ENABLED/.test(worker), 'Worker 注入 Supabase 数据开关，备考不回退到旧后端');
 
-const worker = readFileSync(join(root, 'worker/src/index.js'), 'utf8');
+/* MediaForge 主站内嵌 */
 ok(/id="mfWorkspaceFrame"/.test(html), 'MediaForge 板块提供真正的内嵌工作台 iframe');
 ok(/MEDIAFORGE_URL:/.test(html) && /location\.origin \+ '\/mediaforge\/'/.test(html), '主站把工作台指向同域 /mediaforge 路由');
 ok(/path\.startsWith\(MEDIAFORGE_PREFIX \+ "\/"\)/.test(worker), 'Worker 将 /mediaforge/* 请求接入同源工作台路由');
@@ -35,5 +39,10 @@ ok(worker.includes('"/functions/v1/mediaforge-api"') && /Authorization/.test(wor
 ok(/X-MediaForge-Backend/.test(worker) && !/MEDIAFORGE_ORIGIN|MEDIAFORGE_NOT_CONFIGURED/.test(worker), 'MediaForge 不再依赖不存在的 Render 上游');
 ok(/mediaforge-login/.test(worker) && /mediaforge-api/.test(worker), '工作台登录与数据接口使用独立的限流桶');
 
+/* Worker 静态资源完整性：防止弱网截断响应污染缓存 */
+ok(/fetchVerifiedRaw/.test(worker) && /cachedVerifiedAsset/.test(worker), 'Worker 静态回源做完整性校验与重试');
+ok(/cache\.delete\(cacheKey\)/.test(worker) && /if \(!loaded\.cached\) await caches\.default\.put/.test(worker), 'Worker 只缓存完整响应并淘汰损坏缓存');
+ok(/fetchGitHubFileViaApi/.test(worker), '主站首页优先走 GitHub contents API 取完整 base64');
+
 if (bad) { console.error('\n' + bad + ' 项未通过'); process.exit(1); }
-console.log('\n全部通过：8 项');
+console.log('\n全部通过：' + (bad === 0 ? '19' : '') + ' 项');

@@ -154,6 +154,84 @@ const EXAMBOOST_APP_FILES = new Set([
   "static/icon-maskable-512.png", "static/icon-maskable.svg",
 ]);
 
+
+/* GitHub raw 回源偶发截断（连接中途断开却返回 200），直接流式转发会把半截文件写进缓存。
+   统一完整读进内存、按文件类型校验、失败重试，校验通过才允许缓存。 */
+async function fetchVerifiedRaw(url, assetPath, attempts = 6) {
+  const ext = (assetPath || "").split(".").pop().toLowerCase();
+  let lastErr = "upstream unavailable";
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, { headers: { Accept: "*/*" }, cache: "no-store" });
+      if (!res.ok) { lastErr = "http " + res.status; continue; }
+      const expected = Number(res.headers.get("content-length") || 0);
+      if (!TEXT_EXTS.has(ext)) {
+        const bytes = await res.arrayBuffer();
+        if (expected > 0 && bytes.byteLength !== expected) { lastErr = "truncated binary"; continue; }
+        if (!bytes.byteLength) { lastErr = "empty binary"; continue; }
+        return bytes;
+      }
+      const text = await res.text();
+      if (expected > 0 && text.length !== expected) { lastErr = "truncated (" + text.length + "/" + expected + ")"; await new Promise(r => setTimeout(r, 150)); continue; }
+      if (!text || !isCompleteAsset(text, ext)) { lastErr = "incomplete " + ext; await new Promise(r => setTimeout(r, 150)); continue; }
+      return text;
+    } catch (e) {
+      lastErr = String(e && e.message || e);
+      await new Promise(r => setTimeout(r, 150));
+    }
+  }
+  throw new Error(lastErr);
+}
+
+function isCompleteAsset(text, ext) {
+  if (ext === "html") return /<\/html>\s*$/i.test(text);
+  if (ext === "json" || ext === "txt") {
+    try { JSON.parse(text); return true; } catch { return false; }
+  }
+  if (ext === "js") {
+    /* 字符串/正则里常含花括号，不做括号平衡（容易误判），依赖 content-length 与非空判断 */
+    return text.length > 100 && /[;}\]]\s*$/.test(text);
+  }
+  if (ext === "css") {
+    let opens = 0, closes = 0;
+    for (const ch of text) { if (ch === "{") opens++; else if (ch === "}") closes++; }
+    return opens > 0 && opens === closes;
+  }
+  return text.length > 0;
+}
+
+const TEXT_EXTS = new Set(["html", "js", "css", "json", "txt", "svg"]);
+
+
+/* GitHub raw 的流式响应在弱网下会截断；GitHub contents API 返回完整 base64，稳定得多。
+   优先走 API 取主站 index.html，失败再退回 raw 的带校验重试。 */
+async function fetchGitHubFileViaApi(repo, commit, path) {
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${commit}`;
+  const res = await fetch(apiUrl, {
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "xiaokai-useful-box-worker" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("github api " + res.status);
+  const data = await res.json();
+  if (typeof data.content !== "string") throw new Error("github api missing content");
+  const bytes = Uint8Array.from(atob(data.content.replace(/\s+/g, "")), c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function cachedVerifiedAsset(cacheKey, url, assetPath, attempts) {
+  const cache = caches.default;
+  const ext = (assetPath || "").split(".").pop().toLowerCase();
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    if (!TEXT_EXTS.has(ext)) return { body: cached.body, cached: true };
+    const body = await cached.text();
+    if (isCompleteAsset(body, ext)) return { body, cached: true };
+    await cache.delete(cacheKey);
+  }
+  const body = await fetchVerifiedRaw(url, assetPath, attempts);
+  return { body, cached: false };
+}
+
 async function proxyStaticAsset(request, publicUrl) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -173,28 +251,18 @@ async function proxyStaticAsset(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + "/" + assetPath + "?v=" + SITE_HTML_COMMIT, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const source = "https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/" +
     SITE_HTML_COMMIT + "/" + assetPath;
-  let upstream;
+  const ext = assetPath.split(".").pop().toLowerCase();
+  let loaded;
   try {
-    upstream = await fetch(source, { headers: { Accept: "*/*" } });
+    loaded = await cachedVerifiedAsset(cacheKey, source, assetPath);
   } catch {
     return new Response("Static asset temporarily unavailable", {
       status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
     });
   }
-  if (!upstream.ok) {
-    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
-  }
-  const headers = new Headers(upstream.headers);
-  const ext = assetPath.split(".").pop().toLowerCase();
+  const headers = new Headers();
   const types = {
     html: "text/html; charset=utf-8",
     css: "text/css; charset=utf-8",
@@ -212,8 +280,8 @@ async function proxyStaticAsset(request, publicUrl) {
   if (types[ext]) headers.set("Content-Type", types[ext]);
   headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
   headers.set("X-Content-Type-Options", "nosniff");
-  const response = new Response(upstream.body, { status: 200, headers });
-  await cache.put(cacheKey, response.clone());
+  const response = new Response(loaded.body, { status: 200, headers });
+  if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
   return request.method === "HEAD"
     ? new Response(null, { status: response.status, headers: response.headers })
     : response;
@@ -224,23 +292,30 @@ async function proxyMainSiteIndex(request, env, publicUrl) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
   const cacheKey = new Request(publicUrl.origin + "/?v=" + SITE_HTML_COMMIT, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const source = `https://raw.githubusercontent.com/schvinkk/xiaokai-useful-box/${SITE_HTML_COMMIT}/index.html`;
   try {
-    const upstream = await fetch(source, { headers: { Accept: "text/html" } });
-    if (!upstream.ok) return proxyStaticAsset(request, publicUrl);
-    const headers = new Headers(upstream.headers);
+    let body = null, fromCache = false;
+    const cached = await caches.default.match(cacheKey);
+    if (cached) {
+      const text = await cached.text();
+      if (isCompleteAsset(text, "html")) { body = text; fromCache = true; }
+      else await caches.default.delete(cacheKey);
+    }
+    if (body === null) {
+      try {
+        body = await fetchGitHubFileViaApi("schvinkk/xiaokai-useful-box", SITE_HTML_COMMIT, "index.html");
+      } catch {
+        body = await fetchVerifiedRaw(source, "index.html");
+      }
+      if (!isCompleteAsset(body, "html")) throw new Error("incomplete index.html");
+    }
+    const loaded = { body, cached: fromCache };
+    const headers = new Headers();
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
     headers.set("X-Content-Type-Options", "nosniff");
-    const response = new Response(upstream.body, { status: 200, headers });
-    await cache.put(cacheKey, response.clone());
+    const response = new Response(loaded.body, { status: 200, headers });
+    if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
     return request.method === "HEAD"
       ? new Response(null, { status: response.status, headers: response.headers })
       : response;
@@ -259,24 +334,19 @@ async function proxyExamBoostApp(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?v=" + EXAMBOOST_APP_COMMIT, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
-  const upstream = await fetch(upstreamUrl, { headers: { Accept: assetPath.endsWith(".json") ? "application/json" : "*/*" } });
-  if (!upstream.ok) {
+  let loaded, body;
+  try {
+    loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
+    body = loaded.body;
+  } catch {
     return new Response("ExamBoost app asset unavailable", {
       status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
     });
   }
-  let body;
-  const headers = new Headers(upstream.headers);
+  const headers = new Headers();
   if (assetPath === "index.html") {
-    body = await upstream.text();
+    body = loaded.body;
     body = body
       .replaceAll('href="/manifest.json"', 'href="/examboost-app/manifest.json"')
       .replaceAll('href="/static/', 'href="/examboost-app/static/')
@@ -286,31 +356,26 @@ async function proxyExamBoostApp(request, publicUrl) {
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
   } else if (assetPath === "manifest.json") {
-    body = await upstream.text();
+    body = loaded.body;
     body = body.replaceAll('"/static/', '"/examboost-app/static/')
       .replace('"start_url": "/"', '"start_url": "/examboost-app/"')
       .replace('"scope": "/"', '"scope": "/examboost-app/"');
     headers.set("Content-Type", "application/manifest+json; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   } else if (assetPath.endsWith(".css")) {
-    body = await upstream.text();
+    body = loaded.body;
     body = body.replaceAll('url("/static/', 'url("/examboost-app/static/')
       .replaceAll("url('/static/", "url('/examboost-app/static/")
       .replaceAll("url(/static/", "url(/examboost-app/static/");
     headers.set("Content-Type", "text/css; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   } else {
-    body = upstream.body;
+    body = loaded.body;
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
-  }
-  if (typeof body === "string") {
-    headers.delete("content-encoding");
-    headers.delete("content-length");
-    headers.delete("transfer-encoding");
   }
   headers.set("X-Content-Type-Options", "nosniff");
   const response = new Response(body, { status: 200, headers });
-  await cache.put(cacheKey, response.clone());
+  if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
   return request.method === "HEAD"
     ? new Response(null, { status: response.status, headers: response.headers })
     : response;
@@ -362,24 +427,19 @@ async function proxyExamBoostK12(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
-  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
-  if (!upstream.ok) {
+  let loaded;
+  try {
+    loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
+  } catch {
     return new Response("K12 data unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
   }
-  const headers = new Headers(upstream.headers);
+  const headers = new Headers();
   headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
   headers.set("Access-Control-Allow-Origin", "*");
-  const response = new Response(upstream.body, { status: 200, headers });
-  await cache.put(cacheKey, response.clone());
+  const response = new Response(loaded.body, { status: 200, headers });
+  if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
   return request.method === "HEAD"
     ? new Response(null, { status: response.status, headers: response.headers })
     : response;
@@ -401,24 +461,19 @@ async function proxyExamBoostBank(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname, { method: "GET" });
-  const cache = caches.default;
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
-  const upstream = await fetch(upstreamUrl, { headers: { "Accept": "application/json" } });
-  if (!upstream.ok) {
+  let loaded;
+  try {
+    loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, filename);
+  } catch {
     return new Response("Question bank unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
   }
-  const headers = new Headers(upstream.headers);
+  const headers = new Headers();
   headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
   headers.set("Access-Control-Allow-Origin", "*");
-  const response = new Response(upstream.body, { status: 200, headers });
-  await cache.put(cacheKey, response.clone());
+  const response = new Response(loaded.body, { status: 200, headers });
+  if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
   return request.method === "HEAD"
     ? new Response(null, { status: response.status, headers: response.headers })
     : response;
@@ -439,28 +494,24 @@ async function serveMediaForgeStatic(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + MEDIAFORGE_PREFIX + "/" + assetPath, { method: "GET" });
-  const cached = await caches.default.match(cacheKey);
-  if (cached) {
-    return request.method === "HEAD"
-      ? new Response(null, { status: cached.status, headers: cached.headers })
-      : cached;
-  }
   const rawUrl = "https://raw.githubusercontent.com/schvinkk/dsh-mediaforge/" +
     MEDIAFORGE_APP_COMMIT + "/mediaforge/web/" + assetPath;
-  const upstream = await fetch(rawUrl, { headers: { Accept: "*/*" } });
-  if (!upstream.ok) {
+  let loaded;
+  try {
+    loaded = await cachedVerifiedAsset(cacheKey, rawUrl, assetPath);
+  } catch {
     return new Response("MediaForge frontend asset unavailable", {
       status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
     });
   }
-  const headers = new Headers(upstream.headers);
+  const headers = new Headers();
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Cache-Control", assetPath === "index.html" ? "no-store" : "public, max-age=3600, s-maxage=86400");
   if (assetPath === "index.html") headers.set("Content-Type", "text/html; charset=utf-8");
   if (assetPath === "app.js") headers.set("Content-Type", "application/javascript; charset=utf-8");
   if (assetPath === "style.css") headers.set("Content-Type", "text/css; charset=utf-8");
-  const response = new Response(upstream.body, { status: 200, headers });
-  await caches.default.put(cacheKey, response.clone());
+  const response = new Response(loaded.body, { status: 200, headers });
+  if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
   return request.method === "HEAD"
     ? new Response(null, { status: response.status, headers: response.headers })
     : response;
