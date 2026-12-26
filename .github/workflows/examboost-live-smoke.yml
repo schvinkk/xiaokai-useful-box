@@ -1,4 +1,5 @@
 name: ExamBoost live smoke
+# Run after each ExamBoost Worker or host integration change.
 
 on:
   workflow_dispatch:
