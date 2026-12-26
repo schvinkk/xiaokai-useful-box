@@ -918,6 +918,7 @@ ul,ol{ margin:0; padding:0; list-style:none; }
 .acct-acts{ display:flex; gap:var(--s2); flex-wrap:wrap; }
 .acct-acts .pbtn{ flex:1; min-width:96px; justify-content:center; }
 .followbox .follow-qr{ margin-bottom:0; }
+.home-acct{ margin:0 0 var(--s4); border-color:var(--green-ring); }
 
 /* ---------- 13.5 从小程序迁移的板块：登山计划 ----------
    复用站内已有的 .chip / .btn / .empty / .list 卡片语言，只补两板块专属的样式。 */
@@ -3309,6 +3310,11 @@ html{ overscroll-behavior-y: contain; }
             <div><dt>签到额度</dt><dd>免费</dd></div>
           </dl>
         </div>
+        <!-- 统一账号入口：AI 中转站、AI 备考、MediaForge 与站内发布共用 -->
+        <section class="acctbox home-acct" id="homeAcct">
+          <h3 class="board-h"><i class="board-dot"></i>我的账号</h3>
+          <div id="homeAcctBody"></div>
+        </section>
         <!-- 大厅搜索：先匹配板块名直达，匹不上再进互助检索 -->
         <form class="hub-search" id="hubSearchForm" role="search" autocomplete="off">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -3319,10 +3325,6 @@ html{ overscroll-behavior-y: contain; }
       </div>
       <!-- 侧栏：我的账号 + 公众号/小程序二维码。首页直接就能登录、扫码。 -->
       <aside class="home-side" aria-label="账号与关注">
-        <section class="acctbox" id="homeAcct">
-          <h3 class="board-h"><i class="board-dot"></i>我的账号</h3>
-          <div id="homeAcctBody"></div>
-        </section>
         <section class="followbox" id="homeFollow">
           <h3 class="board-h"><i class="board-dot"></i>关注 &amp; 扫码</h3>
           <div class="follow-qr">
