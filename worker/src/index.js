@@ -425,7 +425,7 @@ async function proxyExamBoostBank(request, publicUrl) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-const MEDIAFORGE_APP_COMMIT = "c6188dc7e64e7b01a1f17c59a5071e2beec08f67";
+const MEDIAFORGE_APP_COMMIT = "534b6542be5c33a6a39649067e8a0d305acaef43";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
 async function serveMediaForgeStatic(request, publicUrl) {
