@@ -371,6 +371,9 @@ async function proxyExamBoostApp(request, publicUrl) {
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   } else {
     body = loaded.body;
+    headers.set("Content-Type", assetPath.endsWith(".js")
+      ? "application/javascript; charset=utf-8"
+      : "application/octet-stream");
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   }
   headers.set("X-Content-Type-Options", "nosniff");

@@ -304,7 +304,11 @@
         return;
       }
       S.health = r.data;
-      var ups = (r.data.upstreams || []).filter(function (u) { return u.enabled && u.has_key; });
+      var ups = (r.data.upstreams || []).filter(function (u) {
+        /* 新版 health 返回 configured / reachable；旧版返回 enabled / has_key */
+        if ("configured" in u || "reachable" in u) return u.configured && u.reachable;
+        return u.enabled && u.has_key;
+      });
       var ok = ups.length > 0;
       if (dot) dot.className = "dot" + (ok ? " ok" : " err");
       if (txt) txt.textContent = ok ? "上游 " + ups.map(function (u) { return u.name; }).join(" / ") : "无可用上游";

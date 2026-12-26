@@ -3669,7 +3669,7 @@ html{ overscroll-behavior-y: contain; }
           id="examBoostFrame"
           title="ExamBoost AI 综合备考"
           src="https://xiaokai-useful-box.us.ci/examboost-app/?embed=1"
-          onload="postRelayKeyToExam()"
+          onload="window.__postRelayKeyToExam()"
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
           allow="clipboard-read; clipboard-write"
@@ -4883,7 +4883,7 @@ window.addEventListener('message', function(event){
     frame.style.height = nextHeight + 'px';
   }
 });
-function postRelayKeyToExam(){
+window.__postRelayKeyToExam = function(){
   try {
     var frame = document.getElementById('examBoostFrame');
     var account = acct();
@@ -4894,7 +4894,7 @@ function postRelayKeyToExam(){
       }, 'https://xiaokai-useful-box.us.ci');
     }
   } catch(e){}
-}
+};
 function renderAcct(){
   var a = acct();
   /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
@@ -6807,6 +6807,7 @@ function loadList(opts){
     state.dbOnline = true;
     state.firstLoad = false;
     state.lastSync = Date.now();
+    banner('', '');
     renderList(); renderFootNote();
     if (from === 0) $('#live').textContent = '已加载 ' + rows.length + ' 条需求';
     return finish();
