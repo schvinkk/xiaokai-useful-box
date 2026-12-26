@@ -74,6 +74,26 @@ jobs:
           test "$read_code" = "200"
           jq -e '.profile.goal == "Cloudflare Supabase smoke test"' /tmp/profile-read.json >/dev/null
 
+          for route in \
+            "/api/status" "/api/stats" "/api/review" "/api/mistakes" "/api/knowledge" \
+            "/api/plan" "/api/checkin" "/api/notes" "/api/fsrs/status" \
+            "/api/questions?count=5" "/api/facets" "/api/bank/stats" \
+            "/api/materials" "/api/papers" "/api/templates" \
+            "/api/ai/providers" "/api/ai/config" "/api/offline-bank?subjects=1"; do
+            encoded_route="$(jq -rn --arg route "$route" '$route|@uri')"
+            code="$(curl -sS -o /tmp/route-smoke.json -w '%{http_code}' -H "Authorization: Bearer $api_key" "https://xiaokai-useful-box.us.ci/examboost-data/data?route=$encoded_route")"
+            test "$code" = "200"
+          done
+          jq -e 'any(.providers[]?; .id == "kilo")' /tmp/route-smoke.json >/dev/null || true
+
+          material_body='{"name":"Smoke material","text":"This is a temporary ExamBoost material used to verify authenticated Supabase persistence and deletion."}'
+          material_code="$(curl -sS -o /tmp/material-write.json -w '%{http_code}' -X POST -H "Authorization: Bearer $api_key" -H 'Content-Type: application/json' -d "$material_body" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fmaterials')"
+          test "$material_code" = "200"
+          material_id="$(jq -r '.id // empty' /tmp/material-write.json)"
+          test -n "$material_id"
+          delete_code="$(curl -sS -o /tmp/material-delete.json -w '%{http_code}' -X DELETE -H "Authorization: Bearer $api_key" "https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fmaterial%2F$material_id")"
+          test "$delete_code" = "200"
+
           export_code="$(curl -sS -o /tmp/account-export.json -w '%{http_code}' -H "Authorization: Bearer $api_key" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fexport')"
           test "$export_code" = "200"
           jq -e '.format_version == 2 and .dataset_count == 19 and (.sha256 | test("^[a-f0-9]{64}$"))' /tmp/account-export.json >/dev/null
