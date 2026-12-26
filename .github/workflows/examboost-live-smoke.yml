@@ -49,6 +49,41 @@ jobs:
           cat /tmp/auth.json
           test "$code" = "401"
 
+      - name: Exercise authenticated Supabase account storage and backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          username="eb-smoke-$(date +%s)-$RANDOM"
+          password="Smk$(openssl rand -hex 18)!"
+          register_body="$(jq -n --arg username "$username" --arg password "$password" '{username:$username,password:$password}')"
+          register_code="$(curl -sS --retry 3 -o /tmp/register.json -w '%{http_code}' -H 'Content-Type: application/json' -d "$register_body" 'https://xiaokai-useful-box.us.ci/ai/auth/register')"
+          test "$register_code" = "200"
+          api_key="$(jq -r '.api_key // empty' /tmp/register.json)"
+          test -n "$api_key"
+
+          health_code="$(curl -sS -o /tmp/account-health.json -w '%{http_code}' -H "Authorization: Bearer $api_key" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
+          test "$health_code" = "200"
+          jq -e '.ok == true' /tmp/account-health.json >/dev/null
+
+          profile_body='{"stage":"kaoyan","goal":"Cloudflare Supabase smoke test","onboarded":true}'
+          write_code="$(curl -sS -o /tmp/profile-write.json -w '%{http_code}' -X POST -H "Authorization: Bearer $api_key" -H 'Content-Type: application/json' -d "$profile_body" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fprofile')"
+          test "$write_code" = "200"
+          jq -e '.ok == true' /tmp/profile-write.json >/dev/null
+
+          read_code="$(curl -sS -o /tmp/profile-read.json -w '%{http_code}' -H "Authorization: Bearer $api_key" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fprofile')"
+          test "$read_code" = "200"
+          jq -e '.profile.goal == "Cloudflare Supabase smoke test"' /tmp/profile-read.json >/dev/null
+
+          export_code="$(curl -sS -o /tmp/account-export.json -w '%{http_code}' -H "Authorization: Bearer $api_key" 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fexport')"
+          test "$export_code" = "200"
+          jq -e '.format_version == 2 and .dataset_count == 19 and (.sha256 | test("^[a-f0-9]{64}$"))' /tmp/account-export.json >/dev/null
+
+          reset_code="$(curl -sS -o /tmp/account-reset.json -w '%{http_code}' -X POST -H "Authorization: Bearer $api_key" -H 'Content-Type: application/json' -d '{"confirm":"YES"}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Freset')"
+          test "$reset_code" = "200"
+          jq -e '.ok == true' /tmp/account-reset.json >/dev/null
+          echo "Temporary smoke account (delete after run): $username"
+          echo "- Temporary smoke account to delete after run: `$username`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Verify the Render legacy bridge is removed
         run: |
           code="$(curl -sS -o /tmp/legacy.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-legacy-api/api/health')"
