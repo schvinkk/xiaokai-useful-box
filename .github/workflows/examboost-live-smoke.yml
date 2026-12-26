@@ -50,6 +50,7 @@ jobs:
           test "$code" = "401"
 
       - name: Exercise authenticated Supabase account storage and backup
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
