@@ -84,25 +84,25 @@ async function sbRpc(env, name, payload) {
   try { return JSON.parse(txt); } catch (e) { return { ok: false, code: "E_RPC", msg: txt.slice(0, 200) }; }
 }
 
-// 站点自己的中转站 Key（Worker secret）：没配就调不动 AI
-async function relayModel(env) {
+// Use the signed-in user's own account key; no global Worker secret is required.
+async function relayModel(env, accountKey) {
   if (env.SITE_RELAY_MODEL) return env.SITE_RELAY_MODEL;
-  const key = env.SITE_RELAY_KEY;
-  if (!key) return "";
-  const res = await fetch(SB_URL + "/functions/v1/ai-auth/v1/models", { headers: { Authorization: "Bearer " + key } });
+  if (!accountKey) return "";
+  const res = await fetch(SB_URL + "/functions/v1/ai-auth/v1/models", {
+    headers: { Authorization: "Bearer " + accountKey }
+  });
   const j = await res.json().catch(() => null);
   if (j && Array.isArray(j.data) && j.data.length) return j.data[0].id;
   return "";
 }
 
-async function relayRewrite(env, prompt) {
-  const key = env.SITE_RELAY_KEY;
-  if (!key) return { ok: false, code: "NO_SITE_KEY", msg: "站点还没配置 AI 服务的 Key" };
-  const model = await relayModel(env);
-  if (!model) return { ok: false, code: "NO_MODEL", msg: "拿不到可用模型" };
+async function relayRewrite(env, prompt, accountKey) {
+  if (!accountKey) return { ok: false, code: "NO_ACCOUNT_KEY", msg: "请先登录主站账号，再使用 AI 改写。" };
+  const model = await relayModel(env, accountKey);
+  if (!model) return { ok: false, code: "NO_MODEL", msg: "当前账号没有可用模型或授权已失效。" };
   const res = await fetch(SB_URL + "/functions/v1/ai-auth/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + accountKey },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.7 }),
   });
   const j = await res.json().catch(() => null);
@@ -135,7 +135,7 @@ async function handleRewrite(request, env, cors) {
   if (!r || !r.ok) {
     return json({ ok: false, code: (r && r.code) || "E_DENIED", msg: (r && r.msg) || "次数不够了" }, cors, 403);
   }
-  const out = await relayRewrite(env, buildPrompt(text, body.mode || "dup"));
+  const out = await relayRewrite(env, buildPrompt(text, body.mode || "dup"), token);
   if (!out.ok) {
     if (!preview) await sbRpc(env, "svc_quota_refund", { p_token: token, p_amount: 1 });
     return json({ ok: false, code: out.code, msg: out.msg }, cors, 502);
