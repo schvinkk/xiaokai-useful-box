@@ -43,10 +43,10 @@ Deno.serve(async (req) => {
         });
         return {name,configured:true,reachable:response.ok,status:response.status};
       } catch (error) {
-        const name = error instanceof Error ? error.name : "UnknownError";
+        const errorType = error instanceof Error ? error.name : "UnknownError";
         const causeCode = (error as any)?.cause?.code;
         const code = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NETWORK_ERROR";
-        return {name:"" + name,configured:true,reachable:false,error_code:code};
+        return {name,configured:true,reachable:false,error_type:errorType,error_code:code};
       }
     };
     const [nvidia,amd,dsh] = await Promise.all([
