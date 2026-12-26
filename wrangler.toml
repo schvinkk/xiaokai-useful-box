@@ -4,10 +4,7 @@ compatibility_date = "2026-12-01"
 
 # 静态资源：仓库根目录（index.html / relay/ / ai-proxy-panel.html …）
 # 部署走 worker/deploy.sh，它会把暂存目录传给 --assets，避免把 .git 上传成公开文件
-[assets]
-directory = "."
-binding = "ASSETS"
-not_found_handling = "none"
+# Static files are fetched from a pinned GitHub commit and cached by the Worker.
 
 # 每 IP 每分钟请求数上限
 [[durable_objects.bindings]]
