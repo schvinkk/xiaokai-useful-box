@@ -425,7 +425,7 @@ async function proxyExamBoostBank(request, publicUrl) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-const MEDIAFORGE_APP_COMMIT = "a3be58fc34954daa8b90777b7a6901205961b6b5";
+const MEDIAFORGE_APP_COMMIT = "e898fa032e0f20da523d15cb0cfdab90a985e881";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
 async function serveMediaForgeStatic(request, publicUrl) {
@@ -498,7 +498,7 @@ async function proxyMediaForgeApi(request, publicUrl) {
 
 async function proxyMediaForge(request, env, publicUrl) {
   const suffix = publicUrl.pathname.slice(MEDIAFORGE_PREFIX.length) || "/";
-  if (suffix === "/api" || suffix.startsWith("/api/")) {
+  if (suffix === "/api" || suffix.startsWith("/api/") || suffix === "/oauth/douyin/callback") {
     return proxyMediaForgeApi(request, publicUrl);
   }
   return serveMediaForgeStatic(request, publicUrl);
@@ -558,7 +558,7 @@ export default {
       return Response.redirect(new URL(MEDIAFORGE_PREFIX + "/", url.origin), 308);
     }
     if (path.startsWith(MEDIAFORGE_PREFIX + "/")) {
-      if (path.startsWith(MEDIAFORGE_PREFIX + "/api/")) {
+      if (path.startsWith(MEDIAFORGE_PREFIX + "/api/") || path === MEDIAFORGE_PREFIX + "/oauth/douyin/callback") {
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
         const isLogin = path === MEDIAFORGE_PREFIX + "/api/auth/login";
         const rateKey = isLogin ? ip + ":mediaforge-login" : ip + ":mediaforge-api";
