@@ -17,6 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+
+      - name: Check main Cloudflare Worker health
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/site-health.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/health')"
+          echo "Main site Worker health HTTP: $code"
+          cat /tmp/site-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/site-health.json
+
+      - name: Check public ExamBoost health and protected data route
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/examboost-health.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
+          echo "ExamBoost health HTTP: $code"
+          cat /tmp/examboost-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/examboost-health.json
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/examboost-auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fstats')"
+          echo "ExamBoost unauthenticated data HTTP: $code"
+          test "$code" = "401"
+
       - name: Check public non-sensitive MediaForge health
         shell: bash
         run: |
