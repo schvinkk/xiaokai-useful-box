@@ -27,6 +27,29 @@ async function realModels(): Promise<string[]> {
     if (NVIDIA_ALLOWLIST.length) { ids = ids.filter((id: string) => NVIDIA_ALLOWLIST.some((p) => p.endsWith("*") ? id.startsWith(p.slice(0, -1)) : p.startsWith("*") ? id.endsWith(p.slice(1)) : id === p)); } if (ids.length) { cachedModels = ids; cachedAt = Date.now(); return ids; } } } catch {}
   return FALLBACK_MODELS;
 }
+const providerProbeCache = new Map<string, { at: number; reachable: boolean; status?: number; error?: string }>();
+async function probeProvider(name: string, base: string, key: string) {
+  if (!key) return { name, configured: false, reachable: false };
+  const cached = providerProbeCache.get(name);
+  if (cached && Date.now() - cached.at < 60000) {
+    return { name, configured: true, reachable: cached.reachable, status: cached.status, error: cached.error };
+  }
+  try {
+    const cleanBase = base.endsWith("/") ? base.slice(0, -1) : base;
+    const response = await fetch(cleanBase + "/models", {
+      method: "GET", headers: { Authorization: "Bearer " + key },
+      redirect: "manual", signal: AbortSignal.timeout(5000)
+    });
+    const result = { at: Date.now(), reachable: response.ok, status: response.status };
+    providerProbeCache.set(name, result);
+    return { name, configured: true, reachable: result.reachable, status: result.status };
+  } catch {
+    const result = { at: Date.now(), reachable: false, error: "network_error" };
+    providerProbeCache.set(name, result);
+    return { name, configured: true, reachable: false, error: result.error };
+  }
+}
+
 function json(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } }); }
 async function sha256(s: string) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
 function newKey() { return "sk_proxy_" + crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 16); }
@@ -70,7 +93,15 @@ Deno.serve(async (req) => {
   else if (raw.includes("/upstreams")) p = "/upstreams";
   else if (raw.includes("/health")) p = "/health";
 
-  if (p === "/health" && method === "GET") return json({ ok: true, upstreams: [{ name: "nvidia", enabled: true, has_key: Boolean(NVIDIA_KEY) }, { name: "dsh", enabled: true, has_key: Boolean(DSH_KEY) }], daily_checkin_amount: DAILY_CHECKIN, price_in: PRICE_IN, price_out: PRICE_OUT });
+  if (p === "/health" && method === "GET") {
+    const [nvidia, amd, dsh] = await Promise.all([
+      probeProvider("nvidia", NVIDIA_BASE, NVIDIA_KEY),
+      probeProvider("amd", AMD_BASE, AMD_KEY),
+      probeProvider("dsh", DSH_BASE, DSH_KEY)
+    ]);
+    return json({ ok: nvidia.reachable || amd.reachable, upstreams: [nvidia, amd, dsh],
+      daily_checkin_amount: DAILY_CHECKIN, price_in: PRICE_IN, price_out: PRICE_OUT });
+  }
   if (p === "/node/register" && method === "POST") {
     const b = await req.json().catch(() => ({}));
     const token = String(b.token || "");
@@ -125,12 +156,27 @@ Deno.serve(async (req) => {
   if (p === "/v1/models" && method === "GET") {
     const ids = await realModels();
     const data = ids.map((id) => ({ id, object: "model", owned_by: id.split("/")[0] }));
-    for (const m of DSH_MODELS) data.push({ id: m, object: "model", owned_by: "dsh" });
-  if (AMD_KEY) for (const m of AMD_MODELS) if (!data.some((x: any) => x.id === m)) data.push({ id: m, object: "model", owned_by: "amd" });
+    if ((await probeProvider("dsh", DSH_BASE, DSH_KEY)).reachable) {
+      for (const m of DSH_MODELS) data.push({ id: m, object: "model", owned_by: "dsh" });
+    }
+    if ((await probeProvider("amd", AMD_BASE, AMD_KEY)).reachable) {
+      for (const m of AMD_MODELS) if (!data.some((x: any) => x.id === m)) data.push({ id: m, object: "model", owned_by: "amd" });
+    }
     try { const { data: nodes } = await db.rpc("online_contributor_models"); const seen = new Set(data.map((x: any) => x.id)); for (const n of ((nodes as any[]) || [])) { const id = String(n.model || ""); if (id && !seen.has(id)) { data.push({ id, object: "model", owned_by: "community" }); seen.add(id); } } } catch {}
     return json({ object: "list", data });
   }
-  if (p === "/upstreams" && method === "GET") return json([{ name: "nvidia", base_url: NVIDIA_BASE, enabled: true, model_count: (await realModels()).length, last_error: "" }, { name: "dsh", base_url: DSH_BASE, enabled: true, model_count: DSH_MODELS.length, last_error: "" }]);
+  if (p === "/upstreams" && method === "GET") {
+    const [nvidia, amd, dsh] = await Promise.all([
+      probeProvider("nvidia", NVIDIA_BASE, NVIDIA_KEY),
+      probeProvider("amd", AMD_BASE, AMD_KEY),
+      probeProvider("dsh", DSH_BASE, DSH_KEY)
+    ]);
+    return json([
+      { name: "nvidia", base_url: NVIDIA_BASE, enabled: nvidia.reachable, model_count: nvidia.reachable ? (await realModels()).length : 0, last_error: nvidia.reachable ? "" : "upstream_unreachable" },
+      { name: "amd", base_url: AMD_BASE, enabled: amd.reachable, model_count: amd.reachable ? AMD_MODELS.length : 0, last_error: amd.reachable ? "" : "upstream_unreachable" },
+      { name: "dsh", base_url: DSH_BASE, enabled: dsh.reachable, model_count: dsh.reachable ? DSH_MODELS.length : 0, last_error: dsh.reachable ? "" : "upstream_unreachable" }
+    ]);
+  }
   const who = await findUserByKey(bearer(req));
   if (!who) return json({ detail: "未登录或密钥无效" }, 401);
   if (p === "/auth/balance" && method === "GET") return json({ balance: Number(who.user.balance), daily_checkin_amount: DAILY_CHECKIN, price_in: PRICE_IN, price_out: PRICE_OUT });
