@@ -43,8 +43,9 @@ Deno.serve(async (req) => {
       const name = error instanceof Error ? error.name : "UnknownError";
       const causeCode = (error as any)?.cause?.code;
       const safeCode = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NO_CAUSE_CODE";
-      console.error("llm_proxy_upstream_health_probe_failed", name, safeCode);
-      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_error_type:name,upstream_error_code:safeCode},503);
+      const message = error instanceof Error ? error.message.replace(/https?:\/\/\S+/g, "[upstream-url]").slice(0, 160) : "Unknown upstream network error";
+      console.error("llm_proxy_upstream_health_probe_failed", name, safeCode, message);
+      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_error_type:name,upstream_error_code:safeCode,upstream_error_message:message},503);
     }
   }
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
