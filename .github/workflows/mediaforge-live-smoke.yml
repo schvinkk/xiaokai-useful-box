@@ -76,7 +76,7 @@ jobs:
           echo "Main AI gateway health HTTP: $code"
           cat /tmp/ai-gateway-health.json
           test "$code" = "200"
-          grep -q '"name":"nvidia","enabled":true,"has_key":true' /tmp/ai-gateway-health.json
+          grep -q '"name":"nvidia","configured":true,"reachable":true' /tmp/ai-gateway-health.json
 
       - name: Verify LLM proxy reaches at least one configured model provider without exposing keys
         shell: bash
