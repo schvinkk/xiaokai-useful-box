@@ -175,7 +175,7 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
-const CACHE_EPOCH = "e3";
+const CACHE_EPOCH = "e4";
 const YANGMAO_DATA_PATH = "/yangmao/data";
 
 /* 主站账号校验：Bearer key → ai-auth /auth/me，拿到真实 id 才算登录（与 examboost-data 同一套账号） */
@@ -285,19 +285,21 @@ async function fetchVerifiedRaw(url, assetPath, attempts = 6) {
       const res = await fetch(url, { headers: { Accept: "*/*" }, cache: "no-store" });
       if (!res.ok) { lastErr = "http " + res.status; continue; }
       const expected = Number(res.headers.get("content-length") || 0);
+      /* content-length 在 gzip 响应里是压缩后长度，而 fetch 返回的 body 已解压
+         （site.webmanifest 实测 400B 头 / 598B 体）。带 content-encoding 就不能比。 */
+      const encoded = (res.headers.get("content-encoding") || "identity").toLowerCase();
+      const compareLength = encoded === "identity" && expected > 0;
       if (!TEXT_EXTS.has(ext)) {
         const bytes = await res.arrayBuffer();
-        if (expected > 0 && bytes.byteLength !== expected) { lastErr = "truncated binary"; continue; }
+        if (compareLength && bytes.byteLength !== expected) { lastErr = "truncated binary"; continue; }
         if (!bytes.byteLength) { lastErr = "empty binary"; continue; }
         return bytes;
       }
-      /* content-length 是字节数，而 String.length 是 UTF-16 码元数——中文文件两者永不相等
-         （index.html 604806 字节 / 523882 字符，yangmao.js 6478 / 5800）。按字符比对会让每个
-         含中文的静态资源在冷缓存下被判成"截断"，重试 6 次后 502。必须按字节比。
-         另外带 content-encoding 时 header 记录的是压缩后长度，也不能拿来比。 */
+      /* content-length 是字节数，String.length 是 UTF-16 码元数——中文文件两者永不相等
+         （index.html 605354 字节 / 524387 字符）。按字符比会让每个含中文的资源在冷缓存下
+         被判成"截断"，重试 6 次后 502。必须按字节比，且只在未压缩时才比。 */
       const bytes = new Uint8Array(await res.arrayBuffer());
-      const encoded = (res.headers.get("content-encoding") || "identity").toLowerCase();
-      if (encoded === "identity" && expected > 0 && bytes.byteLength !== expected) {
+      if (compareLength && bytes.byteLength !== expected) {
         lastErr = "truncated (" + bytes.byteLength + "/" + expected + ")";
         await new Promise(r => setTimeout(r, 150));
         continue;
@@ -316,7 +318,7 @@ async function fetchVerifiedRaw(url, assetPath, attempts = 6) {
 
 function isCompleteAsset(text, ext) {
   if (ext === "html") return /<\/html>\s*$/i.test(text);
-  if (ext === "json" || ext === "txt") {
+  if (ext === "json" || ext === "txt" || ext === "webmanifest") {
     try { JSON.parse(text); return true; } catch { return false; }
   }
   if (ext === "js") {
@@ -332,7 +334,7 @@ function isCompleteAsset(text, ext) {
   return text.length > 0;
 }
 
-const TEXT_EXTS = new Set(["html", "js", "css", "json", "txt", "svg"]);
+const TEXT_EXTS = new Set(["html", "js", "css", "json", "txt", "svg", "webmanifest"]);
 
 
 /* GitHub raw 的流式响应在弱网下会截断；GitHub contents API 返回完整 base64，稳定得多。
@@ -402,6 +404,7 @@ async function proxyStaticAsset(request, publicUrl) {
     js: "application/javascript; charset=utf-8",
     json: "application/json; charset=utf-8",
     svg: "image/svg+xml",
+    webmanifest: "application/manifest+json; charset=utf-8",
     png: "image/png",
     jpg: "image/jpeg",
     jpeg: "image/jpeg",
