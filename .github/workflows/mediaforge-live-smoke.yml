@@ -43,7 +43,7 @@ jobs:
           test "$code" = "401"
 
 
-      - name: Verify LLM proxy uses the configured project secret without exposing its key
+      - name: Verify LLM proxy reaches the configured upstream without exposing its key
         shell: bash
         run: |
           set -euo pipefail
@@ -53,6 +53,7 @@ jobs:
           cat /tmp/llm-proxy-health.json
           test "$code" = "200"
           grep -q '"upstream_configured":true' /tmp/llm-proxy-health.json
+          grep -q '"upstream_reachable":true' /tmp/llm-proxy-health.json
 
       - name: Ensure the Douyin OAuth callback is routed to the Edge Function
         shell: bash
