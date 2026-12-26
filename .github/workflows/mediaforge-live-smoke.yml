@@ -93,6 +93,20 @@ jobs:
           test "$code" = "200"
           grep -q '"name":"nvidia","configured":true,"reachable":true' /tmp/ai-gateway-health.json
 
+
+      - name: Verify unavailable DSH models are not advertised by the main AI gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/ai-models.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/ai/v1/models')"
+          echo "Main AI model catalogue HTTP: $code"
+          test "$code" = "200"
+          grep -q '"object":"list"' /tmp/ai-models.json
+          if grep -q 'deepseek-account/deepseek-chat' /tmp/ai-models.json; then
+            echo "Unreachable DSH model was advertised"
+            exit 1
+          fi
+
       - name: Verify LLM proxy reaches at least one configured model provider without exposing keys
         shell: bash
         run: |
