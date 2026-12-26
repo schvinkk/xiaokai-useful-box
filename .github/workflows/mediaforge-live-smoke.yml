@@ -42,6 +42,19 @@ jobs:
           cat /tmp/mediaforge-auth.json
           test "$code" = "401"
 
+
+      - name: Verify LLM proxy can reach the configured upstream without exposing its key
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/llm-proxy/health"
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/llm-proxy-health.json -w '%{http_code}' "$url")"
+          echo "LLM proxy upstream health HTTP: $code"
+          cat /tmp/llm-proxy-health.json
+          test "$code" = "200"
+          grep -q '"upstream_configured":true' /tmp/llm-proxy-health.json
+          grep -q '"upstream_reachable":true' /tmp/llm-proxy-health.json
+
       - name: Ensure the Douyin OAuth callback is routed to the Edge Function
         shell: bash
         run: |
