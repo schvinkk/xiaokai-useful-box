@@ -1,0 +1,53 @@
+name: MediaForge live smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mediaforge-live-smoke.yml"
+      - "worker/src/index.js"
+      - "supabase/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public non-sensitive MediaForge health
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://xiaokai-useful-box.us.ci/mediaforge/api/health"
+          for attempt in {1..8}; do
+            code="$(curl -sS --retry 2 --retry-delay 2 -o /tmp/mediaforge-health.json -w '%{http_code}' "$url" || true)"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 3
+          done
+          echo "MediaForge health HTTP: $code"
+          cat /tmp/mediaforge-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/mediaforge-health.json
+          grep -q '"token_vault_configured":true' /tmp/mediaforge-health.json
+
+      - name: Ensure account data routes require the main-site account credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/mediaforge-auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/mediaforge/api/accounts')"
+          echo "MediaForge unauthenticated account-list HTTP: $code"
+          cat /tmp/mediaforge-auth.json
+          test "$code" = "401"
+
+      - name: Ensure the Douyin OAuth callback is routed to the Edge Function
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/mediaforge-oauth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/mediaforge/oauth/douyin/callback?error=access_denied&state=smoke-test')"
+          echo "MediaForge OAuth callback HTTP: $code"
+          cat /tmp/mediaforge-oauth.json
+          test "$code" = "400"
+          grep -q 'douyin_oauth_failed' /tmp/mediaforge-oauth.json
