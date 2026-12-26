@@ -28,7 +28,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const requestPath = new URL(req.url).pathname;
   if (req.method === "GET" && requestPath.endsWith("/health")) {
-    return json({ ok: true, upstream_configured: Boolean(UPSTREAM_KEY) }, UPSTREAM_KEY ? 200 : 503);
+    if (!UPSTREAM_KEY) return json({ ok:false, upstream_configured:false, upstream_reachable:false }, 503);
+    try {
+      const probe = await fetch(UPSTREAM_BASE + "/models", {
+        method:"GET", headers:{ authorization:"Bearer " + UPSTREAM_KEY },
+        redirect:"manual", signal:AbortSignal.timeout(8000)
+      });
+      const reachable = probe.ok;
+      return json({ ok:reachable, upstream_configured:true, upstream_reachable:reachable, upstream_status:probe.status }, reachable?200:503);
+    } catch {
+      return json({ ok:false, upstream_configured:true, upstream_reachable:false }, 503);
+    }
   }
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   if (!UPSTREAM_KEY) return json({ error: "upstream_not_configured" }, 503);
