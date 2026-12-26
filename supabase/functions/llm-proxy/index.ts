@@ -8,9 +8,15 @@ const cors = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-// Reuse the project-level gateway secrets already used by ai-auth.
-const UPSTREAM_BASE = (Deno.env.get("DSH_BASE_URL") || "https://gateway.xiaokai-useful-box.us.ci/v1").replace(/\/+$/, "");
-const UPSTREAM_KEY = Deno.env.get("DSH_API_KEY") || "";
+// Route models to the provider configured for that model family.
+// DSH is kept for the account-backed DeepSeek models; the default route uses NVIDIA.
+const DSH_BASE = (Deno.env.get("DSH_BASE_URL") || "https://gateway.xiaokai-useful-box.us.ci/v1").replace(/\/+$/, "");
+const DSH_KEY = Deno.env.get("DSH_API_KEY") || "";
+const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
+const NVIDIA_KEY = Deno.env.get("NVIDIA_API_KEY") || "";
+const AMD_BASE = "https://developer.amd.com.cn/radeon/api/v1";
+const AMD_KEY = Deno.env.get("AMD_API_KEY") || "";
+const AMD_MODELS = ["DeepSeek-V4.1-Flash","DeepSeek-V4-Flash","GLM-5.3-Flash","Hy4-flash","MiMo-V2.6-Flash","MiniCPM5-2B","MiniCPM-V-4.7-1B","MiniCPM-V-4.7-35B-A3B","Qwen3.8-27B","Qwen3.8-Flash-Next","Qwen4-35B-A3B"];
 const PRICE_PER_REQUEST = 0.001;
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -28,30 +34,30 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const requestPath = new URL(req.url).pathname;
   if (req.method === "GET" && requestPath.endsWith("/health")) {
-    const configured = Boolean(UPSTREAM_KEY);
-    let upstreamHost = "invalid_upstream_url";
-    try { upstreamHost = new URL(UPSTREAM_BASE).hostname; } catch {}
-    if (!configured) return json({ok:false,upstream_configured:false,upstream_reachable:false,upstream_host:upstreamHost},503);
-    try {
-      const probe = await fetch(UPSTREAM_BASE + "/models", {
-        method:"GET",
-        headers:{authorization:"Bearer " + UPSTREAM_KEY},
-        redirect:"manual",
-        signal:AbortSignal.timeout(8000)
-      });
-      const reachable = probe.ok;
-      return json({ok:reachable,upstream_configured:true,upstream_reachable:reachable,upstream_status:probe.status,upstream_host:upstreamHost},reachable?200:503);
-    } catch (error) {
-      const name = error instanceof Error ? error.name : "UnknownError";
-      const causeCode = (error as any)?.cause?.code;
-      const safeCode = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NO_CAUSE_CODE";
-      const message = error instanceof Error ? error.message.replace(/https?:\/\/\S+/g, "[upstream-url]").slice(0, 160) : "Unknown upstream network error";
-      console.error("llm_proxy_upstream_health_probe_failed", name, safeCode, message);
-      return json({ok:false,upstream_configured:true,upstream_reachable:false,upstream_host:upstreamHost,upstream_error_type:name,upstream_error_code:safeCode,upstream_error_message:message},503);
-    }
+    const probe = async (name: string, base: string, key: string) => {
+      if (!key) return {name,configured:false,reachable:false};
+      try {
+        const response = await fetch(base + "/models", {
+          method:"GET",headers:{authorization:"Bearer " + key},
+          redirect:"manual",signal:AbortSignal.timeout(7000)
+        });
+        return {name,configured:true,reachable:response.ok,status:response.status};
+      } catch (error) {
+        const name = error instanceof Error ? error.name : "UnknownError";
+        const causeCode = (error as any)?.cause?.code;
+        const code = typeof causeCode === "string" && /^[A-Z0-9_]{1,40}$/.test(causeCode) ? causeCode : "NETWORK_ERROR";
+        return {name:"" + name,configured:true,reachable:false,error_code:code};
+      }
+    };
+    const [nvidia,amd,dsh] = await Promise.all([
+      probe("nvidia",NVIDIA_BASE,NVIDIA_KEY),
+      probe("amd",AMD_BASE,AMD_KEY),
+      probe("dsh",DSH_BASE,DSH_KEY)
+    ]);
+    const ok = nvidia.reachable || amd.reachable;
+    return json({ok,upstreams:[nvidia,amd,dsh],default_provider:"nvidia"},ok?200:503);
   }
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  if (!UPSTREAM_KEY) return json({ error: "upstream_not_configured" }, 503);
 
   const endpoint = requestPath.split("/").pop() || "chat/completions";
   const targetPath = endpoint === "messages" ? "messages" : "chat/completions";
@@ -76,9 +82,17 @@ Deno.serve(async (req) => {
   if (Number(u.balance) < PRICE_PER_REQUEST) return json({ error: "insufficient balance" }, 402);
 
   const body = await req.text();
+  let requestedModel = "nvidia/nemotron-3.5-lightning-30b-a3b";
+  try { requestedModel = String(JSON.parse(body).model || requestedModel); } catch {}
+  const provider = requestedModel.startsWith("deepseek-account/")
+    ? {name:"dsh",base:DSH_BASE,key:DSH_KEY}
+    : AMD_MODELS.includes(requestedModel)
+      ? {name:"amd",base:AMD_BASE,key:AMD_KEY}
+      : {name:"nvidia",base:NVIDIA_BASE,key:NVIDIA_KEY};
+  if (!provider.key) return json({error:"provider_not_configured",provider:provider.name},503);
   const upstreamHeaders: Record<string, string> = {
     "Content-Type": req.headers.get("content-type") || "application/json",
-    "Authorization": "Bearer " + UPSTREAM_KEY,
+    "Authorization": "Bearer " + provider.key,
     "X-Gateway-Source": "public",
     "X-Caller-Id": String(k.id),
   };
@@ -87,7 +101,7 @@ Deno.serve(async (req) => {
 
   let resp: Response;
   try {
-    resp = await fetch(UPSTREAM_BASE + "/" + targetPath, { method: "POST", headers: upstreamHeaders, body });
+    resp = await fetch(provider.base + "/" + targetPath, { method: "POST", headers: upstreamHeaders, body });
   } catch (e) {
     return json({ error: "upstream unreachable", detail: String(e) }, 502);
   }
