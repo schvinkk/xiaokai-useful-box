@@ -49,10 +49,16 @@ jobs:
           grep -q 'fail closed' /tmp/app.js
           grep -q 'siteAccountKey' /tmp/app.js
 
-      - name: Verify Supabase data gateway rejects unauthenticated access
+      - name: Check public non-sensitive ExamBoost health probe
         run: |
-          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
-          echo "Supabase gateway unauthenticated HTTP status: $code"
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/health-data.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/health-data.json
+
+      - name: Verify Supabase data gateway rejects unauthenticated data access
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fstats')"
+          echo "Supabase gateway unauthenticated data HTTP status: $code"
           cat /tmp/auth.json
           test "$code" = "401"
 
