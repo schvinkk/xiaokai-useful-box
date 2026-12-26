@@ -4168,8 +4168,6 @@ html{ overscroll-behavior-y: contain; }
       <div class="page-back">
         <button type="button" class="back-btn" data-go="#/home">‹ 返回</button>
         <h2 class="page-h">DSH MediaForge 工作台</h2>
-        <a id="mfOpenApp" href="https://xiaokai-useful-box.us.ci/mediaforge/" target="_blank" rel="noopener noreferrer"
-           style="margin-left:auto;font-size:13px;color:var(--green-dark);font-weight:700">新窗口打开 ↗</a>
       </div>
       <div class="mf-live-shell" style="overflow:hidden;border:1px solid var(--line-2);border-radius:18px;background:#0b1020;box-shadow:var(--sh-2)">
         <div class="mf-live-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:var(--card)">
@@ -9813,36 +9811,35 @@ function renderHub(){
 function initMediaForgeSection(){
   var status = $('#mfStatus');
   var frame = $('#mfWorkspaceFrame');
-  var open = $('#mfOpenApp');
-  if (!status || !frame || !open) return;
+  if (!status || !frame) return;
   var raw = window.SITE_CONFIG && window.SITE_CONFIG.MEDIAFORGE_URL;
   if (!raw || typeof raw !== 'string' || !raw.trim()) {
     frame.hidden = true;
-    open.hidden = true;
     status.textContent = '在线工作台地址尚未配置。';
     return;
   }
   try {
     var target = new URL(raw.trim());
     if (target.protocol !== 'https:') throw new Error('在线工作台必须使用 HTTPS');
-    open.href = target.href;
-    open.hidden = false;
-    if (target.origin === location.origin) {
-      frame.hidden = false;
-      if (frame.dataset.src !== target.href) {
-        frame.dataset.src = target.href;
-        status.textContent = '正在加载可交互工作台…';
-        frame.onload = function(){ status.textContent = '工作台页面已载入。请在工作台内登录后使用。'; };
-        frame.src = target.href;
-      }
-    } else {
+    if (target.origin !== location.origin) {
       frame.hidden = true;
-      status.textContent = '当前站点副本与工作台域名不同，请在主站域名打开工作台。';
-      open.textContent = '前往主站工作台 ↗';
+      status.textContent = '请从主站域名进入 MediaForge，工作台会直接嵌入当前页面，不再打开独立窗口。';
+      return;
+    }
+    frame.hidden = false;
+    if (frame.dataset.src !== target.href) {
+      frame.dataset.src = target.href;
+      status.textContent = '正在当前页面内加载 MediaForge…';
+      frame.onload = function(){
+        status.textContent = 'MediaForge 已嵌入当前页面。若提示登录，请先登录主站账号后返回此处刷新。';
+      };
+      frame.onerror = function(){
+        status.textContent = '工作台暂时无法载入，请稍后刷新；当前页面不会跳转到独立站点。';
+      };
+      frame.src = target.href;
     }
   } catch (error) {
     frame.hidden = true;
-    open.hidden = true;
     status.textContent = error.message || '工作台地址无效，请检查站点配置。';
   }
 }
