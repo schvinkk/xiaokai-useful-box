@@ -6,15 +6,15 @@ The active project has these Edge Functions:
 
 - `ai-auth` (version 15): main-site account auth and AI relay.
 - `ensure-session` (version 4): session bootstrap.
-- `llm-proxy` (version 8): LLM proxy; uses project secrets `DSH_API_KEY` and `DSH_BASE_URL` rather than an embedded upstream credential. Its public `/health` probe reports only whether the project-level gateway secret is configured; it does not claim the upstream is reachable.
-- `examboost-data` (version 24): maintained in the `dsh-examboost-ai` repository.
+- `llm-proxy` (version 10): LLM proxy; uses project secrets `DSH_API_KEY` and `DSH_BASE_URL` rather than an embedded upstream credential. Its public `/health` probe checks upstream reachability and reports only HTTP status or sanitized network error codes, never credentials.
+- `examboost-data` (version 25): maintained in the `dsh-examboost-ai` repository.
 - `mediaforge-api` (version 1): maintained in the `dsh-mediaforge` repository.
 
 Gateway JWT verification is disabled for the listed functions because the deployed handlers use the site's custom account/session validation. Do not remove those checks.
 
 The deployed `ai-auth` and `llm-proxy` functions read gateway/provider settings from Supabase Edge Function secrets: `NVIDIA_API_KEY`, `DSH_BASE_URL`, `DSH_API_KEY`, `AMD_API_KEY`, and optional `NVIDIA_ALLOWLIST`. The project URL and service-role credential are supplied by Supabase. `ensure-session` also reads `SUPABASE_ANON_KEY`. Keep all secret values in Supabase; never commit them or expose the service-role key to the browser or Cloudflare Worker.
 
-The `ai-auth`, `ensure-session`, and `llm-proxy` sources have been synced from the live project. The `llm-proxy` no longer contains a literal upstream credential; it reads the project-level `DSH_API_KEY` and `DSH_BASE_URL` secrets and exposes a non-sensitive health status. Existing database migration SQL still needs to be backfilled before this repository is a fully reproducible disaster-recovery source.
+The `ai-auth`, `ensure-session`, and `llm-proxy` sources have been synced from the live project. The `llm-proxy` no longer contains a literal upstream credential; it reads the project-level `DSH_API_KEY` and `DSH_BASE_URL` secrets and exposes a non-sensitive upstream reachability status. The configured upstream is currently failing its reachability probe; confirm that `DSH_BASE_URL` points to a resolvable OpenAI-compatible gateway before relying on this proxy. Existing database migration SQL still needs to be backfilled before this repository is a fully reproducible disaster-recovery source.
 
 
 ## Database hardening tracked on 2026-12-26
