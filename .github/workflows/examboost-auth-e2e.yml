@@ -1,0 +1,76 @@
+name: ExamBoost authenticated E2E
+
+on:
+  push:
+    branches: [test/examboost-e2e]
+
+jobs:
+  account-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Exercise live account auth, dataset isolation, export and restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://xiaokai-useful-box.us.ci/examboost-data/data"
+          AUTH="https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/ai-auth/auth/register"
+          USER_A="ci_exam_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_a"
+          USER_B="ci_exam_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_b"
+          PASS_A="$(openssl rand -hex 16)"
+          PASS_B="$(openssl rand -hex 16)"
+
+          REG_A="$(curl -fsS -X POST "$AUTH" -H "Content-Type: application/json" -d "{\"username\":\"$USER_A\",\"password\":\"$PASS_A\"}")"
+          REG_B="$(curl -fsS -X POST "$AUTH" -H "Content-Type: application/json" -d "{\"username\":\"$USER_B\",\"password\":\"$PASS_B\"}")"
+          KEY_A="$(jq -r '.api_key' <<< "$REG_A")"
+          KEY_B="$(jq -r '.api_key' <<< "$REG_B")"
+          test -n "$KEY_A" && test "$KEY_A" != "null"
+          test -n "$KEY_B" && test "$KEY_B" != "null"
+          echo "::add-mask::$KEY_A"
+          echo "::add-mask::$KEY_B"
+
+          get_route() {
+            local key="$1" route="$2" output="$3"
+            curl -fsS "$BASE?route=$route" -H "Authorization: Bearer $key" -o "$output"
+          }
+          post_route() {
+            local key="$1" route="$2" body="$3" output="$4"
+            curl -fsS -X POST "$BASE?route=$route" -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d "$body" -o "$output"
+          }
+
+          get_route "$KEY_A" "%2Fapi%2Fstatus" /tmp/status-a.json
+          get_route "$KEY_B" "%2Fapi%2Fstatus" /tmp/status-b.json
+          jq -e '.version == "supabase-v22"' /tmp/status-a.json
+          jq -e '.version == "supabase-v22"' /tmp/status-b.json
+
+          NOTE_A="CI_ONLY_A_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          NOTE_B="CI_ONLY_B_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          post_route "$KEY_A" "%2Fapi%2Fnotes" "{\"text\":\"$NOTE_A\",\"subject\":\"CI isolation\"}" /tmp/post-a.json
+          post_route "$KEY_B" "%2Fapi%2Fnotes" "{\"text\":\"$NOTE_B\",\"subject\":\"CI isolation\"}" /tmp/post-b.json
+          ID_B="$(jq -r '.note.id' /tmp/post-b.json)"
+          test -n "$ID_B" && test "$ID_B" != "null"
+
+          get_route "$KEY_A" "%2Fapi%2Fnotes" /tmp/notes-a.json
+          get_route "$KEY_B" "%2Fapi%2Fnotes" /tmp/notes-b.json
+          jq -e --arg note "$NOTE_A" 'any(.notes[]; .text == $note)' /tmp/notes-a.json
+          jq -e --arg note "$NOTE_B" 'any(.notes[]; .text == $note)' /tmp/notes-b.json
+          ! jq -e --arg note "$NOTE_B" 'any(.notes[]; .text == $note)' /tmp/notes-a.json
+          ! jq -e --arg note "$NOTE_A" 'any(.notes[]; .text == $note)' /tmp/notes-b.json
+
+          post_route "$KEY_A" "%2Fapi%2Fnotes%2Fdelete" "{\"id\":\"$ID_B\"}" /tmp/cross-delete.json
+          get_route "$KEY_B" "%2Fapi%2Fnotes" /tmp/notes-b-after.json
+          jq -e --arg note "$NOTE_B" 'any(.notes[]; .text == $note)' /tmp/notes-b-after.json
+
+          curl -fsS "$BASE?route=%2Fapi%2Fexport" -H "Authorization: Bearer $KEY_A" -o /tmp/backup-a.json
+          jq -e '.format_version == 2 and .dataset_count == 19 and (.sha256 | test("^[0-9a-f]{64}$"))' /tmp/backup-a.json
+          jq -e --arg note "$NOTE_A" 'any(.datasets.notes[]; .text == $note)' /tmp/backup-a.json
+
+          curl -fsS -X POST "$BASE?action=import" -H "Authorization: Bearer $KEY_A" -H "Content-Type: application/json" --data-binary @/tmp/backup-a.json -o /tmp/import-a.json
+          jq -e 'tonumber == 19' /tmp/import-a.json
+          get_route "$KEY_A" "%2Fapi%2Fnotes" /tmp/notes-a-restored.json
+          jq -e --arg note "$NOTE_A" 'any(.notes[]; .text == $note)' /tmp/notes-a-restored.json
+          get_route "$KEY_B" "%2Fapi%2Fnotes" /tmp/notes-b-final.json
+          jq -e --arg note "$NOTE_B" 'any(.notes[]; .text == $note)' /tmp/notes-b-final.json
+
+          echo "Authenticated E2E passed for $USER_A and $USER_B."
+          echo "Cleanup usernames: $USER_A $USER_B"
