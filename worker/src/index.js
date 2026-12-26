@@ -146,7 +146,7 @@ async function handleRewrite(request, env, cors) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "43af11d2eaef3ccef04d046fa0b0d196f6d529f9";
-const EXAMBOOST_APP_COMMIT = "e51ae39e1944f16994b7a26a7636994f29119b87";
+const EXAMBOOST_APP_COMMIT = "f7990ae7c7d758f4888c8e5ee0364bf8339e8284";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
   "static/app.js", "static/style.css",
