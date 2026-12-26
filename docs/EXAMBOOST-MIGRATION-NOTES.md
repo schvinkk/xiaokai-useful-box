@@ -1,26 +1,25 @@
-# ExamBoost integration notes
+# ExamBoost main-site migration notes
 
-## Canonical frontend and main-site embedding
+## Deployed architecture
 
-- The canonical frontend is maintained in `schvinkk/dsh-examboost-ai/app/index.html` and `app/static/`.
-- The main site's former copied `#examRoot` markup has been replaced on this draft branch by a same-origin iframe to `/examboost-app/`. This avoids keeping a second, incompatible copy of the app markup and IDs.
-- The Cloudflare Worker serves the pinned canonical frontend files under `/examboost-app/`, rewrites static asset and manifest paths, and scopes the service worker/cache to that path.
-- The iframe is same-origin on the primary domain and runs with `?embed=1` so its native top navigation is adapted to the host page. It reports its content height to the parent, avoiding an unnecessarily nested scroll area. The main site's existing `xz_acct.key` is sent using a target-origin-restricted `xkb-account-key` postMessage and held in iframe memory; it is never treated as a paid relay key.
-- The app's API base is explicitly set to `/examboost-legacy-api` in the embedded build so the app's config response cannot bypass the Worker.
+- GitHub is the source of truth for the main site and canonical ExamBoost frontend.
+- The Cloudflare Worker `xiaokai-useful-box` serves the main site and the canonical ExamBoost iframe on the same origin.
+- The iframe uses the existing main-site account session. Its account key is sent with a source/target-origin-checked `xkb-account-key` message and held in iframe memory; it is not a paid relay credential.
+- The Worker routes ExamBoost data requests to Supabase Edge Function `examboost-data` v22.
+- Supabase Postgres is the durable account-scoped data store. The Worker no longer contains a Render origin or legacy Render API proxy.
+- The frontend Supabase flag is ON. The frontend fails closed for missing login or any route that is not in the migrated route inventory.
 
-## Staged API cutover
+## Live verification
 
-- The Worker provides `/examboost-data/data` for Supabase-backed routes.
-- The Worker temporarily provides `/examboost-legacy-api/api/*` as a no-store same-origin proxy to the existing Render Free service. This is a transition bridge for routes that are not yet ported; it preserves the legacy device partition header but explicitly strips `X-Relay-Key` so the new host does not invoke the paid account-balance relay.
-- The frontend migration flag is deliberately injected as `false` in the embedded HTML at this stage. This means the first deployment restores the complete original UI without silently redirecting live user data into a partially tested backend.
-- The flag can be changed only after the corresponding Edge Function version and route-level tests pass. Remove the legacy proxy only after every remaining endpoint has a verified Supabase/Storage implementation and old data has been reconciled.
+- Main-site root, iframe entry and canonical app JS return HTTP 200.
+- Unauthenticated Supabase gateway requests return HTTP 401.
+- The old `/examboost-legacy-api/*` route returns HTTP 410.
+- Two disposable test accounts passed account isolation, note write/read, cross-account delete protection and 19-dataset backup/restore.
+- Free-first AI provider discovery and a real chat completion passed with Kilo/Pollinations.
+- The temporary test accounts were deleted after the checks.
+- The Render Free service remains present only as a short-term rollback reference. It has no environment variables and has received no requests since the Supabase cutover.
 
-## Security boundary
+## Final closeout
 
-- Reuse the main site's existing `ai-auth` account session (`xz_acct.key`); validate the key server-side and derive the numeric account ID from `/auth/me`.
-- Keep Supabase service-role credentials inside the Edge Function. Never expose them to the browser.
-- Keep `eb_account_data` RLS enabled with no `anon` or `authenticated` table grants; the Edge Function uses service-role access only after validating the account key.
-
-## Current status
-
-The iframe, static-asset route, responsive sizing, staged legacy API proxy and account-key relay exist on this draft branch. The canonical frontend is pinned to the latest ExamBoost main commit, which fails closed after Supabase mode is enabled. No production users exist yet; use clean test accounts and fixtures for cutover validation. The branch is not yet deployed to production. The Render proxy is temporary and must be removed after Supabase route tests pass.
+- Complete browser regression for all major views and mobile behavior.
+- After a short stability window, delete the unused Render service and revoke any separate Render API token. Do not revoke unrelated Cloudflare or Supabase credentials.
