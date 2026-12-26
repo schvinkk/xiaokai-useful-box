@@ -355,7 +355,7 @@ async function proxyExamBoostApp(request, publicUrl) {
       .replace('<script src="/examboost-app/static/app.js" data-api-base="">',
         '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script><script src="/examboost-app/static/app.js?v=' + CACHE_EPOCH + '" data-api-base="">');
     headers.set("Content-Type", "text/html; charset=utf-8");
-    headers.set("Cache-Control", "public, max-age=300, s-maxage=3600");
+    headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
   } else if (assetPath === "manifest.json") {
     body = loaded.body;
     body = body.replaceAll('"/static/', '"/examboost-app/static/')
