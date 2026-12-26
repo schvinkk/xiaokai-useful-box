@@ -454,7 +454,7 @@ export default {
     }
 
 
-    if (path === "/" && ["GET", "HEAD"].includes(request.method)) {
+    if ((path === "/" || path === "/index.html") && ["GET", "HEAD"].includes(request.method)) {
       return proxyMainSiteIndex(request, env, url);
     }
 
