@@ -4895,6 +4895,7 @@ window.__postRelayKeyToExam = function(){
     }
   } catch(e){}
 };
+function postRelayKeyToExam(){ return window.__postRelayKeyToExam(); }
 function renderAcct(){
   var a = acct();
   /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
