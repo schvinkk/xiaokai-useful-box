@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "da784d2a5ec71da470cd690aa6e0c9d26fd671b2";
+const SITE_HTML_COMMIT = "c82497465a8c5150e56b3659aa9f3cd791f060d0";
 const EXAMBOOST_APP_COMMIT = "83f98558231db894e480844b7b671efc5fb4d0d4";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -928,7 +928,7 @@ async function handleAcademicPrecheck(request, env, cors) {
    旧的 /paperforge-app/* 只是 iframe 时代的外壳，统一 302 到站内板块，不再 503。 */
 const PAPERFORGE_PREFIX = "/paperforge-app";
 const PAPERFORGE_ENGINE_PREFIX = "/pf/engine/";
-const PAPERFORGE_COMMIT = "daedca25210b7a9a5affb07c85aacb202b38ccea";
+const PAPERFORGE_COMMIT = "1e8c74ed66ccdb98d4a58053717cc3a2f238f5eb";
 const PAPERFORGE_ENGINE_FILES = new Set(["index.js", "text.js", "similarity.js", "aigc.js", "rewrite.js", "docx.js", "format.js"]);
 
 async function servePaperForgeEngine(request, publicUrl) {
