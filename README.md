@@ -97,7 +97,7 @@ supabase/             Supabase 配置与 Edge Functions
 sql/                  数据库表、RPC、权限（含 06_redeem.sql）
 qr/                   二维码相关静态资源
 test/                 自动化测试
-HANDOFF.md            交接说明
+HANDOFF_2026-12-26.md 交接说明
 ```
 
 ## 自行部署

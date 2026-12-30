@@ -4570,7 +4570,7 @@ html{ overscroll-behavior-y: contain; }
       <div class="seam-head">
         <button type="button" class="seam-back" data-go="#/home" aria-label="返回首页">‹</button>
         <span class="seam-tx"><b>小K自媒体工坊</b><small>热点发现 · 研究 · 账号画像 · AI 创作 · 多平台管理</small></span>
-        <span class="seam-stat" id="mfStatus" role="status">正在连接工作台…</span>
+        <span class="seam-stat" id="mfStatus" role="status">MediaForge 已嵌入当前页面，正在连接工作台…</span>
         <a class="seam-link" href="https://github.com/schvinkk/dsh-mediaforge" target="_blank" rel="noopener noreferrer">开源记录</a>
       </div>
       <div class="seam-fallback" id="mfFallback" hidden>
@@ -5182,7 +5182,7 @@ html{ overscroll-behavior-y: contain; }
    两种方式的数据都在 Supabase 里，RLS 行为完全一致。 */
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
-/* AI 备考：前端由 Worker 从 dsh-examboost-ai 固定 commit 拉取，数据走 Supabase examboost-data */
+/* AI 备考：前端由 Worker 从 kk-ai-examboost 固定 commit 拉取，数据走 Supabase examboost-data */
 /* 数据源，按顺序试，第一个通的就算数：
    1) 直连 Supabase —— 平时走这条。Supabase 的接口本来就挂在 Cloudflare 的 CDN 上，
       直连和走中转速度实测一样（400-2700ms），而且不占 Cloudflare 的每日额度。
