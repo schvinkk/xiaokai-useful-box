@@ -7,7 +7,7 @@ The active project has these Edge Functions:
 - `ai-auth` (version 16): main-site account auth and AI relay.
 - `ensure-session` (version 4): session bootstrap.
 - `llm-proxy` (version 14): LLM proxy; uses project secrets `DSH_API_KEY` and `DSH_BASE_URL` rather than an embedded upstream credential. Its public `/health` probe checks NVIDIA, AMD and DSH upstream reachability and reports only HTTP status or sanitized network error codes, never credentials.
-- `examboost-data` (version 25): maintained in the `dsh-examboost-ai` repository.
+- `examboost-data` (version 25): maintained in the `kk-ai-examboost` repository（原 `dsh-examboost-ai` 已更名）.
 - `mediaforge-api` (version 1): maintained in the `dsh-mediaforge` repository.
 
 Gateway JWT verification is disabled for the listed functions because the deployed handlers use the site's custom account/session validation. Do not remove those checks.

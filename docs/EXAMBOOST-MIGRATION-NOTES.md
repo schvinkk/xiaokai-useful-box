@@ -2,7 +2,7 @@
 
 ## Unified deployment
 
-- Canonical app source: `schvinkk/dsh-examboost-ai/app/`.
+- Canonical app source: `schvinkk/kk-ai-examboost/app/`（原 `dsh-examboost-ai` 已更名，Worker 固定 commit 仍可直接读取）.
 - Main site: `schvinkk/xiaokai-useful-box`.
 - Cloudflare Worker: `xiaokai-useful-box`, current deployed latest deployed version.
 - Supabase Edge Function: `examboost-data`, current deployed version **24 (ACTIVE)**.
