@@ -1,0 +1,144 @@
+name: MediaForge live smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mediaforge-live-smoke.yml"
+      - "worker/src/index.js"
+      - "supabase/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+
+
+      - name: Check all three user-facing app pages and MediaForge assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://xiaokai-useful-box.us.ci/" \
+            "https://xiaokai-useful-box.us.ci/examboost-app/" \
+            "https://xiaokai-useful-box.us.ci/mediaforge/" \
+            "https://xiaokai-useful-box.us.ci/mediaforge/app.js"; do
+            code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/page-check.html -w '%{http_code}' "$url")"
+            echo "$code $url"
+            test "$code" = "200"
+          done
+
+      - name: Verify the live main site embeds MediaForge without an external launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 --retry-delay 2 'https://xiaokai-useful-box.us.ci/' -o /tmp/main-site.html
+          grep -q 'id="mfWorkspaceFrame"' /tmp/main-site.html
+          grep -q "location.origin + '/mediaforge/'" /tmp/main-site.html
+          grep -q 'MediaForge 已嵌入当前页面' /tmp/main-site.html
+          if grep -q 'id="mfOpenApp"' /tmp/main-site.html; then
+            echo "External MediaForge launcher is still present"
+            exit 1
+          fi
+          echo "Live main site serves the embedded MediaForge workspace without an external launcher"
+
+      - name: Check main Cloudflare Worker health
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/site-health.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/health')"
+          echo "Main site Worker health HTTP: $code"
+          cat /tmp/site-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/site-health.json
+
+      - name: Check public ExamBoost health and protected data route
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/examboost-health.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
+          echo "ExamBoost health HTTP: $code"
+          cat /tmp/examboost-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/examboost-health.json
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/examboost-auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fstats')"
+          echo "ExamBoost unauthenticated data HTTP: $code"
+          test "$code" = "401"
+
+      - name: Check public non-sensitive MediaForge health
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://xiaokai-useful-box.us.ci/mediaforge/api/health"
+          for attempt in {1..8}; do
+            code="$(curl -sS --retry 2 --retry-delay 2 -o /tmp/mediaforge-health.json -w '%{http_code}' "$url" || true)"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 3
+          done
+          echo "MediaForge health HTTP: $code"
+          cat /tmp/mediaforge-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/mediaforge-health.json
+          grep -q '"token_vault_configured":true' /tmp/mediaforge-health.json
+
+      - name: Ensure account data routes require the main-site account credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/mediaforge-auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/mediaforge/api/accounts')"
+          echo "MediaForge unauthenticated account-list HTTP: $code"
+          cat /tmp/mediaforge-auth.json
+          test "$code" = "401"
+
+
+
+      - name: Check main AI gateway health and NVIDIA credential configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/ai-gateway-health.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/ai/health')"
+          echo "Main AI gateway health HTTP: $code"
+          cat /tmp/ai-gateway-health.json
+          test "$code" = "200"
+          grep -q '"name":"nvidia","configured":true,"reachable":true' /tmp/ai-gateway-health.json
+
+
+      - name: Verify unavailable DSH models are not advertised by the main AI gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/ai-models.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/ai/v1/models')"
+          echo "Main AI model catalogue HTTP: $code"
+          test "$code" = "200"
+          grep -q '"object":"list"' /tmp/ai-models.json
+          if grep -q 'deepseek-account/deepseek-chat' /tmp/ai-models.json; then
+            echo "Unreachable DSH model was advertised"
+            exit 1
+          fi
+
+      - name: Verify LLM proxy reaches at least one configured model provider without exposing keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://kcbnsjcrhnekkltdxuhi.supabase.co/functions/v1/llm-proxy/health"
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/llm-proxy-health.json -w '%{http_code}' "$url")"
+          echo "LLM proxy configuration health HTTP: $code"
+          cat /tmp/llm-proxy-health.json
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/llm-proxy-health.json
+          grep -q '"reachable":true' /tmp/llm-proxy-health.json
+
+      - name: Ensure the Douyin OAuth callback is routed to the Edge Function
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --retry 3 --retry-delay 2 -o /tmp/mediaforge-oauth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/mediaforge/oauth/douyin/callback?error=access_denied&state=smoke-test')"
+          echo "MediaForge OAuth callback HTTP: $code"
+          cat /tmp/mediaforge-oauth.json
+          test "$code" = "400"
+          grep -q 'douyin_oauth_failed' /tmp/mediaforge-oauth.json

@@ -1,0 +1,69 @@
+name: ExamBoost live smoke
+# Public deployment smoke; authenticated isolation and AI E2E are run separately with disposable accounts.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "worker/src/**"
+      - "index.html"
+      - ".github/workflows/examboost-live-smoke.yml"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check main-site Worker health
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/health.json -w '%{http_code}' https://xiaokai-useful-box.us.ci/health)"
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/health.json
+
+      - name: Check main site serves the ExamBoost iframe
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -H 'Cache-Control: no-cache' -o /tmp/home.html -w '%{http_code}' "https://xiaokai-useful-box.us.ci/?smoke=$(date +%s)")"
+          test "$code" = "200"
+          if ! grep -q 'id="examBoostFrame"' /tmp/home.html; then
+            echo "ExamBoost iframe missing from live root HTML; first 1200 bytes:"
+            head -c 1200 /tmp/home.html
+            exit 1
+          fi
+          if ! grep -q 'xkb-account-key' /tmp/home.html; then
+            echo "Account-key relay missing from live root HTML"
+            exit 1
+          fi
+
+      - name: Check canonical ExamBoost app and Supabase cutover flag
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/examboost.html -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-app/')"
+          test "$code" = "200"
+          grep -q 'EXAMBOOST_SUPABASE_DATA_ENABLED = true' /tmp/examboost.html
+          grep -q '/examboost-app/static/app.js' /tmp/examboost.html
+
+      - name: Check app JavaScript is served from the pinned source
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/app.js -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-app/static/app.js')"
+          test "$code" = "200"
+          grep -q 'fail closed' /tmp/app.js
+          grep -q 'siteAccountKey' /tmp/app.js
+
+      - name: Check public non-sensitive ExamBoost health probe
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/health-data.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fhealth')"
+          test "$code" = "200"
+          grep -q '"ok":true' /tmp/health-data.json
+
+      - name: Verify Supabase data gateway rejects unauthenticated data access
+        run: |
+          code="$(curl -sS --retry 5 --retry-delay 2 --retry-connrefused -o /tmp/auth.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-data/data?route=%2Fapi%2Fstats')"
+          echo "Supabase gateway unauthenticated data HTTP status: $code"
+          cat /tmp/auth.json
+          test "$code" = "401"
+
+      - name: Verify the Render legacy bridge is removed
+        run: |
+          code="$(curl -sS -o /tmp/legacy.json -w '%{http_code}' 'https://xiaokai-useful-box.us.ci/examboost-legacy-api/api/health')"
+          test "$code" = "410"
+          grep -q 'legacy_backend_removed' /tmp/legacy.json

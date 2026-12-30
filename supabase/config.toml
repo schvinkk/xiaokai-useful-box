@@ -1,0 +1,10 @@
+project_id = "kcbnsjcrhnekkltdxuhi"
+
+[functions.ai-auth]
+verify_jwt = false
+
+[functions.ensure-session]
+verify_jwt = false
+
+[functions.llm-proxy]
+verify_jwt = false

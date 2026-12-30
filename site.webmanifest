@@ -1,0 +1,16 @@
+{
+  "name": "小K的小匣子",
+  "short_name": "小匣子",
+  "description": "一个什么都有点的实用站：邻里互助、福利入口、村务公告、小工具箱。打开就能用，不用注册。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6ef",
+  "theme_color": "#234b38",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
