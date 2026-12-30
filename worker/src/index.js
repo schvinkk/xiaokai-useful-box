@@ -201,7 +201,7 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
-const CACHE_EPOCH = "e5";
+const CACHE_EPOCH = "e6";
 const YANGMAO_DATA_PATH = "/yangmao/data";
 
 /* 主站账号校验：Bearer key → ai-auth /auth/me，拿到真实 id 才算登录（与 examboost-data 同一套账号） */
@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "a5d7e4220e241226e4860428661c814587af507e";
+const SITE_HTML_COMMIT = "2eb887ab99153ef91884fc949e31b3d02ac07718";
 const EXAMBOOST_APP_COMMIT = "83f98558231db894e480844b7b671efc5fb4d0d4";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
