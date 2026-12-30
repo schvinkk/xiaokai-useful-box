@@ -4079,6 +4079,9 @@ html{ overscroll-behavior-y: contain; }
 #v-me .me-side .redeem-row .btn{ min-height:40px; padding:0 14px; }
 #v-me .me-side .redeem-targets{ flex-wrap:wrap; }
 </style>
+<style id="mbrGroupStyle">
+.mbr-group{ grid-column:1/-1; font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em; margin:6px 0 2px; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -12428,7 +12431,7 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 </script>
 <script src="redeem-core.js"></script>
 <script src="redeem.js?v=4"></script>
-<script src="member.js?v=2"></script>
+<script src="member.js?v=3"></script>
 <script src="llmproxy.js?v=8"></script>
 </body>
 </html>
