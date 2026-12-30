@@ -84,7 +84,12 @@
     if (!S.loaded) { root.innerHTML = '<div class="me-card plain mbr"><div class="mbr-h"><b>会员 / 套餐</b><span class="mbr-state">读取中…</span></div></div>'; return; }
     var act = activeScope();
     var state = act ? ('有效至 ' + ymd(act.valid_until)) : '未开通';
-    var plans = (S.plans || []).map(planHtml).join('');
+    var all = (S.plans || []);
+    var topups = all.filter(function (p) { return p.scope === 'balance'; });
+    var others = all.filter(function (p) { return p.scope !== 'balance'; });
+    var plans = '';
+    if (topups.length) plans += '<div class="mbr-group">余额充值（直接进余额，查重 / 中转站通用）</div>' + topups.map(planHtml).join('');
+    if (others.length) plans += (topups.length ? '<div class="mbr-group">会员与板块</div>' : '') + others.map(planHtml).join('');
     root.innerHTML =
       '<div class="me-card plain mbr">' +
         '<div class="mbr-h"><b>会员 / 套餐</b><span class="mbr-state' + (act ? ' on' : '') + '">' + esc(state) + '</span></div>' +
