@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "29c3b36da01271259bb409643d96e8225e869cf4";
+const SITE_HTML_COMMIT = "5ec85c4a826ed8e0ce8b4f7eda5e9f6ee8014d81";
 const EXAMBOOST_APP_COMMIT = "35961a8a78b1232e5b076cf2535acb296d8c71bd";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
