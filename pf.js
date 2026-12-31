@@ -61,6 +61,17 @@
   /* 主脚本把取数入口挂在 window.__rpc（rpc 本身也在全局，但旧版本只暴露 __rpc） */
   function rpcFn() { return window.__rpc || window.rpc; }
 
+  /* 朱雀（腾讯云 EdgeOne Makers）真 AIGC 检测：走站内 /ai/v1/aigc，key 在服务端 */
+  function zhuqueAigc(text) {
+    if (!loggedIn()) return Promise.resolve(null);
+    var a = account();
+    return fetch("/ai/v1/aigc", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (a && a.key) },
+      body: JSON.stringify({ text: String(text || "").slice(0, 4000) })
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+
   function callRpc(name, payload) {
     var body = Object.assign({}, payload || {}, identity());
     if (typeof rpcFn() !== "function") return Promise.reject(new Error("站点脚本未就绪，请刷新后重试"));
@@ -312,6 +323,14 @@
       return res;
     }).then(function (res) {
       st.result = res;
+      /* 本地启发式有了，再用朱雀做一次「真 AIGC」复核（失败不影响主结果） */
+      if (res.aigc && loggedIn()) {
+        return zhuqueAigc(main.text).then(function (remote) {
+          if (remote && remote.ok) st.result.aigcRemote = remote;
+        });
+      }
+      return null;
+    }).then(function () {
       st.busy = false;
       if (btn) { btn.disabled = false; btn.textContent = "用余额支付并检测"; }
       renderResult();
@@ -570,6 +589,22 @@
       html.push(kpi("平均句长", num(a.metrics && a.metrics.avgSentenceLength).toFixed(1) + " 字", "plain"));
       html.push('</div>');
       html.push('<p class="pfx-note">' + esc(a.summary || "") + '</p>');
+      if (res.aigcRemote) {
+        var q = res.aigcRemote;
+        html.push('<div class="pfx-kpis" style="margin-top:12px">' +
+          kpi("朱雀 AIGC 疑似", (q.ai_percent == null ? "-" : num(q.ai_percent).toFixed(1)) + "%", (q.ai_percent >= 60 ? "high" : q.ai_percent >= 35 ? "mid" : "ok")) +
+          kpi("检测字数", fmt(q.char_count) + " 字", "plain") +
+          kpi("模型", esc(q.provider || "zhuque-text"), "plain") + '</div>' +
+          '<p class="pfx-note">朱雀这一段是把正文发到腾讯云 EdgeOne 的 zhuque-text 模型做真实判定（不是本地猜测）；结果仅供参考，学校查 AIGC 的标准可能更严。</p>');
+        if ((q.segments || []).length) {
+          html.push('<div class="pfx-sub-h">分段判定（前 5 段）</div><div class="pfx-frags">');
+          (q.segments || []).slice(0, 5).forEach(function (sg) {
+            html.push('<div class="pfx-frag"><div class="pfx-frag-tx">' + esc(String(sg.text || "").slice(0, 120)) + '</div>' +
+              '<div class="pfx-frag-meta">疑似度 ' + num((sg.conf || 0) * 100).toFixed(1) + '% · 判定 ' + (sg.label === 2 ? "偏 AI" : sg.label === 1 ? "混合" : "偏人写") + '</div></div>');
+          });
+          html.push('</div>');
+        }
+      }
       if (a.signals && a.signals.length) {
         html.push('<div class="pfx-signals">');
         a.signals.forEach(function (s) {
