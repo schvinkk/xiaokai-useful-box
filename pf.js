@@ -1175,6 +1175,89 @@
     download(base + "_排版后.docx", new Blob([st.fmtBytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   }
 
+  /* ---------- 论文体检（结构/引用/行文/规范，本地计算，免费） ---------- */
+  function viewPreflight() {
+    return '' +
+      '<div class="pfx-card">' +
+        '<div class="pfx-head"><b>论文体检</b><span class="pfx-sub">结构 40 · 引用 25 · 行文 20 · 学术规范 15，满分 100；本地算，不联网</span></div>' +
+        '<div class="pfx-src">' +
+          '<label class="pbtn pfx-file">选择 .docx<input type="file" id="pfPffFile" accept=".docx,.txt,.md" hidden></label>' +
+          '<span class="pfx-files" id="pfPffFileTx">也可以直接粘贴正文</span>' +
+        '</div>' +
+        '<textarea id="pfPffText" class="pfx-ta" rows="5" placeholder="粘贴论文正文，或上传 .docx（会先抽正文）"></textarea>' +
+        '<div class="pfx-acts">' +
+          '<button type="button" class="pbtn solid" data-pfx-act="pff-run">开始体检</button>' +
+          '<span class="pfx-hint">纯本地检查：章节齐不齐、引用对不对得上、有没有占位符等</span>' +
+        '</div>' +
+      '</div>' +
+      '<div id="pfPffOut"></div>';
+  }
+
+  function renderPreflightOut() {
+    var host = $("pfPffOut");
+    if (!host) return;
+    var r = st.pffResult;
+    if (!r) { host.innerHTML = ""; return; }
+    var html = ['<div class="pfx-card">'];
+    html.push('<div class="pfx-head"><b>体检结果 · ' + esc(r.grade) + '</b><span class="pfx-sub">' + fmt(r.file.wordCount) + ' 字 · ' + fmt(r.file.paragraphCount) + ' 段 · ' + esc(r.engineVersion) + '</span></div>');
+    html.push('<div class="pfx-kpis">' + kpi("综合得分", r.score + " / 100", r.score >= 85 ? "ok" : (r.score >= 70 ? "mid" : "high")) +
+      kpi("章节", r.structure.presentCount + " / " + r.structure.expectedCount, "plain") +
+      kpi("参考文献", fmt(r.citations.referenceCount) + " 条", "plain") + '</div>');
+    html.push('<div class="pfx-list" style="margin-top:12px">');
+    (r.dimensions || []).forEach(function (d) {
+      html.push('<div class="pfx-row"><span class="pfx-row-t">' + esc(d.label) + '</span><span class="pfx-row-s">' + esc(d.summary) + '</span>' +
+        '<b class="pfx-badge ' + (d.score / d.max >= 0.85 ? "ok" : d.score / d.max >= 0.6 ? "mid" : "high") + '">' + d.score + ' / ' + d.max + '</b></div>');
+    });
+    html.push('</div>');
+    if ((r.structure.missing || []).length) {
+      html.push('<div class="pfx-sub-h">缺少的章节</div><div class="pfx-list">');
+      r.structure.missing.forEach(function (m) {
+        html.push('<div class="pfx-row"><span class="pfx-row-t">' + esc(m.label) + (m.required ? ' <i class="pfx-kind">必需</i>' : ' <i class="pfx-kind">可选</i>') + '</span><span class="pfx-row-s">' + esc(m.hint) + '</span></div>');
+      });
+      html.push('</div>');
+    }
+    if ((r.actions || []).length) {
+      html.push('<div class="pfx-sub-h">建议处理</div><div class="pfx-list">');
+      r.actions.slice(0, 12).forEach(function (a) {
+        html.push('<div class="pfx-row"><span class="pfx-row-t">' + esc(a.title) + '</span><span class="pfx-row-s">' + esc(a.detail) + '</span></div>');
+      });
+      html.push('</div>');
+    }
+    html.push('<p class="pfx-disc">' + esc(r.disclaimer || "") + '</p>');
+    html.push('</div>');
+    host.innerHTML = html.join("");
+  }
+
+  function bindPreflightView() {
+    var f = $("pfPffFile");
+    if (f) {
+      f.onchange = function () {
+        var file = (f.files || [])[0];
+        if (!file) return;
+        var tx = $("pfPffFileTx");
+        if (tx) tx.textContent = "正在读取 " + file.name + "…";
+        ensureEngine().then(function (eng) {
+          return fileToText(eng, file).then(function (text) {
+            var ta = $("pfPffText");
+            if (ta) ta.value = text;
+            if (tx) tx.textContent = file.name + " · " + fmt(text.length) + " 字符";
+          });
+        }).catch(function (e) { if (tx) tx.textContent = (e && e.message) || "读取失败"; });
+      };
+    }
+  }
+
+  function runPreflight() {
+    var ta = $("pfPffText");
+    var text = ta ? ta.value : "";
+    if (text.trim().length < 40) { toast("粘贴或上传正文后再体检"); return; }
+    ensureEngine().then(function (eng) {
+      var parsed = eng.assembleDocument(text, "paste.txt");
+      st.pffResult = eng.preflightText(parsed.text, parsed.paragraphs, { wordCount: parsed.wordCount, titleHint: parsed.titleHint });
+      renderPreflightOut();
+    }).catch(function (e) { toast((e && e.message) || "体检没跑成"); });
+  }
+
   function viewRecords() {
     if (!loggedIn()) {
       return '<div class="pfx-card pfx-gate"><b>检测记录跟着小K账号走</b>' +
@@ -1192,6 +1275,7 @@
     else if (st.view === "records") pane.innerHTML = viewRecords();
     else if (st.view === "rewrite") pane.innerHTML = viewRewrite();
     else if (st.view === "format") pane.innerHTML = viewFormat();
+    else if (st.view === "preflight") pane.innerHTML = viewPreflight();
     else pane.innerHTML = viewCheck();
     var tabs = $("pfTabs");
     if (tabs) {
@@ -1218,6 +1302,9 @@
     } else if (st.view === "format") {
       bindFormatView();
       renderFormatOut();
+    } else if (st.view === "preflight") {
+      bindPreflightView();
+      renderPreflightOut();
     } else {
       bindRecordsView();
     }
@@ -1411,6 +1498,7 @@
       else if (a === "rw-pay") doRewrite();
       else if (a === "rewrite") doRewrite();
       else if (a === "fmt-run") runFormat();
+      else if (a === "pff-run") runPreflight();
       else if (a === "fmt-download") downloadFormatted();
       else if (a === "rw-copy") copyRewrite();
       else if (a === "rw-docx") exportRewriteDocx();
@@ -1546,6 +1634,7 @@
           '<button type="button" data-pfx-tab="library">项目库</button>' +
           '<button type="button" data-pfx-tab="rewrite">改写</button>' +
           '<button type="button" data-pfx-tab="format">排版</button>' +
+          '<button type="button" data-pfx-tab="preflight">体检</button>' +
           '<button type="button" data-pfx-tab="records">记录</button>' +
         '</div>' +
         '<div id="pfPane"></div>' +
