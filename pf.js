@@ -20,6 +20,7 @@
     recordsAt: 0,
     result: null,       // 当前展示的结果
     rwMode: "balanced",
+    rwEngine: "local",
     rwResult: null,
     pricing: null,
     wallet: null,
@@ -1035,6 +1036,10 @@
             return '<button type="button" class="chip' + (m[0] === st.rwMode ? " on" : "") + '" data-pfx-mode="' + m[0] + '">' + m[1] + '</button>';
           }).join("") +
         '</div>' +
+        '<div class="pfx-opts" id="pfRwEngines">' +
+          '<button type="button" class="chip' + (st.rwEngine !== "bunny" ? " on" : "") + '" data-pfx-engine="local">本地规则（免费·不外发）</button>' +
+          '<button type="button" class="chip' + (st.rwEngine === "bunny" ? " on" : "") + '" data-pfx-engine="bunny">BunnyScholar 专业改写（按字符扣费）</button>' +
+        '</div>' +
         '<div class="pfx-acts">' +
           '<button type="button" class="pbtn solid" data-pfx-act="rewrite">开始改写</button>' +
           '<span class="pfx-hint">本地规则引擎，原文不外发；改写结果请逐句核对</span>' +
@@ -1080,6 +1085,7 @@
     if (text.length > 60000) { toast("一次最多 6 万字，分几次来更稳"); return; }
     if (!loggedIn()) { toast("先登录小K账号，再用余额支付"); openLogin(); return; }
     var btn = document.querySelector('[data-pfx-act="rewrite"]');
+    if (st.rwEngine === "bunny") { return doBunnyRewrite(text, btn); }
     if (btn) { btn.disabled = true; btn.textContent = "正在支付…"; }
     var wordCount = 0;
     ensureEngine().then(function (eng) {
@@ -1098,6 +1104,42 @@
       if (btn) { btn.disabled = false; btn.textContent = "开始改写"; }
       toast((err && err.message) || "改写没跑成");
     });
+  }
+
+  /* BunnyScholar 专业改写（走 /ai/v1/rewrite，key 在服务端；按字符计费由账号余额出） */
+  function doBunnyRewrite(text, btn) {
+    if (text.length > 2000) { toast("BunnyScholar 单次最多 2000 计费字符，请先分段"); return; }
+    var a = account();
+    var quality = st.rwMode === "deep" ? "high" : (st.rwMode === "light" ? "low" : "medium");
+    if (btn) { btn.disabled = true; btn.textContent = "改写中…"; }
+    fetch("/ai/v1/rewrite", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + ((a && a.key) || "") },
+      body: JSON.stringify({ text: text, quality: quality })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (btn) { btn.disabled = false; btn.textContent = "开始改写"; }
+        var j = res.j || {};
+        if (!res.ok || !j.ok) {
+          var code = j.code || (j.detail ? "error" : "failed");
+          toast(code === "insufficient_balance" ? "BunnyScholar 余额不足，需要先在开放平台充值" : (j.msg || j.detail || "改写失败"));
+          return;
+        }
+        var out = (j.data && j.data.text) || "";
+        if (!out) { toast("BunnyScholar 没返回文本"); return; }
+        st.rwResult = {
+          rewrittenText: out, changesCount: 0, changed: out !== text, changedParagraphs: 0,
+          changes: [], engine: "bunnyscholar",
+          heuristics: { aigcBefore: 0, aigcAfter: 0 },
+          disclaimers: ["BunnyScholar 专业改写（" + quality + " 档）· 按计费字符扣费 " + ((j.usage && j.usage.amount) != null ? j.usage.amount + " 元" : "见账单") + "。改写后请逐句核对事实。"],
+          paid: true
+        };
+        renderRewriteOut();
+        toast("改写完成");
+      }).catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = "开始改写"; }
+        toast((e && e.message) || "改写没跑成");
+      });
   }
 
   /* 高级版预约 */
@@ -1532,6 +1574,14 @@
       });
       return;
     }
+    var eng = t.closest("[data-pfx-engine]");
+    if (eng) {
+      st.rwEngine = eng.getAttribute("data-pfx-engine");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pfx-engine]"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-pfx-engine") === st.rwEngine);
+      });
+      return;
+    }
     var mode = t.closest("[data-pfx-mode]");
     if (mode) {
       st.rwMode = mode.getAttribute("data-pfx-mode");
@@ -1556,6 +1606,7 @@
       else if (a === "admin-go") unlockAdmin();
       else if (a === "goto-premium") { st.tier = "premium"; st.view = "check"; renderView(); }
       else if (a === "rw-pay") doRewrite();
+      else if (a === undefined) {}
       else if (a === "rewrite") doRewrite();
       else if (a === "fmt-run") runFormat();
       else if (a === "pff-run") runPreflight();
