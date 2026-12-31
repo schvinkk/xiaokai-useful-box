@@ -371,11 +371,23 @@
       if (sel && (fillSelect || !sel.options.length)) {
         var prev = sel.value;
         sel.innerHTML = "";
+        /* 模型按「来自哪家平台」分组显示：NVIDIA NIM / AMD 锐龙 / 商汤 / OpenRouter 免费 / Agnes */
+        var groups = [], byKey = {};
         S.models.forEach(function (m) {
-          var o = document.createElement("option");
-          o.value = m.id;
-          o.textContent = m.id;
-          sel.appendChild(o);
+          var key = m.upstream || m.owned_by || "其他";
+          if (!byKey[key]) { byKey[key] = []; groups.push(key); }
+          byKey[key].push(m);
+        });
+        groups.forEach(function (k) {
+          var g = document.createElement("optgroup");
+          g.label = k + "（" + byKey[k].length + "）";
+          byKey[k].forEach(function (m) {
+            var o = document.createElement("option");
+            o.value = m.id;
+            o.textContent = m.id;
+            g.appendChild(o);
+          });
+          sel.appendChild(g);
         });
         if (prev && S.models.some(function (m) { return m.id === prev; })) sel.value = prev;
         var saved = store.raw("proxy_model");
