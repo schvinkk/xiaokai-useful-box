@@ -809,12 +809,18 @@ function academicQuery(snippet) {
 
 let ACADEMIC_LAST_STATUS = 0;
 
-async function openAlexSearch(query) {
+async function openAlexSearch(query, env) {
   if (!query || query.length < 4) return [];
-  const url = ACADEMIC_ENDPOINT + "?search=" + encodeURIComponent(query) +
+  const base = ACADEMIC_ENDPOINT + "?search=" + encodeURIComponent(query) +
     "&per-page=4&select=id,display_name,doi,publication_year,abstract_inverted_index" +
     "&mailto=" + encodeURIComponent(ACADEMIC_MAILTO);
-  const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "xiaokai-useful-box/1.0 (paperforge academic precheck)" } });
+  const KEYED = String(env.OPENALEX_API_KEY || "").trim();
+  const UA = { Accept: "application/json", "User-Agent": "xiaokai-useful-box/1.0 (paperforge academic precheck)" };
+  let res = await fetch(base + (KEYED ? "&api_key=" + encodeURIComponent(KEYED) : ""), { headers: UA });
+  /* key 失效（401）就退回免密钥模式，功能不能因为 key 没激活就断 */
+  if (!res.ok && KEYED && res.status === 401) {
+    res = await fetch(base, { headers: UA });
+  }
   ACADEMIC_LAST_STATUS = res.status;
   if (!res.ok) return [];
   const data = await res.json().catch(() => null);
@@ -893,9 +899,9 @@ async function handleAcademicPrecheck(request, env, cors) {
     if (!rows) {
       try {
         const q1 = academicQuery(snip);
-        rows = await openAlexSearch(q1);
-        if (!rows.length && q1.length > 14) rows = await openAlexSearch(q1.slice(0, 14));
-        if (!rows.length && q1.length > 9) rows = await openAlexSearch(q1.slice(0, 9));
+        rows = await openAlexSearch(q1, env);
+        if (!rows.length && q1.length > 14) rows = await openAlexSearch(q1.slice(0, 14), env);
+        if (!rows.length && q1.length > 9) rows = await openAlexSearch(q1.slice(0, 9), env);
         if (!rows.length) {
           rows = await crossrefSearch(q1);
           upstream.crossref += 1;
