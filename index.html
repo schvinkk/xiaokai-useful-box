@@ -4082,6 +4082,13 @@ html{ overscroll-behavior-y: contain; }
 <style id="mbrGroupStyle">
 .mbr-group{ grid-column:1/-1; font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em; margin:6px 0 2px; }
 </style>
+<style id="heroFacts6">
+.hero-facts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; }
+@media (min-width:560px){ .hero-facts{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1100px){ .hero-facts{ grid-template-columns:repeat(6,minmax(0,1fr)); } }
+.hero-facts dd small{ font-size:10.5px; font-weight:600; margin-left:2px; color:var(--sub); }
+.mbr-scope{ display:block; margin-top:6px; font-size:11.5px; color:var(--sub); font-weight:700; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -4135,6 +4142,9 @@ html{ overscroll-behavior-y: contain; }
             <div><dt>备考题库</dt><dd id="heroExamCount">31126</dd></div>
             <div><dt>在线模型</dt><dd>31</dd></div>
             <div><dt>签到额度</dt><dd>免费</dd></div>
+            <div><dt>万能工具</dt><dd>26</dd></div>
+            <div><dt>查重起价</dt><dd>0.8<small>元/千字</small></dd></div>
+            <div><dt>兑换码</dt><dd>看广告免费领</dd></div>
           </dl>
         </div>
         <!-- 统一账号入口：AI 中转站、AI 备考、小K自媒体工坊与站内发布共用 -->
@@ -4388,7 +4398,7 @@ html{ overscroll-behavior-y: contain; }
           <!-- 余额充值包（支付宝）：套餐来自 price_plan 里 scope=balance 的行；未配支付宝时按钮会提示暂时不可用 -->
           <div class="card only-logged-in section" id="llmTopupPay">
             <h3>支付宝充值余额</h3>
-            <p class="hint" style="margin-top:6px">充值到账的余额与论文查重共用，不过期。支付宝通道还没开通时会给出提示，先用兑换码。</p>
+            <p class="hint" style="margin-top:6px">充值到账的余额与论文查重共用，不过期；<b>不想花钱也行</b——小程序「小K的上岸笔记」看广告免费领兑换码，1 张码 = 3 元余额。支付宝通道还没开通时会给出提示。</p>
             <div class="topup-pkgs" id="llmTopupPlans"><div class="hint">正在读取充值包…</div></div>
             <div class="msg" id="llmTopupMsg" role="status"></div>
           </div>
@@ -4570,7 +4580,7 @@ html{ overscroll-behavior-y: contain; }
       <div class="seam-head">
         <button type="button" class="seam-back" data-go="#/home" aria-label="返回首页">‹</button>
         <span class="seam-tx"><b>小K自媒体工坊</b><small>热点发现 · 研究 · 账号画像 · AI 创作 · 多平台管理</small></span>
-        <span class="seam-stat" id="mfStatus" role="status">MediaForge 已嵌入当前页面，正在连接工作台…</span>
+        <span class="seam-stat" id="mfStatus" role="status">正在连接工作台…</span>
         <a class="seam-link" href="https://github.com/schvinkk/dsh-mediaforge" target="_blank" rel="noopener noreferrer">开源记录</a>
       </div>
       <div class="seam-fallback" id="mfFallback" hidden>
@@ -5182,7 +5192,7 @@ html{ overscroll-behavior-y: contain; }
    两种方式的数据都在 Supabase 里，RLS 行为完全一致。 */
 var SB_HOST = 'https://kcbnsjcrhnekkltdxuhi.supabase.co';
 var SB_KEY = 'sb_publishable_nNevNYbq2AgP-fpE4UDpkw_Xq4XYcK6';
-/* AI 备考：前端由 Worker 从 kk-ai-examboost 固定 commit 拉取，数据走 Supabase examboost-data */
+/* AI 备考：前端由 Worker 从 dsh-examboost-ai 固定 commit 拉取，数据走 Supabase examboost-data */
 /* 数据源，按顺序试，第一个通的就算数：
    1) 直连 Supabase —— 平时走这条。Supabase 的接口本来就挂在 Cloudflare 的 CDN 上，
       直连和走中转速度实测一样（400-2700ms），而且不占 Cloudflare 的每日额度。
@@ -12431,7 +12441,7 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 </script>
 <script src="redeem-core.js"></script>
 <script src="redeem.js?v=4"></script>
-<script src="member.js?v=3"></script>
+<script src="member.js?v=4"></script>
 <script src="llmproxy.js?v=8"></script>
 </body>
 </html>
