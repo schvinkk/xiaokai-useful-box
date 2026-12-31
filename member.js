@@ -47,8 +47,17 @@
     return hit;
   }
 
+  var SCOPE_TEXT = {
+    balance: '适用：AI 中转站额度 · 论文查重扣费（都从余额出）',
+    all: '适用：全站付费板块',
+    yangmao: '适用：仅羊毛广场',
+    promo: '适用：仅福利入口',
+    paperforge: '适用：仅论文查重'
+  };
+
   function planHtml(p) {
     var feats = (p.features || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
+    var scopeLine = SCOPE_TEXT[p.scope] ? '<span class="mbr-scope">' + esc(SCOPE_TEXT[p.scope]) + '</span>' : '';
     var per = p.scope !== 'balance' && p.per_month_cents && p.per_month_cents !== p.price_cents
       ? '<i class="mbr-per">≈ ' + yuan(p.per_month_cents) + '/月</i>' : '';
     return '<button type="button" class="mbr-plan" data-plan="' + esc(p.code) + '"' + (S.busy ? ' disabled' : '') + '>' +
@@ -59,7 +68,7 @@
             ? '<small>到账 ' + yuan(p.price_cents) + ' 余额</small>'
             : '<small>/' + esc(p.days) + ' 天</small>') + '</span>' +
       '</span>' +
-      '<span class="mbr-feat"><ul>' + feats + '</ul>' + per + '</span>' +
+      '<span class="mbr-feat"><ul>' + feats + '</ul>' + per + '</span>' + scopeLine +
       '<span class="mbr-go">' + (S.busy === p.code ? '正在跳转支付宝…' : '支付宝支付 ›') + '</span>' +
     '</button>';
   }
@@ -93,7 +102,8 @@
     root.innerHTML =
       '<div class="me-card plain mbr">' +
         '<div class="mbr-h"><b>会员 / 套餐</b><span class="mbr-state' + (act ? ' on' : '') + '">' + esc(state) + '</span></div>' +
-        '<p class="mbr-note">支付宝付款，权益跟着账号走、换设备也在；同板块到期时间可叠加。</p>' +
+        '<p class="mbr-note">支付宝付款，权益跟着账号走、换设备也在；同板块到期时间可叠加。' +
+          '<br>不想花钱也可以：小程序「小K的上岸笔记」看广告免费领兑换码，<b>1 张码 = 羊毛广场 7 天</b>，或者当 <b>3 元余额</b>（中转站 / 查重都能用）。</p>' +
         '<div class="mbr-plans">' + (plans || '<p class="mbr-note">套餐还没上架。</p>') + '</div>' +
         (S.msg ? '<p class="mbr-msg ' + esc(S.msgKind) + '" role="status">' + esc(S.msg) + '</p>' : '<p class="mbr-msg" role="status"></p>') +
         ordersHtml() +
