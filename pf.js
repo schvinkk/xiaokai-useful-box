@@ -908,7 +908,7 @@
 
   function cmpRows() {
     var items = ["check", "aigc", "rewrite", "library", "format"];
-    var names = { check: "查重", aigc: "AIGC 检测", rewrite: "降重 / 改写", library: "项目库互检", format: "学校规则排版" };
+    var names = { check: "查重", aigc: "AIGC 检测", rewrite: "降重 / 改写", library: "项目库互检", format: "学校规则排版", preflight: "论文体检" };
     return items.map(function (it) {
       var std = null, pre = null;
       ((st.pricing && st.pricing.skus) || []).forEach(function (x) {
@@ -1223,6 +1223,8 @@
       });
       html.push('</div>');
     }
+    html.push('<div class="pfx-acts" style="margin-top:12px"><button type="button" class="pbtn solid" data-pfx-act="pff-save">保存到检测记录</button>' +
+      '<span class="pfx-hint">' + esc(r.grade || "") + ' · 综合 ' + r.score + ' 分</span></div>');
     html.push('<p class="pfx-disc">' + esc(r.disclaimer || "") + '</p>');
     html.push('</div>');
     host.innerHTML = html.join("");
@@ -1256,6 +1258,29 @@
       st.pffResult = eng.preflightText(parsed.text, parsed.paragraphs, { wordCount: parsed.wordCount, titleHint: parsed.titleHint });
       renderPreflightOut();
     }).catch(function (e) { toast((e && e.message) || "体检没跑成"); });
+  }
+
+  function savePreflightRecord(btn) {
+    var r = st.pffResult;
+    if (!r) return;
+    if (!loggedIn()) { toast("登录小K账号后就能保存记录"); openLogin(); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "保存中…"; }
+    var payload = { preflight: r };
+    callRpc("rpc_pf_report_add", {
+      p_kind: "preflight",
+      p_title: (r.file && r.file.titleHint ? r.file.titleHint : "论文体检").slice(0, 120),
+      p_doc_chars: num(r.file && r.file.charCount), p_word_count: num(r.file && r.file.wordCount),
+      p_similarity: 0, p_aigc_score: null,
+      p_summary: { kind: "preflight", score: r.score, grade: r.grade, dims: (r.dimensions || []).map(function (d) { return [d.label, d.score, d.max]; }) },
+      p_payload: payload
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "已保存"; }
+      toast("已保存到检测记录");
+      st.records = null;
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "保存到检测记录"; }
+      toast((e && e.message) || "保存失败");
+    });
   }
 
   function viewRecords() {
@@ -1446,7 +1471,7 @@
       host.innerHTML = '<p class="pfx-empty-line">还没有检测记录。跑一次检测后点「保存到检测记录」。</p>';
       return;
     }
-    var kinds = { check: "检测", horizontal: "横向互查" };
+    var kinds = { check: "检测", horizontal: "横向互查", preflight: "论文体检", rewrite: "改写" };
     host.innerHTML = list.map(function (r) {
       var sim = num(r.similarity).toFixed(1) + "%";
       var aigc = r.aigcScore == null ? "" : ' · AIGC ' + num(r.aigcScore).toFixed(1);
@@ -1499,6 +1524,7 @@
       else if (a === "rewrite") doRewrite();
       else if (a === "fmt-run") runFormat();
       else if (a === "pff-run") runPreflight();
+      else if (a === "pff-save") savePreflightRecord(act);
       else if (a === "fmt-download") downloadFormatted();
       else if (a === "rw-copy") copyRewrite();
       else if (a === "rw-docx") exportRewriteDocx();
@@ -1605,6 +1631,14 @@
     callRpc("rpc_pf_report_get", { p_id: Number(id) }).then(function (r) {
       var rep = r.report;
       var p = rep.payload || {};
+      /* 体检记录：直接回体检页签显示 */
+      if (p.preflight) {
+        st.pffResult = p.preflight;
+        st.view = "preflight";
+        renderView();
+        var pfHost = $("pfPffOut") || $("pfFmtOut"); if (pfHost && pfHost.scrollIntoView) try { pfHost.scrollIntoView({ block: "start" }); } catch (e) {}
+        return;
+      }
       var res = {
         kind: p.kind || rep.kind, title: rep.title, createdAt: rep.createdAt,
         doc: p.doc || { charCount: rep.docChars, wordCount: rep.wordCount, paragraphCount: null },
