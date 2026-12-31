@@ -201,7 +201,7 @@ async function handleRewrite(request, env, cors) {
   return json({ ok: true, text: out.text, chars, preview }, cors);
 }
 
-const CACHE_EPOCH = "e6";
+const CACHE_EPOCH = "e5";
 const YANGMAO_DATA_PATH = "/yangmao/data";
 
 /* 主站账号校验：Bearer key → ai-auth /auth/me，拿到真实 id 才算登录（与 examboost-data 同一套账号） */
@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "2eb887ab99153ef91884fc949e31b3d02ac07718";
+const SITE_HTML_COMMIT = "2016fbddb16796bca5b40965fb0189fa965df820";
 const EXAMBOOST_APP_COMMIT = "83f98558231db894e480844b7b671efc5fb4d0d4";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -510,7 +510,7 @@ async function proxyExamBoostApp(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?v=" + EXAMBOOST_APP_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
   let loaded, body;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
@@ -613,7 +613,7 @@ async function proxyExamBoostK12(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
   let loaded;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
@@ -647,7 +647,7 @@ async function proxyExamBoostBank(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
   let loaded;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, filename);
