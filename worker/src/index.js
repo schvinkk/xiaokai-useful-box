@@ -922,6 +922,49 @@ async function handleAcademicPrecheck(request, env, cors) {
     degraded: sources.length === 0 && (upstream.openalex > 0 || upstream.errors > 0) }, cors, 200);
 }
 
+/* ================= 中转站 v2.0.0 新版门户（同名同源托管，不改前端代码） =================
+   repo: schvinkk/dsh-xiaokai-token-bank，前端在 server/site/。它的 js/config.js 用
+   SITE_CONFIG = { BASE: location.origin, PREFIX: "/ai" }，所以放到 /bank/ 下照样走站内 /ai 接口，
+   账号用的还是同一个 sk_proxy key，不需要另注册。 */
+const BANK_PREFIX = "/bank";
+const BANK_COMMIT = "f01d0b5b767e9dcc94f9a1cfc002fbc6ff799e9e";
+const BANK_FILES = new Set(["index.html", "css/style.css", "js/app.js", "js/config.js", "favicon.svg"]);
+
+async function serveBank(request, publicUrl) {
+  const suffix = publicUrl.pathname.slice(BANK_PREFIX.length) || "/";
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const rel = suffix === "/" || suffix === "/index.html" ? "index.html" : suffix.replace(/^\//, "");
+  if (!BANK_FILES.has(rel)) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+
+  const cacheKey = new Request(publicUrl.origin + BANK_PREFIX + "/" + rel + "?v=" + BANK_COMMIT, { method: "GET" });
+  const cache = caches.default;
+  let resp = await cache.match(cacheKey);
+  if (!resp) {
+    const upstream = "https://raw.githubusercontent.com/schvinkk/dsh-xiaokai-token-bank/" + BANK_COMMIT + "/server/site/" + rel;
+    const up = await fetch(upstream);
+    if (!up.ok) return new Response("新版门户暂时取不到", { status: 502, headers: { "Cache-Control": "no-store" } });
+    let body = await up.text();
+    if (rel === "index.html") {
+      /* 站内接入：加一条返回小K的小匣子的导航带，并把资源路径补成 /bank/ 前缀 */
+      body = body
+        .replace(/href="css\//g, 'href="/bank/css/')
+        .replace(/src="js\//g, 'src="/bank/js/')
+        .replace("<body", '<body data-standalone="1"');
+      const bar = '<div id="bankBackBar" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0f172a;color:#fff;font:600 13px/1.4 system-ui,-apple-system,\"PingFang SC\",sans-serif"><a href="/#/home" style="color:#fff;text-decoration:none">‹ 小K的小匣子</a><span style="opacity:.6;font-weight:400">中转站 · 新版门户</span></div>';
+      body = body.replace(/<body([^>]*)>/, "<body$1>" + bar);
+    }
+    const ct = rel.endsWith(".css") ? "text/css; charset=utf-8"
+      : rel.endsWith(".js") ? "application/javascript; charset=utf-8"
+      : rel.endsWith(".svg") ? "image/svg+xml"
+      : "text/html; charset=utf-8";
+    resp = new Response(body, { headers: { "Content-Type": ct, "Cache-Control": "public, max-age=600", "X-Content-Type-Options": "nosniff" } });
+    await cache.put(cacheKey, resp.clone());
+  }
+  return resp;
+}
+
 /* ================= PaperForge 论文查重（web-engine 静态提供 + 旧链接跳转） =================
    主站板块现在是原生的（index.html 的 #v-plagcheck + pf.js），检测在浏览器本地跑：
    引擎脚本从 paperforge 仓库 web-engine/ 按固定 commit 提供，路径 /pf/engine/<file>.js。
@@ -1178,6 +1221,7 @@ export default {
       if (payRes) return payRes;
     }
 
+    if (path === BANK_PREFIX || path.startsWith(BANK_PREFIX + "/")) return serveBank(request, url);
     if (path.startsWith(PAPERFORGE_ENGINE_PREFIX)) return servePaperForgeEngine(request, url);
     if (path === PAPERFORGE_PREFIX || path.startsWith(PAPERFORGE_PREFIX + "/")) {
       return Response.redirect(new URL("/#/plagcheck", url.origin), 302);
