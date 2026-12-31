@@ -4097,6 +4097,8 @@ html{ overscroll-behavior-y: contain; }
 @media (max-width:899px){
   .shell{ padding-bottom: calc(var(--s10) + 88px + env(safe-area-inset-bottom, 0px)); }
   .fab{ bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  /* 备考 / 工坊 的 iframe 原本按 100dvh-236 算，底部会被固定导航盖住一段 —— 直接按可见高度算 */
+  .view-seam .seam-frame{ height: calc(100dvh - 66px - 74px - 92px - env(safe-area-inset-bottom, 0px)); min-height: 420px; }
 }
 </style>
 <style id="llmRowStyle">
