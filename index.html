@@ -4099,6 +4099,13 @@ html{ overscroll-behavior-y: contain; }
   .fab{ bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
+<style id="llmRowStyle">
+.row-line{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:13px; }
+.row-line:first-child{ border-top:0; }
+.row-line .dot{ width:8px; height:8px; border-radius:50%; background:var(--sub); flex:0 0 auto; }
+.row-line .dot.ok{ background:#2f9e7a; }
+.row-line .dot.err{ background:#d05a3c; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -4323,7 +4330,9 @@ html{ overscroll-behavior-y: contain; }
         <button type="button" data-view="overview" class="active">总览</button>
         <button type="button" data-view="chat" class="only-logged-in">对话</button>
         <button type="button" data-view="keys" class="only-logged-in">API Key</button>
+        <button type="button" data-view="models">模型</button>
         <button type="button" data-view="usage" class="only-logged-in">用量</button>
+        <button type="button" data-view="status">状态</button>
         <button type="button" data-view="docs">文档</button>
       </nav>
     </div>
@@ -4508,6 +4517,27 @@ html{ overscroll-behavior-y: contain; }
             </div>
             <div class="empty" id="usageEmpty" hidden><b>还没有调用记录</b>去「对话」聊两句</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-models">
+      <div class="page embed-page">
+        <div class="card">
+          <h3>模型目录（按平台分组，只列实测可用的）</h3>
+          <p style="margin-top:8px">共 <b id="modelCount">…</b> 个模型，来自 <b id="providerCount">…</b> 个平台。所有模型都通过了真实调用测试，用不了的没有上架。</p>
+          <input class="input" id="modelSearch" placeholder="搜索模型名或平台，如 qwen / 商汤" style="margin-top:10px;width:100%">
+        </div>
+        <div id="modelGroups"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-status">
+      <div class="page embed-page">
+        <div class="card">
+          <h3>上游状态</h3>
+          <p style="margin-top:8px">这里显示每家上游此刻是否连通（后台探测，只读）。某个平台挂了不影响其它平台。</p>
+          <div id="statusRows" style="margin-top:12px"><p class="hint">正在读取…</p></div>
         </div>
       </div>
     </section>
@@ -12452,6 +12482,6 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 <script src="redeem-core.js"></script>
 <script src="redeem.js?v=4"></script>
 <script src="member.js?v=4"></script>
-<script src="llmproxy.js?v=9"></script>
+<script src="llmproxy.js?v=10"></script>
 </body>
 </html>
