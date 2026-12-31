@@ -144,7 +144,9 @@
     overview: ["总览", "注册即用 · 按量计费 · 每日签到送额度"],
     chat: ["在线对话", "流式输出 · 上下文只存在你的浏览器"],
     keys: ["API Key", "明文只显示一次，创建后立刻复制保存"],
+    models: ["模型目录", "按平台分组 · 只列实测能用的模型"],
     usage: ["用量统计", "每一次调用的模型、Token、花费"],
+    status: ["上游状态", "每家平台此刻是否连通"],
     docs: ["接入文档", "OpenAI 兼容 · 任何客户端可接"]
   };
 
@@ -164,6 +166,8 @@
     closeRail();
     if (name === "keys") loadKeys();
     if (name === "usage") loadUsage();
+    if (name === "models") renderModels();
+    if (name === "status") renderStatus();
     if (name === "chat") renderChat();
     window.scrollTo({ top: 0 });
   }
@@ -650,6 +654,82 @@
       .catch(function () { if (msg) msg.textContent = "网络错误，稍后再试"; });
   }
 
+  /* ---------- 模型目录（按平台分组） ---------- */
+  function upstreamLabel(m) {
+    return m.upstream || m.owned_by || "其他";
+  }
+
+  function renderModels() {
+    var host = $("modelGroups");
+    if (!host) return;
+    var list = S.models || [];
+    if (!list.length) {
+      host.innerHTML = '<div class="card"><p class="hint">模型目录还没读到，点右上角刷新或稍后再来。</p></div>';
+      return;
+    }
+    var kw = String(($("modelSearch") || {}).value || "").trim().toLowerCase();
+    var filtered = kw
+      ? list.filter(function (m) {
+          return String(m.id).toLowerCase().indexOf(kw) >= 0 || String(upstreamLabel(m)).toLowerCase().indexOf(kw) >= 0;
+        })
+      : list;
+
+    var groups = {};
+    var order = [];
+    filtered.forEach(function (m) {
+      var k = upstreamLabel(m);
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(m);
+    });
+
+    if ($("modelCount")) $("modelCount").textContent = String(list.length);
+    if ($("providerCount")) $("providerCount").textContent = String(Object.keys(groups).length);
+
+    if (!filtered.length) {
+      host.innerHTML = '<div class="card"><p class="hint">没有匹配「' + esc(kw) + '」的模型。</p></div>';
+      return;
+    }
+
+    host.innerHTML = order.map(function (k) {
+      var rows = groups[k].map(function (m) {
+        return '<tr><td class="mono">' + esc(m.id) + '</td><td>' + esc(k) + '</td>' +
+          '<td><button type="button" class="btn sm ghost" data-use-model="' + esc(m.id) + '">用它对话</button></td></tr>';
+      }).join("");
+      return '<div class="card section"><h3>' + esc(k) + ' <span class="hint">' + groups[k].length + ' 个</span></h3>' +
+        '<div class="tbl-wrap" style="margin-top:10px"><div class="tbl-scroll"><table class="tbl">' +
+        '<thead><tr><th>模型 ID</th><th>平台</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div></div>';
+    }).join("");
+
+    Array.prototype.forEach.call(host.querySelectorAll("[data-use-model]"), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-use-model");
+        var sel = $("chatModel");
+        if (sel) { sel.value = id; try { localStorage.setItem("proxy_model", id); } catch (e) {} }
+        showView("chat");
+        toast("已选 " + id + "，发一句话试试", "ok");
+      };
+    });
+  }
+
+  /* ---------- 上游状态 ---------- */
+  function renderStatus() {
+    var host = $("statusRows");
+    if (!host) return;
+    host.innerHTML = '<p class="hint">正在读取…</p>';
+    api("/health").then(function (r) {
+      if (!r.ok) { host.innerHTML = '<p class="hint">状态没读出来，稍后再试。</p>'; return; }
+      var ups = (r.data && r.data.upstreams) || [];
+      if (!ups.length) { host.innerHTML = '<p class="hint">后台还没返回上游信息。</p>'; return; }
+      host.innerHTML = ups.map(function (u) {
+        var ok = ("configured" in u || "reachable" in u) ? (u.configured && u.reachable) : (u.enabled && u.has_key);
+        var why = u.error === "invalid_key" ? "密钥失效" : u.error === "network_error" ? "网络不可达" : (u.error || (u.status ? "HTTP " + u.status : ""));
+        return '<div class="row-line"><span class="dot' + (ok ? " ok" : " err") + '"></span>' +
+          '<b style="min-width:96px">' + esc(u.name || "-") + '</b>' +
+          '<span class="hint">' + (ok ? "连通" : ("不可用" + (why ? "：" + why : ""))) + '</span></div>';
+      }).join("");
+    }).catch(function () { host.innerHTML = '<p class="hint">网络错误，稍后再试。</p>'; });
+  }
+
   /* ---------- 文档区 ---------- */
   function renderDocs() {
     var base = $("docsBase");
@@ -891,6 +971,7 @@
     bind("redeemBtn", "click", doRedeem);
     bind("llmRedeemBtn", "click", doTopUp);
     bind("llmAdminToggle", "click", function () { var b = $("llmAdminBox"); if (b) b.hidden = !b.hidden; });
+    bind("modelSearch", "input", function () { renderModels(); });
     bind("llmAdminGo", "click", adminUnlock);
     (function () {
       var host = $("llmTopupPlans");
