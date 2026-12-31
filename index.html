@@ -4322,6 +4322,15 @@ html{ overscroll-behavior-y: contain; }
     <section class="view" id="v-llmproxy" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">AI 中转站</h2></div>
       <p class="page-sub">一个地址接入全部模型：注册、签到领额度，创建 API Key 接入 OpenAI / Anthropic 客户端。</p>
+      <!-- v2.0.0 新版门户入口：同源独立页面（不是 iframe），保留老界面做兜底 -->
+      <div class="pfx-card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+        <div style="flex:1 1 260px;min-width:0">
+          <b style="font-size:15px">中转站 v2.0.0 · 新版门户</b>
+          <p class="page-sub" style="margin:4px 0 0">模型广场（33 个模型，按平台分线路）、在线对话、用量与额度流水都在新门户里；下面这套是旧界面，留作兜底。</p>
+        </div>
+        <a class="pbtn solid" href="/bank/" style="text-decoration:none;flex:0 0 auto">进入新版门户 ›</a>
+      </div>
+
       <!-- 中转站直接内联在主站页面里（不再是 iframe），样式/变量以 #llmproxyRoot 为作用域 -->
       <div id="llmproxyRoot" class="llm-root">
 <div class="embed-head">
