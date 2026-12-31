@@ -1238,6 +1238,7 @@ export default {
 const UPSTREAM_RELAY = {
   amd: "https://developer.amd.com.cn/radeon/api/v1",
   sensenova: "https://token.sensenova.cn/v1",
+  bunny: "https://bunnyscholar.cn",
 };
 
 async function handleUpstreamRelay(request, publicUrl, cors) {
