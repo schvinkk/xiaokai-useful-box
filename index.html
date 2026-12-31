@@ -4087,6 +4087,9 @@ html{ overscroll-behavior-y: contain; }
 @media (min-width:560px){ .hero-facts{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (min-width:1100px){ .hero-facts{ grid-template-columns:repeat(6,minmax(0,1fr)); } }
 .hero-facts dd small{ font-size:10.5px; font-weight:600; margin-left:2px; color:var(--sub); }
+.hero-facts > div{ flex-direction:column; align-items:flex-start; gap:1px; }
+.hero-facts dd{ font-size:19px; line-height:1.2; }
+.hero-facts dd.hf-txt{ font-size:15px; letter-spacing:0; }
 .mbr-scope{ display:block; margin-top:6px; font-size:11.5px; color:var(--sub); font-weight:700; }
 </style>
 </head>
@@ -4141,10 +4144,10 @@ html{ overscroll-behavior-y: contain; }
           <dl class="hero-facts">
             <div><dt>备考题库</dt><dd id="heroExamCount">31126</dd></div>
             <div><dt>在线模型</dt><dd>31</dd></div>
-            <div><dt>签到额度</dt><dd>免费</dd></div>
+            <div><dt>签到额度</dt><dd class="hf-txt">免费</dd></div>
             <div><dt>万能工具</dt><dd>26</dd></div>
             <div><dt>查重起价</dt><dd>0.8<small>元/千字</small></dd></div>
-            <div><dt>兑换码</dt><dd>看广告免费领</dd></div>
+            <div><dt>兑换码</dt><dd class="hf-txt">看广告免费领</dd></div>
           </dl>
         </div>
         <!-- 统一账号入口：AI 中转站、AI 备考、小K自媒体工坊与站内发布共用 -->
