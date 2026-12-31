@@ -305,10 +305,10 @@ async function proxyYangmaoData(request, env, publicUrl) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "4893c3bfb91ebcc0c2ce2c07d16ef2eb3b05e66e";
-const EXAMBOOST_APP_COMMIT = "83f98558231db894e480844b7b671efc5fb4d0d4";
+const EXAMBOOST_APP_COMMIT = "35961a8a78b1232e5b076cf2535acb296d8c71bd";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
-  "static/app.js", "static/style.css",
+  "static/app.js", "static/docx.js", "static/style.css",
   "static/icon.svg", "static/icon-192.png", "static/icon-512.png",
   "static/icon-maskable-512.png", "static/icon-maskable.svg",
 ]);
@@ -510,7 +510,7 @@ async function proxyExamBoostApp(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?v=" + EXAMBOOST_APP_COMMIT + "&e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_APP_COMMIT}/app/${assetPath}`;
   let loaded, body;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
@@ -527,8 +527,8 @@ async function proxyExamBoostApp(request, publicUrl) {
       .replaceAll('href="/manifest.json"', 'href="/examboost-app/manifest.json"')
       .replaceAll('href="/static/', 'href="/examboost-app/static/')
       .replaceAll('src="/static/', 'src="/examboost-app/static/')
-      .replace('<script src="/examboost-app/static/app.js" data-api-base="">',
-        '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script><script src="/examboost-app/static/app.js?v=' + CACHE_EPOCH + '" data-api-base="">');
+      .replace(/(<script\s+src="\/examboost-app\/static\/app\.js[^"]*"[^>]*>)/,
+        '<script>window.EXAMBOOST_SUPABASE_DATA_ENABLED = true;</script>$1');
     /* 上游 index.html 改了写法（属性顺序/引号）会让上面那条精确 replace 静默失效，
        备考的数据层就会悄悄退回本地模式。兜底：注入标记没出现就自己插一段。 */
     if (!body.includes("EXAMBOOST_SUPABASE_DATA_ENABLED")) {
@@ -613,7 +613,7 @@ async function proxyExamBoostK12(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_BANK_COMMIT}/app/data_k12/${assetPath}`;
   let loaded;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, assetPath);
@@ -632,7 +632,7 @@ async function proxyExamBoostK12(request, publicUrl) {
 }
 
 const EXAMBOOST_BANK_PREFIX = "/examboost-bank";
-const EXAMBOOST_BANK_COMMIT = "9f56d09cbd649f7a67fb49c9fffd7f71f74ac38e";
+const EXAMBOOST_BANK_COMMIT = "35961a8a78b1232e5b076cf2535acb296d8c71bd";
 const EXAMBOOST_BANK_FILES = new Set([
   "gongkao_shenlun.json", "gongkao_xingce.json", "kaogong.json",
   "kaoyan_english.json", "other.json", "poetry_recite.json",
@@ -647,7 +647,7 @@ async function proxyExamBoostBank(request, publicUrl) {
     return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const cacheKey = new Request(publicUrl.origin + publicUrl.pathname + "?e=" + CACHE_EPOCH, { method: "GET" });
-  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/dsh-examboost-ai/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
+  const upstreamUrl = `https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/${EXAMBOOST_BANK_COMMIT}/app/data_bank/${filename}`;
   let loaded;
   try {
     loaded = await cachedVerifiedAsset(cacheKey, upstreamUrl, filename);
@@ -666,7 +666,7 @@ async function proxyExamBoostBank(request, publicUrl) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-const MEDIAFORGE_APP_COMMIT = "1fb2bbfc271f5b89ec0bafc20432dc2f53e070e0";
+const MEDIAFORGE_APP_COMMIT = "8992081c0107669e8abcb298dd8cb8cbc80ae3ed";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
 async function serveMediaForgeStatic(request, publicUrl) {
@@ -928,7 +928,7 @@ async function handleAcademicPrecheck(request, env, cors) {
    旧的 /paperforge-app/* 只是 iframe 时代的外壳，统一 302 到站内板块，不再 503。 */
 const PAPERFORGE_PREFIX = "/paperforge-app";
 const PAPERFORGE_ENGINE_PREFIX = "/pf/engine/";
-const PAPERFORGE_COMMIT = "1e8c74ed66ccdb98d4a58053717cc3a2f238f5eb";
+const PAPERFORGE_COMMIT = "06af6f4d7d89a6369f54aa9676e336746fc928ef";
 const PAPERFORGE_ENGINE_FILES = new Set(["index.js", "text.js", "similarity.js", "aigc.js", "rewrite.js", "docx.js", "format.js"]);
 
 async function servePaperForgeEngine(request, publicUrl) {
