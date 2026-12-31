@@ -1097,6 +1097,9 @@ export default {
     // 论文查重 · 公开学术源预检（OpenAlex 题录 + 摘要，浏览器端再比对）
     if (path === "/pf/academic") return handleAcademicPrecheck(request, env, cors);
 
+    // 上游中继：Supabase 函数出口连不到国内域名时，让它把 base 指到这里（/relay/amd、/relay/sensenova）
+    if (path.startsWith("/relay/")) return handleUpstreamRelay(request, url, cors);
+
     // AI 中转站 · 兑换码充值：4 位通用码 → 余额 +3 元（RPC: rpc_proxy_redeem）
     if (path === "/ai/redeem" && request.method === "POST") {
       const auth = request.headers.get("authorization") || "";
@@ -1183,3 +1186,43 @@ export default {
     return proxyStaticAsset(request, url);
   },
 };
+
+/* ---------------- 上游中继 ----------------
+   Supabase Edge Function 的出口连不上 developer.amd.com.cn / token.sensenova.cn，
+   把 llm_upstream_credentials.base_url 指到 https://本站/relay/<provider>，
+   由 Worker 代发请求。只放行白名单里的域名，鉴权头原样透传（不落日志、不存储）。 */
+const UPSTREAM_RELAY = {
+  amd: "https://developer.amd.com.cn/radeon/api/v1",
+  sensenova: "https://token.sensenova.cn/v1",
+};
+
+async function handleUpstreamRelay(request, publicUrl, cors) {
+  const rest = publicUrl.pathname.slice("/relay/".length);
+  const idx = rest.indexOf("/");
+  const provider = idx < 0 ? rest : rest.slice(0, idx);
+  const tail = idx < 0 ? "" : rest.slice(idx);
+  const base = UPSTREAM_RELAY[provider];
+  if (!base) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (!/^Bearer\s+\S+/i.test(request.headers.get("authorization") || "")) {
+    return new Response(JSON.stringify({ error: "missing bearer" }), { status: 401, headers: { "Content-Type": "application/json" } });
+  }
+  const headers = new Headers();
+  headers.set("Authorization", request.headers.get("authorization"));
+  headers.set("Content-Type", request.headers.get("content-type") || "application/json");
+  headers.set("Accept", "application/json");
+  try {
+    const up = await fetch(base + tail + publicUrl.search, {
+      method: request.method,
+      headers,
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : await request.text(),
+    });
+    const out = new Headers(up.headers);
+    for (const [k, v] of Object.entries(cors)) out.set(k, v);
+    out.delete("content-encoding");
+    return new Response(up.body, { status: up.status, headers: out });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "relay_failed", message: String(e).slice(0, 120) }), {
+      status: 502, headers: { "Content-Type": "application/json; charset=utf-8" },
+    });
+  }
+}
