@@ -4353,6 +4353,7 @@ html{ overscroll-behavior-y: contain; }
       <button type="button" class="btn sm only-logged-in" id="signinBtn">签到</button>
       <button type="button" class="btn sm ghost only-logged-in" id="logoutBtn">退出</button>
       <a class="btn sm ghost" href="/bank/" target="_self" rel="noopener" style="text-decoration:none">新版门户 ↗</a>
+      <a class="btn sm ghost" href="#/llmproxy-old" style="text-decoration:none">旧界面</a>
       <button type="button" class="btn sm ghost" id="themeBtn">🌙</button>
     </div>
   </div>
@@ -10036,6 +10037,7 @@ function parseHash(){
   if (h === '#/circles') return { view: 'mutual', mseg: 'circles' };
   if ((m = h.match(/^#\/circle\/(\d+)$/))) return { view: 'circle-detail', circleId: Number(m[1]) };
   if (h === '#/llmproxy') return { view: 'llmproxy' };
+  if (h === '#/llmproxy-old') return { view: 'llmproxy', legacy: true };
   if (h === '#/exam') return { view: 'exam' };
   if (h === '#/mediaforge') return { view: 'mediaforge' };
   if ((m = h.match(/^#\/hiking(\/(\d+))?$/))) return { view: 'hiking', hkTab: m[2] ? 'route' : 'home', hkRouteId: m[2] ? decodeURIComponent(m[2]) : null };
@@ -10634,6 +10636,10 @@ function setView(v, r){
   if (v === 'home') renderHub();
   if (v === 'mediaforge') initMediaForgeSection();
   if (v === 'promo') renderSections();
+  if (v === 'llmproxy' && !(r && r.legacy)) {
+    /* 中转站默认走 v2.0.0 新版门户（/bank/）；旧界面保留在 #/llmproxy-old 作兜底 */
+    if (location.pathname.indexOf('/bank') !== 0) { location.replace('/bank/'); return; }
+  }
   if (v === 'plagcheck') {
     if (window.__pfMount) window.__pfMount();
     else loadScriptOnce('pf.js?v=13', function () { if (window.__pfMount) window.__pfMount(); });
@@ -12492,6 +12498,6 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 <script src="redeem-core.js"></script>
 <script src="redeem.js?v=4"></script>
 <script src="member.js?v=4"></script>
-<script src="llmproxy.js?v=10"></script>
+<script src="llmproxy.js?v=11"></script>
 </body>
 </html>
