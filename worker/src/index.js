@@ -977,7 +977,7 @@ async function serveBank(request, publicUrl) {
    旧的 /paperforge-app/* 只是 iframe 时代的外壳，统一 302 到站内板块，不再 503。 */
 const PAPERFORGE_PREFIX = "/paperforge-app";
 const PAPERFORGE_ENGINE_PREFIX = "/pf/engine/";
-const PAPERFORGE_COMMIT = "3b17765870ed838ece16f4531756e48b1421bef8";
+const PAPERFORGE_COMMIT = "60b72ada7f58b7d1511b28a06caf5aaf49256faf";
 const PAPERFORGE_ENGINE_FILES = new Set(["index.js", "text.js", "similarity.js", "aigc.js", "rewrite.js", "docx.js", "format.js", "preflight.js"]);
 
 async function servePaperForgeEngine(request, publicUrl) {
