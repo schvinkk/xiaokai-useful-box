@@ -934,6 +934,49 @@ async function handleAcademicPrecheck(request, env, cors) {
    账号用的还是同一个 sk_proxy key，不需要另注册。 */
 const BANK_PREFIX = "/bank";
 const BANK_COMMIT = "5dfd0287bd6249da6fb5fe5cf40305b1a46a7088";
+/* 主站皮肤：只改颜色/圆角/字体，不改结构与逻辑，保证「点进来还像同一个站」。 */
+const BANK_SKIN = `<style id="site-skin">
+html:root,html[data-theme="dark"]{
+  --bg:#0d1418;--bg2:#111b20;--panel:#141f24;--panel-solid:#162126;--panel2:#1a262c;--input:#101a1f;
+  --line:rgba(234,244,240,.10);--line2:rgba(234,244,240,.20);--text:#eaf4f0;--muted:#9fb3ac;--faint:#7d918b;
+  --brand:#2bc9ab;--brand-ink:#052a25;--brand-soft:rgba(43,201,171,.14);--brand2:#7a5cff;--teal-soft:rgba(43,201,171,.12);
+  --yellow:#ffc45c;--ok:#4ade80;--ok-soft:rgba(74,222,128,.14);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.14);
+  --err:#fb7185;--err-soft:rgba(251,113,133,.14);--code-bg:#0a1114;--shadow:0 22px 55px rgba(0,0,0,.45);
+  --radius:18px;--logo-fg:#052a25;--logo-tile:#2bc9ab;--glow:0 8px 26px rgba(43,201,171,.30);
+  --grid-line:transparent;--hero-glow:rgba(43,201,171,.12);
+}
+html[data-theme="light"]{
+  --bg:#f5f9f8;--bg2:#eef5f3;--panel:#ffffff;--panel-solid:#ffffff;--panel2:#f3f8f7;--input:#f7fbfa;
+  --line:#e6ede9;--line2:#d3dfd9;--text:#15211d;--muted:#5f7069;--faint:#8a9a92;
+  --brand:#0aa88f;--brand-ink:#ffffff;--brand-soft:#e4fbf5;--brand2:#7a5cff;--teal-soft:#e4fbf5;
+  --yellow:#f9a825;--ok:#0f9d6a;--ok-soft:#e4fbf5;--warn:#b45309;--warn-soft:#fff7e2;
+  --err:#d33a4a;--err-soft:#ffe9f0;--code-bg:#122029;--shadow:0 18px 46px -22px rgba(10,124,108,.30);
+  --radius:18px;--logo-fg:#ffffff;--logo-tile:#0aa88f;--glow:0 8px 22px rgba(10,168,143,.30);
+  --grid-line:transparent;--hero-glow:rgba(20,199,166,.14);
+}
+body{font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;--font-display:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.004em}
+body::before{background:radial-gradient(900px 460px at 88% -12%,var(--hero-glow),transparent 62%),radial-gradient(700px 380px at 4% 0%,rgba(122,92,255,.10),transparent 60%),var(--bg)!important;background-size:auto!important}
+.sidebar{backdrop-filter:blur(14px)}
+.nav-item{border-radius:12px;font-weight:700}
+.nav-item.active{background:linear-gradient(135deg,rgba(43,201,171,.18),rgba(122,92,255,.14))}
+.nav-item.active::before{background:linear-gradient(180deg,#0aa88f,#7a5cff)}
+.btn{border-radius:999px;font-weight:800}
+.btn.primary{background:linear-gradient(135deg,#14c7a6,#0aa88f 46%,#0a7c6c);color:#fff;border-color:transparent;box-shadow:0 10px 24px -12px rgba(10,168,143,.6)}
+.btn.primary:hover{filter:brightness(1.05)}
+.card,.panel,[class*="card"]{border-radius:18px}
+#bankBackBar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:color-mix(in srgb,var(--panel) 86%,transparent);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);position:sticky;top:0;z-index:60}
+#bankBackBar .bb-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:13px;text-decoration:none}
+#bankBackBar .bb-back:hover{background:var(--brand);color:var(--brand-ink);text-decoration:none}
+#bankBackBar .bb-tx{font-size:12px;color:var(--faint);font-weight:600}
+#bankBackBar{height:44px;box-sizing:border-box}
+/* 固定侧栏原本从视口顶部起算，会被返回条盖住 logo，这里整体下移 */
+.sidebar{inset:44px auto 0 0}
+@media (max-width:900px){#bankBackBar{height:42px;padding:6px 12px}.sidebar{inset:42px auto 0 0}}
+/* 去掉上游那套衬线标题，跟上主站的圆润无衬线；品牌词改渐变色 */
+.hero h2,h1,h2,h3,.auth-brand h2,.empty-chat b,.brand b{font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.012em}
+.hero h2 em,.hero h2 strong{font-style:normal;color:transparent!important;background:linear-gradient(100deg,#0aa88f,#14c7a6 38%,#7a5cff 76%,#ff7a3d);-webkit-background-clip:text;background-clip:text;padding:0 .04em}
+[data-theme="dark"] .hero h2 em,[data-theme="dark"] .hero h2 strong{background:linear-gradient(100deg,#2bc9ab,#5ee0c6 34%,#a998ff 74%,#ffb27a);-webkit-background-clip:text;background-clip:text}
+</style>`;
 const BANK_FILES = new Set(["index.html", "css/style.css", "js/app.js", "js/config.js", "favicon.svg"]);
 
 async function serveBank(request, publicUrl) {
@@ -958,8 +1001,14 @@ async function serveBank(request, publicUrl) {
         .replace(/href="css\//g, 'href="/bank/css/')
         .replace(/src="js\//g, 'src="/bank/js/')
         .replace("<body", '<body data-standalone="1"');
-      const bar = '<div id="bankBackBar" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0f172a;color:#fff;font:600 13px/1.4 system-ui,-apple-system,\"PingFang SC\",sans-serif"><a href="/#/home" style="color:#fff;text-decoration:none">‹ 小K的小匣子</a><span style="opacity:.6;font-weight:400">中转站 · 新版门户</span></div>';
+      /* 上游把 <base href="/site/"> 写死了，站内路由会据此把地址栏改成 /site/ ，
+         刷新就 404。这里的入口是 /bank/，base 必须跟着换。 */
+      body = body.replace(/<base href="\/site\/">/i, '<base href="/bank/">');
+      const bar = '<div id="bankBackBar"><a href="/#/home" class="bb-back">‹ 小K的小匣子</a><span class="bb-tx">中转站 · 新版门户</span></div>';
       body = body.replace(/<body([^>]*)>/, "<body$1>" + bar);
+      /* 皮肤：把中转站的暖纸/墨绿换成主站同一套青绿多巴胺（只覆盖令牌与少数硬编码），
+         不动它的脚本和接口。 */
+      body = body.replace(/<\/head>/i, BANK_SKIN + "</head>");
     }
     const ct = rel.endsWith(".css") ? "text/css; charset=utf-8"
       : rel.endsWith(".js") ? "application/javascript; charset=utf-8"
@@ -1237,6 +1286,8 @@ export default {
     }
 
     if (path === BANK_PREFIX || path.startsWith(BANK_PREFIX + "/")) return serveBank(request, url);
+    /* 历史链接兼容：旧 base 把地址写成 /site/…，这里同样交给中转站处理 */
+    if (path === "/site" || path.startsWith("/site/")) return serveBank(request, url);
     if (path.startsWith(PAPERFORGE_ENGINE_PREFIX)) return servePaperForgeEngine(request, url);
     if (path === PAPERFORGE_PREFIX || path.startsWith(PAPERFORGE_PREFIX + "/")) {
       return Response.redirect(new URL("/#/plagcheck", url.origin), 302);

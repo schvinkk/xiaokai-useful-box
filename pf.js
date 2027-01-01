@@ -321,6 +321,10 @@
         if (acad) res.academic = acad;
         if (items.indexOf("std_aigc") >= 0) res.aigc = eng.detectHeuristic(main.text);
       }
+      if (!horizontal) {
+        res.paraHits = res.library ? buildParaHits(main.text, main.parsed.paragraphs, res.library.fragments || []) : [];
+        res.verdict = verdictOf(res);
+      }
       return res;
     }).then(function (res) {
       st.result = res;
@@ -456,12 +460,90 @@
     return "high";
   }
 
+
+  /* ---------- 结论带 / 逐段对照（UI 层，纯前端派生，不改引擎） ----------
+     verdictOf：把已有 KPI 收成一句人话结论；
+     buildParaHits：把命中片段按「原文位置」归并到段落，得到逐段对照表。
+     两处都只用引擎已经算出来的数字，不新增任何推断字段。 */
+  function simOf(res){
+    var a = res.academic ? num(res.academic.similarity) : 0;
+    var l = res.library ? num(res.library.similarity) : 0;
+    return Math.max(a, l);
+  }
+  function buildParaHits(text, paragraphs, fragments){
+    try {
+      var paras = Array.isArray(paragraphs) ? paragraphs : [];
+      if (!paras.length || !fragments || !fragments.length) return [];
+      /* 逐段在原文里定位起点，得到每段 [start,end) 区间 */
+      var spans = [], cur = 0, src = String(text || "");
+      for (var i = 0; i < paras.length; i++) {
+        var t = String(paras[i] || "");
+        var key = t.trim().slice(0, 24);
+        var at = key ? src.indexOf(key, cur) : -1;
+        if (at < 0) at = cur;
+        spans.push({ i: i + 1, start: at, end: at + t.length, len: t.length, head: key });
+        cur = at + t.length;
+      }
+      var hits = {};
+      fragments.forEach(function (f) {
+        var off = (f.offset != null) ? Number(f.offset) : -1;
+        var idx = -1;
+        if (off >= 0) {
+          for (var j = 0; j < spans.length; j++) {
+            if (off >= spans[j].start && off < spans[j].end) { idx = j; break; }
+          }
+        }
+        if (idx < 0 && f.excerpt) {
+          var pos = src.indexOf(String(f.excerpt).slice(0, 18));
+          for (var k = 0; k < spans.length; k++) {
+            if (pos >= 0 && pos >= spans[k].start && pos < spans[k].end) { idx = k; break; }
+          }
+        }
+        if (idx < 0) idx = 0;
+        var row = hits[idx] || (hits[idx] = { i: spans[idx].i, head: spans[idx].head, chars: 0, len: spans[idx].len, sources: [], best: 0 });
+        row.chars += num(f.matchedChars) || 0;
+        if (f.sourceTitle && row.sources.indexOf(f.sourceTitle) < 0) row.sources.push(f.sourceTitle);
+        row.best = Math.max(row.best, num(f.matchedChars) || 0);
+      });
+      return Object.keys(hits).map(function (k) {
+        var r = hits[k];
+        r.ratio = r.len > 0 ? Math.min(100, r.chars / r.len * 100) : 0;
+        return r;
+      }).sort(function (a, b) { return b.ratio - a.ratio; }).slice(0, 20);
+    } catch (e) { return []; }
+  }
+  function verdictOf(res){
+    var sim = simOf(res);
+    var aigc = res.aigc ? num(res.aigc.score) : null;
+    var tone = sim < 20 ? "low" : (sim < 45 ? "mid" : "high");
+    var head = tone === "low" ? "整体可控，逐句过一遍就行"
+      : tone === "mid" ? "有重复，先改命中段落再交"
+      : "重复偏高，提交前必须逐段改写";
+    var hot = (res.paraHits || []).filter(function (r) { return r.ratio >= 30; }).length;
+    var bits = ["相似度 " + num(sim).toFixed(1) + "%"];
+    if (aigc != null) bits.push("AIGC 疑似 " + num(aigc).toFixed(0));
+    if (hot) bits.push(hot + " 段需要优先处理");
+    else if ((res.paraHits || []).length) bits.push((res.paraHits || []).length + " 段有命中");
+    if (res.library && num(res.library.citationRate) > 0) bits.push("引用率估算 " + num(res.library.citationRate).toFixed(1) + "%");
+    return { tone: tone, head: head, detail: bits.join(" · "),
+      icon: tone === "low" ? "✓" : (tone === "mid" ? "!" : "▲") };
+  }
+
   function renderResult() {
     var host = $("pfResult");
     if (!host) return;
     var res = st.result;
     if (!res) { host.innerHTML = ""; return; }
+    if (!res.verdict && !res.horizontal) res.verdict = verdictOf(res);
     var html = [];
+
+    /* 一句话结论：放在所有卡片之前，先给判断再给细节 */
+    if (res.verdict && !res.horizontal) {
+      html.push('<div class="pfx-verdict v-' + res.verdict.tone + '">' +
+        '<span class="v-ic" aria-hidden="true">' + esc(res.verdict.icon) + '</span>' +
+        '<span class="v-tx"><b>' + esc(res.verdict.head) + '</b>' +
+        '<span>' + esc(res.verdict.detail) + '</span></span></div>');
+    }
 
     if (res.horizontal) {
       var h = res.horizontal;
@@ -558,6 +640,13 @@
       html.push(kpi("命中字数", fmt(lib.matchedChars), "plain"));
       html.push(kpi("引用率估算", num(lib.citationRate).toFixed(1) + "%", "plain"));
       html.push('</div>');
+      /* 引用豁免：只做「粗估」，把算式写出来，不让用户以为这是精确口径 */
+      if (num(lib.citationRate) > 0) {
+        var est2 = num(lib.similarity) * (1 - num(lib.citationRate) / 100);
+        html.push('<p class="pfx-note">其中引用率估算 ' + num(lib.citationRate).toFixed(1) + '%，' +
+          '扣除引用后的相似度约 ' + est2.toFixed(1) + '%（粗估 = 相似度 ×（1 − 引用率），仅供参考；' +
+          '学校系统会按自己的引用识别规则重算）。</p>');
+      }
       if (lib.note) html.push('<p class="pfx-note">' + esc(lib.note) + '</p>');
       if ((lib.fragments || []).length) {
         html.push('<div class="pfx-frags">');
@@ -578,6 +667,23 @@
         html.push('</div>');
       }
       html.push('</div>');
+    }
+
+    if ((res.paraHits || []).length) {
+      html.push('<div class="pfx-card">');
+      html.push('<div class="pfx-head"><b>逐段对照</b><span class="pfx-sub">命中片段按原文位置归并 · 共 ' +
+        fmt(res.paraHits.length) + ' 段 · 占比 = 该段命中字数 ÷ 该段字数（粗估）</span></div>');
+      html.push('<table class="pfx-ptable"><thead><tr><th>段号</th><th>段首</th><th>来源</th>' +
+        '<th style="text-align:right">命中字</th><th style="text-align:right">段内占比</th></tr></thead><tbody>');
+      res.paraHits.forEach(function (r) {
+        var tone2 = r.ratio < 20 ? "low" : (r.ratio < 45 ? "mid" : "high");
+        html.push('<tr><td class="pn">第 ' + fmt(r.i) + ' 段</td>' +
+          '<td class="pt">' + esc(r.head || "") + '…</td>' +
+          '<td>' + esc((r.sources || []).slice(0, 2).join("、") || "库内文档") + '</td>' +
+          '<td style="text-align:right">' + fmt(r.chars) + '</td>' +
+          '<td style="text-align:right"><span class="ps ' + tone2 + '">' + num(r.ratio).toFixed(1) + '%</span></td></tr>');
+      });
+      html.push('</tbody></table></div>');
     }
 
     if (res.aigc) {
