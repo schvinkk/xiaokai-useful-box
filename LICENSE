@@ -1,54 +1,30 @@
-CUSTOM SOURCE-AVAILABLE LICENSE
-Version 1.0
-Copyright (c) 2026 schvinkk
+xiaokai-useful-box 非商业使用许可 1.0（xiaokai-useful-box Non-Commercial License 1.0）
+Copyright (c) 2026 Schvinkk · ZFluentK (https://github.com/schvinkk) — 保留所有权利 / All rights reserved.
 
-This license applies to the source code and other materials in this repository (the "Software"), unless a file or component contains a separate license notice.
+本许可适用于仓库 schvinkk/xiaokai-useful-box 中由 Schvinkk · ZFluentK 原创的源代码、文档、界面、模板、数据与原创素材（下称“本作品”）。第三方依赖、第三方数据与明确标注来源的借鉴部分仍归各自原作者所有，按其原许可证使用。
 
-1. Permission to use and modify
-The copyright holder grants you a non-exclusive, worldwide, royalty-free, revocable only as stated by applicable law, non-transferable license to:
-- access and download the Software;
-- install, run, and self-host your own copy of the Software;
-- use the Software for personal, educational, research, or organizational purposes;
-- modify the Software and create derivative works for your own use; and
-- deploy and operate your own modified or unmodified instance on infrastructure you control.
+一、免费授予的非商业权利（无需付费、无需另行申请）
+在遵守本许可的前提下，任何个人和组织均可免费、不可撤销地：
+1. 下载、安装、运行、复制本作品，用于个人学习、教学、学术研究、公益与非营利活动；
+2. 修改、二次开发本作品，并在非商业目的下分享修改后的版本（须保留本许可、原作者署名、仓库地址与防伪标识）；
+3. 免费帮助他人使用本作品完成分析、审核、修改或学习，只要不向对方收取任何费用。
 
-2. No redistribution without written permission
-You may not, without the copyright holder's prior express written permission:
-- redistribute, publish, share, mirror, sublicense, sell, rent, or otherwise transfer copies of the Software;
-- distribute or publish modified versions, derivative works, or substantial portions of the Software, in source or object/binary form;
-- include the Software or a derivative work in another product, package, template, repository, or distribution; or
-- make the Software available for download or copying by third parties.
+二、明确禁止的商业与侵权行为（未经 Schvinkk · ZFluentK 书面许可，一律禁止）
+1. 禁止将本作品或其修改版用于任何商业用途，包括出售、出租、收费许可、按次/按年收取使用费、会员费、订阅费；
+2. 禁止以本作品或其生成的报告、文档、内容为载体，向他人收取“代写费”“代做费”“分析费”“加急费”“指导费”等任何费用；
+3. 禁止将本作品打包进收费软件、付费课程、付费社群、付费咨询或商业服务中销售；
+4. 禁止删改、遮挡、伪造本作品中的版权声明、作者署名、仓库链接、可见页脚标识、不可见水印与文件元数据后分发；
+5. 禁止使用 Schvinkk、ZFluentK 及本项目名称、标识或易混淆的近似标识进行商业宣传、冒名发布或暗示官方授权；
+6. 禁止将借鉴自第三方的开源成果或本作品用于出售、收费或高价代做。
 
-For clarity, permission to self-host or modify the Software does not grant permission to redistribute copies of it or derivative works. Merely operating your own instance as a hosted service, without providing a copy of the Software to users, is not by itself a redistribution under this section.
+三、商业授权
+如确需商业使用，必须事先取得 Schvinkk · ZFluentK 的单独书面授权（通过 GitHub 仓库 Issues 联系）。未获授权的一切商业行为均属侵权。
 
-3. No other rights; brand, domain, and service protection
-No rights are granted to use the copyright holder's names, brands, logos, domains, or hosted services. This license does not grant access to, credentials for, or permission to operate any service or infrastructure maintained by the copyright holder.
+四、注明来源与分发条件
+再分发本作品或其修改版时，必须同时附带本许可全文、原始仓库地址 https://github.com/schvinkk/xiaokai-useful-box 与原作者 Schvinkk · ZFluentK 的署名，并保留原有标识与不可见水印（不得清除）。
 
-You may not, without the copyright holder's prior express written permission:
-- use, register, or claim ownership of the copyright holder's official domain names, subdomains, brand names, logos, or other identifying marks;
-- use a domain name, subdomain, branding, page design, or presentation that is confusingly similar to the copyright holder's official website or identity in a way likely to mislead users about source, affiliation, sponsorship, or authorization; or
-- represent or imply that your self-hosted instance is the copyright holder's official website, product, or service, or is operated, sponsored, or endorsed by the copyright holder.
+五、免责声明
+本作品按“现状”提供，不附带任何明示或暗示的担保。在任何情况下，作者（Schvinkk · ZFluentK）或版权持有人均不对因使用本作品产生的任何索赔、损害或其他责任负责。本作品输出仅为科研/教育/创作辅助，不构成医疗、法律或投资建议。
 
-You may identify your project as an independently operated, self-hosted version or derivative of the Software, provided that you do not imply official affiliation and comply with the redistribution restrictions in Section 2. This section does not prevent truthful, non-misleading references to the Software that are reasonably necessary to describe compatibility or origin.
-
-For clarity, a self-hosted instance must use domains and branding that you are authorized to use and that do not mislead users into believing they are visiting or using the copyright holder's own service.
-
-4. Notices
-You must retain this license and all existing copyright, attribution, and proprietary notices in copies of the Software that you are permitted to make under this license.
-
-5. Termination
-If you violate this license, the permissions granted to you terminate automatically. They may be reinstated only by the copyright holder in writing.
-
-6. Disclaimer
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-7. Governing interpretation
-This license is intended to permit private or organizational self-hosting and modification while prohibiting redistribution without prior written permission. If any provision is held unenforceable, the remaining provisions remain in effect to the fullest extent permitted by law.
-
-中文说明（便于理解；如与英文条款存在解释差异，以英文条款为准）：
-- 允许下载、个人或组织自行部署、运行、修改和二次开发。
-- 未经版权持有人事先明确书面许可，不得再发布、转售、转授权、分享或分发原始版本、修改版、衍生作品或其重要组成部分。
-- 可以在自己控制的基础设施上运行自建实例；仅提供托管访问、而不向用户提供软件副本，本身不视为本许可项下的再分发。
-- 本许可不授予使用版权持有人的品牌、域名、标识，也不授予使用或运营版权持有人所部署的线上服务的权利。
-- 未经书面许可，不得使用版权持有人的官方域名、子域名、品牌或标识，不得注册或使用容易让用户误认为是官方网站的近似域名、品牌或页面标识，也不得冒充官方服务或暗示获得官方授权。
-- 自建版本应使用自己有权使用的域名和品牌，并清楚表明其独立运营身份；在不造成混淆的前提下，可以如实说明与本软件的来源或兼容关系。
+六、其他
+本许可是本作品的完整许可；与本许可冲突的旧授权文件（包括历史版本中的 MIT 许可）自本版本起以本许可为准，历史版本按其发布时的许可继续有效。
