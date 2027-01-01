@@ -4796,6 +4796,80 @@ html[data-mode="dark"] .acct-perks li:nth-child(3){background:rgba(249,168,37,.1
   .acct-perks li{font-size:12px;padding:7px 11px 7px 8px}
 }
 
+/* ---------- 33. 福利入口 · 伙伴福利卡（算力 / 中转站邀请位） ---------- */
+.sec-partners{margin-top:30px}
+.ptn-lede{margin:-4px 0 14px;font-size:13px;line-height:1.7;color:#5c6b74;max-width:64em}
+.ptn-wrap{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:640px){.ptn-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1040px){.ptn-wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ptn-card{
+  --tone:#0aa88f;--tone-2:#41d6b4;--tone-soft:#e6fbf4;--tone-line:#c7f0e5;
+  position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 16px 14px;border-radius:20px;
+  border:1px solid #e6ede9;background:linear-gradient(180deg,#ffffff,#fbfefd);
+  box-shadow:0 14px 30px -24px rgba(12,40,36,.5);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  overflow:hidden;
+}
+.ptn-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--tone),var(--tone-2))}
+.ptn-card:hover{transform:translateY(-3px);border-color:var(--tone-line);box-shadow:0 20px 40px -26px rgba(12,40,36,.55)}
+.ptn-card[data-tone="blue"]{--tone:#2f7bff;--tone-2:#7eb3ff;--tone-soft:#eaf2ff;--tone-line:#cfe2ff}
+.ptn-card[data-tone="violet"]{--tone:#7a5cff;--tone-2:#b3a0ff;--tone-soft:#f1ecff;--tone-line:#ddd4ff}
+.ptn-card[data-tone="rose"]{--tone:#ff5f8f;--tone-2:#ffa3bd;--tone-soft:#fff0f5;--tone-line:#ffd3e1}
+.ptn-card[data-tone="amber"]{--tone:#e79616;--tone-2:#ffc45c;--tone-soft:#fff8e8;--tone-line:#ffe6bb}
+.ptn-hd{display:flex;align-items:center;gap:11px;min-width:0}
+.ptn-mark{
+  flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--tone),var(--tone-2));color:#fff;font-weight:900;font-size:15px;letter-spacing:.01em;
+  box-shadow:0 8px 18px -10px var(--tone);
+}
+.ptn-tt{min-width:0;flex:1}
+.ptn-tt b{display:block;font-size:15px;font-weight:800;color:#16232b;line-height:1.35}
+.ptn-tt small{display:block;font-size:11.5px;color:#7b8a92;margin-top:1px}
+.ptn-badge{
+  flex:none;align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;
+  color:var(--tone);background:var(--tone-soft);border:1px solid var(--tone-line);white-space:nowrap;
+}
+.ptn-desc{margin:0;font-size:12.5px;line-height:1.65;color:#41525b}
+.ptn-desc b{color:#16232b;font-weight:800}
+.ptn-ft{margin-top:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:4px}
+.ptn-code{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:11px;cursor:pointer;
+  background:var(--tone-soft);border:1px dashed var(--tone-line);color:var(--tone);font:inherit;
+  transition:background .16s ease,border-color .16s ease;
+}
+.ptn-code:hover{background:#fff;border-color:var(--tone)}
+.ptn-code span{font-size:10.5px;font-weight:700;opacity:.75}
+.ptn-code b{font-size:12.5px;font-weight:900;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ptn-code i{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#fff;color:var(--tone);border:1px solid var(--tone-line)}
+.ptn-code.is-plain{cursor:default;border-style:solid;background:#f6f9f8;border-color:#e6ede9;color:#5c6b74}
+.ptn-code.is-plain span{opacity:1}
+.ptn-code.is-plain b{font-weight:700;letter-spacing:.01em;font-size:12px}
+.ptn-go{
+  margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px;border-radius:999px;
+  background:linear-gradient(135deg,var(--tone),var(--tone-2));color:#fff!important;text-decoration:none;
+  font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 22px -14px var(--tone);
+  transition:filter .16s ease,transform .16s ease;
+}
+.ptn-go:hover{filter:brightness(1.06);transform:translateY(-1px);text-decoration:none}
+html[data-mode="dark"] .ptn-lede{color:#9fb3ac}
+html[data-mode="dark"] .ptn-card{background:linear-gradient(180deg,#151f24,#131c21);border-color:#243238}
+html[data-mode="dark"] .ptn-card:hover{border-color:var(--tone)}
+html[data-mode="dark"] .ptn-tt b{color:#eaf4f0}
+html[data-mode="dark"] .ptn-tt small{color:#8a9a92}
+html[data-mode="dark"] .ptn-desc{color:#a9bbb4}
+html[data-mode="dark"] .ptn-desc b{color:#eaf4f0}
+html[data-mode="dark"] .ptn-code{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+html[data-mode="dark"] .ptn-code i{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#eaf4f0}
+html[data-mode="dark"] .ptn-code.is-plain{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#a9bbb4}
+html[data-mode="dark"] .ptn-badge{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+@media (max-width:520px){
+  .ptn-card{padding:16px 14px 13px;border-radius:18px}
+  .ptn-go{margin-left:0;width:100%;justify-content:center}
+  .ptn-ft{gap:8px}
+}
+
+/* 两张只有「专属链接」的卡：去掉重复的灰色胶囊，CTA 铺满一行 */
+.ptn-go.is-wide{margin-left:0;flex:1;justify-content:center}
+
 </style>
 </head>
 <body>
@@ -4997,6 +5071,80 @@ html[data-mode="dark"] .acct-perks li:nth-child(3){background:rgba(249,168,37,.1
     <section class="view" id="v-promo" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">福利入口</h2></div>
       <section id="sectionPromo" class="sec sec-promo" aria-label="福利入口"></section>
+
+      <!-- 伙伴福利：站长自己在用的算力 / 中转站，都是一次性写死在页面里的静态卡，
+           不读接口、不进 promo_items，所以后台没数据时这块照样显示。 -->
+      <section id="sectionPartners" class="sec sec-partners" aria-label="伙伴福利">
+        <div class="sec-hd"><span class="sub">伙伴福利 · AI 算力与中转站</span><span class="cnt">5 个入口</span></div>
+        <p class="ptn-lede">下面这些是站长日常在用的平台，用站点专属邀请码或链接注册，双方都能拿到额外额度。</p>
+        <div class="ptn-wrap">
+
+          <article class="ptn-card" data-tone="mint">
+            <div class="ptn-hd">
+              <span class="ptn-mark" aria-hidden="true">S</span>
+              <span class="ptn-tt"><b>Sophnet</b><small>云算力平台</small></span>
+              <span class="ptn-badge">算力福利</span>
+            </div>
+            <p class="ptn-desc">注册即领云算力体验额度，跑推理、微调、批量任务都能直接抵扣。</p>
+            <div class="ptn-ft">
+              <button type="button" class="ptn-code" data-pcopy="Y8YF1L"><span>邀请码</span><b>Y8YF1L</b><i>复制</i></button>
+              <a class="ptn-go" href="https://www.sophnet.com?code=Y8YF1L" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
+            </div>
+          </article>
+
+          <article class="ptn-card" data-tone="blue">
+            <div class="ptn-hd">
+              <span class="ptn-mark" aria-hidden="true">A</span>
+              <span class="ptn-tt"><b>apixd</b><small>大模型中转站</small></span>
+              <span class="ptn-badge">专属链接</span>
+            </div>
+            <p class="ptn-desc">一个 Key 调用主流大模型，OpenAI 协议直连，按量计费不用预充。</p>
+            <div class="ptn-ft">
+              <a class="ptn-go is-wide" href="https://apixd.top/sign-up?aff=RJXGCW6QWST5" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
+            </div>
+          </article>
+
+          <article class="ptn-card" data-tone="violet">
+            <div class="ptn-hd">
+              <span class="ptn-mark" aria-hidden="true">AI</span>
+              <span class="ptn-tt"><b>aicode 中转站</b><small>大模型 API</small></span>
+              <span class="ptn-badge">专属链接</span>
+            </div>
+            <p class="ptn-desc">多线路聚合的 API 中转，兼容 OpenAI 与 Anthropic 两种协议。</p>
+            <div class="ptn-ft">
+              <a class="ptn-go is-wide" href="https://ai.murk.top/sign-up?aff=rxDj" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
+            </div>
+          </article>
+
+          <article class="ptn-card" data-tone="rose">
+            <div class="ptn-hd">
+              <span class="ptn-mark" aria-hidden="true">小</span>
+              <span class="ptn-tt"><b>小力孩 AI</b><small>AI 工具站</small></span>
+              <span class="ptn-badge">邀请码</span>
+            </div>
+            <p class="ptn-desc">写作、问答、绘图一类的常用 AI 工具，注册时填邀请码即可。</p>
+            <div class="ptn-ft">
+              <button type="button" class="ptn-code" data-pcopy="ZUU9HFSL"><span>邀请码</span><b>ZUU9HFSL</b><i>复制</i></button>
+              <a class="ptn-go" href="https://ygxnhzy.cn/register?invite_code=ZUU9HFSL" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
+            </div>
+          </article>
+
+          <article class="ptn-card" data-tone="amber">
+            <div class="ptn-hd">
+              <span class="ptn-mark" aria-hidden="true">M</span>
+              <span class="ptn-tt"><b>MiMo 开放平台</b><small>小米 · 顶尖模型</small></span>
+              <span class="ptn-badge">+¥10</span>
+            </div>
+            <p class="ptn-desc">体验小米 MiMo V2.6 等模型：用邀请码注册，<b>双方各得 ¥10 API 体验金</b>，首单再 9 折。</p>
+            <div class="ptn-ft">
+              <button type="button" class="ptn-code" data-pcopy="V2KFA5"><span>邀请码</span><b>V2KFA5</b><i>复制</i></button>
+              <a class="ptn-go" href="https://mimo.mi.com?ref=V2KFA5" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
+            </div>
+          </article>
+
+        </div>
+        <p class="promo-foot">额度、折扣与返利均以各平台当期规则为准；邀请码只在注册时填一次，不会自动扣费。</p>
+      </section>
     </section>
 
     <!-- ================= 羊毛广场（平台主动发放的免费福利 · 服务端解锁） =================
@@ -11515,6 +11663,11 @@ document.addEventListener('click', function(e){
     return;
   }
   if ((el = t.closest('[data-promocopy]'))) { promoCopy(el.getAttribute('data-promocopy')); return; }
+  if ((el = t.closest('[data-pcopy]'))) {
+    var pcv = el.getAttribute('data-pcopy');
+    promoCopyText(pcv, '邀请码 ' + pcv + ' 已复制，注册时粘贴就行');
+    return;
+  }
   if ((el = t.closest('[data-promoopen]'))) { promoOpen(el.getAttribute('data-promoopen'), el.getAttribute('data-promourl')); return; }
   if ((el = t.closest('[data-tip]'))) { openTipDialog(state.detailId, el.getAttribute('data-tip')); return; }
   if ((el = t.closest('[data-act="pay-reveal"]'))) { revealPay(el.getAttribute('data-id'), el); return; }
