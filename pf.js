@@ -638,15 +638,15 @@
     /* 高级版锁定预览（升级引导）：标准版报告天生缺这一块，明着告诉用户缺什么 */
     if (res.kind === "check" && !res.horizontal) {
       html.push('<div class="pfx-card pfx-locked">' +
-        '<div class="pfx-head"><b>PaperPass 全库比对 <i class="pfx-lock">高级版</i></b><span class="pfx-sub">升级解锁</span></div>' +
+        '<div class="pfx-head"><b>PaperPass 全库比对 <i class="pfx-lock">可选加购</i></b><span class="pfx-sub">升级解锁</span></div>' +
         '<div class="pfx-kpis">' +
           '<div class="pfx-kpi plain"><b>🔒</b><span>全库相似度</span></div>' +
           '<div class="pfx-kpi plain"><b>🔒</b><span>相似来源清单</span></div>' +
           '<div class="pfx-kpi plain"><b>🔒</b><span>逐段对照</span></div>' +
         '</div>' +
         '<p class="pfx-note">这次跑的是标准版：公开学术源（OpenAlex 题录与摘要）+ 本地 AIGC 预检 + 项目库互检。' +
-          '要和 PaperPass 全库比对、拿到更接近学校口径的公共库相似度，需要高级版（接付费上游，正在预约）。</p>' +
-        '<div class="pfx-acts"><button type="button" class="pbtn solid" data-pfx-act="goto-premium">去看看高级版</button></div>' +
+          '要和 PaperPass 全库比对，需要单独加购——目前没有可用的代理渠道，这项暂不开卖；标准版+增强包不依赖它。</p>' +
+        '<div class="pfx-acts"><button type="button" class="pbtn solid" data-pfx-act="goto-premium">去看看增强包</button></div>' +
       '</div>');
     }
 
@@ -961,15 +961,15 @@
   function premiumPanel() {
     var cnt = (st.pricing && st.pricing.waitlistCount) || 0;
     return '<div class="pfx-card pfx-premium">' +
-      '<div class="pfx-head"><b>高级版 <i class="pfx-lock">暂不可用</i></b><span class="pfx-sub">上游资源不足：PaperPass 全库 / 朱雀 AIGC / BunnyScholar 改写 暂未开通，现在只能用标准版</span></div>' +
-      '<p class="pfx-note">高级版依赖第三方上游，目前资源还没到位，<b>现在点了也用不了</b>。可以先留个邮箱预约，开通后会通知你。</p>' +
+      '<div class="pfx-head"><b>增强包 <i class="pfx-lock">已可购买</i></b><span class="pfx-sub">在标准版之上放开：朱雀 AIGC 真实检测、BunnyScholar 专业改写、学术源上限提升</span></div>' +
+      '<p class="pfx-note">增强包<b>不再等 PaperPass</b>：朱雀 AIGC 已接通（按千字计费），BunnyScholar 改写充值后即开。PaperPass 全库暂无可用的代理渠道，<b>不放进售卖的承诺里</b>；等以后接通会单独作为加购项出现。</p>' +
       '<div class="pfx-cmp">' +
-        '<div class="pfx-cmp-row head"><span>项目</span><b>标准版</b><b>高级版</b></div>' +
+        '<div class="pfx-cmp-row head"><span>项目</span><b>标准版</b><b>增强包</b></div>' +
         cmpRows() +
       '</div>' +
       '<div class="pfx-acts">' +
         '<input class="pfx-input" id="pfWaitEmail" type="email" maxlength="120" placeholder="邮箱（选填，开卖时通知你）">' +
-        '<button type="button" class="pbtn solid" data-pfx-act="waitlist">预约高级版</button>' +
+        '<button type="button" class="pbtn solid" data-pfx-act="waitlist">加入增强包候补（选填邮箱）</button>' +
       '</div>' +
       '<div class="pfx-sub" id="pfWaitMsg" role="status">已有 ' + fmt(cnt) + ' 人预约</div>' +
     '</div>';
