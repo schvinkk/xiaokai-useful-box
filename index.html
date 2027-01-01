@@ -5071,6 +5071,18 @@ html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,
 #v-plagcheck .pfx-opt:has(input:disabled){ background:var(--card) !important; border-style:dashed !important; border-color:var(--line-2) !important; color:var(--sub) !important; }
 #v-plagcheck .pfx-opt:has(input:disabled) .pfx-price{ color:var(--sub) !important; }
 
+/* ---------- 39. 论文查重：改写/排版的选项组横排成胶囊（之前 .pfx-opts 是 grid，chip 被拉成整行绿条，像一排按钮） ---------- */
+#v-plagcheck .pfx-opts{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#v-plagcheck .pfx-opts > .pfx-opt{ flex:1 1 100%; }
+#v-plagcheck .pfx-opts > .chip{ flex:0 0 auto; min-height:42px; padding:0 20px; border-radius:999px; font-weight:800; font-size:var(--fs-sm); }
+#v-plagcheck .pfx-opts > .chip.on{ background:linear-gradient(135deg,#19c9a8,#0a9e88); border-color:transparent; color:#fff; }
+
+/* ---------- 40. 登山路线详情：去掉重复页头，数据砖 flex 铺满（5 块不再 3+2 缺一角） ---------- */
+#v-hiking:has(#hkBody .detail-grid) > .page-back,
+#v-hiking:has(#hkBody .detail-grid) > .page-sub{ display:none; }
+#v-hiking .detail-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+#v-hiking .detail-grid .ds{ flex:1 1 150px; min-width:0; }
+
 </style>
 </head>
 <body>
@@ -11057,7 +11069,9 @@ function parseHash(){
   if (h === '#/llmproxy-old') return { view: 'llmproxy', legacy: true };
   if (h === '#/exam') return { view: 'exam' };
   if (h === '#/mediaforge') return { view: 'mediaforge' };
-  if ((m = h.match(/^#\/hiking(\/(\d+))?$/))) return { view: 'hiking', hkTab: m[2] ? 'route' : 'home', hkRouteId: m[2] ? decodeURIComponent(m[2]) : null };
+  /* 路线 id 是字符串（hike-001），原来只认 \d+ —— 点路线卡跳到 #/hiking/hike-001 会解析失败、静默掉回首页 */
+  if (h === '#/hiking') return { view: 'hiking', hkTab: 'home', hkRouteId: null };
+  if ((m = h.match(/^#\/hiking\/([^\/]+)$/))) return { view: 'hiking', hkTab: 'route', hkRouteId: decodeURIComponent(m[1]) };
   if (h === '#/hiking-squad') return { view: 'hiking', hkTab: 'squad', hkSquadId: null, hkSquadFromHash: true };
   if ((m = h.match(/^#\/hiking-squad\/(\d+)$/))) return { view: 'hiking', hkTab: 'squad', hkSquadId: Number(m[1]) };
   if (h === '#/plagcheck') return { view: 'plagcheck' };
