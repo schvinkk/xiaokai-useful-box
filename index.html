@@ -4796,79 +4796,121 @@ html[data-mode="dark"] .acct-perks li:nth-child(3){background:rgba(249,168,37,.1
   .acct-perks li{font-size:12px;padding:7px 11px 7px 8px}
 }
 
-/* ---------- 33. 福利入口 · 伙伴福利卡（算力 / 中转站邀请位） ---------- */
-.sec-partners{margin-top:30px}
-.ptn-lede{margin:-4px 0 14px;font-size:13px;line-height:1.7;color:#5c6b74;max-width:64em}
-.ptn-wrap{display:grid;gap:14px;grid-template-columns:1fr}
-@media (min-width:640px){.ptn-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1040px){.ptn-wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.ptn-card{
-  --tone:#0aa88f;--tone-2:#41d6b4;--tone-soft:#e6fbf4;--tone-line:#c7f0e5;
-  position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 16px 14px;border-radius:20px;
+/* ---------- 33. 福利入口：库内券 + 伙伴邀请位 共用同一张券卡 ---------- */
+.sec-hd.promo-hd{margin:26px 0 6px;align-items:baseline}
+.sec-hd.promo-hd:first-child{margin-top:0}
+.sec-hd.promo-hd .sub{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.promo-lede{margin:0 0 14px;font-size:13px;line-height:1.7;color:#5c6b74;max-width:64em}
+.promo-wrap{gap:14px}
+
+/* 统一券卡：--pc/--pc2 由 data-tone 决定，其余结构完全一致 */
+.pcard{
+  --pc:#0aa88f;--pc2:#41d6b4;--pc-soft:#e6fbf4;--pc-line:#c7f0e5;
+  align-items:stretch;gap:10px;padding:18px 16px 14px;border-radius:20px;
   border:1px solid #e6ede9;background:linear-gradient(180deg,#ffffff,#fbfefd);
-  box-shadow:0 14px 30px -24px rgba(12,40,36,.5);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-  overflow:hidden;
+  box-shadow:0 14px 30px -24px rgba(12,40,36,.5);overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
-.ptn-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--tone),var(--tone-2))}
-.ptn-card:hover{transform:translateY(-3px);border-color:var(--tone-line);box-shadow:0 20px 40px -26px rgba(12,40,36,.55)}
-.ptn-card[data-tone="blue"]{--tone:#2f7bff;--tone-2:#7eb3ff;--tone-soft:#eaf2ff;--tone-line:#cfe2ff}
-.ptn-card[data-tone="violet"]{--tone:#7a5cff;--tone-2:#b3a0ff;--tone-soft:#f1ecff;--tone-line:#ddd4ff}
-.ptn-card[data-tone="rose"]{--tone:#ff5f8f;--tone-2:#ffa3bd;--tone-soft:#fff0f5;--tone-line:#ffd3e1}
-.ptn-card[data-tone="amber"]{--tone:#e79616;--tone-2:#ffc45c;--tone-soft:#fff8e8;--tone-line:#ffe6bb}
-.ptn-hd{display:flex;align-items:center;gap:11px;min-width:0}
-.ptn-mark{
+.pcard::before{
+  content:"";position:absolute;inset:0 0 auto 0;top:0;right:0;left:0;bottom:auto;
+  width:auto;height:4px;border-radius:0;opacity:1;transition:none;
+  background:linear-gradient(90deg,var(--pc),var(--pc2));
+}
+.pcard:hover{transform:translateY(-3px);border-color:var(--pc-line);box-shadow:0 20px 40px -26px rgba(12,40,36,.55)}
+.pcard:hover::before{opacity:1}
+
+.pcard[data-tone="teal"]{--pc:#0aa88f;--pc2:#41d6b4;--pc-soft:#e6fbf4;--pc-line:#c7f0e5}
+.pcard[data-tone="blue"]{--pc:#2f7bff;--pc2:#7eb3ff;--pc-soft:#eaf2ff;--pc-line:#cfe2ff}
+.pcard[data-tone="violet"]{--pc:#7a5cff;--pc2:#b3a0ff;--pc-soft:#f1ecff;--pc-line:#ddd4ff}
+.pcard[data-tone="rose"]{--pc:#f0508a;--pc2:#ffa3bd;--pc-soft:#fff0f5;--pc-line:#ffd3e1}
+.pcard[data-tone="pink"]{--pc:#d6479a;--pc2:#ff9ccb;--pc-soft:#fff0f8;--pc-line:#ffd3ea}
+.pcard[data-tone="amber"]{--pc:#d98a10;--pc2:#ffc45c;--pc-soft:#fff8e8;--pc-line:#ffe6bb}
+.pcard[data-tone="orange"]{--pc:#ff7a3d;--pc2:#ffb07d;--pc-soft:#fff2ea;--pc-line:#ffdcc7}
+.pcard[data-tone="mint"]{--pc:#12a594;--pc2:#5fe0c6;--pc-soft:#e8fbf7;--pc-line:#c9f0e8}
+
+.pcard-top{display:flex;align-items:center;gap:11px;width:100%;flex-wrap:nowrap}
+.pcard-ic{
   flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--tone),var(--tone-2));color:#fff;font-weight:900;font-size:15px;letter-spacing:.01em;
-  box-shadow:0 8px 18px -10px var(--tone);
+  font-size:18px;font-weight:900;line-height:1;color:#fff;
+  background:linear-gradient(135deg,var(--pc),var(--pc2));
+  box-shadow:0 8px 18px -10px var(--pc);
 }
-.ptn-tt{min-width:0;flex:1}
-.ptn-tt b{display:block;font-size:15px;font-weight:800;color:#16232b;line-height:1.35}
-.ptn-tt small{display:block;font-size:11.5px;color:#7b8a92;margin-top:1px}
-.ptn-badge{
+.pcard-id{min-width:0;flex:1;display:block}
+.pcard-id b{display:block;font-size:14.5px;font-weight:800;color:#16232b;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-id small{display:block;font-size:11.5px;color:#7b8a92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pcard-tag{
   flex:none;align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;
-  color:var(--tone);background:var(--tone-soft);border:1px solid var(--tone-line);white-space:nowrap;
+  color:var(--pc);background:var(--pc-soft);border:1px solid var(--pc-line);white-space:nowrap;
 }
-.ptn-desc{margin:0;font-size:12.5px;line-height:1.65;color:#41525b}
-.ptn-desc b{color:#16232b;font-weight:800}
-.ptn-ft{margin-top:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:4px}
-.ptn-code{
-  display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:11px;cursor:pointer;
-  background:var(--tone-soft);border:1px dashed var(--tone-line);color:var(--tone);font:inherit;
-  transition:background .16s ease,border-color .16s ease;
+.pcard-t{font-size:15px;font-weight:800;color:#16232b;line-height:1.4;align-self:stretch}
+.pcard-b{font-size:12.5px;color:#41525b;line-height:1.65;align-self:stretch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard-b b{color:#16232b;font-weight:800}
+.pcard-how{font-size:11.5px;color:#7b8a92;line-height:1.55;align-self:stretch}
+.pcard-btns{display:flex;gap:9px;margin-top:auto;padding-top:4px;width:100%;align-self:stretch}
+.pcard .pbtn{
+  flex:1 1 auto;min-width:0;min-height:38px;height:38px;padding:0 14px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  font-size:12.5px;font-weight:800;white-space:nowrap;text-decoration:none;
+  background:var(--pc-soft);color:var(--pc)!important;border:1px solid var(--pc-line);
 }
-.ptn-code:hover{background:#fff;border-color:var(--tone)}
-.ptn-code span{font-size:10.5px;font-weight:700;opacity:.75}
-.ptn-code b{font-size:12.5px;font-weight:900;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.ptn-code i{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#fff;color:var(--tone);border:1px solid var(--tone-line)}
-.ptn-code.is-plain{cursor:default;border-style:solid;background:#f6f9f8;border-color:#e6ede9;color:#5c6b74}
-.ptn-code.is-plain span{opacity:1}
-.ptn-code.is-plain b{font-weight:700;letter-spacing:.01em;font-size:12px}
-.ptn-go{
-  margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px;border-radius:999px;
-  background:linear-gradient(135deg,var(--tone),var(--tone-2));color:#fff!important;text-decoration:none;
-  font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 22px -14px var(--tone);
-  transition:filter .16s ease,transform .16s ease;
-}
-.ptn-go:hover{filter:brightness(1.06);transform:translateY(-1px);text-decoration:none}
-html[data-mode="dark"] .ptn-lede{color:#9fb3ac}
-html[data-mode="dark"] .ptn-card{background:linear-gradient(180deg,#151f24,#131c21);border-color:#243238}
-html[data-mode="dark"] .ptn-card:hover{border-color:var(--tone)}
-html[data-mode="dark"] .ptn-tt b{color:#eaf4f0}
-html[data-mode="dark"] .ptn-tt small{color:#8a9a92}
-html[data-mode="dark"] .ptn-desc{color:#a9bbb4}
-html[data-mode="dark"] .ptn-desc b{color:#eaf4f0}
-html[data-mode="dark"] .ptn-code{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
-html[data-mode="dark"] .ptn-code i{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#eaf4f0}
-html[data-mode="dark"] .ptn-code.is-plain{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#a9bbb4}
-html[data-mode="dark"] .ptn-badge{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.pcard .pbtn:hover{background:#fff;border-color:var(--pc);color:var(--pc)!important;transform:none}
+.pcard .pbtn.solid{background:linear-gradient(135deg,var(--pc),var(--pc2));color:#fff!important;border-color:transparent;box-shadow:0 10px 22px -14px var(--pc)}
+.pcard .pbtn.solid:hover{filter:brightness(1.06)}
+.pcard .pbtn.pbtn-code{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+html[data-mode="dark"] .promo-lede{color:#9fb3ac}
+html[data-mode="dark"] .pcard{background:linear-gradient(180deg,#151f24,#131c21);border-color:#243238}
+html[data-mode="dark"] .pcard:hover{border-color:var(--pc)}
+html[data-mode="dark"] .pcard-id b{color:#eaf4f0}
+html[data-mode="dark"] .pcard-id small{color:#8a9a92}
+html[data-mode="dark"] .pcard-t{color:#eaf4f0}
+html[data-mode="dark"] .pcard-b{color:#a9bbb4}
+html[data-mode="dark"] .pcard-b b{color:#eaf4f0}
+html[data-mode="dark"] .pcard .pcard-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html[data-mode="dark"] .pcard .pbtn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+html[data-mode="dark"] .pcard .pbtn.solid{background:linear-gradient(135deg,var(--pc),var(--pc2));border-color:transparent}
+
 @media (max-width:520px){
-  .ptn-card{padding:16px 14px 13px;border-radius:18px}
-  .ptn-go{margin-left:0;width:100%;justify-content:center}
-  .ptn-ft{gap:8px}
+  .pcard{padding:16px 14px 13px;border-radius:18px}
+  .pcard .pbtn{height:36px;min-height:36px;padding:0 11px;font-size:12px}
+  .pcard-ic{width:36px;height:36px;border-radius:12px;font-size:16px}
 }
 
-/* 两张只有「专属链接」的卡：去掉重复的灰色胶囊，CTA 铺满一行 */
-.ptn-go.is-wide{margin-left:0;flex:1;justify-content:center}
+/* ---------- 34. 首页结构：单列铺满 + 8 张板块卡 4×2 对齐 ---------- */
+.hub-all{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+@media (min-width:960px){
+  .home-grid{ grid-template-columns:minmax(0,1fr) !important; }
+  .home-side{ position:static !important; margin-top:0; }
+  .hub-all{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:14px !important; }
+  .home-side .board{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; }
+  .home-side .board-h{ margin:0; white-space:nowrap; }
+  .home-side .board-list{ display:flex; gap:10px; overflow-x:auto; margin:0; padding:0; min-height:0; }
+  .home-side .board-item{ flex:none; max-width:280px; }
+  .home-side .board-more{ margin:0; white-space:nowrap; }
+  .home-side .board-list:empty{ display:none; }
+}
+.hub-tag{
+  align-self:flex-start; font-size:10.5px; font-weight:800; letter-spacing:.02em;
+  padding:2px 8px; border-radius:999px; margin-bottom:2px;
+  background:var(--green-soft); color:var(--green-dark);
+}
+.hub-card[data-g="ai"] .hub-tag{ background:var(--violet-soft); color:#5a45d6; }
+.hub-card[data-g="life"] .hub-tag{ background:var(--amber-soft); color:#96650a; }
+
+/* 福利页筛选条 + 单网格（全部 15 张 = 3 列 5 行整整齐齐） */
+.promo-filter{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.promo-chip{
+  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--text-2);font-size:12.5px;font-weight:800;font-family:inherit;
+  transition:all .16s ease;
+}
+.promo-chip i{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--bg-tint);color:var(--sub)}
+.promo-chip:hover{border-color:var(--green-ring);color:var(--green-dark)}
+.promo-chip.on{background:linear-gradient(135deg,#14c7a6,#0aa88f 60%,#0a7c6c);color:#fff;border-color:transparent;box-shadow:0 10px 22px -14px rgba(10,168,143,.9)}
+.promo-chip.on i{background:rgba(255,255,255,.22);color:#fff}
+.pcard[hidden]{display:none !important}
+html[data-mode="dark"] .promo-chip{background:#151f24;border-color:#243238;color:#cfe0d9}
+html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,#0a7c6c);color:#fff}
 
 </style>
 </head>
@@ -5071,80 +5113,6 @@ html[data-mode="dark"] .ptn-badge{background:rgba(255,255,255,.06);border-color:
     <section class="view" id="v-promo" hidden>
       <div class="page-back"><button type="button" class="back-btn" data-go="#/home">‹ 返回</button><h2 class="page-h">福利入口</h2></div>
       <section id="sectionPromo" class="sec sec-promo" aria-label="福利入口"></section>
-
-      <!-- 伙伴福利：站长自己在用的算力 / 中转站，都是一次性写死在页面里的静态卡，
-           不读接口、不进 promo_items，所以后台没数据时这块照样显示。 -->
-      <section id="sectionPartners" class="sec sec-partners" aria-label="伙伴福利">
-        <div class="sec-hd"><span class="sub">伙伴福利 · AI 算力与中转站</span><span class="cnt">5 个入口</span></div>
-        <p class="ptn-lede">下面这些是站长日常在用的平台，用站点专属邀请码或链接注册，双方都能拿到额外额度。</p>
-        <div class="ptn-wrap">
-
-          <article class="ptn-card" data-tone="mint">
-            <div class="ptn-hd">
-              <span class="ptn-mark" aria-hidden="true">S</span>
-              <span class="ptn-tt"><b>Sophnet</b><small>云算力平台</small></span>
-              <span class="ptn-badge">算力福利</span>
-            </div>
-            <p class="ptn-desc">注册即领云算力体验额度，跑推理、微调、批量任务都能直接抵扣。</p>
-            <div class="ptn-ft">
-              <button type="button" class="ptn-code" data-pcopy="Y8YF1L"><span>邀请码</span><b>Y8YF1L</b><i>复制</i></button>
-              <a class="ptn-go" href="https://www.sophnet.com?code=Y8YF1L" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
-            </div>
-          </article>
-
-          <article class="ptn-card" data-tone="blue">
-            <div class="ptn-hd">
-              <span class="ptn-mark" aria-hidden="true">A</span>
-              <span class="ptn-tt"><b>apixd</b><small>大模型中转站</small></span>
-              <span class="ptn-badge">专属链接</span>
-            </div>
-            <p class="ptn-desc">一个 Key 调用主流大模型，OpenAI 协议直连，按量计费不用预充。</p>
-            <div class="ptn-ft">
-              <a class="ptn-go is-wide" href="https://apixd.top/sign-up?aff=RJXGCW6QWST5" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
-            </div>
-          </article>
-
-          <article class="ptn-card" data-tone="violet">
-            <div class="ptn-hd">
-              <span class="ptn-mark" aria-hidden="true">AI</span>
-              <span class="ptn-tt"><b>aicode 中转站</b><small>大模型 API</small></span>
-              <span class="ptn-badge">专属链接</span>
-            </div>
-            <p class="ptn-desc">多线路聚合的 API 中转，兼容 OpenAI 与 Anthropic 两种协议。</p>
-            <div class="ptn-ft">
-              <a class="ptn-go is-wide" href="https://ai.murk.top/sign-up?aff=rxDj" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
-            </div>
-          </article>
-
-          <article class="ptn-card" data-tone="rose">
-            <div class="ptn-hd">
-              <span class="ptn-mark" aria-hidden="true">小</span>
-              <span class="ptn-tt"><b>小力孩 AI</b><small>AI 工具站</small></span>
-              <span class="ptn-badge">邀请码</span>
-            </div>
-            <p class="ptn-desc">写作、问答、绘图一类的常用 AI 工具，注册时填邀请码即可。</p>
-            <div class="ptn-ft">
-              <button type="button" class="ptn-code" data-pcopy="ZUU9HFSL"><span>邀请码</span><b>ZUU9HFSL</b><i>复制</i></button>
-              <a class="ptn-go" href="https://ygxnhzy.cn/register?invite_code=ZUU9HFSL" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
-            </div>
-          </article>
-
-          <article class="ptn-card" data-tone="amber">
-            <div class="ptn-hd">
-              <span class="ptn-mark" aria-hidden="true">M</span>
-              <span class="ptn-tt"><b>MiMo 开放平台</b><small>小米 · 顶尖模型</small></span>
-              <span class="ptn-badge">+¥10</span>
-            </div>
-            <p class="ptn-desc">体验小米 MiMo V2.6 等模型：用邀请码注册，<b>双方各得 ¥10 API 体验金</b>，首单再 9 折。</p>
-            <div class="ptn-ft">
-              <button type="button" class="ptn-code" data-pcopy="V2KFA5"><span>邀请码</span><b>V2KFA5</b><i>复制</i></button>
-              <a class="ptn-go" href="https://mimo.mi.com?ref=V2KFA5" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>
-            </div>
-          </article>
-
-        </div>
-        <p class="promo-foot">额度、折扣与返利均以各平台当期规则为准；邀请码只在注册时填一次，不会自动扣费。</p>
-      </section>
     </section>
 
     <!-- ================= 羊毛广场（平台主动发放的免费福利 · 服务端解锁） =================
@@ -8278,43 +8246,83 @@ function platformIcon(name){
   if (/支付宝/.test(n)) return '🔵';
   return '🔗';
 }
+/* ============ 伙伴福利（站长手写的邀请位） ============
+   和库里的券（promo_items）共用同一张券卡组件，只是数据不经过后台：
+   要改邀请码 / 链接 / 文案，改这个数组就行。 */
+var PROMO_PARTNERS = [
+  { id:'sophnet', name:'Sophnet', sub:'云算力平台', mark:'S', tone:'teal', badge:'算力福利',
+    title:'Sophnet 云算力平台福利',
+    body:'注册即领云算力体验额度，跑推理、微调、批量任务都能直接抵扣。',
+    code:'Y8YF1L', link:'https://www.sophnet.com?code=Y8YF1L' },
+  { id:'apixd', name:'apixd', sub:'大模型中转站', mark:'A', tone:'blue', badge:'专属链接',
+    title:'apixd 大模型中转站',
+    body:'一个 Key 调用主流大模型，OpenAI 协议直连，按量计费不用预充。',
+    link:'https://apixd.top/sign-up?aff=RJXGCW6QWST5' },
+  { id:'aicode', name:'aicode 中转站', sub:'大模型 API', mark:'AI', tone:'violet', badge:'专属链接',
+    title:'aicode 中转站',
+    body:'多线路聚合的 API 中转，兼容 OpenAI 与 Anthropic 两种协议。',
+    link:'https://ai.murk.top/sign-up?aff=rxDj' },
+  { id:'xiaolihai', name:'小力孩 AI', sub:'AI 工具站', mark:'小', tone:'rose', badge:'邀请码',
+    title:'小力孩 AI',
+    body:'写作、问答、绘图一类的常用 AI 工具，注册时填邀请码即可。',
+    code:'ZUU9HFSL', link:'https://ygxnhzy.cn/register?invite_code=ZUU9HFSL' },
+  { id:'mimo', name:'MiMo 开放平台', sub:'小米 · 顶尖模型', mark:'M', tone:'amber', badge:'+¥10',
+    title:'MiMo 开放平台 · 体验 MiMo V2.6',
+    bodyHtml:'体验小米顶尖模型 MiMo V2.6 等：用邀请码注册，<b>双方各得 ¥10 API 体验金</b>，首单再 9 折。',
+    code:'V2KFA5', link:'https://mimo.mi.com?ref=V2KFA5' }
+];
+/* 券卡分色：同一套 DOM，只换 --pc / --pc2 两个色值。
+   规则按「越具体越先判」排：AI > 寄件 > 出行 > 水果 > 红包 > 外卖 > 其它券。 */
+function promoTone(p){
+  var t = [p.tag, p.platform, p.title, p.kind].join(' ');
+  if (/ai|算力|模型|中转|邀请|魔搭|modelscope|硅基|siliconflow|api/i.test(t)) return 'violet';
+  if (/寄|快递|小程序|微信/.test(t)) return 'teal';
+  if (/出行|机票|酒店|旅游|打车/.test(t)) return 'blue';
+  if (/水果|生鲜|买菜/.test(t)) return 'pink';
+  if (/红包/.test(t)) return 'rose';
+  if (/外卖|餐饮|吃/.test(t)) return 'orange';
+  if (/优惠|券/.test(t)) return 'amber';
+  return 'mint';
+}
+function partnerCardHtml(p){
+  var btns = '';
+  if (p.code) btns += '<button type="button" class="pbtn pbtn-code" data-pcopy="' + attr(p.code) + '">邀请码 ' + esc(p.code) + '</button>';
+  btns += '<a class="pbtn solid" href="' + attr(p.link) + '" target="_blank" rel="noopener noreferrer nofollow sponsored">去注册 ›</a>';
+  return '<div class="pcard" data-tone="' + attr(p.tone) + '" data-kind="partner">' +
+    '<div class="pcard-top">' +
+      '<span class="pcard-ic" aria-hidden="true">' + esc(p.mark) + '</span>' +
+      '<span class="pcard-id"><b>' + esc(p.name) + '</b><small>' + esc(p.sub) + '</small></span>' +
+      (p.badge ? '<span class="pcard-tag">' + esc(p.badge) + '</span>' : '') +
+    '</div>' +
+    '<b class="pcard-t">' + esc(p.title) + '</b>' +
+    '<span class="pcard-b">' + (p.bodyHtml || esc(p.body || '')) + '</span>' +
+    '<span class="pcard-btns">' + btns + '</span>' +
+  '</div>';
+}
 function promoCardHtml(p){
   var kind = p.kind || 'coupon';
-  var amt = (p.amount_cents != null && Number(p.amount_cents) > 0) ? money(Number(p.amount_cents) / 100) : '';
-  var exp = promoExpText(p.expire_at);
   var plat = (p.platform || '').trim();
-
-  /* 左上角大字：金额 > 类型标识。
-     没有金额时不能把 tag 再显示一遍（右上角已经有了）。 */
-  var bigText, bigCls = 'pcard-amt';
-  if (amt) {
-    bigText = '<s>¥</s>' + esc(amt);
-  } else if (kind === 'miniapp') {
-    bigText = '小程序'; bigCls += ' tag-only';
-  } else if (kind === 'link') {
-    bigText = '直达'; bigCls += ' tag-only';
-  } else {
-    bigText = '领券'; bigCls += ' tag-only';
-  }
-
-  /* 平台行：这一条要去哪个平台，放在标题上方最显眼处。
-     没有平台信息时明确写「平台未标注」，不能假装知道。 */
-  var platLine = plat
-    ? '<span class="pcard-plat">' + platformIcon(plat) + ' ' + esc(plat) + '</span>'
-    : '<span class="pcard-plat unknown">🔗 平台未标注</span>';
+  var exp = promoExpText(p.expire_at);
+  var tone = promoTone(p);
+  /* 正文里写了「（邀请码 XXXXX）」的直达类卡片：把邀请码抽出来做成可点的复制钮，
+     正文里就不再重复那一句 —— 魔搭 / 硅基流动两张 AI 邀请卡因此和手写的伙伴卡长得一样。 */
+  var bodyTxt = p.body || '';
+  var codeM = bodyTxt.match(/[（(]?\s*邀请码[：:\s]*([A-Za-z0-9_-]{4,})/);
+  var invite = codeM ? codeM[1] : '';
+  if (codeM) bodyTxt = bodyTxt.replace(/\s*[（(]\s*邀请码[^）)]*[）)]\s*$/, '').trim();
 
   var btns = '';
+  if (invite) {
+    btns += '<button type="button" class="pbtn pbtn-code" data-pcopy="' + attr(invite) + '">邀请码 ' + esc(invite) + '</button>';
+  }
   if (kind === 'miniapp') {
-    /* 小程序链接：网页点不开，只能复制去微信粘贴 */
-    btns = '<button type="button" class="pbtn solid" data-promocopy="' + attr(p.id) + '">复制去微信</button>';
+    btns += '<button type="button" class="pbtn solid" data-promocopy="' + attr(p.id) + '">复制去微信</button>';
   } else {
     if (p.copy_text) {
       btns += '<button type="button" class="pbtn' + (p.link_url ? '' : ' solid') +
               '" data-promocopy="' + attr(p.id) + '">复制口令</button>';
     }
     if (p.link_url) {
-      /* 按钮文案带上平台名：「去美团领取」比「去领取」清楚得多，
-         用户点之前就知道会跳到哪儿。 */
       var btnText = plat ? ('去' + plat + '领取') : '去领取';
       btns += '<button type="button" class="pbtn solid" data-promoopen="' + attr(p.id) +
               '" data-promourl="' + attr(p.link_url) + '" data-promoplat="' + attr(plat) + '">' +
@@ -8323,26 +8331,17 @@ function promoCardHtml(p){
   }
   if (!btns) btns = '<span class="pcard-exp">这条还没填内容，等站长补上</span>';
 
-  /* 使用指引：小程序类必须写，否则用户点了没反应以为坏了 */
-  var howto = '';
-  if (kind === 'miniapp') {
-    howto = '<span class="pcard-how">复制后打开微信，粘到任意聊天框发送，点开就能用</span>';
-  }
-
-  /* 头部一行放完：类型标签 + 面额/类型 + 有效期。
-     之前三个各占一行，加上间距卡里像排了一串豆腐块。 */
-  return '<div class="pcard">' +
+  return '<div class="pcard" data-tone="' + tone + '" data-kind="' + attr(kind) + '">' +
     '<div class="pcard-top">' +
+      '<span class="pcard-ic" aria-hidden="true">' + platformIcon(plat) + '</span>' +
+      '<span class="pcard-id"><b>' + esc(plat || '福利') + '</b><small>' + esc(exp) + '</small></span>' +
       (p.tag ? '<span class="pcard-tag">' + esc(p.tag) + '</span>' : '') +
-      '<span class="' + bigCls + '">' + bigText + '</span>' +
-      '<span class="pcard-exp' + (/^(今天到期|仅剩)/.test(exp) ? ' soon' : '') + '">' + esc(exp) + '</span>' +
     '</div>' +
-    platLine +
-    '<span class="pcard-t">' + esc(p.title || '') + '</span>' +
-    (p.body ? '<span class="pcard-b">' + esc(p.body) + '</span>' : '') +
-    howto +
+    '<b class="pcard-t">' + esc(p.title || '') + '</b>' +
+    (bodyTxt ? '<span class="pcard-b">' + esc(bodyTxt) + '</span>' : '') +
+    (kind === 'miniapp' ? '<span class="pcard-how">复制后打开微信，粘到任意聊天框发送，点开就能用</span>' : '') +
     '<span class="pcard-btns">' + btns + '</span>' +
-    '</div>';
+  '</div>';
 }
 /* 会员卡（kind='vip'）：以后做会员/特权时用，现在没有数据就不显示 */
 function promoVipHtml(p){
@@ -8370,28 +8369,43 @@ function promoVoucherHtml(p){
   '</div>';
 }
 function renderPromos(el, sec){
-  var all = (state.promos || []).filter(promoUsable);
-  if (!all.length) { el.hidden = true; el.innerHTML = ''; return; }
-  /* 分区：会员 → 站内券 → 第三方券。
-     哪一区没数据就不渲染那一区，所以现在跟以前长得一样。 */
-  var vips = all.filter(function(p){ return p.kind === 'vip'; });
-  var vouchers = all.filter(function(p){ return p.kind === 'voucher'; });
-  var items = all.filter(function(p){ return p.kind !== 'vip' && p.kind !== 'voucher'; });
+  var db = (state.promos || []).filter(promoUsable);
+  var partners = (typeof PROMO_PARTNERS !== 'undefined') ? PROMO_PARTNERS : [];
+  if (!db.length && !partners.length) { el.hidden = true; el.innerHTML = ''; return; }
+  /* 分区：会员 / 站内券 / 全部福利卡。
+     库里的券和手写的伙伴邀请位共用同一张券卡、同一个网格，靠 data-tone 分色；
+     网格上方一排筛选（全部 / AI 算力 / 生活优惠），默认「全部」正好排满整行，不留孤卡。 */
+  var vips = db.filter(function(p){ return p.kind === 'vip'; });
+  var vouchers = db.filter(function(p){ return p.kind === 'voucher'; });
+  var items = db.filter(function(p){ return p.kind !== 'vip' && p.kind !== 'voucher'; });
+  var aiDb = items.filter(function(p){ return promoTone(p) === 'violet'; });
+  var lifeDb = items.filter(function(p){ return promoTone(p) !== 'violet'; });
+  function grp(html, g){ return html.replace('class="pcard"', 'class="pcard" data-grp="' + g + '"'); }
+  var aiCards = partners.map(partnerCardHtml).map(function(x){ return grp(x, 'ai'); })
+    .concat(aiDb.map(promoCardHtml).map(function(x){ return grp(x, 'ai'); }));
+  var lifeCards = lifeDb.map(promoCardHtml).map(function(x){ return grp(x, 'life'); });
   var h = '';
   if (vips.length){
     h += vips.map(promoVipHtml).join('');
   }
   if (vouchers.length){
-    h += '<div class="sec-hd"><span class="sub">站内优惠券</span>' +
+    h += '<div class="sec-hd promo-hd"><span class="sub">站内优惠券</span>' +
          '<span class="cnt">' + vouchers.length + ' 张</span></div>' +
-         vouchers.map(promoVoucherHtml).join('');
+         '<div class="promo-wrap">' + vouchers.map(promoVoucherHtml).join('') + '</div>';
   }
-  if (items.length){
-    h += '<div class="sec-hd"><span class="sub">' + esc(sec.sub) + '</span>' +
-         '<span class="cnt">' + items.length + ' 张</span></div>' +
-         '<div class="promo-wrap">' + items.map(promoCardHtml).join('') + '</div>' +
-         '<p class="promo-foot">复制口令后，打开对应 App 粘贴就能用</p>';
+  if (aiCards.length || lifeCards.length){
+    var total = aiCards.length + lifeCards.length;
+    h += '<div class="sec-hd promo-hd"><span class="sub">福利卡 · 邀请码与优惠券</span>' +
+         '<span class="cnt">' + total + ' 张</span></div>' +
+         '<div class="promo-filter" role="tablist" aria-label="福利分类">' +
+           '<button type="button" class="promo-chip on" data-promogrp="all" role="tab" aria-selected="true">全部<i>' + total + '</i></button>' +
+           (aiCards.length ? '<button type="button" class="promo-chip" data-promogrp="ai" role="tab" aria-selected="false">AI 算力 · 中转站<i>' + aiCards.length + '</i></button>' : '') +
+           (lifeCards.length ? '<button type="button" class="promo-chip" data-promogrp="life" role="tab" aria-selected="false">生活优惠<i>' + lifeCards.length + '</i></button>' : '') +
+         '</div>' +
+         '<p class="promo-lede">AI 算力那一列：点「邀请码」直接复制，点「去注册」走专属链接，双方都能多拿一点额度；生活券复制口令后打开对应 App 粘贴就能用。</p>' +
+         '<div class="promo-wrap promo-all" id="promoAll">' + aiCards.join('') + lifeCards.join('') + '</div>';
   }
+  h += '<p class="promo-foot">额度、折扣与返利均以各平台当期规则为准；邀请码只在注册时填一次，不会自动扣费。</p>';
   el.innerHTML = h;
 }
 /* 埋点：fire-and-forget。这些数字只是给站长看的效果统计，
@@ -11368,27 +11382,27 @@ function renderHub(){
     if (!gmap[g]) { gmap[g] = []; order.push(g); }
     gmap[g].push(s);
   }
-  var h = '';
+  /* 所有板块卡铺进同一个网格（8 张 = 4×2），分组名收进卡片里的小标签：
+     原来「一组一块网格」时，4 张那组第 4 张单独掉到第二行、只有 2 张的组右边空两格，
+     整页看上去就是歪的。合成一块之后每行都是齐的。 */
+  var h = '<div class="hub hub-all">';
   for (var gi=0; gi<order.length; gi++){
     var gname = order[gi], list = gmap[gname];
     var gkey = gname.indexOf('AI') >= 0 ? 'ai' : (gname.indexOf('生活') >= 0 ? 'life' : 'outdoor');
-    h += '<h3 class="hub-grp" data-g="' + gkey + '">' + esc(gname) + '</h3><div class="hub" data-g="' + gkey + '">';
     for (var j=0;j<list.length;j++){
       var s2 = list[j], st = '', peek = '';
       try { st = s2.stat ? (s2.stat() || '') : ''; } catch(e){}
       try { peek = hubPeek(s2.id); } catch(e){}
-      /* 2 列网格里组内卡片为奇数时，最后一张会右边留空；让它跨两列补齐 */
-      var solo = (list.length % 2 === 1 && j === list.length - 1) ? ' hub-card-solo' : '';
-      h += '<a class="hub-card' + solo + '" data-g="' + gkey + '" href="' + s2.go + '" data-hub="' + s2.id + '">' +
+      h += '<a class="hub-card" data-g="' + gkey + '" href="' + s2.go + '" data-hub="' + s2.id + '">' +
         '<span class="hub-ic" aria-hidden="true">' + s2.icon + '</span>' +
-        '<span class="hub-tx"><b>' + esc(s2.title) + '</b><small>' + esc(s2.sub) + '</small>' +
+        '<span class="hub-tx"><span class="hub-tag">' + esc(gname) + '</span><b>' + esc(s2.title) + '</b><small>' + esc(s2.sub) + '</small>' +
           (peek ? '<span class="hub-peek">' + esc(peek) + '</span>' : '') +
         '</span>' +
         (st ? '<span class="hub-stat">' + esc(st) + '</span>' : '') +
         '<span class="hub-go" aria-hidden="true">›</span></a>';
     }
-    h += '</div>';
   }
+  h += '</div>';
   hub.innerHTML = h;
   syncHeroExamStat();
   renderBoard();
@@ -11663,6 +11677,14 @@ document.addEventListener('click', function(e){
     return;
   }
   if ((el = t.closest('[data-promocopy]'))) { promoCopy(el.getAttribute('data-promocopy')); return; }
+  if ((el = t.closest('[data-promogrp]'))) {
+    var pg = el.getAttribute('data-promogrp'), pbox = document.getElementById('promoAll');
+    if (pbox) {
+      [].forEach.call(pbox.querySelectorAll('.pcard'), function(c){ c.hidden = (pg !== 'all' && c.getAttribute('data-grp') !== pg); });
+      [].forEach.call(el.parentNode.querySelectorAll('[data-promogrp]'), function(b){ var on = (b === el); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    }
+    return;
+  }
   if ((el = t.closest('[data-pcopy]'))) {
     var pcv = el.getAttribute('data-pcopy');
     promoCopyText(pcv, '邀请码 ' + pcv + ' 已复制，注册时粘贴就行');
