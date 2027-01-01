@@ -89,13 +89,14 @@ const CSP_POLICY = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'self'",
+  /* 允许 GitHub Pages 镜像（schvinkk.github.io）用 iframe 嵌本站的 备考/MediaForge 子应用 */
+  "frame-ancestors 'self' https://schvinkk.github.io",
 ].join("; ");
 
 function hardenHtml(headers) {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Content-Security-Policy", CSP_POLICY);
-  headers.set("X-Frame-Options", "SAMEORIGIN");
+  /* 不再设 X-Frame-Options：它不支持白名单，会连带挡住镜像的 iframe；点击劫持改由上面的 frame-ancestors 拦 */
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(), usb=()");
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
