@@ -305,7 +305,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "26082f023eecd47ecf7cc2292d5bfb20ee2a189e";
-const EXAMBOOST_APP_COMMIT = "35961a8a78b1232e5b076cf2535acb296d8c71bd";
+const EXAMBOOST_APP_COMMIT = "8abc75361f7ffc6b092a1986cd34231ec66358ff";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
   "static/app.js", "static/docx.js", "static/style.css",
@@ -632,7 +632,7 @@ async function proxyExamBoostK12(request, publicUrl) {
 }
 
 const EXAMBOOST_BANK_PREFIX = "/examboost-bank";
-const EXAMBOOST_BANK_COMMIT = "35961a8a78b1232e5b076cf2535acb296d8c71bd";
+const EXAMBOOST_BANK_COMMIT = "8abc75361f7ffc6b092a1986cd34231ec66358ff";
 const EXAMBOOST_BANK_FILES = new Set([
   "gongkao_shenlun.json", "gongkao_xingce.json", "kaogong.json",
   "kaoyan_english.json", "other.json", "poetry_recite.json",
@@ -666,7 +666,7 @@ async function proxyExamBoostBank(request, publicUrl) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-const MEDIAFORGE_APP_COMMIT = "8992081c0107669e8abcb298dd8cb8cbc80ae3ed";
+const MEDIAFORGE_APP_COMMIT = "9691e548ebdb988ce8279c66b27d2faf923b046d";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
 async function serveMediaForgeStatic(request, publicUrl) {
@@ -933,7 +933,7 @@ async function handleAcademicPrecheck(request, env, cors) {
    SITE_CONFIG = { BASE: location.origin, PREFIX: "/ai" }，所以放到 /bank/ 下照样走站内 /ai 接口，
    账号用的还是同一个 sk_proxy key，不需要另注册。 */
 const BANK_PREFIX = "/bank";
-const BANK_COMMIT = "f01d0b5b767e9dcc94f9a1cfc002fbc6ff799e9e";
+const BANK_COMMIT = "5dfd0287bd6249da6fb5fe5cf40305b1a46a7088";
 const BANK_FILES = new Set(["index.html", "css/style.css", "js/app.js", "js/config.js", "favicon.svg"]);
 
 async function serveBank(request, publicUrl) {
