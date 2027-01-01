@@ -1,4 +1,4 @@
-/* 羊毛广场：平台主动发放的免费福利。数据走 Worker /yangmao/data（服务端解锁）：
+﻿/* 羊毛广场：平台主动发放的免费福利。数据走 Worker /yangmao/data（服务端解锁）：
    - 未登录：只返回分类概览（无 title/summary/url），引导登录解锁
    - 已登录：完整清单，分类/类型筛选；过期与风险条目已在服务端过滤
    合规：免费福利本身免费，解锁只用站内账号（邮箱注册），不涉及关注诱导。 */
@@ -65,7 +65,7 @@
     tries = tries || 0;
     var key = acctKey();
     var headers = key ? { Authorization: 'Bearer ' + key } : {};
-    return fetch('/yangmao/data', { headers: headers, cache: 'no-store' })
+    return fetch(((window.SITE_CONFIG && window.SITE_CONFIG.BASE) || '') + '/yangmao/data', { headers: headers, cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();

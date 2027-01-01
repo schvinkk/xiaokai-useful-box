@@ -24,6 +24,19 @@ window.SITE_CONFIG = window.SITE_CONFIG || {
     : location.origin + '/mediaforge/' /* 网站内直接运行完整工作台 */
 };
 </script>
+<!-- GitHub Pages 镜像没有 Worker：查重引擎改用首选域的跨域模块（Worker 已放 Access-Control-Allow-Origin），
+     页面里的 /bank/ 链接也改成首选域绝对地址，避免镜像上点了 404。 -->
+<script>
+(function(){
+  if (location.hostname !== 'schvinkk.github.io') return;
+  var B = 'https://xiaokai-useful-box.us.ci';
+  window.PF_ENGINE_URL = B + '/pf/engine/index.js';
+  document.addEventListener('DOMContentLoaded', function(){
+    var as = document.querySelectorAll('a[href^="/bank/"]');
+    for (var i = 0; i < as.length; i++) as[i].setAttribute('href', B + (as[i].getAttribute('href') || '/bank/'));
+  });
+})();
+</script>
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./favicon.svg">
@@ -11799,13 +11812,13 @@ function setView(v, r){
   if (v === 'promo') renderSections();
   if (v === 'llmproxy' && !(r && r.legacy)) {
     /* 中转站默认走 v2.0.0 新版门户（/bank/）；旧界面保留在 #/llmproxy-old 作兜底 */
-    if (location.pathname.indexOf('/bank') !== 0) { location.replace('/bank/'); return; }
+    if (location.pathname.indexOf('/bank') !== 0) { location.replace(((window.SITE_CONFIG && window.SITE_CONFIG.BASE) || '') + '/bank/'); return; }
   }
   if (v === 'plagcheck') {
     if (window.__pfMount) window.__pfMount();
     else loadScriptOnce('pf.js?v=18', function () { if (window.__pfMount) window.__pfMount(); });
   }
-  if (v === 'yangmao') { if (!window.__yzInit) loadScriptOnce('yangmao.js?v=3', function(){ if (window.__yzInit) window.__yzInit(); }); else window.__yzInit(); }
+  if (v === 'yangmao') { if (!window.__yzInit) loadScriptOnce('yangmao.js?v=4', function(){ if (window.__yzInit) window.__yzInit(); }); else window.__yzInit(); }
   /* 换板块就回到顶部：否则在首页滑到一半点进备考，看到的是备考内容的中间 */
   if (prev !== v) window.scrollTo(0, 0);
   var rv = r || null;

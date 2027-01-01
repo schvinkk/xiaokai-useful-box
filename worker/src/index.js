@@ -1,4 +1,4 @@
-import { buildPrompt, countChars, MAX_CHARS, PREVIEW_CHARS } from './rewrite.js';
+﻿import { buildPrompt, countChars, MAX_CHARS, PREVIEW_CHARS } from './rewrite.js';
 import { handlePay } from './pay.js';
 
 // 小K的小匣子 · Cloudflare Worker
@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "2b3328e";
+const SITE_HTML_COMMIT = "b545315";
 const EXAMBOOST_APP_COMMIT = "8abc75361f7ffc6b092a1986cd34231ec66358ff";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -1069,7 +1069,11 @@ async function servePaperForgeEngine(request, publicUrl) {
     });
     await cache.put(cacheKey, resp.clone());
   }
-  return resp;
+  /* GitHub Pages 镜像会跨域 import 这些模块（公开 JS，不涉隐私），放开跨域读 */
+  const out = new Response(resp.body, { status: resp.status, headers: new Headers(resp.headers) });
+  out.headers.set("Access-Control-Allow-Origin", "*");
+  out.headers.set("Vary", "Origin");
+  return out;
 }
 /* 后端是 Python(FastAPI)，不在 Worker 上跑。部署后把地址填这里（如 https://pf.example.com），
    /paperforge-app/api/* 会原样转到它的 /api/*；留空则前端会收到 503 paperforge_api_unavailable。 */
