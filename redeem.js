@@ -54,11 +54,13 @@
     var host = document.getElementById('redeemCard');
     if (!host) return;
     host.innerHTML =
-      '<div class="me-card plain">' +
-        '<div class="redeem-head"><b>兑换码</b><span class="v" id="redeemQuota">正在查剩余次数…</span></div>' +
-        '<p class="redeem-rule">兑换码<b>全站通用</b>：4 位数字码能用在下边任意一个板块，但<b>一张码只能用一次</b>——在这里用掉之后就归那个板块了，别的板块再填会提示已被用过。</p>' +
+      '<div class="me-card plain rc-card">' +
+        '<div class="rc-head">' +
+          '<span class="rc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg></span>' +
+          '<div class="rc-ttl"><b>兑换码</b><span class="v" id="redeemQuota">正在查剩余次数…</span></div>' +
+        '</div>' +
         '<div class="redeem-row">' +
-          '<input class="tool-input" id="redeemInput" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 位码 / ABCD-2345 / 管理密码">' +
+          '<input class="tool-input" id="redeemInput" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入兑换码">' +
           '<button type="button" class="btn primary" id="redeemGo">兑换</button>' +
           '<button type="button" class="btn ghost" id="redeemPaste">粘贴</button>' +
         '</div>' +
@@ -66,17 +68,18 @@
           '<label class="redeem-target"><input type="radio" name="redeemTarget" value="yangmao" checked><span>羊毛广场 · 7 天</span></label>' +
           '<label class="redeem-target"><input type="radio" name="redeemTarget" value="proxy"><span>AI 中转站 · 3 元</span></label>' +
         '</div>' +
-        '<button type="button" class="redeem-admin-link" id="redeemAdminToggle">管理员入口</button>' +
-        '<div class="redeem-admin-box" id="redeemAdminBox" hidden>' +
-          '<input class="tool-input" id="redeemAdminPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="管理密码">' +
-          '<button type="button" class="btn primary" id="redeemAdminGo">验证</button>' +
-        '</div>' +
         '<div class="v redeem-msg" id="redeemMsg" role="status"></div>' +
         '<div class="redeem-free">' +
           '<img src="qr/miniapp.jpg" alt="小K的上岸笔记 小程序码" loading="lazy" width="84" height="84">' +
           '<div><b>兑换码免费领</b><span>微信扫一扫或搜小程序「小K的上岸笔记」，进去点「领兑换码」就能拿，回来粘到上面。不用付钱，也不用关注公众号。</span></div>' +
         '</div>' +
-        '<p class="redeem-tip">8 位字母数字码（如 ABCD-2345）是改写次数码，直接填就行，不用选板块。4 位数字码要选一个板块用，用掉即止。</p>' +
+        '<p class="redeem-tip">4 位数字码：在上面选一个板块，用掉即止。8 位字母数字码（如 ABCD-2345）：改写次数码，直接填，不用选板块。</p>' +
+        '<button type="button" class="redeem-admin-link" id="redeemAdminToggle">管理员入口</button>' +
+        '<div class="redeem-admin-box" id="redeemAdminBox" hidden>' +
+          '<input class="tool-input" id="redeemAdminPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="管理密码">' +
+          '<button type="button" class="btn primary" id="redeemAdminGo">验证</button>' +
+        '</div>' +
+        '<p class="redeem-rule">兑换码<b>全站通用</b>：4 位数字码能用在下边任意一个板块，但<b>一张码只能用一次</b>——在这里用掉之后就归那个板块了，别的板块再填会提示已被用过。</p>' +
       '</div>';
 
     var quotaEl = document.getElementById('redeemQuota');

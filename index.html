@@ -4609,7 +4609,7 @@ body{
 
 /* ---------- 15. 「我的」页：卡分层 ---------- */
 .me-card{ border-radius:var(--r-lg); }
-.me-card:first-child{
+#v-me .me-side > .me-card:first-child{
   background:
     radial-gradient(280px 140px at 88% -10%, rgba(255,122,61,.34), transparent 66%),
     radial-gradient(320px 180px at 0% 0%, rgba(20,199,166,.34), transparent 66%),
@@ -4617,8 +4617,8 @@ body{
   border-color:transparent; color:#fff;
   box-shadow:0 16px 34px -20px rgba(10,124,108,.85);
 }
-.me-card:first-child .n{ color:#fff; }
-.me-card:first-child .v{ color:rgba(255,255,255,.82); }
+#v-me .me-side > .me-card:first-child .n{ color:#fff; }
+#v-me .me-side > .me-card:first-child .v{ color:rgba(255,255,255,.82); }
 .me-card .avatar{ background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.28); color:#fff; }
 .me-foot-qr{ border-radius:var(--r-md); background:var(--card-2); border:1px solid var(--line); }
 .me-foot{ border-top:1px solid var(--line); }
@@ -4911,6 +4911,165 @@ html[data-mode="dark"] .pcard .pbtn.solid{background:linear-gradient(135deg,var(
 .pcard[hidden]{display:none !important}
 html[data-mode="dark"] .promo-chip{background:#151f24;border-color:#243238;color:#cfe0d9}
 html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,#0a7c6c);color:#fff}
+
+/* ---------- 35. 「我的」页：兑换码卡 / 会员卡回到浅色卡并重排 ----------
+   根因：v10 第 15 节的 .me-card:first-child 本意只给身份卡上渐变，
+   但兑换码卡、会员卡各自是 #redeemCard / #memberCard 里的第一个子元素，
+   也被染成深绿底 —— 深灰字压在深绿上全糊了，这是「歪歪扭扭」最重的一处。
+   现在选择器已收窄到 #v-me .me-side > .me-card:first-child，两张功能卡恢复浅色。 */
+#v-me .me-card.plain,
+#v-me .me-card.plain.rc-card{
+  display:block; background:var(--card); color:var(--text);
+  border:1px solid var(--line); border-radius:18px; padding:16px;
+  box-shadow:var(--sh-1); margin-bottom:14px;
+}
+#v-me .me-card.plain .v{ color:var(--sub); }
+
+/* 兑换码卡头 */
+#v-me .rc-head{ display:flex; align-items:center; gap:10px; margin-bottom:2px; }
+#v-me .rc-ic{
+  flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(135deg,#19c9a8,#0a9e88); box-shadow:0 8px 16px -10px rgba(10,168,143,.95);
+}
+#v-me .rc-ic svg{ width:20px; height:20px; }
+#v-me .rc-ttl{ min-width:0; flex:1; display:flex; flex-direction:column; gap:2px; }
+#v-me .rc-ttl b{ font-size:15px; font-weight:900; line-height:1.2; letter-spacing:.01em; }
+#v-me .rc-ttl .v{ font-size:11.5px; font-weight:700; line-height:1.45; color:var(--sub); }
+
+/* 输入 + 兑换 + 粘贴：等宽三等分里输入框自适应，按钮不再把占位符挤断 */
+#v-me .redeem-row{
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; margin-top:12px;
+  padding:0 !important; border:0 !important; background:none !important;
+}
+#v-me .redeem-row .tool-input{
+  width:100%; height:44px; min-height:44px; padding:0 12px; border-radius:12px;
+  font-size:var(--fs-sm); box-sizing:border-box;
+}
+#v-me .redeem-row .btn{
+  height:44px; min-height:44px; padding:0 14px; border-radius:12px; font-weight:800; white-space:nowrap;
+}
+#v-me .redeem-row .btn.ghost{ background:var(--card-2); color:var(--text-2); border:1px solid var(--line); }
+
+/* 两个板块选项：等宽两列，不再一长一短 */
+#v-me .redeem-targets{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+#v-me .redeem-target{
+  display:flex; align-items:center; justify-content:center; gap:6px; margin:0; padding:9px 6px;
+  border-radius:12px; border:1px solid var(--line); background:var(--card-2);
+  font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; cursor:pointer;
+}
+#v-me .redeem-target input{ accent-color:var(--green); margin:0; flex:none; }
+#v-me .redeem-target:has(input:checked){ border-color:var(--green-ring); background:var(--green-soft); color:var(--green-dark); }
+#v-me .redeem-targets.off{ display:none; }
+
+#v-me .redeem-msg{ min-height:0; margin:8px 0 0; font-size:12px; line-height:1.5; }
+#v-me .redeem-msg:empty{ display:none; }
+
+/* 小程序免费领：小码 + 短文案，不再是一块占半张卡的白色方块 */
+#v-me .redeem-free{
+  display:flex; align-items:center; gap:12px; margin-top:12px; padding:10px 12px;
+  border-radius:14px; background:var(--bg-tint) !important; border:1px dashed var(--line-2);
+}
+#v-me .redeem-free img{ flex:none; width:62px; height:62px; border-radius:10px; display:block; }
+#v-me .redeem-free > div{ min-width:0; }
+#v-me .redeem-free b{ display:block; font-size:13px; font-weight:900; margin-bottom:2px; color:var(--text); }
+#v-me .redeem-free span{ font-size:11.5px; line-height:1.55; color:var(--text-2); }
+
+#v-me .redeem-tip{ margin:10px 0 0; font-size:11.5px; line-height:1.6; color:var(--sub); }
+#v-me .redeem-rule{ margin:10px 0 0; padding-top:8px; border-top:1px dashed var(--line); font-size:11.5px; line-height:1.6; color:var(--sub); }
+#v-me .redeem-rule b{ color:var(--text-2); }
+#v-me .redeem-admin-link{ margin-top:10px; font-size:12px; color:var(--sub); }
+#v-me .redeem-admin-box{ margin-top:8px; }
+
+/* 会员 / 套餐卡：同样的浅色壳，标题对齐兑换码卡 */
+#v-me #memberCard .me-card.plain{ padding:16px; }
+#v-me .mbr-h b{ font-size:15px; font-weight:900; letter-spacing:.01em; }
+#v-me .mbr-note{ font-size:11.5px; line-height:1.6; }
+#v-me .mbr-plans{ gap:8px; margin-top:10px; }
+#v-me .mbr-plan{ padding:10px 12px; border-radius:12px; gap:4px; }
+#v-me .mbr-group{ font-size:11px; font-weight:800; color:var(--sub); margin-top:4px; }
+
+/* 桌面：侧栏不再自己滚（之前 max-height + overflow:auto 把会员卡截在可视区外，像被切掉），整页自然滚 */
+@media (min-width:900px){
+  #v-me .me-wrap{ grid-template-columns:380px minmax(0,1fr); gap:22px; }
+  #v-me .me-side{ position:static; max-height:none; overflow:visible; }
+  #v-me .me-main{ max-width:820px; }
+}
+@media (max-width:520px){
+  #v-me .redeem-free{ gap:10px; padding:10px; }
+  #v-me .redeem-free img{ width:56px; height:56px; }
+  #v-me .redeem-target{ padding:9px 4px; font-size:11.5px; }
+}
+
+/* ---------- 36. 论文查重：六个页签各有一色，选中的那枚是实心胶囊 ---------- */
+#v-plagcheck .pfx-tabs{
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px;
+  width:100%; padding:6px; border-radius:18px; background:var(--card);
+  border:1px solid var(--line); box-shadow:var(--sh-1); margin:0 0 16px; box-sizing:border-box;
+}
+#v-plagcheck .pfx-tabs button{
+  border:0; background:transparent; border-radius:12px; padding:10px 4px;
+  font-size:var(--fs-sm); font-weight:800; color:var(--sub); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; min-width:0;
+}
+#v-plagcheck .pfx-tabs button:hover:not(.on){ background:var(--bg-tint); color:var(--text); }
+#v-plagcheck .pfx-tabs button.on{ color:#fff; box-shadow:0 10px 20px -12px rgba(10,120,110,.95); }
+#v-plagcheck .pfx-tabs button.on::after{ display:none; }
+#v-plagcheck .pfx-tabs button.on:nth-child(1){ background:linear-gradient(135deg,#19c9a8,#0a9e88); }
+#v-plagcheck .pfx-tabs button.on:nth-child(2){ background:linear-gradient(135deg,#57a5ff,#2f7bf0); }
+#v-plagcheck .pfx-tabs button.on:nth-child(3){ background:linear-gradient(135deg,#9a7bff,#7057f5); }
+#v-plagcheck .pfx-tabs button.on:nth-child(4){ background:linear-gradient(135deg,#ffb347,#f7921e); }
+#v-plagcheck .pfx-tabs button.on:nth-child(5){ background:linear-gradient(135deg,#ff7fa8,#e8527f); }
+#v-plagcheck .pfx-tabs button.on:nth-child(6){ background:linear-gradient(135deg,#7b8fa6,#54657a); }
+@media (max-width:640px){
+  #v-plagcheck .pfx-tabs{ gap:4px; padding:5px; border-radius:16px; }
+  #v-plagcheck .pfx-tabs button{ padding:9px 0; font-size:12px; border-radius:10px; }
+}
+
+/* 标准版 / 增强包：两张带头像勾选圈的方案磁贴 */
+#v-plagcheck .pfx-tiers{ display:flex; gap:10px; padding:0; background:none; border-radius:0; margin:0 0 14px; }
+#v-plagcheck .pfx-tier{
+  position:relative; flex:1 1 0; min-width:0; align-items:flex-start; text-align:left;
+  padding:13px 14px 13px 44px; border-radius:16px;
+  border:1.5px solid var(--line); background:var(--card); box-shadow:none;
+}
+#v-plagcheck .pfx-tier::before{
+  content:""; position:absolute; left:14px; top:50%; width:18px; height:18px; margin-top:-9px;
+  border-radius:50%; border:2px solid var(--line-2); background:var(--card); box-sizing:border-box;
+}
+#v-plagcheck .pfx-tier.on{ border-color:var(--green-ring); background:linear-gradient(120deg,var(--green-soft),var(--card)); box-shadow:0 0 0 3px rgba(10,168,143,.08); }
+#v-plagcheck .pfx-tier.on::before{ border-color:#0aa88f; background:#0aa88f; box-shadow:inset 0 0 0 4px #fff; }
+#v-plagcheck .pfx-tier:nth-child(2).on{ border-color:var(--amber-ring); background:linear-gradient(120deg,var(--amber-soft),var(--card)); box-shadow:0 0 0 3px rgba(245,158,11,.10); }
+#v-plagcheck .pfx-tier:nth-child(2).on::before{ border-color:#f59e0b; background:#f59e0b; }
+#v-plagcheck .pfx-tier:nth-child(2).on b{ color:#96650a; }
+
+/* ---------- 37. 邻里互助：分类侧栏收成 2 列小砖，不再一条 13 行的长柱 ---------- */
+@media (min-width:900px){
+  #v-mutual .home-wrap{ grid-template-columns:264px minmax(0,1fr); gap:22px; }
+  #v-mutual .home-wrap .rail{ position:static; max-height:none; overflow:visible; }
+  #v-mutual .home-wrap .rail .catgrp-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  #v-mutual .home-wrap .rail .svc{ padding:7px 8px; gap:7px; min-width:0; }
+  #v-mutual .home-wrap .rail .svc .ico{ width:24px; height:24px; border-radius:8px; }
+  #v-mutual .home-wrap .rail .svc .name{ font-size:12px; }
+  #v-mutual .home-wrap .rail .catgrp{ margin-bottom:12px; }
+  #v-mutual .home-wrap .rail .catgrp-h{ margin-bottom:6px; }
+}
+
+/* ---------- 38. 我的页：会员 / 套餐整幅区块（3 列磁贴） ---------- */
+#v-me .me-member-band{ margin:4px 0 18px; }
+#v-me .me-member-band .me-card.plain{ margin-bottom:0; }
+@media (min-width:900px){
+  #v-me .me-member-band .mbr-plans{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:stretch; }
+  #v-me .me-member-band .mbr-group{ margin:8px 0 0; }
+  #v-me .me-member-band .mbr-group:first-child{ margin-top:0; }
+  #v-me .me-member-band .mbr-plan{ padding:12px 14px; }
+}
+@media (min-width:600px) and (max-width:899px){
+  #v-me .me-member-band .mbr-plans{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+
+/* 查重勾选行：随套餐「包含」的那项（disabled）给虚线弱化，不再和可选项抢色 */
+#v-plagcheck .pfx-opt:has(input:disabled){ background:var(--card) !important; border-style:dashed !important; border-color:var(--line-2) !important; color:var(--sub) !important; }
+#v-plagcheck .pfx-opt:has(input:disabled) .pfx-price{ color:var(--sub) !important; }
 
 </style>
 </head>
@@ -5472,8 +5631,7 @@ html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,
       </div>
       <!-- 兑换码：小程序里免费领码，网站只做核销；付费项目以后走 vibepay，不混在兑换码里 -->
       <div id="redeemCard"></div>
-      <!-- 会员 / 套餐：支付宝 AI 网页应用收款（member.js 渲染） -->
-      <div id="memberCard"></div>
+      <!-- 会员 / 套餐卡已移到 me-wrap 下面整幅区块（.me-member-band），套餐 3 列磁贴，左右两栏不再一高一矮 -->
       <!-- 站台账号已合并进上面的身份卡：登录/退出都在那张卡上，不再单独一张账号卡 -->
       <!-- 隐私说明放在身份卡下面一条整行：之前塞在绿卡内部，
            竖着排把卡片撑成一大块白，称呼文案被挤成四行，很难看 -->
@@ -5533,6 +5691,9 @@ html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,
       <button type="button" class="mi" id="miAdmin" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>管理入口<span class="arr">›</span></button>
       </div>
       </div>
+
+      <!-- 会员 / 套餐：支付宝 AI 网页应用收款（member.js 渲染）—— 占满整幅，桌面 3 列 / 平板 2 列 / 手机 1 列 -->
+      <section class="me-member-band" aria-label="会员与套餐"><div id="memberCard"></div></section>
 
       <!-- 页脚：公众号 / 小程序二维码 + 社交平台（二维码原来在首页侧栏，挪到这里当页脚） -->
       <footer class="me-foot" aria-label="关注与社交">
@@ -13366,7 +13527,7 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 })();
 </script>
 <script src="redeem-core.js"></script>
-<script src="redeem.js?v=4"></script>
+<script src="redeem.js?v=5"></script>
 <script src="member.js?v=4"></script>
 <script src="llmproxy.js?v=11"></script>
 </body>
