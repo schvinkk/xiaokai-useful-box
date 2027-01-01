@@ -5083,6 +5083,115 @@ html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,
 #v-hiking .detail-grid{ display:flex; flex-wrap:wrap; gap:8px; }
 #v-hiking .detail-grid .ds{ flex:1 1 150px; min-width:0; }
 
+/* ---------- 41. 首页 Hero v2：左文案 + 右「打开的小匣子」主视觉（assets/hero-box.webp） + 底部数据带 ---------- */
+.hero{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"l" "facts" "art";
+  gap:16px; padding:26px 24px 20px;
+}
+.hero-l{ grid-area:l; display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0; }
+.hero-l .hero-eyebrow{ margin:0; }
+.hero-l .hero-title{ font-size:clamp(28px,3.6vw,46px); }
+.hero-r{ grid-area:art; position:relative; display:flex; align-items:center; justify-content:center; min-width:0; padding:4px 0 2px; }
+.hero-art{
+  display:block; width:min(100%,440px); height:auto; border-radius:30px;
+  box-shadow:0 40px 80px -36px rgba(28,36,96,.6), 0 1px 0 rgba(255,255,255,.7);
+}
+.hero-chip{
+  position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px;
+  padding:9px 14px; border-radius:999px; background:rgba(255,255,255,.95); color:var(--text);
+  font-size:12.5px; font-weight:800; letter-spacing:.01em; border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 18px 36px -18px rgba(24,34,80,.55); backdrop-filter:blur(8px); white-space:nowrap;
+}
+.hero-chip::before{ content:""; width:7px; height:7px; border-radius:50%; background:#14c7a6; box-shadow:0 0 0 3px rgba(20,199,166,.22); }
+.hero-chip.c2::before{ background:#7a5cff; box-shadow:0 0 0 3px rgba(122,92,255,.22); }
+.hero-chip.c1{ left:0; top:10%; }
+.hero-chip.c2{ right:0; bottom:12%; }
+html[data-mode="dark"] .hero-chip{ background:rgba(16,24,30,.92); color:#e6f1ec; border-color:rgba(255,255,255,.12); }
+@media (min-width:1000px){
+  .hero{
+    grid-template-columns:minmax(0,1.04fr) minmax(380px,.96fr);
+    grid-template-areas:"l art" "facts art";
+    align-items:center; column-gap:22px;
+  }
+  .hero-art{ width:min(100%,500px); }
+  .hero-chip.c1{ left:-3%; top:14%; }
+  .hero-chip.c2{ right:-3%; bottom:16%; }
+  .hero-facts{ align-self:end; }
+}
+@media (max-width:640px){
+  .hero{ padding:20px 16px 16px; gap:12px; }
+  .hero-art{ width:min(72%,230px); border-radius:22px; }
+  .hero-chip{ display:none; }
+}
+/* Hero 行动按钮 */
+.hero-cta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:2px; }
+.hero-btn{
+  display:inline-flex; align-items:center; gap:6px; min-height:46px; padding:0 18px; border-radius:14px;
+  font-size:14.5px; font-weight:800; text-decoration:none; white-space:nowrap;
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, color .16s ease;
+}
+.hero-btn b{ font-weight:900; }
+.hero-btn.primary{ background:linear-gradient(135deg,#12c2a0,#0a9e88 55%,#0a7c6c); color:#fff; box-shadow:0 18px 30px -16px rgba(10,158,136,.95); }
+.hero-btn.primary:hover{ transform:translateY(-2px); }
+.hero-btn.alt{ background:var(--card); color:var(--text); border:1px solid var(--line); }
+.hero-btn.alt:hover{ border-color:var(--green-ring); color:var(--green-dark); }
+
+/* ---------- 42. 首页板块大厅：bento 不等尺寸（论文查重 6×2 深色大砖 + 其余 3/4 列小砖） ---------- */
+.hub-all > .hub-card[data-hub="plagcheck"]{ grid-column:span 2; }
+@media (max-width:959px){
+  .hub-all > .hub-card:last-child{ grid-column:span 2; }
+}
+@media (min-width:960px){
+  .hub-all{ grid-template-columns:repeat(12,minmax(0,1fr)) !important; gap:14px !important; }
+  .hub-all > .hub-card{ grid-column:span 3; }
+  .hub-all > .hub-card[data-hub="plagcheck"]{ grid-column:span 6; grid-row:span 2; }
+  .hub-all > .hub-card[data-hub="promo"],
+  .hub-all > .hub-card[data-hub="yangmao"],
+  .hub-all > .hub-card[data-hub="mutual"]{ grid-column:span 4; }
+}
+/* 大砖：深色墨蓝渐变 + 光晕圆环，整页的视觉锚点 */
+.hub-all > .hub-card[data-hub="plagcheck"]{
+  position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start;
+  padding:26px 26px 22px; min-height:260px; gap:14px;
+  background:
+    radial-gradient(380px 260px at 98% -12%, rgba(122,92,255,.66), transparent 64%),
+    radial-gradient(360px 240px at -8% 108%, rgba(20,199,166,.52), transparent 62%),
+    linear-gradient(140deg,#0b1e2b 0%,#10333a 46%,#1a2450 100%);
+  border-color:transparent; color:#fff;
+  box-shadow:0 34px 64px -34px rgba(10,22,58,.92);
+}
+.hub-all > .hub-card[data-hub="plagcheck"]::before{ display:none; }
+.hub-all > .hub-card[data-hub="plagcheck"]::after{
+  content:""; position:absolute; right:-78px; bottom:-96px; width:280px; height:280px; border-radius:50%;
+  border:30px solid rgba(255,255,255,.07); pointer-events:none;
+}
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-ic{
+  width:58px; height:58px; border-radius:18px; background:rgba(255,255,255,.13); color:#6ff2dc;
+  border:1px solid rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-ic svg{ width:28px; height:28px; }
+.hub-all > .hub-card[data-hub="plagcheck"]:hover .hub-ic{ background:rgba(255,255,255,.2); color:#fff; transform:translateY(-2px) rotate(-4deg); }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tx{ gap:7px; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tag{ background:rgba(111,242,220,.16); color:#8ff5e2; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tx b{ font-size:clamp(24px,2.3vw,32px); font-weight:900; letter-spacing:-.01em; color:#fff; line-height:1.15; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tx small{ color:rgba(255,255,255,.74); font-size:var(--fs-sm); line-height:1.55; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-peek{ background:rgba(255,255,255,.1); color:#cfeee8; border-left-color:#2fe0c0; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-stat{ margin-top:0; background:rgba(111,242,220,.16); color:#8ff5e2; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-go{ color:rgba(255,255,255,.55); top:20px; right:20px; }
+.hub-all > .hub-card[data-hub="plagcheck"]:hover{ border-color:transparent; }
+.hub-cta{
+  margin-top:auto; display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 20px;
+  border-radius:13px; background:#fff; color:#0a3b46; font-size:14.5px; font-weight:900;
+  box-shadow:0 14px 26px -14px rgba(0,0,0,.5); transition:transform .16s ease;
+}
+.hub-all > .hub-card[data-hub="plagcheck"]:hover .hub-cta{ transform:translateX(3px); }
+
+/* 大砖里的能力清单（4 个小胶囊），把中段空场填成内容 */
+.hub-feats{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.hub-feats i{ font-style:normal; font-size:12px; font-weight:700; color:#cfeee8; padding:6px 11px; border-radius:9px;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }
+
 </style>
 </head>
 <body>
@@ -5129,10 +5238,20 @@ html[data-mode="dark"] .promo-chip.on{background:linear-gradient(135deg,#14c7a6,
       <div class="home-main">
         <!-- v5 首页 Hero：品牌首屏 + 数据锚点 -->
         <div class="hero">
-          <span class="hero-eyebrow"><i class="hero-dot"></i>打开即用 · 无需安装</span>
-          <h1 class="hero-title">一个什么都有点的<br><span class="hero-grad">在线工具匣子</span></h1>
-          <p class="hero-sub">AI 中转 · AI 备考 · 自媒体工坊 · 登山计划 · 邻里互助 · 羊毛广场，一站直达。</p>
-          <!-- 数字条：一条横线串起来，不再是四个互不相干的白盒子 -->
+          <div class="hero-l">
+            <span class="hero-eyebrow"><i class="hero-dot"></i>打开即用 · 无需安装</span>
+            <h1 class="hero-title">一个什么都有点的<br><span class="hero-grad">在线工具匣子</span></h1>
+            <p class="hero-sub">AI 中转 · AI 备考 · 自媒体工坊 · 登山计划 · 邻里互助 · 羊毛广场，一站直达。</p>
+            <div class="hero-cta">
+              <a class="hero-btn primary" href="#/plagcheck">论文查重 <b>0.8</b> 元/千字起 <span aria-hidden="true">→</span></a>
+              <a class="hero-btn alt" href="#/llmproxy">AI 中转站 · 31 个模型</a>
+            </div>
+          </div>
+          <div class="hero-r" aria-hidden="true">
+            <img class="hero-art" src="assets/hero-box.webp" alt="" width="880" height="880" fetchpriority="high">
+            <span class="hero-chip c1">28,143 道免费备考题</span>
+            <span class="hero-chip c2">31 个在线大模型</span>
+          </div>
           <dl class="hero-facts">
             <div><dt>备考题库</dt><dd id="heroExamCount">31126</dd></div>
             <div><dt>在线模型</dt><dd>31</dd></div>
@@ -11560,22 +11679,32 @@ function renderHub(){
   /* 所有板块卡铺进同一个网格（8 张 = 4×2），分组名收进卡片里的小标签：
      原来「一组一块网格」时，4 张那组第 4 张单独掉到第二行、只有 2 张的组右边空两格，
      整页看上去就是歪的。合成一块之后每行都是齐的。 */
-  var h = '<div class="hub hub-all">';
+  /* bento：论文查重（变现主轴）排最前当 6×2 大砖，其余沿用原分组顺序 */
+  var BENTO = ['plagcheck','llmproxy','exam','mediaforge','hiking','promo','yangmao','mutual'];
+  var flat = [];
   for (var gi=0; gi<order.length; gi++){
     var gname = order[gi], list = gmap[gname];
     var gkey = gname.indexOf('AI') >= 0 ? 'ai' : (gname.indexOf('生活') >= 0 ? 'life' : 'outdoor');
-    for (var j=0;j<list.length;j++){
-      var s2 = list[j], st = '', peek = '';
-      try { st = s2.stat ? (s2.stat() || '') : ''; } catch(e){}
-      try { peek = hubPeek(s2.id); } catch(e){}
-      h += '<a class="hub-card" data-g="' + gkey + '" href="' + s2.go + '" data-hub="' + s2.id + '">' +
-        '<span class="hub-ic" aria-hidden="true">' + s2.icon + '</span>' +
-        '<span class="hub-tx"><span class="hub-tag">' + esc(gname) + '</span><b>' + esc(s2.title) + '</b><small>' + esc(s2.sub) + '</small>' +
-          (peek ? '<span class="hub-peek">' + esc(peek) + '</span>' : '') +
-        '</span>' +
-        (st ? '<span class="hub-stat">' + esc(st) + '</span>' : '') +
-        '<span class="hub-go" aria-hidden="true">›</span></a>';
-    }
+    for (var j=0;j<list.length;j++) flat.push({ s2: list[j], gname: gname, gkey: gkey });
+  }
+  flat.sort(function(a,b){
+    var ia = BENTO.indexOf(a.s2.id), ib = BENTO.indexOf(b.s2.id);
+    if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+    return ia - ib;
+  });
+  var h = '<div class="hub hub-all">';
+  for (var k=0;k<flat.length;k++){
+    var s2 = flat[k].s2, gn = flat[k].gname, gk = flat[k].gkey, st = '', peek = '';
+    try { st = s2.stat ? (s2.stat() || '') : ''; } catch(e){}
+    try { peek = hubPeek(s2.id); } catch(e){}
+    var cta = s2.id === 'plagcheck' ? '<span class="hub-feats"><i>公开学术源查重</i><i>AIGC 预检</i><i>项目库互检</i><i>逐段对照</i></span><span class="hub-cta">0.8 元/千字起 · 立即查重 <span aria-hidden="true">→</span></span>' : '';
+    h += '<a class="hub-card" data-g="' + gk + '" href="' + s2.go + '" data-hub="' + s2.id + '">' +
+      '<span class="hub-ic" aria-hidden="true">' + s2.icon + '</span>' +
+      '<span class="hub-tx"><span class="hub-tag">' + esc(gn) + '</span><b>' + esc(s2.title) + '</b><small>' + esc(s2.sub) + '</small>' +
+        (peek ? '<span class="hub-peek">' + esc(peek) + '</span>' : '') +
+      '</span>' +
+      (st ? '<span class="hub-stat">' + esc(st) + '</span>' : '') + cta +
+      '<span class="hub-go" aria-hidden="true">›</span></a>';
   }
   h += '</div>';
   hub.innerHTML = h;
