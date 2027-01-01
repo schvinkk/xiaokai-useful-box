@@ -999,10 +999,19 @@ async function servePaperForgeEngine(request, publicUrl) {
         status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       });
     }
-    resp = new Response(await up.text(), {
+    let body = await up.text();
+    /* 兄弟模块的相对 import 补上 commit 版本号：这样浏览器不会拿到旧模块，
+       同时让每个文件都能被长缓存（URL 里已经带版本）。 */
+    if (file.endsWith(".js")) {
+      body = body.replace(/(from\s*["']\.\/[A-Za-z0-9_-]+\.js["'])/g, (m) => m.replace(/\.js(["'])/, ".js?v=" + PAPERFORGE_COMMIT + "$1"));
+      body = body.replace(/(import\s*["']\.\/[A-Za-z0-9_-]+\.js["'])/g, (m) => m.replace(/\.js(["'])/, ".js?v=" + PAPERFORGE_COMMIT + "$1"));
+    }
+    const isEntry = file === "index.js";
+    resp = new Response(body, {
       headers: {
         "Content-Type": "text/javascript; charset=utf-8",
-        "Cache-Control": "public, max-age=3600",
+        /* 入口文件必须回源校验，否则改了引擎用户要等缓存过期；带版本的子模块可以长缓存 */
+        "Cache-Control": isEntry ? "no-cache, max-age=0, must-revalidate" : "public, max-age=86400",
         "X-Content-Type-Options": "nosniff",
       },
     });
