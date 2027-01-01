@@ -1107,3 +1107,25 @@ html[data-mode="dark"] .hero-chip{ background:rgba(16,24,30,.92); color:#e6f1ec;
 .hub-feats{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .hub-feats i{ font-style:normal; font-size:12px; font-weight:700; color:#cfeee8; padding:6px 11px; border-radius:9px;
   background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }
+
+/* ---------- 43. 真·暗色适配：站点没有手动换肤，只跟随系统 prefers-color-scheme，
+   原来写的 html[data-mode="dark"] 永远匹配不上 → 同样的规则改挂到系统暗色媒体查询 */
+@media (prefers-color-scheme: dark){
+html .acct-perks li {background:rgba(43,201,171,.12);border-color:rgba(43,201,171,.24);color:#5fe3c8}
+html .acct-perks li:nth-child(2) {background:rgba(122,92,255,.16);border-color:rgba(122,92,255,.3);color:#b7a8ff}
+html .acct-perks li:nth-child(3) {background:rgba(249,168,37,.14);border-color:rgba(249,168,37,.3);color:#ffcf85}
+html .promo-lede {color:#9fb3ac}
+html .pcard {background:linear-gradient(180deg,#151f24,#131c21);border-color:#243238}
+html .pcard:hover {border-color:var(--pc)}
+html .pcard-id b {color:#eaf4f0}
+html .pcard-id small {color:#8a9a92}
+html .pcard-t {color:#eaf4f0}
+html .pcard-b {color:#a9bbb4}
+html .pcard-b b {color:#eaf4f0}
+html .pcard .pcard-tag {background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html .pcard .pbtn {background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+html .pcard .pbtn.solid {background:linear-gradient(135deg,var(--pc),var(--pc2));border-color:transparent}
+html .promo-chip {background:#151f24;border-color:#243238;color:#cfe0d9}
+html .promo-chip.on {background:linear-gradient(135deg,#14c7a6,#0a7c6c);color:#fff}
+html .hero-chip { background:rgba(16,24,30,.92); color:#e6f1ec; border-color:rgba(255,255,255,.12); }
+}

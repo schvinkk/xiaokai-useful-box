@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f766e">
 <title>小K的小匣子 · 一个什么都有点的实用站</title>
-    <meta name="description" content="小K的小匣子——综合在线工具站：AI 中转站、AI 备考、小K自媒体工坊、万能工具箱、羊毛广场、邻里互助。打开就能用，不用注册，不用下载。">
+    <meta name="description" content="小K的小匣子——综合在线工具站：论文查重、AI 中转站、AI 备考、小K自媒体工坊、登山计划、福利入口、羊毛广场、邻里互助。打开就能用，不用注册，不用下载。">
 <meta property="og:type" content="website">
     <meta property="og:title" content="小K的小匣子 · 一个什么都有点的实用站">
-    <meta property="og:description" content="小K的小匣子——AI 中转、AI 备考、万能工具箱、福利入口、邻里互助，打开就能用。">
+    <meta property="og:description" content="小K的小匣子——论文查重、AI 中转、AI 备考、小K自媒体工坊、福利入口、邻里互助，打开就能用。">
     <meta property="og:url" content="https://xiaokai-useful-box.us.ci/">
 <meta property="og:locale" content="zh_CN">
 <link rel="canonical" href="https://xiaokai-useful-box.us.ci/">
@@ -4095,7 +4095,7 @@ html{ overscroll-behavior-y: contain; }
 .row-line .dot.err{ background:#d05a3c; }
 </style>
 <style id="v10">
-/* ==========================================================================
+﻿/* ==========================================================================
    v10 · 统一视觉层（2026-01-02）
    目的：把 v5–v9 叠出来的九层补丁收成「一套令牌 + 一套组件」。
    - 位置：本文件由 scripts/build-v10.mjs 注入到 index.html 末尾（最后一块 <style>），
@@ -5205,6 +5205,28 @@ html[data-mode="dark"] .hero-chip{ background:rgba(16,24,30,.92); color:#e6f1ec;
 .hub-feats i{ font-style:normal; font-size:12px; font-weight:700; color:#cfeee8; padding:6px 11px; border-radius:9px;
   background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }
 
+/* ---------- 43. 真·暗色适配：站点没有手动换肤，只跟随系统 prefers-color-scheme，
+   原来写的 html[data-mode="dark"] 永远匹配不上 → 同样的规则改挂到系统暗色媒体查询 */
+@media (prefers-color-scheme: dark){
+html .acct-perks li {background:rgba(43,201,171,.12);border-color:rgba(43,201,171,.24);color:#5fe3c8}
+html .acct-perks li:nth-child(2) {background:rgba(122,92,255,.16);border-color:rgba(122,92,255,.3);color:#b7a8ff}
+html .acct-perks li:nth-child(3) {background:rgba(249,168,37,.14);border-color:rgba(249,168,37,.3);color:#ffcf85}
+html .promo-lede {color:#9fb3ac}
+html .pcard {background:linear-gradient(180deg,#151f24,#131c21);border-color:#243238}
+html .pcard:hover {border-color:var(--pc)}
+html .pcard-id b {color:#eaf4f0}
+html .pcard-id small {color:#8a9a92}
+html .pcard-t {color:#eaf4f0}
+html .pcard-b {color:#a9bbb4}
+html .pcard-b b {color:#eaf4f0}
+html .pcard .pcard-tag {background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html .pcard .pbtn {background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+html .pcard .pbtn.solid {background:linear-gradient(135deg,var(--pc),var(--pc2));border-color:transparent}
+html .promo-chip {background:#151f24;border-color:#243238;color:#cfe0d9}
+html .promo-chip.on {background:linear-gradient(135deg,#14c7a6,#0a7c6c);color:#fff}
+html .hero-chip { background:rgba(16,24,30,.92); color:#e6f1ec; border-color:rgba(255,255,255,.12); }
+}
+
 </style>
 </head>
 <body>
@@ -5269,7 +5291,7 @@ html[data-mode="dark"] .hero-chip{ background:rgba(16,24,30,.92); color:#e6f1ec;
             <div><dt>备考题库</dt><dd id="heroExamCount">31126</dd></div>
             <div><dt>在线模型</dt><dd>31</dd></div>
             <div><dt>签到额度</dt><dd class="hf-txt">免费</dd></div>
-            <div><dt>万能工具</dt><dd>26</dd></div>
+            <div><dt>福利入口</dt><dd>15<small>张券</small></dd></div>
             <div><dt>查重起价</dt><dd>0.8<small>元/千字</small></dd></div>
             <div><dt>兑换码</dt><dd class="hf-txt">看广告免费领</dd></div>
           </dl>
@@ -11239,7 +11261,7 @@ var HUB_SECTIONS = [
   /* 分组三：生活服务 —— 福利入口与羊毛广场（省钱类） */
   { id:'promo', group:'生活服务', title:'福利入口', sub:'省钱券 · 寄件 · 外卖红包',
     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4zM12 8s1.5-4 3.5-4a2 2 0 0 1 0 4z"/></svg>',
-    go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length; return n ? n+'张券' : ''; } },
+    go:'#/promo', stat:function(){ var n=(state.promos||[]).filter(promoUsable).length + ((typeof PROMO_PARTNERS!=='undefined') ? PROMO_PARTNERS.length : 0); return n ? n+'张券' : ''; } },
   /* 羊毛广场：平台主动发放的免费福利，数据在仓库 data/deals.json（爬虫产出），
      Worker /yangmao/data 服务端过滤过期与风险条目；登录小K账号解锁完整清单。 */
   { id:'yangmao', group:'生活服务', title:'羊毛广场', sub:'免费福利 · AI额度 · 会员体验 · 游戏限免',
