@@ -160,6 +160,14 @@ HANDOFF_2026-12-26.md 交接说明
 
 ## 许可证
 
-使用前请完整阅读 [LICENSE](./LICENSE)。本 README 中的说明仅用于帮助理解，若与 LICENSE 条款存在差异，以 LICENSE 的英文正式条款为准。
+使用前请完整阅读 [LICENSE](./LICENSE)。本 README 中的说明仅用于帮助理解，若与 LICENSE 条款存在差异，以 LICENSE 正文为准。
 
 如需申请源码再分发、商业分发、品牌使用或其他超出许可证范围的授权，请事先联系版权持有人并取得明确书面许可。
+
+---
+
+## 许可与 GitHub 识别说明
+
+本项目按《非商业使用许可 1.0》发布（SPDX 自定义标识 `LicenseRef-Schvinkk-ZFluentK-NonCommercial-1.0`，正文见 [LICENSE](LICENSE)）：允许个人学习、教学、科研、公益与**免费**帮助他人；禁止出售、出租、收费、付费代写与任何商业使用；须保留作者署名 `Schvinkk · ZFluentK` 与防伪标识。
+
+> GitHub 的许可证识别只覆盖 OSI / Creative Commons 标准协议（均允许商用），自定义非商业许可会被归类为 **Other**；这是预期结果，并非缺少许可，一切以 `LICENSE` 正文为准。
