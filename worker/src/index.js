@@ -304,7 +304,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "26082f023eecd47ecf7cc2292d5bfb20ee2a189e";
+const SITE_HTML_COMMIT = "9d80d76";
 const EXAMBOOST_APP_COMMIT = "8abc75361f7ffc6b092a1986cd34231ec66358ff";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
@@ -987,7 +987,10 @@ async function serveBank(request, publicUrl) {
   const rel = suffix === "/" || suffix === "/index.html" ? "index.html" : suffix.replace(/^\//, "");
   if (!BANK_FILES.has(rel)) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
-  const cacheKey = new Request(publicUrl.origin + BANK_PREFIX + "/" + rel + "?v=" + BANK_COMMIT, { method: "GET" });
+  /* s1：主站皮肤与 <base> 修补的修订号。上游银行仓库没变时 BANK_COMMIT 不会动，
+     这里必须自带修订位，否则边缘缓存会一直吐改造前的 HTML。 */
+  const BANK_SKIN_REV = "s2";
+  const cacheKey = new Request(publicUrl.origin + BANK_PREFIX + "/" + rel + "?v=" + BANK_COMMIT + "-" + BANK_SKIN_REV, { method: "GET" });
   const cache = caches.default;
   let resp = await cache.match(cacheKey);
   if (!resp) {
