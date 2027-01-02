@@ -33,19 +33,25 @@ jobs:
             test "$code" = "200"
           done
 
-      - name: Verify the live main site embeds MediaForge without an external launcher
+      - name: Verify the live main site mounts MediaForge natively (no iframe, no external launcher)
         shell: bash
         run: |
           set -euo pipefail
           curl -fsS --retry 3 --retry-delay 2 'https://xiaokai-useful-box.us.ci/' -o /tmp/main-site.html
-          grep -q 'id="mfWorkspaceFrame"' /tmp/main-site.html
+          # 原生融合（2027-01）：挂载根 + 宿主脚本 + 皮肤，不再有 mfWorkspaceFrame iframe
+          grep -q 'id="xkbStudioMount"' /tmp/main-site.html
+          grep -q 'blocks-native.js?v=1' /tmp/main-site.html
+          grep -q 'blocks-native.css?v=1' /tmp/main-site.html
           grep -q "location.origin + '/mediaforge/'" /tmp/main-site.html
-          grep -q 'MediaForge 已嵌入当前页面' /tmp/main-site.html
+          if grep -q 'id="mfWorkspaceFrame"' /tmp/main-site.html; then
+            echo "Legacy MediaForge iframe is still present"
+            exit 1
+          fi
           if grep -q 'id="mfOpenApp"' /tmp/main-site.html; then
             echo "External MediaForge launcher is still present"
             exit 1
           fi
-          echo "Live main site serves the embedded MediaForge workspace without an external launcher"
+          echo "Live main site mounts MediaForge natively without an iframe or external launcher"
 
       - name: Check main Cloudflare Worker health
         shell: bash
