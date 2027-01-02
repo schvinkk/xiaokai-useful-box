@@ -262,7 +262,7 @@
     if (text.length < 30) { toast("正文太短，至少 30 字"); return; }
 
     var mainChars = text.length;
-    var items = st.items.length ? st.items : ["pre_zhuque"];
+    var items = st.items.length ? st.items : ["pre_academic"];
     var btn = $("pfRun");
     if (btn) { btn.disabled = true; btn.textContent = "正在下单…"; }
     var host = $("pfResult");
@@ -271,14 +271,31 @@
 
     payOrder(items, mainChars, "朱雀 AIGC 检测").then(function (paid) {
       if (btn) btn.textContent = "检测中…";
-      if (host) host.innerHTML = '<div class="pfx-card pfx-loading">朱雀正在分段判定，稍等…</div>';
-      return zhuqueAigc(text).then(function (remote) { return { paid: paid, remote: remote }; });
+      if (host) host.innerHTML = '<div class="pfx-card pfx-loading">正在跑增强包检测（学术源 + 朱雀），稍等…</div>';
+      var wantAcademic = items.indexOf("pre_academic") >= 0;
+      var wantZhuque = items.indexOf("pre_zhuque") >= 0;
+      var acadP = wantAcademic ? academicPrecheck(text, "").catch(function () { return null; }) : Promise.resolve(null);
+      var zqP = wantZhuque ? zhuqueAigc(text) : Promise.resolve(null);
+      return Promise.all([acadP, zqP]).then(function (rs) {
+        return { paid: paid, acad: rs[0], remote: rs[1] };
+      });
     }).then(function (x) {
       st.busy = false;
       if (btn) { btn.disabled = false; btn.textContent = st.admin ? "开始检测（管理员免费）" : "用余额支付并检测"; }
       var r = x.remote;
+      var acad = x.acad;
+      var head = "";
+      if (acad && acad.sources && acad.sources.length) {
+        head = '<div class="pfx-card"><div class="pfx-head"><b>公开学术源预检</b><span class="pfx-sub">命中 ' + acad.sources.length + ' 篇公开文献</span></div>' +
+          '<div class="pfx-list">' + acad.sources.slice(0, 8).map(function (x2) {
+            return '<div class="pfx-row"><span class="pfx-row-t">' + esc((x2.title || "").slice(0, 40)) + '</span>' +
+              '<span class="pfx-row-s">' + esc(x2.year || "") + (x2.doi ? " · DOI " + esc(x2.doi) : "") + '</span></div>';
+          }).join("") + '</div></div>';
+      } else if (acad) {
+        head = '<div class="pfx-card"><b>公开学术源预检</b><p class="pfx-sub">未检索到高度相关的公开文献（不代表没有重复，只是公开源没命中）。</p></div>';
+      }
       if (!r || !r.ok) {
-        if (host) host.innerHTML = '<div class="pfx-card">朱雀检测没成功：' + esc((r && (r.msg || r.error)) || "未知错误") + '（这次不计费）</div>';
+        if (host) host.innerHTML = head + '<div class="pfx-card">朱雀检测没成功：' + esc((r && (r.msg || r.error)) || (x.paid && x.paid.amountCents ? "未知错误" : "未选择朱雀检测")) + '</div>';
         return;
       }
       var pct = r.ai_percent != null ? num(r.ai_percent).toFixed(1) + "%" : "—";
@@ -299,7 +316,7 @@
         html += "</div>";
       }
       html += '<p class="pfx-disc">结果仅供自查参考：学校使用的检测系统标准可能不同，不能作为学术不端认定依据。</p></div>';
-      if (host) host.innerHTML = html;
+      if (host) host.innerHTML = head + html;
     }).catch(function (err) {
       st.busy = false;
       if (btn) { btn.disabled = false; btn.textContent = st.admin ? "开始检测（管理员免费）" : "用余额支付并检测"; }
@@ -947,7 +964,7 @@
   }
 
   function itemChips() {
-    var order = st.tier === "premium" ? ["pre_zhuque"] : ["std_academic", "std_aigc", "std_library"];
+    var order = st.tier === "premium" ? ["pre_academic", "pre_zhuque"] : ["std_academic", "std_aigc", "std_library"];
     return order.map(function (sku) {
       var s0 = skuOf(sku);
       if (!s0) return "";
@@ -1645,7 +1662,7 @@
     var tierBtn = t.closest("[data-pfx-tier]");
     if (tierBtn) {
       st.tier = tierBtn.getAttribute("data-pfx-tier") === "premium" ? "premium" : "standard";
-      st.items = st.tier === "premium" ? ["pre_zhuque"] : ["std_academic"];
+      st.items = st.tier === "premium" ? ["pre_academic"] : ["std_academic"];
       renderView();
       return;
     }
