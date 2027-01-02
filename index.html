@@ -5579,6 +5579,8 @@ body{
 }
 
 </style>
+<!-- 板块原生融合：两个子应用挂进主站同一文档用的皮肤（v12 纸感），改动请涨 ?v= -->
+<link rel="stylesheet" href="blocks-native.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -6073,36 +6075,15 @@ body{
   </main>
       </div>
     </section>
+    <!-- ================= AI 备考（原生融合 · 同源挂载，无 iframe） =================
+         子应用 DOM 直接挂进 #xkbExamMount（同一个文档、同一条滚动条、同一套顶栏/底栏）。
+         样式与脚本由 Worker 按 pin 现算：/examboost-app/fusion.css|fusion.js；挂载/降级逻辑在 blocks-native.js。 -->
     <section class="view view-seam" id="v-exam" hidden>
-      <!-- v7 无缝嵌入：同源子应用（Worker /examboost-app/）不再套「照片框」。
-           父页只保留一条 48px 的标题带；iframe 无边框、透明底，
-           高度由子应用 postMessage 上报后在父页内 grow，整站只有一条滚动条。 -->
       <div class="seam-head">
         <button type="button" class="seam-back" data-go="#/home" aria-label="返回首页">‹</button>
         <span class="seam-tx"><b>AI 备考</b><small>考公考编 · 考研 · 四六级 · K12 免费刷题 · 错题本 · AI 讲题</small></span>
-        <span class="seam-stat" id="examSeamStat" role="status">正在载入…</span>
       </div>
-      <div id="examRoot" class="ex-root">
-        <!-- 子应用迟迟不就位时的占位层，比一块没有任何反馈的灰框强 -->
-        <div class="seam-fallback" id="examFallback" hidden>
-          <b>备考工作台没加载出来</b>
-          <p>多半是网络抖动，或者服务正在重启，不是你操作的问题。</p>
-          <div class="seam-fallback-acts">
-            <button type="button" class="pbtn solid" id="examRetry">重试</button>
-            <a class="pbtn" href="https://xiaokai-useful-box.us.ci/examboost-app/" target="_blank" rel="noopener">新窗口打开 ↗</a>
-          </div>
-        </div>
-        <iframe
-          id="examBoostFrame"
-          class="seam-frame"
-          title="AI 备考 刷题工作台"
-          src="https://xiaokai-useful-box.us.ci/examboost-app/?embed=1&v=e4"
-          onload="window.__postRelayKeyToExam()"
-          loading="eager"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="clipboard-read; clipboard-write"
-        ></iframe>
-      </div>
+      <div id="xkbExamMount" class="xkb-mount" data-xkb-block="exam"></div>
     </section>
     <section class="view" id="v-tools" hidden>
       <div id="toolboxRoot"></div>
@@ -6117,28 +6098,16 @@ body{
       <div id="hkBody"></div>
     </section>
 
-    <!-- ================= 小K自媒体工坊 实际工作台（v7 无缝嵌入） ================= -->
+    <!-- ================= 小K自媒体工坊（原生融合 · 同源挂载，无 iframe） =================
+         挂载根 #xkbStudioMount；热点/研究/画像/创作/多平台管理由子应用 DOM 直接呈现，
+         皮肤用 v12 纸感令牌（blocks-native.css），Phase 2 的能力清单/规则可信度/发布七状态挂在原生状态条里。 -->
     <section class="view view-seam" id="v-mediaforge" hidden>
       <div class="seam-head">
         <button type="button" class="seam-back" data-go="#/home" aria-label="返回首页">‹</button>
         <span class="seam-tx"><b>小K自媒体工坊</b><small>热点发现 · 研究 · 账号画像 · AI 创作 · 多平台管理</small></span>
-        <span class="seam-stat" id="mfStatus" role="status">正在连接工作台…</span>
         <a class="seam-link" href="https://github.com/schvinkk/dsh-mediaforge" target="_blank" rel="noopener noreferrer">开源记录</a>
       </div>
-      <div class="seam-fallback" id="mfFallback" hidden>
-        <b>工作台暂时打不开</b>
-        <p>它要求 HTTPS 环境；如果你是从局域网或本地文件打开的，这里就不会加载。换成主站域名再进来即可。</p>
-      </div>
-      <div class="seam-gate" id="mfGate" hidden>
-        <b>先登录主站账号</b>
-        <p>小K自媒体工坊和 AI 中转站、AI 备考共用同一个账号。登录后这里会直接接管，不用再单独注册。</p>
-        <button type="button" class="pbtn" data-go="#/me">去登录</button>
-      </div>
-      <iframe id="mfWorkspaceFrame" class="seam-frame" title="小K自媒体工坊 创作者工作台"
-        src="about:blank" loading="eager"
-        allow="clipboard-read; clipboard-write; fullscreen"
-        referrerpolicy="same-origin"
-        data-seam-state="loading"></iframe>
+      <div id="xkbStudioMount" class="xkb-mount" data-xkb-block="studio"></div>
     </section>
 
     <!-- ================= 我的 ================= -->
@@ -7375,123 +7344,15 @@ function acctSwitch(mode){
   if (ok) ok.textContent = mode === 'register' ? '注册并登录' : '登录';
   var m = document.getElementById('acctMsg'); if (m) m.textContent = '';
 }
-/* ============ 同源子应用（AI 备考 / 小K自媒体工坊）的父页桥 ============
-   两个板块都是同源 iframe，但绝对不当「照片」：去掉边框/圆角/底色，
-   子应用用 postMessage 上报自己的高度（examboost-size / mf-size）与登录态（mf-auth），
-   父页据此把 iframe 撑到内容高度，整站只有一条滚动条，视觉上与主站连成一体。 */
-var SEAM_SRC = {
-  exam: 'https://xiaokai-useful-box.us.ci',
-  mf: 'https://xiaokai-useful-box.us.ci'
-};
-function seamAllowedOrigin(o){
-  return o === location.origin || o === 'https://xiaokai-useful-box.us.ci' || o === 'https://schvinkk.github.io';
+/* ============ 板块原生融合（v12 之后不再有 iframe）============
+   旧版这里是一整段 iframe 桥：postMessage 高度上报、mf-auth 登录态、钥匙转发、8 秒兜底。
+   现在两个板块挂在主站同一个文档里（#xkbExamMount / #xkbStudioMount，见 blocks-native.js），
+   没有 iframe 也就不需要跨窗口通信——账号变化只需通知挂载层刷新登录墙。 */
+function postRelayKeyToExam(){
+  try { if (window.__xkbBlocks && window.__xkbBlocks.refreshAuth) window.__xkbBlocks.refreshAuth(); } catch(e){}
 }
-function seamFrameBySource(src){
-  var ids = ['examBoostFrame','mfWorkspaceFrame'];
-  for (var i=0;i<ids.length;i++){
-    var f = document.getElementById(ids[i]);
-    if (f && f.contentWindow === src) return f;
-  }
-  return null;
-}
-function seamSetHeight(frame, h, min, max){
-  if (!Number.isFinite(h)) return;
-  var next = Math.max(min, Math.min(max, Math.round(h)));
-  frame.style.height = next + 'px';
-  frame.dataset.seamState = 'ready';
-  var root = frame.parentNode;
-  if (root && root.classList) root.classList.add('seam-grow');
-  var chip = document.getElementById(frame.id === 'examBoostFrame' ? 'examSeamStat' : 'mfStatus');
-  if (chip && chip.dataset.busy !== '1') chip.textContent = '';
-}
-window.addEventListener('message', function(event){
-  if (!seamAllowedOrigin(event.origin)) return;
-  var frame = seamFrameBySource(event.source);
-  if (!frame) return;
-  var data = event.data || {};
-  var type = String(data.type || '');
-  /* 高度：备考上报 examboost-size，自媒体工坊上报 mf-size */
-  if (data.type === 'examboost-size' || data.type === 'mf-size' || data.type === 'seam-size') {
-    seamSetHeight(frame, Number(data.height), 420, 20000);
-    return;
-  }
-  /* 自媒体工坊登录态：未登录由父页显示登录墙（避免子应用里的「返回主站」外链跳出 iframe） */
-  if (type === 'mf-auth' && frame.id === 'mfWorkspaceFrame') {
-    var gate = document.getElementById('mfGate');
-    var authed = !!data.authenticated;
-    frame.dataset.seamState = authed ? 'ready' : 'gate';
-    if (gate) gate.hidden = authed;
-    if (authed) { frame.hidden = false; }
-    var chip2 = document.getElementById('mfStatus');
-    if (chip2) { chip2.dataset.busy = '0'; chip2.textContent = authed ? '' : '未登录'; }
-    return;
-  }
-  /* 子应用首次就绪：把账号 Key 补发一次（解决 setView 早于 iframe load 的时机问题） */
-  if (type === 'seam-ready') {
-    frame.dataset.seamReady = '1';
-    if (frame.id === 'examBoostFrame') window.__postRelayKeyToExam();
-    if (frame.id === 'mfWorkspaceFrame') window.__postKeyToMediaForge();
-  }
-});
-/* 8 秒还没等到子应用的就位信号：给一条「新窗口打开」的兜底，
-   别让用户对着一块没有任何反馈的灰框。 */
-window.addEventListener('load', function(){
-  ['examBoostFrame', 'mfWorkspaceFrame'].forEach(function(id){
-    var f = document.getElementById(id);
-    if (!f) return;
-    setTimeout(function(){
-      if (f.dataset.seamReady === '1' || f.dataset.seamState === 'gate') return;
-      var chip = document.getElementById(id === 'examBoostFrame' ? 'examSeamStat' : 'mfStatus');
-      if (!chip) return;
-      var href = f.getAttribute('src') || '';
-      if (!href || href === 'about:blank') return;
-      chip.dataset.busy = '1';
-      chip.innerHTML = '<a href="' + href + '" target="_blank" rel="noopener">加载慢？新窗口打开 ↗</a>';
-      if (id === 'examBoostFrame') {
-        var fb = document.getElementById('examFallback');
-        if (fb) fb.hidden = false;
-      }
-    }, 8000);
-  });
-
-  /* 占位层上的重试：把 iframe 的 src 抽掉再塞回去，强制重新拉一次 */
-  var examRetry = document.getElementById('examRetry');
-  if (examRetry) examRetry.addEventListener('click', function(){
-    var f = document.getElementById('examBoostFrame');
-    var fb = document.getElementById('examFallback');
-    if (fb) fb.hidden = true;
-    if (!f) return;
-    var src = f.getAttribute('src') || '';
-    if (!src) return;
-    f.setAttribute('src', 'about:blank');
-    setTimeout(function(){ f.setAttribute('src', src); }, 80);
-  });
-});
-window.__postRelayKeyToExam = function(){
-  try {
-    var frame = document.getElementById('examBoostFrame');
-    var account = acct();
-    if (frame && frame.contentWindow) {
-      frame.contentWindow.postMessage({
-        type: 'xkb-account-key',
-        key: account && typeof account.key === 'string' ? account.key : ''
-      }, SEAM_SRC.exam);
-    }
-  } catch(e){}
-};
-window.__postKeyToMediaForge = function(){
-  try {
-    var frame = document.getElementById('mfWorkspaceFrame');
-    var account = acct();
-    if (frame && frame.contentWindow) {
-      frame.contentWindow.postMessage({
-        type: 'xkb-account-key',
-        key: account && typeof account.key === 'string' ? account.key : ''
-      }, SEAM_SRC.mf);
-    }
-  } catch(e){}
-};
-function postRelayKeyToExam(){ return window.__postRelayKeyToExam(); }
+window.__postRelayKeyToExam = postRelayKeyToExam;
+window.__postKeyToMediaForge = postRelayKeyToExam;
 function renderAcct(){
   var a = acct();
   /* 注意：此函数可能在 var $ 赋值之前被调用（bindAcct 启动即跑），只能用原生 API */
@@ -12106,74 +11967,15 @@ function renderHub(){
   renderBoard();
 }
 function initMediaForgeSection(){
-  var status = $('#mfStatus');
-  var frame = $('#mfWorkspaceFrame');
-  var gate = $('#mfGate');
-  if (!status || !frame) return;
-  var raw = window.SITE_CONFIG && window.SITE_CONFIG.MEDIAFORGE_URL;
-  if (!raw || typeof raw !== 'string' || !raw.trim()) {
-    frame.hidden = true;
-    if (gate) gate.hidden = true;
-    status.textContent = '在线工作台地址尚未配置。';
-    var mfFb0 = document.getElementById('mfFallback');
-    if (mfFb0) mfFb0.hidden = false;
-    return;
-  }
-  var target;
-  try {
-    target = new URL(raw.trim());
-    if (target.protocol !== 'https:') throw new Error('在线工作台必须使用 HTTPS');
-  } catch (error) {
-    frame.hidden = true;
-    if (gate) gate.hidden = true;
-    status.textContent = error.message || '工作台地址无效，请检查站点配置。';
-    var mfFb = document.getElementById('mfFallback');
-    if (mfFb) mfFb.hidden = false;
-    return;
-  }
-  var mfFbOk = document.getElementById('mfFallback');
-  if (mfFbOk) mfFbOk.hidden = true;
-  var account = acct();
-  var hasKey = !!(account && typeof account.key === 'string' && account.key);
-  /* 父页登录墙：未登录时不加载 iframe，避免子应用自带的登录页把外链「返回小K的小匣子」显示在框里 */
-  if (!hasKey) {
-    frame.hidden = true;
-    frame.dataset.seamState = 'gate';
-    if (gate) gate.hidden = false;
-    status.dataset.busy = '0';
-    status.textContent = '未登录';
-    return;
-  }
-  if (gate) gate.hidden = true;
-  frame.hidden = false;
-  frame.dataset.seamState = 'loading';
-  status.dataset.busy = '1';
-  status.textContent = '正在连接工作台…';
-  if (frame.dataset.src !== target.href) {
-    frame.dataset.src = target.href;
-    frame.onload = function(){
-      frame.dataset.seamState = 'ready';
-      status.dataset.busy = '0';
-      status.textContent = '';
-      window.__postKeyToMediaForge();
-      window.__postRelayKeyToExam();
-    };
-    frame.onerror = function(){
-      status.dataset.busy = '0';
-      status.textContent = '工作台暂时无法载入，请稍后刷新。';
-      frame.dataset.seamState = 'error';
-    };
-    frame.src = target.href;
-  } else {
-    window.__postKeyToMediaForge();
-  }
+  /* v12 之后：工坊原生挂载到 #xkbStudioMount（blocks-native.js），不再读 SITE_CONFIG.MEDIAFORGE_URL、不再套 iframe。
+     登录墙 / 降级卡 / 版本条都在挂载层里做；未登录时只出"先登录主站账号"，不发任何请求。 */
+  if (window.__xkbBlocks) window.__xkbBlocks.open('mediaforge');
 }
 
 function setView(v, r){
   var prev = state.view;
   state.view = v;
-  /* 备考前端由 Worker 同源代理的 /examboost-app/ iframe 承载 */
-  if (v === 'exam') setTimeout(postRelayKeyToExam, 0);
+  /* 两个板块走原生融合（同源挂载，无 iframe）：真正挂载在下方 __xkbBlocks.open(v)，换页不重挂 */
   var _sh = document.querySelector('.shell');
   if (_sh) _sh.classList.toggle('is-seam', v === 'exam' || v === 'mediaforge');
 
@@ -12190,6 +11992,7 @@ function setView(v, r){
   document.title = (titles[v] ? (titles[v] + ' · ') : '') + '小K的小匣子';
   if (v === 'home') renderHub();
   if (v === 'mediaforge') initMediaForgeSection();
+  if (v === 'exam') { if (window.__xkbBlocks) window.__xkbBlocks.open('exam'); }
   if (v === 'promo') renderSections();
   if (v === 'llmproxy' && !(r && r.legacy)) {
     /* 中转站默认走 v2.0.0 新版门户（/bank/）；旧界面保留在 #/llmproxy-old 作兜底 */
@@ -14067,5 +13870,6 @@ rpc('rpc_cleanup_expired', {}).catch(function(){});
 <script src="redeem.js?v=6"></script>
 <script src="member.js?v=4"></script>
 <script src="llmproxy.js?v=11"></script>
+<script src="blocks-native.js?v=1"></script>
 </body>
 </html>

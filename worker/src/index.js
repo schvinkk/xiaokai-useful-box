@@ -1,5 +1,13 @@
 import { buildPrompt, countChars, MAX_CHARS, PREVIEW_CHARS } from './rewrite.js';
 import { handlePay } from './pay.js';
+/* 板块原生融合（2027-01）：纯函数层。
+   blocks-data.js  知识点检索 / 能力清单摘要 / 平台规则可信度 / 发布状态 / 版本漂移 —— 可在 node 里单测
+   block-fusion.js 子应用 CSS 作用域前缀、JS 补丁、撞名 id 改名 —— 让两个子应用能挂进主站同一个文档 */
+import {
+  knowledgeSearch, normalizeKnowledgeIndex, summarizeCapabilities,
+  summarizePlatformRules, summarizePublishStates, versionDrift,
+} from './blocks-data.js';
+import { fusionTransform } from './block-fusion.js';
 
 // 小K的小匣子 · Cloudflare Worker
 // 职责：托管静态站 + 反代 Supabase（国内直连 supabase.co 不稳时走这里）
@@ -306,9 +314,12 @@ async function proxyYangmaoData(request, env, publicUrl) {
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
 const SITE_HTML_COMMIT = "3a4aff6";
-const EXAMBOOST_APP_COMMIT = "8abc75361f7ffc6b092a1986cd34231ec66358ff";
+/* 两块板各自按交付 commit pin：改板块不动主站 pin，改主站也不会把板块甩回旧版本。
+   examboost 7ff19db = Phase 2（知识点索引 + 覆盖矩阵 + 版本清单）；mediaforge 1163ec7 = Phase 2（能力清单/规则/发布状态 JSON）。 */
+const EXAMBOOST_APP_COMMIT = "7ff19db6bc0fed5729fcb8e770f7dd7bf66ecffd";
 const EXAMBOOST_APP_FILES = new Set([
   "index.html", "manifest.json", "sw.js",
+  "version_manifest.json", "knowledge_index.json", "coverage_matrix.json",
   "static/app.js", "static/docx.js", "static/style.css",
   "static/icon.svg", "static/icon-192.png", "static/icon-512.png",
   "static/icon-maskable-512.png", "static/icon-maskable.svg",
@@ -667,7 +678,7 @@ async function proxyExamBoostBank(request, publicUrl) {
 }
 
 const MEDIAFORGE_PREFIX = "/mediaforge";
-const MEDIAFORGE_APP_COMMIT = "9691e548ebdb988ce8279c66b27d2faf923b046d";
+const MEDIAFORGE_APP_COMMIT = "1163ec7e65d6bb0fa0ab17555c656351ecb632f2";
 const MEDIAFORGE_STATIC_FILES = new Set(["index.html", "app.js", "style.css"]);
 
 async function serveMediaForgeStatic(request, publicUrl) {
@@ -754,6 +765,152 @@ async function proxyMediaForge(request, env, publicUrl) {
 }
 
 
+
+/* ---------------- 板块原生融合 · Worker 侧 ----------------
+   两个板块不再 iframe：主站 blocks-native.js 拉子应用 HTML 片段 → 直接挂进主站同一个文档，
+   样式和作用域/JS 补丁由这里按 pin 现算：
+     · /examboost-app/fusion.css|fusion.js   ← kk-ai-examboost@EXAMBOOST_APP_COMMIT 的 style.css / app.js
+     · /mediaforge/fusion.css|fusion.js      ← dsh-mediaforge@MEDIAFORGE_APP_COMMIT 的 style.css / app.js
+     · /api/knowledge/search（以及子应用自己走的 /examboost-data/data?route=/api/knowledge/search）
+       ← 读 pinned knowledge_index.json，真分页 + 无结果给放宽建议
+     · /mediaforge/api/capabilities|platform-rules|publish-states ← pinned JSON，不走 Supabase
+     · /blocks-meta.json ← 四个 pin 的唯一真相，前端拿它显示「板块版本 ≠ 主站版本」
+   上游拿不到一律回 5xx + code，前端静默降级（隐藏状态条 / 出重试卡），绝不白屏。 */
+
+const FUSION_SPECS = {
+  "exam-css": { repo: "schvinkk/kk-ai-examboost", commit: () => EXAMBOOST_APP_COMMIT, file: "app/static/style.css", asset: "style.css", type: "text/css; charset=utf-8" },
+  "exam-js": { repo: "schvinkk/kk-ai-examboost", commit: () => EXAMBOOST_APP_COMMIT, file: "app/static/app.js", asset: "app.js", type: "application/javascript; charset=utf-8" },
+  "studio-css": { repo: "schvinkk/dsh-mediaforge", commit: () => MEDIAFORGE_APP_COMMIT, file: "mediaforge/web/style.css", asset: "style.css", type: "text/css; charset=utf-8" },
+  "studio-js": { repo: "schvinkk/dsh-mediaforge", commit: () => MEDIAFORGE_APP_COMMIT, file: "mediaforge/web/app.js", asset: "app.js", type: "application/javascript; charset=utf-8" },
+};
+
+async function serveFusionAsset(kind, request, publicUrl) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const spec = FUSION_SPECS[kind];
+  if (!spec) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  const commit = spec.commit();
+  const cacheKey = new Request(publicUrl.origin + "/__fusion/" + kind + "?pin=" + commit, { method: "GET" });
+  const headers = new Headers({
+    "Content-Type": spec.type,
+    "Cache-Control": "no-cache, max-age=0, must-revalidate",
+    "X-Content-Type-Options": "nosniff",
+    "X-Xkb-Fusion-Pin": commit,
+  });
+  try {
+    let body = null;
+    const hit = await caches.default.match(cacheKey);
+    if (hit) body = await hit.text();
+    if (!body || body.length < 200) {
+      const raw = "https://raw.githubusercontent.com/" + spec.repo + "/" + commit + "/" + spec.file;
+      const src = await fetchVerifiedRaw(raw, spec.asset);
+      body = fusionTransform(kind, src);
+      if (!body || body.length < 200) throw new Error("empty_fusion_output");
+      await caches.default.put(cacheKey, new Response(body, { headers }));
+    }
+    return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+  } catch (e) {
+    /* 上游改了写法 → 补丁锚点对不上 / raw 截断重试耗尽：502 + 明确原因，前端出「重试」卡 */
+    return new Response("fusion_unavailable:" + String((e && e.message) || e), {
+      status: 502,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Xkb-Fusion-Pin": commit },
+    });
+  }
+}
+
+/* 知识点索引 1.2MB：同一 isolate 里只解析一次，按 pin 失效。 */
+let _kpIndexCache = { pin: "", items: null };
+
+async function loadKnowledgeIndex(publicUrl) {
+  if (_kpIndexCache.items && _kpIndexCache.pin === EXAMBOOST_APP_COMMIT) return _kpIndexCache.items;
+  const cacheKey = new Request(publicUrl.origin + "/__fusion/knowledge_index.json?pin=" + EXAMBOOST_APP_COMMIT, { method: "GET" });
+  const raw = "https://raw.githubusercontent.com/schvinkk/kk-ai-examboost/" + EXAMBOOST_APP_COMMIT + "/app/knowledge_index.json";
+  const loaded = await cachedVerifiedAsset(cacheKey, raw, "knowledge_index.json");
+  const text = typeof loaded.body === "string" ? loaded.body : await new Response(loaded.body).text();
+  const parsed = JSON.parse(text);
+  const items = normalizeKnowledgeIndex(parsed);
+  if (!items.length) throw new Error("empty_knowledge_index");
+  _kpIndexCache = { pin: EXAMBOOST_APP_COMMIT, items };
+  return items;
+}
+
+async function serveKnowledgeSearch(request, publicUrl, cors) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return json({ error: "METHOD_NOT_ALLOWED", code: "METHOD_NOT_ALLOWED" }, cors, 405);
+  }
+  const p = publicUrl.searchParams;
+  const q = p.get("q") || "";
+  try {
+    const items = await loadKnowledgeIndex(publicUrl);
+    const result = knowledgeSearch(items, {
+      q,
+      stage: p.get("stage") || "", subject: p.get("subject") || "",
+      grade: p.get("grade") || "", chapter: p.get("chapter") || "",
+      limit: p.get("limit") == null ? undefined : p.get("limit"),
+      offset: p.get("offset") == null ? undefined : p.get("offset"),
+    });
+    const out = new Response(JSON.stringify({ ...result, index_items: items.length, index_pin: EXAMBOOST_APP_COMMIT }), {
+      status: 200,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60", ...cors },
+    });
+    return out;
+  } catch (e) {
+    return json({
+      error: "KNOWLEDGE_INDEX_UNAVAILABLE", code: "KNOWLEDGE_INDEX_UNAVAILABLE",
+      message: "知识点索引暂时取不到，请稍后再试。",
+      items: [], total: 0, limit: 20, offset: 0, has_more: false, query: q, suggestions: null,
+    }, cors, 503);
+  }
+}
+
+const MEDIAFORGE_PINNED_JSON = {
+  "/api/capabilities": { file: "mediaforge/capabilities.json", asset: "capabilities.json" },
+  "/api/platform-rules": { file: "mediaforge/platform_rules.json", asset: "platform_rules.json" },
+  "/api/publish-states": { file: "mediaforge/publish_states.json", asset: "publish_states.json" },
+};
+
+async function serveMediaForgePinnedJson(suffix, request, publicUrl, cors) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, cors, 405);
+  }
+  const spec = MEDIAFORGE_PINNED_JSON[suffix];
+  if (!spec) return json({ ok: false, code: "NOT_FOUND" }, cors, 404);
+  const cacheKey = new Request(publicUrl.origin + "/__fusion/mf-" + spec.asset + "?pin=" + MEDIAFORGE_APP_COMMIT, { method: "GET" });
+  const raw = "https://raw.githubusercontent.com/schvinkk/dsh-mediaforge/" + MEDIAFORGE_APP_COMMIT + "/" + spec.file;
+  try {
+    const loaded = await cachedVerifiedAsset(cacheKey, raw, spec.asset);
+    const text = typeof loaded.body === "string" ? loaded.body : await new Response(loaded.body).text();
+    JSON.parse(text); // 半截 JSON 直接当失败，别把坏数据发给前端
+    const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Xkb-Pin": MEDIAFORGE_APP_COMMIT, ...cors };
+    const response = new Response(text, { status: 200, headers });
+    if (!loaded.cached) await caches.default.put(cacheKey, response.clone());
+    return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : response;
+  } catch (e) {
+    return json({ ok: false, code: "PINNED_JSON_UNAVAILABLE", message: "能力/规则数据暂时取不到，界面已降级显示。" }, cors, 503);
+  }
+}
+
+function blocksMetaPayload() {
+  const meta = {
+    site: SITE_HTML_COMMIT,
+    examboost: EXAMBOOST_APP_COMMIT,
+    mediaforge: MEDIAFORGE_APP_COMMIT,
+    bank: EXAMBOOST_BANK_COMMIT,
+  };
+  const drift = versionDrift(meta);
+  return { ...meta, drift: drift.drift, drift_known: drift.known };
+}
+
+function serveBlocksMeta(request, cors) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, cors, 405);
+  }
+  return new Response(JSON.stringify(blocksMetaPayload()), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors },
+  });
+}
 
 /* ---------------- 论文查重 · 公开学术源预检（标准版） ----------------
    浏览器只把「检索片段」（每段 ≤500 字，最多 6 段）发过来，这里依次查 OpenAlex（免密钥），
@@ -1089,6 +1246,21 @@ export default {
       return proxyMainSiteIndex(request, env, url);
     }
 
+    /* ---- 板块原生融合：pin 元数据 / 现算的 fusion 资源 / 知识点检索 / pinned JSON ---- */
+    if (path === "/blocks-meta.json") {
+      return serveBlocksMeta(request, cors);
+    }
+    if (path === "/api/knowledge/search") {
+      return serveKnowledgeSearch(request, url, cors);
+    }
+    if (path === EXAMBOOST_APP_PREFIX + "/fusion.css") return serveFusionAsset("exam-css", request, url);
+    if (path === EXAMBOOST_APP_PREFIX + "/fusion.js") return serveFusionAsset("exam-js", request, url);
+    if (path === MEDIAFORGE_PREFIX + "/fusion.css") return serveFusionAsset("studio-css", request, url);
+    if (path === MEDIAFORGE_PREFIX + "/fusion.js") return serveFusionAsset("studio-js", request, url);
+    if (path === MEDIAFORGE_PREFIX + "/api/capabilities" || path === MEDIAFORGE_PREFIX + "/api/platform-rules" || path === MEDIAFORGE_PREFIX + "/api/publish-states") {
+      return serveMediaForgePinnedJson(path.slice(MEDIAFORGE_PREFIX.length), request, url, cors);
+    }
+
     if (path === EXAMBOOST_APP_PREFIX) {
       return Response.redirect(new URL(EXAMBOOST_APP_PREFIX + "/", url.origin), 308);
     }
@@ -1113,6 +1285,11 @@ export default {
       });
     }
     if (path === EXAMBOOST_DATA_PREFIX + "/data") {
+      /* 子应用的 /api/knowledge/search 会被它自己改写成 ?route=/api/knowledge/search：
+         这条在 Worker 本地算（读 pinned knowledge_index.json），不再依赖 Edge Function。 */
+      if ((url.searchParams.get("route") || "") === "/api/knowledge/search") {
+        return serveKnowledgeSearch(request, url, cors);
+      }
       return proxyExamBoostData(request, env, url);
     }
 
