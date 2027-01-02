@@ -1,4 +1,4 @@
-/* 兑换码核销：码在小程序里免费领（不发钱、不卖码），网站只负责核销与记账。
+﻿/* 兑换码核销：码在小程序里免费领（不发钱、不卖码），网站只负责核销与记账。
    规则：**码全站通用，一张码只能用一次** —— 4 位数字码在哪个板块用就归哪个板块
    （这里可选：羊毛广场 7 天 / AI 中转站 3 元），用掉之后别处不能再用；
    8 位字母数字码（ABCD-2345）是改写次数码，直接到账次数。 */
@@ -73,14 +73,18 @@
           '<img src="qr/miniapp.jpg" alt="小K的上岸笔记 小程序码" loading="lazy" width="84" height="84">' +
           '<div><b>兑换码免费领</b><span>微信扫一扫或搜小程序「小K的上岸笔记」，进去点「领兑换码」就能拿，回来粘到上面。不用付钱，也不用关注公众号。</span></div>' +
         '</div>' +
-        '<p class="redeem-tip">4 位数字码：在上面选一个板块，用掉即止。8 位字母数字码（如 ABCD-2345）：改写次数码，直接填，不用选板块。</p>' +
-        '<button type="button" class="redeem-admin-link" id="redeemAdminToggle">管理员入口</button>' +
+        '<div class="rc-note">' +
+          '<p class="redeem-tip">4 位数字码：在上面选一个板块，用掉即止。8 位字母数字码（如 ABCD-2345）：改写次数码，直接填，不用选板块。</p>' +
+          '<p class="redeem-rule">兑换码<b>全站通用</b>：4 位数字码能用在下边任意一个板块，但<b>一张码只能用一次</b>——在这里用掉之后就归那个板块了，别的板块再填会提示已被用过。</p>' +
+        '</div>' +
+        '<div class="rc-foot">' +
+          '<button type="button" class="redeem-admin-link" id="redeemAdminToggle">管理员入口 ›</button>' +
+        '</div>' +
         '<div class="redeem-admin-box" id="redeemAdminBox" hidden>' +
           '<input class="tool-input" id="redeemAdminPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="管理密码">' +
           '<button type="button" class="btn primary" id="redeemAdminGo">验证</button>' +
         '</div>' +
-        '<p class="redeem-rule">兑换码<b>全站通用</b>：4 位数字码能用在下边任意一个板块，但<b>一张码只能用一次</b>——在这里用掉之后就归那个板块了，别的板块再填会提示已被用过。</p>' +
-      '</div>';
+        '</div>';
 
     var quotaEl = document.getElementById('redeemQuota');
     var msgEl = document.getElementById('redeemMsg');

@@ -1,0 +1,289 @@
+/* ==========================================================================
+   小K的小匣子 · 设计系统 v12 —— 「纸感编辑风」
+   和 /bank/ 中转站门户同一套语言：暖米色纸底 + 细网格 + 墨黑 + 橙红点缀，
+   去掉上一版的多彩渐变；全站统一成一种克制、耐看的编辑部质感。
+   结构：纸/墨/橙三色令牌 → 顶栏与标志 → Hero（宋体大标题 + 终端卡片）→
+        板块大厅（墨黑大砖 + 米白小砖）→ 通用组件 → 我的页兑换码重排。
+   ========================================================================== */
+
+/* ---------- 1. 令牌：纸 · 墨 · 橙 ---------- */
+:root{
+  /* 纸与墨 */
+  --paper:#F4F1E7; --card:#FCFAF3; --card-2:#F7F4EA;
+  --bg:#F4F1E7; --bg-tint:#EDE8D9;
+  --ink:#17150F; --text:#1B1912; --text-2:#4A463B; --sub:#79725F; --sub-2:#9A927C;
+  --line:#E2DAC8; --line-2:#D2C8B1;
+  --white:#FFFFFF;
+
+  /* 主强调色：中转站同款橙红。历史上所有 --green* 的组件统一映射到这支橙 */
+  --accent:#F2542A; --accent-dark:#D8411A; --accent-soft:#FFE9DF; --accent-ring:#FFC4AE;
+  --green:#F2542A; --green-dark:#C93F18; --green-soft:#FFE9DF; --green-ring:#FFC4AE;
+
+  /* 辅助色：全部压成「旧印刷品」的低饱和色，只用在图标和小标签上 */
+  --blue:#3E6E9E; --blue-soft:#E9F0F7; --blue-ring:#C5D7E6;
+  --violet:#6E5B8E; --violet-soft:#EFEAF6; --violet-ring:#D6CBE6;
+  --amber:#A87724; --amber-soft:#F8EEDA; --amber-ring:#E5D2AE;
+  --rose:#B5485C; --rose-soft:#F8E8EA; --rose-ring:#E9C7CC;
+
+  --ok:#2F7D5B; --ok-bg:#E4F0E6; --ok-bd:#B9D8C2;
+  --warn-bg:#F8EEDA; --warn-bd:#E5D2AE; --warn-tx:#8A5D0F;
+  --err-bg:#F7E4E0; --err-bd:#E4B7AE; --err-tx:#A83A2A;
+  --info-bg:#E9F0F7; --info-bd:#C5D7E6; --info-tx:#2A5075;
+
+  --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:26px;
+  --sh-1:0 1px 2px rgba(35,26,10,.05), inset 0 1px 0 rgba(255,255,255,.7);
+  --sh-2:0 12px 28px -20px rgba(35,26,10,.32), 0 2px 6px rgba(35,26,10,.05);
+  --sh-3:0 22px 46px -26px rgba(35,26,10,.4);
+  --sh-brand:0 10px 22px -12px rgba(242,84,42,.55);
+  --sh-accent:0 10px 22px -12px rgba(242,84,42,.55);
+  --grad-brand:linear-gradient(135deg,#2A261B 0%,#17150F 100%);
+  --grad-warm:linear-gradient(135deg,#FF7A45 0%,#F2542A 100%);
+  --grad-ink:linear-gradient(150deg,#221E15 0%,#17150F 100%);
+  --maxw:1200px;
+}
+::selection{ background:rgba(242,84,42,.22); }
+
+/* ---------- 2. 全站底：米色纸 + 很淡的方格 ---------- */
+body{
+  background-color:#F4F1E7;
+  background-image:
+    linear-gradient(rgba(23,21,15,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23,21,15,.032) 1px, transparent 1px);
+  background-size:34px 34px;
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:"MiSans","HarmonyOS Sans SC","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+
+/* ---------- 3. 顶栏：纸色玻璃 + 墨黑胶囊 ---------- */
+.appbar{
+  background:rgba(247,244,235,.86);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 1px 0 var(--line);
+}
+.appbar::after{ display:none; }
+.brand .logo{ background:none; padding:0; border-radius:0; box-shadow:none; display:inline-flex; }
+.brand .logo svg{ width:34px; height:34px; display:block; }
+.brand-txt b{ letter-spacing:.01em; }
+.topnav a{ color:var(--text-2); border-radius:999px; }
+.topnav a:hover{ background:#EDE7D7; color:var(--text); box-shadow:none; }
+.topnav a.on{ background:var(--ink); color:#F7F2E6; box-shadow:none; }
+.ibtn{ background:#FBFAF4; border:1px solid var(--line); border-radius:11px; box-shadow:none; color:var(--text-2); }
+.ibtn:hover{ background:#fff; border-color:var(--line-2); color:var(--ink); box-shadow:var(--sh-1); }
+.btn-top{ background:var(--accent); color:#fff; border-radius:999px; box-shadow:none; }
+.btn-top:hover{ background:var(--accent-dark); box-shadow:none; }
+
+/* ---------- 4. 首页 Hero：宋体大标题 + 右侧终端卡片（同中转站 Quickstart） ---------- */
+.hero{
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--card);
+  box-shadow:var(--sh-2);
+  padding:30px 28px 22px;
+}
+.hero::after{ display:none; }
+.hero-eyebrow{
+  background:#F1ECDD; border:1px solid var(--line); color:var(--text-2);
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+  box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.hero-eyebrow .hero-dot{ background:var(--accent); }
+.hero-l .hero-title{
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  font-weight:900; letter-spacing:-.01em; line-height:1.14;
+}
+.hero-grad{
+  background:none; color:var(--accent);
+  -webkit-text-fill-color:var(--accent);
+  -webkit-background-clip:border-box; background-clip:border-box;
+}
+.hero-sub{ color:var(--text-2); }
+.hero-btn{ border-radius:12px; }
+.hero-btn.primary{ background:var(--accent); color:#fff; box-shadow:0 10px 22px -12px rgba(242,84,42,.6); }
+.hero-btn.primary:hover{ background:var(--accent-dark); }
+.hero-btn.alt{ background:transparent; border:1px solid var(--ink); color:var(--ink); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.hero-btn.alt:hover{ background:var(--ink); color:#F7F2E6; border-color:var(--ink); }
+
+/* 终端卡片 */
+.hero-r{ display:flex; align-items:center; justify-content:center; }
+.hconsole{
+  width:min(100%,430px); overflow:hidden;
+  background:#16140E; border:1px solid #2A261D; border-radius:16px;
+  box-shadow:0 26px 46px -28px rgba(22,18,8,.6), inset 0 1px 0 rgba(255,255,255,.05);
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
+}
+.hconsole-bar{ display:flex; align-items:center; gap:6px; padding:11px 14px; border-bottom:1px solid rgba(255,255,255,.07); }
+.hconsole-bar i{ width:8px; height:8px; border-radius:50%; background:#3A372E; }
+.hconsole-bar i:first-child{ background:#FF5A2B; }
+.hconsole-bar i:nth-child(2){ background:#E0AE4A; }
+.hconsole-bar i:nth-child(3){ background:#3BA981; }
+.hconsole-bar span{ margin-left:8px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#8B8471; }
+.hconsole-body{ padding:16px 16px 12px; display:flex; flex-direction:column; gap:8px; }
+.hconsole-body p{ margin:0; display:flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.45; color:#CFC8B4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hconsole-body .c-cm{ color:#7F7867; font-size:11px; display:block; }
+.hconsole-body .c-p{ color:#FF6A3D; font-weight:700; }
+.hconsole-body .c-arrow{ color:#6E6757; }
+.hconsole-body .c-v{ margin-left:auto; color:#F2EDDD; }
+.hconsole-foot{ margin:2px 16px 0; padding:10px 0 14px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:7px; font-size:11px; color:#8B8471; }
+.hconsole-foot b{ color:#FF6A3D; font-weight:700; }
+
+/* 数据条：压平成一排纸面数字，不再一块一个彩色底 */
+.hero-facts{
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:14px 18px !important; margin-top:22px !important; padding-top:18px !important;
+  border-top:1px solid var(--line);
+}
+.hero-facts > div, .hero-facts > div:nth-child(n){
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+  background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important;
+}
+.hero-facts dt{
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--sub);
+}
+.hero-facts dd, .hero-facts > div:nth-child(n) dd{
+  color:var(--ink) !important; font-size:21px; font-weight:800; line-height:1.2; letter-spacing:-.01em;
+}
+.hero-facts dd.hf-txt{ font-size:15px; font-weight:700; }
+.hero-facts dd small{ color:var(--sub); font-weight:600; }
+
+/* ---------- 5. 板块大厅：墨黑大砖 + 米白小砖（颜色只落在图标上） ---------- */
+.hub-all{ gap:14px !important; }
+.hub-all > .hub-card{
+  border-radius:18px; border:1px solid var(--line); background:var(--card);
+  box-shadow:var(--sh-1);
+}
+.hub-all > .hub-card:hover{ transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--sh-2); }
+.hub-card .hub-ic{ border:1px solid transparent; }
+
+/* 大砖：墨黑 + 橙（对应中转站首页的黑色代码窗） */
+.hub-all > .hub-card[data-hub="plagcheck"]{
+  background:
+    radial-gradient(380px 240px at 100% 0%, rgba(242,84,42,.30), transparent 62%),
+    linear-gradient(158deg,#1D1A12 0%,#121009 100%);
+  border-color:#26221A;
+  box-shadow:0 26px 48px -30px rgba(22,18,8,.6), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hub-all > .hub-card[data-hub="plagcheck"]:hover{ border-color:#3A3325; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-ic{
+  background:rgba(255,255,255,.06); color:#FF7A4D; border:1px solid rgba(255,255,255,.14);
+  box-shadow:none;
+}
+.hub-all > .hub-card[data-hub="plagcheck"]:hover .hub-ic{ background:rgba(255,255,255,.1); color:#FF9A75; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tag{ background:rgba(242,84,42,.16); color:#FFB59E; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-peek{ background:rgba(255,255,255,.06); color:#D9D2BE; border-left-color:#FF5A2B; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-stat{ background:rgba(255,255,255,.08); color:#E7E0CC; }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-tx small{ color:rgba(255,255,255,.66); }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-feats i{ color:#D9D2BE; background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.12); }
+.hub-all > .hub-card[data-hub="plagcheck"] .hub-cta{ background:var(--accent); color:#fff; box-shadow:none; }
+.hub-all > .hub-card[data-hub="plagcheck"]:hover .hub-cta{ background:#FF6A3D; }
+.hub-all > .hub-card[data-hub="plagcheck"]::after{ border-color:rgba(255,255,255,.05); }
+
+/* 小砖的图标底色：低饱和旧印刷色 */
+.hub-all > .hub-card[data-hub="llmproxy"] .hub-ic{ background:#FFE9DF; color:#C93F18; }
+.hub-all > .hub-card[data-hub="exam"] .hub-ic{ background:#E4F0E6; color:#2F7D5B; }
+.hub-all > .hub-card[data-hub="mediaforge"] .hub-ic{ background:#F8EEDA; color:#A87724; }
+.hub-all > .hub-card[data-hub="hiking"] .hub-ic{ background:#E9F0F7; color:#3E6E9E; }
+.hub-all > .hub-card[data-hub="promo"] .hub-ic{ background:#F8E8EA; color:#B5485C; }
+.hub-all > .hub-card[data-hub="yangmao"] .hub-ic{ background:#F1ECDD; color:#8A6D2F; }
+.hub-all > .hub-card[data-hub="mutual"] .hub-ic{ background:#EFEAF6; color:#6E5B8E; }
+
+/* 搜索条：纸白输入框 + 墨黑按钮 */
+.hub-search{
+  background:var(--card) !important; border:1px solid var(--line) !important;
+  border-radius:14px !important; box-shadow:var(--sh-1) !important;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.hub-search button{ background:var(--ink) !important; color:#F7F2E6 !important; border-radius:10px !important; box-shadow:none !important; }
+
+/* 首页账号盒 */
+.home-acct{
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  box-shadow:var(--sh-1); -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+
+/* ---------- 6. 通用组件：按钮 / 底栏 ---------- */
+.btn.primary{ background:var(--accent); box-shadow:0 10px 22px -12px rgba(242,84,42,.55); }
+.btn.primary:hover{ background:var(--accent-dark); box-shadow:none; }
+.btn.outline{ border-color:var(--line-2); color:var(--text); background:var(--card); }
+.card{ border-color:var(--line); box-shadow:var(--sh-1); }
+.tabbar{
+  background:rgba(250,247,238,.94) !important;
+  box-shadow:0 -1px 0 var(--line), 0 14px 30px -18px rgba(35,26,10,.35) !important;
+}
+.tabbar .tab.on{ background:var(--ink) !important; color:#F7F2E6 !important; box-shadow:none !important; }
+.tabbar .tab.on svg{ stroke:#F7F2E6 !important; }
+
+/* 论文查重 6 页签：克制版——只有选中那枚变墨黑胶囊 */
+#v-plagcheck .pfx-tabs{ background:var(--card); border:1px solid var(--line); box-shadow:var(--sh-1); }
+#v-plagcheck .pfx-tabs button.on{ background:var(--ink) !important; color:#F7F2E6 !important; box-shadow:none !important; }
+
+/* 福利卡：统一成米白卡 + 墨黑按钮，不再一卡一色 */
+.pcard .pbtn{ background:#F5F0E2; border-color:var(--line); color:var(--text-2); }
+.pcard .pbtn.solid{ background:var(--ink) !important; border-color:transparent !important; color:#F7F2E6 !important; }
+.pcard .pcard-tag{ background:#F3EEDF; border-color:var(--line); color:var(--text-2); }
+
+/* ---------- 7. 「我的」页：身份卡改墨黑 + 兑换码卡重排（对齐、分区） ---------- */
+#v-me .me-side > .me-card:first-child{
+  background:
+    radial-gradient(260px 140px at 100% 0%, rgba(242,84,42,.36), transparent 62%),
+    linear-gradient(150deg,#221E15 0%,#17150F 100%);
+  box-shadow:0 18px 34px -22px rgba(22,18,8,.65);
+}
+#v-me .rc-card{ padding:18px 16px 14px; }
+#v-me .rc-ic{ background:var(--accent); color:#fff; box-shadow:none; }
+#v-me .redeem-row{ gap:8px; margin-top:14px; }
+#v-me .redeem-row .tool-input{ height:46px; min-height:46px; border-radius:12px; border:1px solid var(--line); background:#fff; font-size:14px; }
+#v-me .redeem-row .btn{ height:46px; min-height:46px; border-radius:12px; padding:0 16px; font-weight:800; box-shadow:none; }
+#v-me .redeem-row .btn.ghost{ background:#F4EFE1; color:var(--text-2); border:1px solid var(--line); }
+#v-me .redeem-targets{ gap:8px; margin-top:10px; }
+#v-me .redeem-target{ padding:10px 6px; border-radius:12px; border:1px solid var(--line); background:#FBFAF4; font-size:12.5px; color:var(--text-2); }
+#v-me .redeem-target:has(input:checked){ border-color:var(--accent-ring); background:var(--accent-soft); color:var(--accent-dark); }
+#v-me .redeem-target input{ accent-color:var(--accent); }
+#v-me .redeem-free{
+  margin-top:12px; padding:10px 12px; border-radius:14px;
+  background:#F6F2E5 !important; border:1px solid var(--line);
+}
+#v-me .redeem-free b{ font-size:13px; }
+#v-me .redeem-free span{ font-size:11.5px; line-height:1.55; color:var(--sub); }
+#v-me .rc-note{
+  margin-top:12px; padding:10px 12px; border-radius:12px;
+  background:#F8F5EC; border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:6px;
+}
+#v-me .rc-note p{ margin:0 !important; padding:0 !important; border:0 !important; font-size:11.5px; line-height:1.6; color:var(--sub); }
+#v-me .rc-note .redeem-rule b{ color:var(--text-2); }
+#v-me .rc-foot{ display:flex; justify-content:flex-end; align-items:center; margin-top:8px; }
+#v-me .redeem-admin-link{ margin:0; padding:2px 0; font-size:11.5px; color:var(--sub); text-decoration:none; }
+#v-me .redeem-admin-link:hover{ color:var(--accent-dark); }
+#v-me .redeem-admin-box{ margin-top:8px; }
+
+/* ---------- 8. 手机端：大厅行高自适应、Hero 终端卡片收窄 ---------- */
+@media (max-width:959px){
+  .hub-all{ grid-auto-rows:auto !important; }
+  .hub-all > .hub-card{ min-height:150px; }
+  .hub-all > .hub-card[data-hub="plagcheck"]{ min-height:0; }
+}
+@media (max-width:640px){
+  .hero{ padding:20px 16px 16px; }
+  .hconsole{ width:100%; }
+  .hconsole-body p{ font-size:11.5px; }
+  .hero-facts dd, .hero-facts > div:nth-child(n) dd{ font-size:19px; }
+}
+
+/* ---------- 9. 收尾：去掉账号盒右上角的墨色光晕，权益小标签统一成米色 ---------- */
+.acctbox::after{ display:none; }
+.acct-perks li, .acct-perks li:nth-child(2), .acct-perks li:nth-child(3){
+  background:#F5F0E2 !important; border-color:var(--line) !important; color:var(--text-2) !important;
+}
+.acct-perks li::before, .acct-perks li:nth-child(2)::before, .acct-perks li:nth-child(3)::before{
+  background:var(--ink) !important;
+}
+@media (max-width:640px){
+  .hero-facts dd.hf-txt{ font-size:13.5px; white-space:nowrap; }
+}
+.pcard .pbtn:not(.solid){ color:var(--text-2) !important; }
+@media (max-width:640px){
+  .hero-facts > div:nth-child(n) dd.hf-txt{ font-size:13.5px !important; }
+}
