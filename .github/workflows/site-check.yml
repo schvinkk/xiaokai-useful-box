@@ -65,7 +65,7 @@ jobs:
                   subprocess.run(["node", "--check", str(script)], check=True)
           print(f"Validated {len(parser.blocks)} inline JavaScript blocks")
           PY
-      - name: Check MediaForge board wiring
+      - name: Check 板块原生融合 wiring（备考 / 工坊 同源挂载，不再 iframe）
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -76,8 +76,13 @@ jobs:
               'id="v-mediaforge"',
               "function initMediaForgeSection()",
               "if (v === 'mediaforge') initMediaForgeSection();",
-              'id="mfWorkspaceFrame"',
+              'id="xkbStudioMount"',
               "MEDIAFORGE_URL",
+              'id="xkbExamMount"',
+              "window.__xkbBlocks.open('mediaforge')",
+              "window.__xkbBlocks.open('exam')",
+              'blocks-native.js?v=1',
+              'blocks-native.css?v=1',
           )
           missing = [item for item in required if item not in html]
           if missing:
@@ -91,7 +96,7 @@ jobs:
               raise SystemExit("Missing authenticated Supabase API proxy")
           if 'MEDIAFORGE_ORIGIN' in worker:
               raise SystemExit("Legacy Render MEDIAFORGE_ORIGIN dependency must stay removed")
-          print("MediaForge hub card, route, iframe and same-origin Supabase proxy are present")
+          print("两个板块的原生挂载点 / 宿主脚本 / 同源 Supabase 代理都在")
           PY
       - name: Validate Worker module and site regressions
         run: |

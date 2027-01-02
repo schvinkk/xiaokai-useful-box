@@ -21,7 +21,8 @@ cd "$(dirname "$0")/.."
 export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:?需要 Cloudflare API Token}"
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:?需要 Cloudflare Account ID}"
 
-FRONTEND_FILES="index.html yangmao.js toolbox.js llmproxy.js redeem.js redeem-core.js data/deals.json"
+# blocks-native.js / blocks-native.css 也必须在内：它们改了但 pin 没跟上，线上就是 404 的空白板块。
+FRONTEND_FILES="index.html yangmao.js toolbox.js llmproxy.js redeem.js redeem-core.js data/deals.json blocks-native.js blocks-native.css"
 
 dirty=$(git status --porcelain -- $FRONTEND_FILES || true)
 if [ -n "$dirty" ]; then

@@ -1,0 +1,334 @@
+/* ==========================================================================
+   小K的小匣子 · 板块原生融合皮肤（v12 纸感 → 两个子应用同款）
+   --------------------------------------------------------------------------
+   作用域：只在 #xkbExamMount / #xkbStudioMount 两个挂载根里生效。
+   故意用 `根 id + .xkb-fused` 双选择器（1,1,0），压过子应用被加了前缀的
+   `#xkbExamMount .x`（1,0,x）——这样不依赖样式加载顺序，也不会漏到主站。
+   两边的调色板/圆角/阴影统一映射到 v12 的 纸 · 墨 · 橙 三色令牌。
+   ========================================================================== */
+
+/* ---------- 0. 挂载容器 + 状态条（xn-*） ---------- */
+.xkb-mount{ position:relative; min-width:0; }
+.xkb-mount[hidden]{ display:none !important; }
+
+.xn-bar{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  margin:0 0 12px;
+}
+.xn-bar[hidden]{ display:none !important; }
+.xn-chip{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 11px; border-radius:999px;
+  border:1px solid var(--line,#E2DAC8); background:var(--card,#FCFAF3);
+  color:var(--text-2,#4A463B); font-size:12px; line-height:1.5; white-space:nowrap;
+}
+.xn-chip b{ color:var(--ink,#17150F); font-weight:700; }
+/* 正向状态也用橙红系的浅底：v12 全站只有纸/墨/橙三色，不另起绿色系 */
+.xn-chip.ok{ background:var(--accent-soft,#FFE9DF); border-color:var(--accent-ring,#FFC4AE); color:var(--accent-dark,#D8411A); }
+.xn-chip.warn{ background:var(--warn-bg,#F8EEDA); border-color:var(--warn-bd,#E5D2AE); color:var(--warn-tx,#8A5D0F); }
+.xn-chip.plan{ background:transparent; border-style:dashed; color:var(--sub,#79725F); }
+.xn-chip.danger{ background:#F7E4E0; border-color:#E4B7AE; color:#A83A2A; }
+.xn-chip a{ color:inherit; text-decoration:underline; text-underline-offset:2px; }
+.xn-chip[hidden]{ display:none !important; }
+
+.xn-panel{
+  border:1px solid var(--line,#E2DAC8); border-radius:16px; background:var(--card,#FCFAF3);
+  box-shadow:var(--sh-1,0 1px 2px rgba(35,26,10,.05));
+  padding:14px 16px; margin:0 0 14px;
+}
+.xn-panel[hidden]{ display:none !important; }
+.xn-panel > summary{
+  list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+}
+.xn-panel > summary::-webkit-details-marker{ display:none; }
+.xn-panel > summary b{
+  font-size:14px; font-weight:800; color:var(--ink,#17150F);
+  font-family:"Noto Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
+}
+.xn-panel > summary b::before{
+  content:"＋"; display:inline-block; width:1em; color:var(--accent,#F2542A); font-family:inherit;
+}
+.xn-panel[open] > summary b::before{ content:"－"; }
+.xn-panel > summary span{ font-size:12px; color:var(--sub,#79725F); }
+.xn-panel .xn-hint{ margin-top:8px; }
+.xn-panel h4{
+  margin:0 0 4px; font-size:14px; font-weight:800; color:var(--ink,#17150F);
+  font-family:"Noto Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
+}
+.xn-panel p{ margin:0; color:var(--sub,#79725F); font-size:12.5px; line-height:1.65; }
+
+.xn-search{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.xn-search input{
+  flex:1 1 220px; min-width:0; height:42px; padding:0 14px;
+  border:1px solid var(--line,#E2DAC8); border-radius:12px; background:#fff;
+  font-size:14px; color:var(--text,#1B1912); font-family:inherit;
+}
+.xn-search input:focus{ outline:none; border-color:var(--accent,#F2542A); box-shadow:0 0 0 3px rgba(242,84,42,.14); }
+.xn-search button{
+  height:42px; padding:0 16px; border-radius:12px; border:1px solid transparent;
+  background:var(--ink,#17150F); color:#F7F2E6; font-size:13.5px; font-weight:700;
+  cursor:pointer; font-family:inherit;
+}
+.xn-search button:hover{ background:#221E15; }
+.xn-search button.ghost{ background:#F5F0E2; color:var(--text-2,#4A463B); border-color:var(--line,#E2DAC8); }
+.xn-search button[disabled]{ opacity:.5; cursor:default; }
+.xn-results{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.xn-results[hidden]{ display:none !important; }
+.xn-kp{
+  display:inline-flex; align-items:center; gap:6px; max-width:100%;
+  padding:5px 11px; border-radius:999px; border:1px solid var(--line,#E2DAC8);
+  background:#FBFAF4; color:var(--text-2,#4A463B); font-size:12.5px; cursor:pointer;
+  font-family:inherit;
+}
+.xn-kp:hover{ border-color:var(--accent-ring,#FFC4AE); background:var(--accent-soft,#FFE9DF); color:var(--accent-dark,#D8411A); }
+.xn-kp i{ font-style:normal; color:var(--sub,#79725F); font-variant-numeric:tabular-nums; }
+.xn-empty{ color:var(--sub,#79725F); font-size:12.5px; line-height:1.65; }
+.xn-more{ margin-top:10px; display:flex; align-items:center; gap:10px; color:var(--sub,#79725F); font-size:12px; }
+.xn-more[hidden]{ display:none !important; }
+
+.xn-fallback{
+  border:1px solid var(--line,#E2DAC8); border-radius:16px; background:var(--card,#FCFAF3);
+  padding:22px 18px; text-align:center;
+}
+.xn-fallback[hidden]{ display:none !important; }
+.xn-fallback b{ display:block; font-size:15px; color:var(--ink,#17150F); margin-bottom:6px; }
+.xn-fallback p{ margin:0 auto; max-width:44ch; color:var(--sub,#79725F); font-size:13px; line-height:1.7; }
+.xn-fallback .xn-acts{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+.xn-fallback .xn-btn{
+  display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 16px;
+  border-radius:12px; border:1px solid var(--line-2,#D2C8B1); background:#F5F0E2;
+  color:var(--text-2,#4A463B); font-size:13px; font-weight:700; text-decoration:none; cursor:pointer;
+  font-family:inherit;
+}
+.xn-fallback .xn-btn.solid{ background:var(--accent,#F2542A); border-color:transparent; color:#fff; }
+
+.xn-loading{ display:flex; align-items:center; gap:10px; padding:18px 4px; color:var(--sub,#79725F); font-size:13px; }
+.xn-loading i{
+  width:16px; height:16px; border-radius:50%; flex:none;
+  border:2px solid var(--line,#E2DAC8); border-top-color:var(--accent,#F2542A);
+  animation:xn-spin .8s linear infinite;
+}
+@keyframes xn-spin{ to{ transform:rotate(360deg); } }
+.xn-loading[hidden]{ display:none !important; }
+
+/* ---------- 1. 备考（ExamBoost）→ v12 纸墨橙 ---------- */
+#xkbExamMount.xkb-fused{
+  /* 子应用内部所有 --p* 主色 / 底色 / 线色 全部改指 v12 令牌 */
+  --p:#F2542A; --p2:#FF7A45; --p-soft:#FFE9DF; --p-ink:#C93F18;
+  --bg:transparent; --card:#FCFAF3; --bd:#E2DAC8;
+  --tx:#1B1912; --mu:#79725F;
+  --ok:#2F7D5B; --ok-bg:#E4F0E6;
+  --err:#A83A2A; --err-bg:#F7E4E0;
+  --warn:#8A5D0F; --warn-bg:#F8EEDA;
+  --sun:#A87724; --sun-bg:#F8EEDA; --sun-ink:#8A5D0F;
+  --coral:#B5485C; --coral-bg:#F8E8EA;
+  --sky:#3E6E9E; --sky-bg:#E9F0F7;
+  --berry:#6E5B8E; --berry-bg:#EFEAF6;
+  --leaf:#2F7D5B;
+  --r:16px; --r-sm:12px;
+  --sh:0 1px 2px rgba(35,26,10,.05), inset 0 1px 0 rgba(255,255,255,.7);
+  --sh-lg:0 12px 28px -20px rgba(35,26,10,.32), 0 2px 6px rgba(35,26,10,.05);
+  --nav-h:0px;
+  display:block; min-height:auto; min-width:0;
+  color:var(--tx);
+  font-family:"MiSans","HarmonyOS Sans SC","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  overflow-x:clip;              /* 子应用里个别负外边距不许把整页撑出横向滚动条 */
+}
+/* 自带顶栏不要（主站已有页头 + 板块标题带） */
+#xkbExamMount.xkb-fused .topbar{ display:none !important; }
+/* 主内容区：跟着主站栅格走，不再给底部固定导航留空 */
+#xkbExamMount.xkb-fused main{
+  max-width:var(--maxw,1200px); margin:0 auto; padding:0 0 18px;
+}
+#xkbExamMount.xkb-fused .view{ display:none; }
+#xkbExamMount.xkb-fused .view.on{ display:block; }
+/* 底栏 → 顶部横向分段胶囊（和 v12 页签同一语言） */
+#xkbExamMount.xkb-fused .botnav,
+#xkbExamMount.xkb-fused.embed-mode .botnav{
+  /* 子应用在宽屏媒体查询里给 .botnav 设了 max-width:860px; left:50%; transform:translateX(-50%)
+     （那是给 iframe 里贴底居中的胶囊用的）。原生挂载后 position 变 static，transform 还在 → 整条被推出去。
+     这里把定位残留全部清掉，宽度跟板块同宽。 */
+  position:static; left:auto; right:auto; bottom:auto; top:auto; z-index:auto;
+  transform:none; max-width:none; width:auto; border-radius:0;
+  display:flex; flex-wrap:nowrap; gap:6px; padding:6px 2px 10px;
+  margin:0 0 12px; background:transparent; border:0; box-shadow:none;
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+#xkbExamMount.xkb-fused .botnav::-webkit-scrollbar{ display:none; }
+#xkbExamMount.xkb-fused .botnav button,
+#xkbExamMount.xkb-fused.embed-mode .botnav button{
+  flex:0 0 auto; flex-direction:row; gap:6px; align-items:center;
+  padding:7px 14px; border-radius:999px; border:1px solid var(--line,#E2DAC8);
+  background:var(--card,#FCFAF3); color:var(--text-2,#4A463B);
+  font-size:13px; font-weight:700; line-height:1.4; white-space:nowrap;
+}
+#xkbExamMount.xkb-fused .botnav button .ic{ font-size:15px; background:transparent; transform:none; }
+#xkbExamMount.xkb-fused .botnav button.on .ic{ background:transparent; transform:none; }
+#xkbExamMount.xkb-fused .botnav button.on,
+#xkbExamMount.xkb-fused.embed-mode .botnav button.on{
+  background:var(--ink,#17150F); border-color:transparent; color:#F7F2E6; box-shadow:none;
+}
+#xkbExamMount.xkb-fused .botnav .badge{ position:static; margin:0 0 0 2px; }
+/* 卡片 / 按钮 / 输入：对齐 v12 的圆角与描边 */
+#xkbExamMount.xkb-fused .card{ border-radius:16px; border-color:var(--line,#E2DAC8); box-shadow:0 1px 2px rgba(35,26,10,.05); }
+#xkbExamMount.xkb-fused .btn{ border-radius:999px; }
+#xkbExamMount.xkb-fused .btn.ghost{ background:var(--card,#FCFAF3); }
+#xkbExamMount.xkb-fused .tabs{ position:static; background:transparent; border-bottom:1px solid var(--line,#E2DAC8); }
+#xkbExamMount.xkb-fused .tabs button.on{ background:var(--ink,#17150F); color:#F7F2E6; }
+#xkbExamMount.xkb-fused input,
+#xkbExamMount.xkb-fused select,
+#xkbExamMount.xkb-fused textarea{ border-color:var(--line,#E2DAC8); }
+/* 子应用自带的提示条/toast 在原生挂载下贴到页面右下，不遮主站底栏 */
+#xkbExamMount.xkb-fused #toast,
+#xkbExamMount.xkb-fused #xkbEx-toast{ z-index:60; }
+
+/* ---------- 2. 小K自媒体工坊（MediaForge）→ v12 纸墨橙 ---------- */
+#xkbStudioMount.xkb-fused{
+  --bg:#F4F1E7;
+  --bg-grad:none;
+  --panel:#FCFAF3; --panel-2:#F7F4EA; --field:#FFFFFF;
+  --line:#E2DAC8; --line-2:#EDE6D6;
+  --text:#1B1912; --text-2:#4A463B; --text-3:#79725F;
+  --accent:#F2542A; --accent-2:#FF7A45; --accent-dark:#D8411A;
+  --accent-soft:#FFE9DF; --accent-line:#FFC4AE;
+  --ok:#2F7D5B; --ok-soft:#E4F0E6;
+  --warn:#8A5D0F; --warn-soft:#F8EEDA;
+  --err:#A83A2A; --err-soft:#F7E4E0;
+  --info-soft:#E9F0F7;
+  --sidebar-bg:#FCFAF3;
+  --radius:16px; --radius-sm:12px;
+  --shadow:0 1px 2px rgba(35,26,10,.05), inset 0 1px 0 rgba(255,255,255,.7);
+  --shadow-lg:0 12px 28px -20px rgba(35,26,10,.32), 0 2px 6px rgba(35,26,10,.05);
+  --font:"MiSans","HarmonyOS Sans SC","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  display:block; min-height:auto; min-width:0;
+  color:var(--text);
+  font:14.5px/1.65 var(--font);
+  background:transparent;
+  overflow-x:clip;
+}
+/* 侧栏在原生挂载里收成横向页签（mf-embed 自带那套已隐藏 sidebar，这里补足观感） */
+#xkbStudioMount.xkb-fused.mf-embed .embed-nav{
+  display:flex; gap:6px; padding:6px 2px 10px; margin:0 0 12px;
+  background:transparent; border:0; border-bottom:1px solid var(--line,#E2DAC8);
+  overflow-x:auto; scrollbar-width:none;
+}
+#xkbStudioMount.xkb-fused.mf-embed .embed-nav-item{
+  border:1px solid var(--line,#E2DAC8); background:var(--card,#FCFAF3); color:var(--text-2,#4A463B);
+  border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; white-space:nowrap;
+}
+#xkbStudioMount.xkb-fused.mf-embed .embed-nav-item.active{
+  background:var(--ink,#17150F); border-color:transparent; color:#F7F2E6;
+}
+#xkbStudioMount.xkb-fused.mf-embed .topbar{ padding-top:0; }
+#xkbStudioMount.xkb-fused.mf-embed .topbar-title h1{
+  font-family:"Noto Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
+  font-weight:900; letter-spacing:-.01em; color:var(--ink,#17150F);
+}
+#xkbStudioMount.xkb-fused.mf-embed .workspace-main{ padding:0 0 18px; }
+#xkbStudioMount.xkb-fused .panel,
+#xkbStudioMount.xkb-fused .source-manager,
+#xkbStudioMount.xkb-fused .account-connect-panel,
+#xkbStudioMount.xkb-fused .douyin-publish-panel,
+#xkbStudioMount.xkb-fused .wechat-compose-panel,
+#xkbStudioMount.xkb-fused .wechat-analytics-panel,
+#xkbStudioMount.xkb-fused .performance-report{
+  border-radius:16px; border-color:var(--line,#E2DAC8); box-shadow:0 1px 2px rgba(35,26,10,.05);
+}
+#xkbStudioMount.xkb-fused button,
+#xkbStudioMount.xkb-fused .primary-btn,
+#xkbStudioMount.xkb-fused .ghost-btn{ border-radius:999px; }
+#xkbStudioMount.xkb-fused .primary-btn,
+#xkbStudioMount.xkb-fused button[type="submit"]{ background:var(--accent,#F2542A); border-color:transparent; color:#fff; }
+#xkbStudioMount.xkb-fused .primary-btn:hover{ background:var(--accent-dark,#D8411A); }
+#xkbStudioMount.xkb-fused input,
+#xkbStudioMount.xkb-fused select,
+#xkbStudioMount.xkb-fused textarea{ border-color:var(--line,#E2DAC8); border-radius:12px; background:#fff; }
+
+/* ---------- 4. 把子应用里"盖住整站"的浮层收进板块范围（不遮主站页头/底栏） ---------- */
+/* 备考首启引导本来是 iframe 里的全屏层（position:fixed; inset:0）：原生挂载后会整屏盖掉主站页头，看着像跳走了。
+   改成 absolute 贴在板块区域内：挂载根就是它的定位祖先，主站页头/底栏始终可见。 */
+#xkbExamMount.xkb-fused .onboard{
+  position:absolute; inset:0; border-radius:16px;
+  background:var(--paper,#F4F1E7);
+}
+#xkbExamMount.xkb-fused .onboard .ob-card{ max-width:520px; }
+#xkbExamMount.xkb-fused .onboard .ob-choice{ border-radius:14px; }
+
+/* ---------- 5. 工坊的「墨黑大砖」：把原来的墨绿主视觉换成 v12 的墨黑 + 橙红强调 ---------- */
+#xkbStudioMount.xkb-fused .studio-hero{
+  background:#17150F;
+  border-color:#17150F;
+  border-radius:20px;
+  box-shadow:0 22px 44px -28px rgba(23,21,15,.55);
+  padding:24px 26px;
+}
+#xkbStudioMount.xkb-fused .studio-hero::before{ opacity:.16; }
+#xkbStudioMount.xkb-fused .studio-hero .hero-copy h2{
+  color:#F7F2E6;
+  font-family:"Noto Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
+  font-weight:900; letter-spacing:-.01em; line-height:1.18;
+}
+#xkbStudioMount.xkb-fused .studio-hero .hero-copy h2 em{
+  color:#FF8A3D; background:none; padding:0;
+  box-shadow:inset 0 -0.16em 0 rgba(255,138,61,.28);
+}
+#xkbStudioMount.xkb-fused .studio-hero .hero-copy > p{ color:rgba(247,242,230,.76); }
+#xkbStudioMount.xkb-fused .studio-hero .hero-masthead{
+  color:rgba(247,242,230,.55); border-bottom-color:rgba(247,242,230,.14);
+}
+#xkbStudioMount.xkb-fused .studio-hero .pill-light{
+  color:#FFB27D; border-color:rgba(255,138,61,.38); background:rgba(255,138,61,.12);
+}
+#xkbStudioMount.xkb-fused .studio-hero .hero-chip{
+  color:rgba(247,242,230,.86); background:rgba(247,242,230,.07); border-color:rgba(247,242,230,.16);
+}
+#xkbStudioMount.xkb-fused .studio-hero .hero-chip b{ color:#FFB27D; }
+#xkbStudioMount.xkb-fused .studio-hero .primary-btn{
+  background:#F2542A; color:#fff; box-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+#xkbStudioMount.xkb-fused .studio-hero .primary-btn:hover{ background:#FF7A45; }
+#xkbStudioMount.xkb-fused .studio-hero .ghost-light{
+  color:#F7F2E6 !important; border-color:rgba(247,242,230,.28) !important;
+}
+#xkbStudioMount.xkb-fused .studio-hero .ghost-light:hover{
+  background:rgba(247,242,230,.1) !important; border-color:rgba(247,242,230,.6) !important;
+}
+/* 今日工作台那张米白小砖：对齐 v12 的米白卡片 + 墨黑字 + 橙红序号 */
+#xkbStudioMount.xkb-fused .today-card{
+  background:#FCFAF3; color:#1B1912; border-radius:16px;
+  box-shadow:0 18px 34px -24px rgba(0,0,0,.5);
+}
+#xkbStudioMount.xkb-fused .today-card-head{ border-bottom-color:#D2C8B1; }
+#xkbStudioMount.xkb-fused .today-card-head span{ color:#17150F; }
+#xkbStudioMount.xkb-fused .today-card-head b{ color:#D8411A; }
+#xkbStudioMount.xkb-fused .today-section-label{ color:#79725F; }
+#xkbStudioMount.xkb-fused .today-task{
+  background:#F7F4EA; border-color:#E2DAC8; color:#1B1912;
+}
+#xkbStudioMount.xkb-fused .today-task:hover{ border-color:#FFC4AE; background:#FFF1E4; }
+#xkbStudioMount.xkb-fused .today-task .task-num{ background:#17150F; color:#F7F2E6; }
+#xkbStudioMount.xkb-fused .today-task.is-done .task-num{ background:#F2542A; }
+#xkbStudioMount.xkb-fused .today-task .task-arrow{ color:#D8411A; }
+#xkbStudioMount.xkb-fused .today-tip{ background:#FFF1E4; color:#4A463B; }
+#xkbStudioMount.xkb-fused .today-tip b{ color:#D8411A; }
+
+/* ---------- 6. 工坊里同样会盖住主站的固定层（抽屉遮罩 / 提示条 / 弹层） ---------- */
+/* .drawer-backdrop/.drawer 本来就是整屏抽屉，遮主站页头属正常弹层行为；只把 toast 抬到主站底栏之上 */
+#xkbStudioMount.xkb-fused .toast{ z-index:70; background:#17150F; color:#F7F2E6; }
+
+@media (max-width:640px){
+  #xkbStudioMount.xkb-fused .studio-hero{ padding:18px 16px; border-radius:18px; }
+  #xkbExamMount.xkb-fused .onboard{ padding:16px 12px; border-radius:14px; }
+}
+
+/* ---------- 3. 窄屏：两边都只留一层内边距，绝不出现第二条滚动条 ---------- */
+@media (max-width:640px){
+  /* 手机上筹码条改成单行横滑，别让 7 个胶囊把板块主体挤到半屏以下 */
+  .xn-bar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; margin-bottom:10px; }
+  .xn-bar::-webkit-scrollbar{ display:none; }
+  .xn-chip{ flex:0 0 auto; }
+  #xkbExamMount.xkb-fused main{ padding-bottom:12px; }
+  #xkbStudioMount.xkb-fused.mf-embed .workspace-main{ padding-bottom:12px; }
+  #xkbStudioMount.xkb-fused.mf-embed .topbar-title h1{ font-size:22px; }
+  .xn-panel{ padding:12px 12px; border-radius:14px; }
+}
