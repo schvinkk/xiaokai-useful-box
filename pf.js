@@ -1008,7 +1008,8 @@
       ((st.pricing && st.pricing.skus) || []).forEach(function (x) {
         if (x.item !== it) return;
         if (x.tier === "standard" && (!std || x.sort < std.sort)) std = x;
-        if (x.tier === "premium" && (!pre || x.sort < pre.sort)) pre = x;
+        /* 没开卖的（比如 PaperPass）不要摆出来，免得看着像能买 */
+        if (x.tier === "premium" && x.onSale === true && (!pre || x.sort < pre.sort)) pre = x;
       });
       return '<div class="pfx-cmp-row"><span>' + esc(names[it] || it) + '</span>' +
         '<b>' + esc(std ? priceLabel(std) : "-") + '</b>' +
