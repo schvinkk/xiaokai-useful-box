@@ -313,7 +313,7 @@ async function proxyYangmaoData(request, env, publicUrl) {
 
 const EXAMBOOST_DATA_PREFIX = "/examboost-data";
 const EXAMBOOST_APP_PREFIX = "/examboost-app";
-const SITE_HTML_COMMIT = "3a4aff6";
+const SITE_HTML_COMMIT = "730243c";
 /* 两块板各自按交付 commit pin：改板块不动主站 pin，改主站也不会把板块甩回旧版本。
    examboost 7ff19db = Phase 2（知识点索引 + 覆盖矩阵 + 版本清单）；mediaforge 1163ec7 = Phase 2（能力清单/规则/发布状态 JSON）。 */
 const EXAMBOOST_APP_COMMIT = "7ff19db6bc0fed5729fcb8e770f7dd7bf66ecffd";
