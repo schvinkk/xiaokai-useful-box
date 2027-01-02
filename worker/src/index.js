@@ -77,7 +77,8 @@ function json(obj, cors, status = 200) {
 /* 安全头：站点是单文件大 HTML（内联脚本 + 内联事件），所以 script-src 必须留
    'unsafe-inline'；真正挡路的是"外域脚本一律不许加载"——被注入的第三方脚本仍然
    会被拦下。connect-src 只放行 Supabase 与反向地理接口，防止数据被 exfiltrate 到
-   攻击者域名。frame-ancestors 'self' 防点击劫持（别人的站不能把本站在 iframe 里套娃）。 */
+   攻击者域名。frame-ancestors 只放行本站与 GitHub Pages 镜像（镜像域名的「AI 备考」等板块
+   以 iframe 嵌入本站 /examboost-app/，必须允许 https://schvinkk.github.io 套本域的框）。 */
 const CSP_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -89,13 +90,13 @@ const CSP_POLICY = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'self'",
+  "frame-ancestors 'self' https://schvinkk.github.io",
 ].join("; ");
 
 function hardenHtml(headers) {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Content-Security-Policy", CSP_POLICY);
-  headers.set("X-Frame-Options", "SAMEORIGIN");
+  /* 不再设 X-Frame-Options：它只认 SAMEORIGIN/DENY，会连带把镜像域名的嵌入也挡掉；由上面的 frame-ancestors 接管。 */
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(), usb=()");
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
