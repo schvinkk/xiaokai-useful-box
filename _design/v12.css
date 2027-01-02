@@ -287,3 +287,14 @@ body{
 @media (max-width:640px){
   .hero-facts > div:nth-child(n) dd.hf-txt{ font-size:13.5px !important; }
 }
+
+/* ---------- 10. 福利入口：对齐 /bank/ 门户的「米白卡 + 淡橙图标 + 橙红主按钮」 ---------- */
+.promo-chip{ background:var(--card); border-color:var(--line); color:var(--text-2); }
+.promo-chip:hover{ border-color:var(--ink); color:var(--ink); }
+.promo-chip.on{ background:var(--ink) !important; color:#F7F2E6 !important; border-color:transparent !important; box-shadow:none !important; }
+.promo-chip.on i{ background:rgba(255,255,255,.18); color:#F7F2E6; }
+.pcard{ background:var(--card) !important; border:1px solid var(--line) !important; box-shadow:var(--sh-1) !important; }
+.pcard::before{ display:none !important; }
+.pcard-ic{ background:#FBEAE0 !important; color:#C93F18 !important; box-shadow:none !important; }
+.pcard .pbtn.solid{ background:var(--accent) !important; color:#fff !important; box-shadow:0 10px 22px -12px rgba(242,84,42,.5) !important; }
+.pcard .pbtn.solid:hover{ background:var(--accent-dark) !important; box-shadow:none !important; }
