@@ -251,7 +251,66 @@
     return docs;
   }
 
+  /* ---------- 增强包：朱雀 AIGC 真检测 ---------- */
+  function runPremiumCheck() {
+    if (st.busy) return;
+    var docs = currentInputs();
+    if (!docs.length) { toast("先上传文件或粘贴正文"); return; }
+    if (!loggedIn()) { toast("先登录小K账号，再用余额支付"); openLogin(); return; }
+    var text = "";
+    try { text = (docs[0].text || "").trim(); } catch (e) { text = ""; }
+    if (text.length < 30) { toast("正文太短，至少 30 字"); return; }
+
+    var mainChars = text.length;
+    var items = st.items.length ? st.items : ["pre_zhuque"];
+    var btn = $("pfRun");
+    if (btn) { btn.disabled = true; btn.textContent = "正在下单…"; }
+    var host = $("pfResult");
+    if (host) host.innerHTML = '<div class="pfx-card pfx-loading">正在下单并支付…</div>';
+    st.busy = true;
+
+    payOrder(items, mainChars, "朱雀 AIGC 检测").then(function (paid) {
+      if (btn) btn.textContent = "检测中…";
+      if (host) host.innerHTML = '<div class="pfx-card pfx-loading">朱雀正在分段判定，稍等…</div>';
+      return zhuqueAigc(text).then(function (remote) { return { paid: paid, remote: remote }; });
+    }).then(function (x) {
+      st.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = st.admin ? "开始检测（管理员免费）" : "用余额支付并检测"; }
+      var r = x.remote;
+      if (!r || !r.ok) {
+        if (host) host.innerHTML = '<div class="pfx-card">朱雀检测没成功：' + esc((r && (r.msg || r.error)) || "未知错误") + '（这次不计费）</div>';
+        return;
+      }
+      var pct = r.ai_percent != null ? num(r.ai_percent).toFixed(1) + "%" : "—";
+      var segs = (r.segments || []).slice(0, 8);
+      var html = '<div class="pfx-card"><div class="pfx-head"><b>朱雀 AIGC 检测</b><span class="pfx-sub">腾讯云 EdgeOne · zhuque-text · ' + fmt(r.char_count) + " 字</span></div>" +
+        '<div class="pfx-kpis">' +
+        kpi("疑似 AI", pct, (r.ai_percent >= 60 ? "high" : (r.ai_percent >= 35 ? "mid" : "ok"))) +
+        kpi("模型", esc(r.provider || "zhuque-text"), "plain") +
+        kpi("本次花费", fmtMoney(x.paid && x.paid.amountCents ? x.paid.amountCents : 0) + " 元", "plain") +
+        "</div>";
+      if (segs.length) {
+        html += '<div class="pfx-sub-h">分段判定</div><div class="pfx-list">';
+        segs.forEach(function (sg) {
+          html += '<div class="pfx-row"><span class="pfx-row-t">' + (sg.label === 2 ? "偏 AI" : (sg.label === 1 ? "混合" : "偏人写")) + "</span>" +
+            '<span class="pfx-row-s">' + esc(String(sg.text || "").slice(0, 60)) + "…</span>" +
+            '<b class="pfx-badge ' + (sg.conf >= 0.7 ? "high" : (sg.conf >= 0.4 ? "mid" : "ok")) + '">' + num((sg.conf || 0) * 100).toFixed(0) + "%</b></div>";
+        });
+        html += "</div>";
+      }
+      html += '<p class="pfx-disc">结果仅供自查参考：学校使用的检测系统标准可能不同，不能作为学术不端认定依据。</p></div>';
+      if (host) host.innerHTML = html;
+    }).catch(function (err) {
+      st.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = st.admin ? "开始检测（管理员免费）" : "用余额支付并检测"; }
+      if (host) host.innerHTML = "";
+      toast((err && err.message) || "检测没跑成");
+    });
+  }
+
   function runCheck() {
+    if (st.tier === "premium") return runPremiumCheck();
+
     if (st.busy) return;
     var docs = currentInputs();
     if (!docs.length) { toast("先上传文件或粘贴正文"); return; }
@@ -320,10 +379,6 @@
         }
         if (acad) res.academic = acad;
         if (items.indexOf("std_aigc") >= 0) res.aigc = eng.detectHeuristic(main.text);
-      }
-      if (!horizontal) {
-        res.paraHits = res.library ? buildParaHits(main.text, main.parsed.paragraphs, res.library.fragments || []) : [];
-        res.verdict = verdictOf(res);
       }
       return res;
     }).then(function (res) {
@@ -460,90 +515,12 @@
     return "high";
   }
 
-
-  /* ---------- 结论带 / 逐段对照（UI 层，纯前端派生，不改引擎） ----------
-     verdictOf：把已有 KPI 收成一句人话结论；
-     buildParaHits：把命中片段按「原文位置」归并到段落，得到逐段对照表。
-     两处都只用引擎已经算出来的数字，不新增任何推断字段。 */
-  function simOf(res){
-    var a = res.academic ? num(res.academic.similarity) : 0;
-    var l = res.library ? num(res.library.similarity) : 0;
-    return Math.max(a, l);
-  }
-  function buildParaHits(text, paragraphs, fragments){
-    try {
-      var paras = Array.isArray(paragraphs) ? paragraphs : [];
-      if (!paras.length || !fragments || !fragments.length) return [];
-      /* 逐段在原文里定位起点，得到每段 [start,end) 区间 */
-      var spans = [], cur = 0, src = String(text || "");
-      for (var i = 0; i < paras.length; i++) {
-        var t = String(paras[i] || "");
-        var key = t.trim().slice(0, 24);
-        var at = key ? src.indexOf(key, cur) : -1;
-        if (at < 0) at = cur;
-        spans.push({ i: i + 1, start: at, end: at + t.length, len: t.length, head: key });
-        cur = at + t.length;
-      }
-      var hits = {};
-      fragments.forEach(function (f) {
-        var off = (f.offset != null) ? Number(f.offset) : -1;
-        var idx = -1;
-        if (off >= 0) {
-          for (var j = 0; j < spans.length; j++) {
-            if (off >= spans[j].start && off < spans[j].end) { idx = j; break; }
-          }
-        }
-        if (idx < 0 && f.excerpt) {
-          var pos = src.indexOf(String(f.excerpt).slice(0, 18));
-          for (var k = 0; k < spans.length; k++) {
-            if (pos >= 0 && pos >= spans[k].start && pos < spans[k].end) { idx = k; break; }
-          }
-        }
-        if (idx < 0) idx = 0;
-        var row = hits[idx] || (hits[idx] = { i: spans[idx].i, head: spans[idx].head, chars: 0, len: spans[idx].len, sources: [], best: 0 });
-        row.chars += num(f.matchedChars) || 0;
-        if (f.sourceTitle && row.sources.indexOf(f.sourceTitle) < 0) row.sources.push(f.sourceTitle);
-        row.best = Math.max(row.best, num(f.matchedChars) || 0);
-      });
-      return Object.keys(hits).map(function (k) {
-        var r = hits[k];
-        r.ratio = r.len > 0 ? Math.min(100, r.chars / r.len * 100) : 0;
-        return r;
-      }).sort(function (a, b) { return b.ratio - a.ratio; }).slice(0, 20);
-    } catch (e) { return []; }
-  }
-  function verdictOf(res){
-    var sim = simOf(res);
-    var aigc = res.aigc ? num(res.aigc.score) : null;
-    var tone = sim < 20 ? "low" : (sim < 45 ? "mid" : "high");
-    var head = tone === "low" ? "整体可控，逐句过一遍就行"
-      : tone === "mid" ? "有重复，先改命中段落再交"
-      : "重复偏高，提交前必须逐段改写";
-    var hot = (res.paraHits || []).filter(function (r) { return r.ratio >= 30; }).length;
-    var bits = ["相似度 " + num(sim).toFixed(1) + "%"];
-    if (aigc != null) bits.push("AIGC 疑似 " + num(aigc).toFixed(0));
-    if (hot) bits.push(hot + " 段需要优先处理");
-    else if ((res.paraHits || []).length) bits.push((res.paraHits || []).length + " 段有命中");
-    if (res.library && num(res.library.citationRate) > 0) bits.push("引用率估算 " + num(res.library.citationRate).toFixed(1) + "%");
-    return { tone: tone, head: head, detail: bits.join(" · "),
-      icon: tone === "low" ? "✓" : (tone === "mid" ? "!" : "▲") };
-  }
-
   function renderResult() {
     var host = $("pfResult");
     if (!host) return;
     var res = st.result;
     if (!res) { host.innerHTML = ""; return; }
-    if (!res.verdict && !res.horizontal) res.verdict = verdictOf(res);
     var html = [];
-
-    /* 一句话结论：放在所有卡片之前，先给判断再给细节 */
-    if (res.verdict && !res.horizontal) {
-      html.push('<div class="pfx-verdict v-' + res.verdict.tone + '">' +
-        '<span class="v-ic" aria-hidden="true">' + esc(res.verdict.icon) + '</span>' +
-        '<span class="v-tx"><b>' + esc(res.verdict.head) + '</b>' +
-        '<span>' + esc(res.verdict.detail) + '</span></span></div>');
-    }
 
     if (res.horizontal) {
       var h = res.horizontal;
@@ -640,13 +617,6 @@
       html.push(kpi("命中字数", fmt(lib.matchedChars), "plain"));
       html.push(kpi("引用率估算", num(lib.citationRate).toFixed(1) + "%", "plain"));
       html.push('</div>');
-      /* 引用豁免：只做「粗估」，把算式写出来，不让用户以为这是精确口径 */
-      if (num(lib.citationRate) > 0) {
-        var est2 = num(lib.similarity) * (1 - num(lib.citationRate) / 100);
-        html.push('<p class="pfx-note">其中引用率估算 ' + num(lib.citationRate).toFixed(1) + '%，' +
-          '扣除引用后的相似度约 ' + est2.toFixed(1) + '%（粗估 = 相似度 ×（1 − 引用率），仅供参考；' +
-          '学校系统会按自己的引用识别规则重算）。</p>');
-      }
       if (lib.note) html.push('<p class="pfx-note">' + esc(lib.note) + '</p>');
       if ((lib.fragments || []).length) {
         html.push('<div class="pfx-frags">');
@@ -667,23 +637,6 @@
         html.push('</div>');
       }
       html.push('</div>');
-    }
-
-    if ((res.paraHits || []).length) {
-      html.push('<div class="pfx-card">');
-      html.push('<div class="pfx-head"><b>逐段对照</b><span class="pfx-sub">命中片段按原文位置归并 · 共 ' +
-        fmt(res.paraHits.length) + ' 段 · 占比 = 该段命中字数 ÷ 该段字数（粗估）</span></div>');
-      html.push('<table class="pfx-ptable"><thead><tr><th>段号</th><th>段首</th><th>来源</th>' +
-        '<th style="text-align:right">命中字</th><th style="text-align:right">段内占比</th></tr></thead><tbody>');
-      res.paraHits.forEach(function (r) {
-        var tone2 = r.ratio < 20 ? "low" : (r.ratio < 45 ? "mid" : "high");
-        html.push('<tr><td class="pn">第 ' + fmt(r.i) + ' 段</td>' +
-          '<td class="pt">' + esc(r.head || "") + '…</td>' +
-          '<td>' + esc((r.sources || []).slice(0, 2).join("、") || "库内文档") + '</td>' +
-          '<td style="text-align:right">' + fmt(r.chars) + '</td>' +
-          '<td style="text-align:right"><span class="ps ' + tone2 + '">' + num(r.ratio).toFixed(1) + '%</span></td></tr>');
-      });
-      html.push('</tbody></table></div>');
     }
 
     if (res.aigc) {
@@ -994,7 +947,7 @@
   }
 
   function itemChips() {
-    var order = ["std_academic", "std_aigc", "std_library"];
+    var order = st.tier === "premium" ? ["pre_zhuque"] : ["std_academic", "std_aigc", "std_library"];
     return order.map(function (sku) {
       var s0 = skuOf(sku);
       if (!s0) return "";
@@ -1007,7 +960,6 @@
   }
 
   function quoteHtml() {
-    if (st.tier !== "standard") return "";
     var chars = previewChars();
     var items = st.items.slice();
     var est = estimate(items, chars);
@@ -1065,19 +1017,13 @@
   }
 
   function premiumPanel() {
-    var cnt = (st.pricing && st.pricing.waitlistCount) || 0;
     return '<div class="pfx-card pfx-premium">' +
-      '<div class="pfx-head"><b>增强包 <i class="pfx-lock">已可购买</i></b><span class="pfx-sub">在标准版之上放开：朱雀 AIGC 真实检测、BunnyScholar 专业改写、学术源上限提升</span></div>' +
-      '<p class="pfx-note">增强包<b>不再等 PaperPass</b>：朱雀 AIGC 已接通（按千字计费），BunnyScholar 改写充值后即开。PaperPass 全库暂无可用的代理渠道，<b>不放进售卖的承诺里</b>；等以后接通会单独作为加购项出现。</p>' +
+      '<div class="pfx-head"><b>增强包 <i class="pfx-lock">已开卖</i></b><span class="pfx-sub">朱雀 AIGC 分段检测 · BunnyScholar 专业改写，按千字计费，余额支付即可</span></div>' +
+      '<p class="pfx-note">增强包不依赖 PaperPass。勾选「朱雀 AIGC 检测」后上传正文即可下单；改写请到「改写」页签选 BunnyScholar 引擎。PaperPass 全库目前没有可用代理渠道，<b>不在售卖范围</b>。</p>' +
       '<div class="pfx-cmp">' +
         '<div class="pfx-cmp-row head"><span>项目</span><b>标准版</b><b>增强包</b></div>' +
         cmpRows() +
       '</div>' +
-      '<div class="pfx-acts">' +
-        '<input class="pfx-input" id="pfWaitEmail" type="email" maxlength="120" placeholder="邮箱（选填，开卖时通知你）">' +
-        '<button type="button" class="pbtn solid" data-pfx-act="waitlist">加入增强包候补（选填邮箱）</button>' +
-      '</div>' +
-      '<div class="pfx-sub" id="pfWaitMsg" role="status">已有 ' + fmt(cnt) + ' 人预约</div>' +
     '</div>';
   }
 
@@ -1085,11 +1031,9 @@
     var libHint = loggedIn()
       ? '<span class="pfx-sub" id="pfLibHint">正在读取项目库…</span>'
       : '<span class="pfx-sub">登录小K账号后用余额支付；检测在浏览器本地跑</span>';
-    if (st.tier === "premium") {
-      return tierBar() + premiumPanel() + '<div id="pfResult"></div>';
-    }
     return '' +
       tierBar() +
+      (st.tier === "premium" ? premiumPanel() : "") +
       '<div class="pfx-card">' +
         '<div class="pfx-head"><b>上传或粘贴论文</b>' + libHint + '</div>' +
         '<div class="pfx-src">' +
@@ -1700,6 +1644,7 @@
     var tierBtn = t.closest("[data-pfx-tier]");
     if (tierBtn) {
       st.tier = tierBtn.getAttribute("data-pfx-tier") === "premium" ? "premium" : "standard";
+      st.items = st.tier === "premium" ? ["pre_zhuque"] : ["std_academic"];
       renderView();
       return;
     }
