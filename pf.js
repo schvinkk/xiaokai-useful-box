@@ -1803,10 +1803,10 @@
       root.innerHTML = '<div class="pfx-wrap">' +
         '<div class="seg pfx-tabs" id="pfTabs" role="tablist">' +
           '<button type="button" data-pfx-tab="check" class="on">检测</button>' +
-          '<button type="button" data-pfx-tab="library">项目库</button>' +
+          '<button type="button" data-pfx-tab="preflight">体检</button>' +
           '<button type="button" data-pfx-tab="rewrite">改写</button>' +
           '<button type="button" data-pfx-tab="format">排版</button>' +
-          '<button type="button" data-pfx-tab="preflight">体检</button>' +
+          '<button type="button" data-pfx-tab="library">项目库</button>' +
           '<button type="button" data-pfx-tab="records">记录</button>' +
         '</div>' +
         '<div id="pfPane"></div>' +
